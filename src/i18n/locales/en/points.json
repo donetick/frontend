@@ -28,7 +28,9 @@
     "tasksAndAvg": "{{tasks}} tasks • about {{avg}} each",
     "available": "{{count}} available",
     "points_one": "{{count}} point",
-    "points_other": "{{count}} points"
+    "points_other": "{{count}} points",
+    "tasks_one": "{{count}} task",
+    "tasks_other": "{{count}} tasks"
   },
   "tabs": {
     "short7d": "7D",
@@ -71,6 +73,7 @@
     "lastDays_other": "Last {{count}} Days"
   },
   "trend": {
-    "title": "Points over time"
+    "title": "Points over time",
+    "titleTasks": "Tasks over time"
   }
 }
