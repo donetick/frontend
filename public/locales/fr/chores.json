@@ -1479,6 +1479,8 @@
     "assignmentMatchesDefault": "Cette assignation correspond à votre valeur par défaut pour les nouvelles tâches dans ce navigateur.",
     "assignmentUseAsDefaultHint": "« Utiliser par défaut » applique cette assignation aux nouvelles tâches dans ce navigateur."
   },
+  "selectTaskNamed": "Sélectionner {{name}}",
+  "filterByLabel": "Filtrer par l'étiquette {{name}}",
   "tasksForDate": "Tâches pour le {{date}}",
   "createSuggestion": "Créer \"{{value}}\""
 }
