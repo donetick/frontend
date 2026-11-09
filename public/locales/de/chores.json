@@ -1495,6 +1495,8 @@
     "assignmentMatchesDefault": "Diese Zuweisung entspricht deinem Standard für neue Aufgaben in diesem Browser.",
     "assignmentUseAsDefaultHint": "„Als Standard verwenden“ übernimmt diese Zuweisung für neue Aufgaben in diesem Browser."
   },
+  "selectTaskNamed": "{{name}} auswählen",
+  "filterByLabel": "Nach Beschriftung {{name}} filtern",
   "tasksForDate": "Aufgaben für {{date}}",
   "createSuggestion": "\"{{value}}\" erstellen",
   "dueChip": {

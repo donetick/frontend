@@ -1215,5 +1215,7 @@
       "years_one": "Elk {{count}} jaar",
       "years_other": "Elke {{count}} jaar"
     }
-  }
+  },
+  "selectTaskNamed": "{{name}} selecteren",
+  "filterByLabel": "Filteren op label {{name}}"
 }
