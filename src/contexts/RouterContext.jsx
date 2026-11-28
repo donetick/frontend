@@ -58,6 +58,7 @@ import ProfileSettings from '../views/Settings/ProfileSettings'
 import QuickAddSettings from '../views/Settings/QuickAddSettings'
 import StorageSettings from '../views/Settings/StorageSettings'
 import WebhookSettings from '../views/Settings/WebhookSettings'
+import WhatsNewSettings from '../views/Settings/WhatsNewSettings'
 import WidgetSettings from '../views/Settings/WidgetSettings'
 import TemplatesView from '../views/Templates/TemplatesView'
 import TermsView from '../views/Terms/TermsView'
@@ -188,6 +189,10 @@ const Router = createBrowserRouter([
           {
             path: 'developer',
             element: <DeveloperSettings />,
+          },
+          {
+            path: 'whats-new',
+            element: <WhatsNewSettings />,
           },
         ],
       },

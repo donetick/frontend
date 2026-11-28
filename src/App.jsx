@@ -35,6 +35,7 @@ import { useResource } from './queries/ResourceQueries'
 import { GlobalSearchProvider } from './search/GlobalSearchContext'
 import { recordRoute } from './service/DiagnosticsSession'
 import NetworkBanner from './views/components/NetworkBanner'
+import WhatsNewPrompt from './views/components/WhatsNewPrompt'
 
 const add = className => {
   document.getElementById('root').classList.add(className)
@@ -161,6 +162,7 @@ const AppContent = () => {
       {!Capacitor.isNativePlatform() && <WebServiceWorkerManager />}
       <ImpersonateUserProvider>
         <TimezonePrompt />
+        <WhatsNewPrompt />
         <NavBarTitleProvider>
           <GlobalQuickAdd>
             <Box

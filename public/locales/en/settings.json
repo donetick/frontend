@@ -148,6 +148,10 @@
         "title": "Developer tools",
         "description": "View technical information about authentication tokens, SSE connections, and debug data."
       },
+      "whats-new": {
+        "title": "What's new",
+        "description": "Read the latest Donetick improvements, fixes, and release notes."
+      },
       "feedback": {
         "title": "Send Feedback",
         "description": "Tell us how Donetick is working for you or request a feature."
@@ -1096,6 +1100,13 @@
       "short": "Short month name"
     },
     "descriptionLong": "Customize language, date format, and regional preferences for your account. These settings will apply throughout the application."
+  },
+  "whatsNew": {
+    "description": "See what changed in the version of Donetick installed on this device.",
+    "loadFailed": "We couldn't load the changelog",
+    "loadFailedDescription": "Check your connection and try again. The app will continue working normally.",
+    "empty": "There are no release notes for this version and deployment.",
+    "viewFull": "View full changelog"
   },
   "advanced": {
     "title": "Advanced Settings",

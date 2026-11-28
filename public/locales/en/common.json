@@ -289,6 +289,12 @@
   "cancelAll": "Cancel all",
   "backFromSearch": "Back from search",
   "newVersionAvailable": "A new version is now available. Click on reload button to update.",
+  "whatsNew": {
+    "title": "What's new in Donetick",
+    "subtitle": "Here are the improvements included with your app update.",
+    "viewFull": "View full changelog",
+    "gotIt": "Got it"
+  },
   "notFound": {
     "title": "Page not found",
     "description": "This link does not lead anywhere. It may have moved, or the address has a typo in it.",

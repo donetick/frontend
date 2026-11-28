@@ -11,6 +11,7 @@ import {
   Hub,
   Language,
   Link,
+  NewReleases,
   Notifications,
   Palette,
   Person,
@@ -74,6 +75,7 @@ export const SETTINGS_SECTIONS = [
   { id: 'storage', icon: Storage, group: 'data' },
   { id: 'privacy', icon: PrivacyTip, group: 'data' },
   { id: 'advanced', icon: Settings, group: 'advanced' },
+  { id: 'whats-new', icon: NewReleases, group: 'advanced' },
   // Reached from the sync indicator when something is wrong, and from Advanced
   // when someone goes looking for "which server am I on?".
   { id: 'connection', icon: CloudSync, parent: 'advanced' },
