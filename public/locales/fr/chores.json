@@ -953,10 +953,10 @@
       "random": "Aléatoire",
       "least_assigned": "Le moins d'assignations",
       "least_completed": "Le moins de tâches terminées",
-      "keep_last_assigned": "Garder la dernière assignation",
+      "keep_last_assigned": "Garder la même personne",
       "random_except_last_assigned": "Aléatoire",
       "round_robin": "Tour de rôle",
-      "no_assignee": "Aucune personne assignée"
+      "no_assignee": "Ne pas assigner"
     },
     "startDate": "Date de début",
     "dueDate": "Date d'échéance",
