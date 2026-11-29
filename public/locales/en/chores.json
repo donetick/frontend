@@ -1389,6 +1389,7 @@
     "makeCurrent": "Give {{name}} the task now",
     "anyoneHint": "Anyone who can see it can pick it up",
     "switchToAnyone": "Anyone",
+    "restOfRotation": "Everyone else in the rotation",
     "rosterHintNow": "Tap someone to give them the task now.",
     "rosterHintOrder": "The person at the top has it now. Drag to change the order, or tap someone to start with them."
   },
@@ -1420,6 +1421,11 @@
     "savedDefault": "Saved default",
     "useAsDefault": "Use as default",
     "chooseWhoCanBeAssignedThisTask": "Choose who can be assigned this task.",
+    "assignMode": {
+      "onePerson": "One person",
+      "takeTurns": "Take turns",
+      "anyone": "Anyone"
+    },
     "assignedNow": "Assigned now",
     "nextAssignment": "Next assignment",
     "descriptionAttachments": "Description & attachments",

@@ -14,8 +14,9 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { Add, Close, DragIndicator, GroupOutlined } from '@mui/icons-material'
+import { Add, Close, DragIndicator } from '@mui/icons-material'
 import { Avatar, Box, Button, Chip, IconButton, Typography } from '@mui/joy'
+import { Fragment } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -154,11 +155,13 @@ const RosterRow = ({
  * One control for who can be assigned, who has it now, and (for Round robin)
  * the rotation order. Selected people are listed as rows; everyone else sits
  * below as "+ add" chips, so each person appears exactly once.
+ *
+ * The caller only mounts this for the "take turns" assignment mode — picking
+ * "Anyone" or a single fixed person is handled above it, so this component
+ * doesn't need to know about either.
  */
 const AssigneeRoster = ({
-  anyone,
   assignedTo,
-  onAnyoneChange,
   onAssignedToChange,
   onRotationChange,
   onSelectedChange,
@@ -176,7 +179,7 @@ const AssigneeRoster = ({
     }),
   )
 
-  const selectedIds = anyone ? [] : selected.map(({ userId }) => userId)
+  const selectedIds = selected.map(({ userId }) => userId)
   const savedOrder = orderable
     ? reconcileRotationOrder(rotation?.order, selected)
     : selectedIds
@@ -198,11 +201,6 @@ const AssigneeRoster = ({
   const hasCustomOrder = orderable && Array.isArray(rotation?.order)
 
   const add = userId => {
-    if (anyone) {
-      onAnyoneChange(false)
-      onSelectedChange([{ userId }])
-      return
-    }
     onSelectedChange([...selected, { userId }])
     // New people join at the end of the cycle, i.e. just before whoever has
     // it now, so they don't jump the queue.
@@ -211,10 +209,6 @@ const AssigneeRoster = ({
 
   const remove = userId => {
     const next = selected.filter(a => a.userId !== userId)
-    if (next.length === 0) {
-      onAnyoneChange(true)
-      return
-    }
     onSelectedChange(next)
     // Hand the turn to whoever was up next rather than the first in the list.
     if (userId === assignedTo && orderable && nextId != null) {
@@ -224,62 +218,55 @@ const AssigneeRoster = ({
 
   return (
     <Box sx={{ display: 'grid', gap: 1 }}>
-      {anyone ? (
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1,
-            px: 1.5,
-            minHeight: 44,
-            border: '1px solid',
-            borderColor: 'primary.outlinedBorder',
-            bgcolor: 'primary.softBg',
-            borderRadius: 'md',
-          }}
-        >
-          <GroupOutlined fontSize='small' />
-          <Typography level='body-md' sx={{ flex: 1 }}>
-            {t('choreEdit.anyone')}
-          </Typography>
-          <Typography level='body-xs' textColor='text.tertiary'>
-            {t('assignmentRotation.anyoneHint')}
-          </Typography>
-        </Box>
-      ) : (
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={({ active, over }) => {
-            if (!over || active.id === over.id) return
-            const next = arrayMove(
-              rows,
-              rows.indexOf(active.id),
-              rows.indexOf(over.id),
-            )
-            onRotationChange({ ...rotation, order: next })
-            if (next[0] !== assignedTo) onAssignedToChange(next[0])
-          }}
-        >
-          <SortableContext items={rows} strategy={verticalListSortingStrategy}>
-            <Box
-              component={orderable ? 'ol' : 'ul'}
-              aria-label={t(
-                orderable ? 'assignmentRotation.order' : 'taskEditor.assignTo',
-              )}
-              sx={{
-                listStyle: 'none',
-                p: 0,
-                m: 0,
-                border: '1px solid',
-                borderColor: 'divider',
-                borderRadius: 'md',
-                overflow: 'hidden',
-              }}
-            >
-              {rows.map(id => (
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragEnd={({ active, over }) => {
+          if (!over || active.id === over.id) return
+          const next = arrayMove(
+            rows,
+            rows.indexOf(active.id),
+            rows.indexOf(over.id),
+          )
+          onRotationChange({ ...rotation, order: next })
+          if (next[0] !== assignedTo) onAssignedToChange(next[0])
+        }}
+      >
+        <SortableContext items={rows} strategy={verticalListSortingStrategy}>
+          <Box
+            component={orderable ? 'ol' : 'ul'}
+            aria-label={t(
+              orderable ? 'assignmentRotation.order' : 'taskEditor.assignTo',
+            )}
+            sx={{
+              listStyle: 'none',
+              p: 0,
+              m: 0,
+              border: '1px solid',
+              borderColor: 'divider',
+              borderRadius: 'md',
+              overflow: 'hidden',
+            }}
+          >
+            {rows.map((id, index) => (
+              <Fragment key={id}>
+                {showNow && index === 1 && (
+                  <Box
+                    component='li'
+                    sx={{
+                      px: 1.5,
+                      py: 0.5,
+                      bgcolor: 'background.level1',
+                      borderBottom: '1px solid',
+                      borderColor: 'divider',
+                    }}
+                  >
+                    <Typography level='body-xs' textColor='text.tertiary'>
+                      {t('assignmentRotation.restOfRotation')}
+                    </Typography>
+                  </Box>
+                )}
                 <RosterRow
-                  key={id}
                   id={id}
                   name={displayName(id)}
                   person={findPerson(id)}
@@ -298,11 +285,11 @@ const AssigneeRoster = ({
                   }
                   onRemove={() => remove(id)}
                 />
-              ))}
-            </Box>
-          </SortableContext>
-        </DndContext>
-      )}
+              </Fragment>
+            ))}
+          </Box>
+        </SortableContext>
+      </DndContext>
 
       {(showNow || hasCustomOrder) && (
         <Box
@@ -334,7 +321,7 @@ const AssigneeRoster = ({
         </Box>
       )}
 
-      {(pool.length > 0 || !anyone) && (
+      {pool.length > 0 && (
         <Box
           sx={{
             display: 'flex',
@@ -367,17 +354,6 @@ const AssigneeRoster = ({
               {person.displayName}
             </Chip>
           ))}
-          {!anyone && (
-            <Chip
-              variant='plain'
-              color='neutral'
-              onClick={() => onAnyoneChange(true)}
-              startDecorator={<GroupOutlined sx={{ fontSize: 16 }} />}
-              sx={{ '--Chip-minHeight': '32px' }}
-            >
-              {t('assignmentRotation.switchToAnyone')}
-            </Chip>
-          )}
         </Box>
       )}
     </Box>
