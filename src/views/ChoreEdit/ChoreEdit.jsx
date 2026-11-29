@@ -1751,43 +1751,44 @@ const ChoreEdit = () => {
                     mb: 1.5,
                   }}
                 >
-                  {['single', 'anyone', 'rotation', 'unassigned'].map(mode => (
-                    <ListItem key={mode}>
-                      <Checkbox
-                        checked={assignMode === mode}
-                        disabled={mode === 'rotation' && !isRepeating}
-                        overlay
-                        disableIcon
-                        variant='soft'
-                        label={t(
-                          `taskEditor.assignMode.${
-                            mode === 'single'
-                              ? 'onePerson'
-                              : mode === 'rotation'
-                                ? 'takeTurns'
-                                : mode === 'unassigned'
-                                  ? 'unassigned'
-                                  : 'anyone'
-                          }`,
-                        )}
-                        onClick={() => {
-                          setAssignMode(mode)
-                          if (mode === 'anyone') {
-                            // An "Anyone" task is visible to everyone who can
-                            // pick it up, so it can't stay private.
-                            setIsPrivate(false)
-                          } else if (mode === 'unassigned') {
-                            setAssignableTo([])
-                          } else if (
-                            mode === 'rotation' &&
-                            !ROTATION_STRATEGIES.includes(assignStrategy)
-                          ) {
-                            setAssignStrategy(DEFAULT_ROTATION_STRATEGY)
-                          }
-                        }}
-                      />
-                    </ListItem>
-                  ))}
+                  {['single', 'anyone', 'rotation', 'unassigned']
+                    .filter(mode => mode !== 'rotation' || isRepeating)
+                    .map(mode => (
+                      <ListItem key={mode}>
+                        <Checkbox
+                          checked={assignMode === mode}
+                          overlay
+                          disableIcon
+                          variant='soft'
+                          label={t(
+                            `taskEditor.assignMode.${
+                              mode === 'single'
+                                ? 'onePerson'
+                                : mode === 'rotation'
+                                  ? 'takeTurns'
+                                  : mode === 'unassigned'
+                                    ? 'unassigned'
+                                    : 'anyone'
+                            }`,
+                          )}
+                          onClick={() => {
+                            setAssignMode(mode)
+                            if (mode === 'anyone') {
+                              // An "Anyone" task is visible to everyone who can
+                              // pick it up, so it can't stay private.
+                              setIsPrivate(false)
+                            } else if (mode === 'unassigned') {
+                              setAssignableTo([])
+                            } else if (
+                              mode === 'rotation' &&
+                              !ROTATION_STRATEGIES.includes(assignStrategy)
+                            ) {
+                              setAssignStrategy(DEFAULT_ROTATION_STRATEGY)
+                            }
+                          }}
+                        />
+                      </ListItem>
+                    ))}
                 </List>
 
                 {assignMode === 'rotation' && isRepeating && (
@@ -1818,20 +1819,26 @@ const ChoreEdit = () => {
                             disableIcon
                             variant='soft'
                             label={t(`choreEdit.strategy.${value}`)}
-                            onClick={() => setAssignStrategy(value)}
+                            onClick={() => {
+                              setAssignStrategy(value)
+                              // Round robin needs a pool to rotate through;
+                              // with nobody picked yet (no saved default),
+                              // start from everyone rather than an empty list.
+                              if (
+                                value === 'round_robin' &&
+                                assignableTo.length === 0
+                              ) {
+                                setAssignableTo(
+                                  assignablePerformers.map(({ userId }) => ({
+                                    userId,
+                                  })),
+                                )
+                              }
+                            }}
                           />
                         </ListItem>
                       ))}
                     </List>
-                    {t(`assignmentRotation.strategyHint.${assignStrategy}`) && (
-                      <Typography
-                        level='body-xs'
-                        textColor='text.tertiary'
-                        sx={{ mt: 0.75 }}
-                      >
-                        {t(`assignmentRotation.strategyHint.${assignStrategy}`)}
-                      </Typography>
-                    )}
                   </Box>
                 )}
 

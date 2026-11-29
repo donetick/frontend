@@ -26,6 +26,11 @@ import {
 } from '../../utils/AssignmentRotation'
 import { resolvePhotoURL } from '../../utils/Helpers'
 
+// Not a real userId, so it can never collide with one; marks where the
+// selected rotation ends and the unselected pool begins in the combined
+// sortable list.
+const DIVIDER_ID = '__assignee_roster_divider__'
+
 const PersonAvatar = ({ person, size = 26 }) => (
   <Avatar
     src={resolvePhotoURL(person?.image) || undefined}
@@ -42,6 +47,7 @@ const RosterRow = ({
   draggable,
   id,
   name,
+  onAdd,
   onPick,
   onRemove,
   person,
@@ -75,7 +81,9 @@ const RosterRow = ({
           ? 'background.level1'
           : badge === 'now'
             ? 'primary.softBg'
-            : 'background.surface',
+            : onAdd
+              ? 'background.level1'
+              : 'background.surface',
         position: 'relative',
         zIndex: isDragging ? 1 : undefined,
       }}
@@ -142,10 +150,14 @@ const RosterRow = ({
         size='sm'
         variant='plain'
         color='neutral'
-        aria-label={t('assignmentRotation.remove', { name })}
-        onClick={onRemove}
+        aria-label={
+          onAdd
+            ? t('assignmentRotation.add', { name })
+            : t('assignmentRotation.remove', { name })
+        }
+        onClick={onAdd || onRemove}
       >
-        <Close fontSize='small' />
+        {onAdd ? <Add fontSize='small' /> : <Close fontSize='small' />}
       </IconButton>
     </Box>
   )
@@ -153,8 +165,10 @@ const RosterRow = ({
 
 /**
  * One control for who can be assigned, who has it now, and (for Round robin)
- * the rotation order. Selected people are listed as rows; everyone else sits
- * below as "+ add" chips, so each person appears exactly once.
+ * the rotation order. Selected people are listed as rows at the top; everyone
+ * else sits below a divider as rows too, so dragging someone up past the
+ * divider adds them and dragging a selected row down past it removes them —
+ * one list, one gesture, instead of a separate "+ add" affordance.
  *
  * The caller only mounts this for the "take turns" assignment mode — picking
  * "Anyone" or a single fixed person is handled above it, so this component
@@ -187,24 +201,30 @@ const AssigneeRoster = ({
   // cycle intact by rotating it; other strategies have no order, so the
   // current person simply moves to the front.
   const hasCurrent = showNow && savedOrder.includes(assignedTo)
-  const rows = !hasCurrent
+  const topRows = !hasCurrent
     ? savedOrder
     : orderable
       ? rotateToCurrent(savedOrder, assignedTo)
       : [assignedTo, ...savedOrder.filter(id => id !== assignedTo)]
   const nextId =
-    orderable && assignedTo != null ? getNextInRotation(rows, assignedTo) : null
+    orderable && assignedTo != null
+      ? getNextInRotation(topRows, assignedTo)
+      : null
   const findPerson = id => people.find(person => person.userId === id)
   const displayName = id =>
     findPerson(id)?.displayName || t('assignmentRotation.member', { id })
   const pool = people.filter(person => !selectedIds.includes(person.userId))
+  const poolIds = pool.map(person => person.userId)
   const hasCustomOrder = orderable && Array.isArray(rotation?.order)
+  const hasPool = poolIds.length > 0
+  const allIds = hasPool ? [...topRows, DIVIDER_ID, ...poolIds] : topRows
 
   const add = userId => {
     onSelectedChange([...selected, { userId }])
     // New people join at the end of the cycle, i.e. just before whoever has
     // it now, so they don't jump the queue.
-    if (orderable) onRotationChange({ ...rotation, order: [...rows, userId] })
+    if (orderable)
+      onRotationChange({ ...rotation, order: [...topRows, userId] })
   }
 
   const remove = userId => {
@@ -216,23 +236,41 @@ const AssigneeRoster = ({
     }
   }
 
+  const handleDragEnd = ({ active, over }) => {
+    if (!over || active.id === over.id || active.id === DIVIDER_ID) return
+    const oldIndex = allIds.indexOf(active.id)
+    const overIndex = allIds.indexOf(over.id)
+    if (oldIndex === -1 || overIndex === -1) return
+    const reordered = arrayMove(allIds, oldIndex, overIndex)
+    const dividerIndex = reordered.indexOf(DIVIDER_ID)
+    const newTopIds =
+      dividerIndex === -1 ? reordered : reordered.slice(0, dividerIndex)
+
+    onSelectedChange(
+      newTopIds.map(
+        id => selected.find(a => a.userId === id) || { userId: id },
+      ),
+    )
+    if (orderable || newTopIds.length > 1) {
+      onRotationChange({ ...rotation, order: newTopIds })
+    }
+    if (
+      assignedTo != null &&
+      !newTopIds.includes(assignedTo) &&
+      newTopIds.length > 0
+    ) {
+      onAssignedToChange(nextId ?? newTopIds[0])
+    }
+  }
+
   return (
     <Box sx={{ display: 'grid', gap: 1 }}>
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
-        onDragEnd={({ active, over }) => {
-          if (!over || active.id === over.id) return
-          const next = arrayMove(
-            rows,
-            rows.indexOf(active.id),
-            rows.indexOf(over.id),
-          )
-          onRotationChange({ ...rotation, order: next })
-          if (next[0] !== assignedTo) onAssignedToChange(next[0])
-        }}
+        onDragEnd={handleDragEnd}
       >
-        <SortableContext items={rows} strategy={verticalListSortingStrategy}>
+        <SortableContext items={allIds} strategy={verticalListSortingStrategy}>
           <Box
             component={orderable ? 'ol' : 'ul'}
             aria-label={t(
@@ -248,7 +286,7 @@ const AssigneeRoster = ({
               overflow: 'hidden',
             }}
           >
-            {rows.map((id, index) => (
+            {topRows.map((id, index) => (
               <Fragment key={id}>
                 {showNow && index === 1 && (
                   <Box
@@ -287,11 +325,37 @@ const AssigneeRoster = ({
                 />
               </Fragment>
             ))}
+            {hasPool && (
+              <Box
+                component='li'
+                sx={{
+                  px: 1.5,
+                  py: 0.5,
+                  bgcolor: 'background.level1',
+                  borderBottom: '1px solid',
+                  borderColor: 'divider',
+                }}
+              >
+                <Typography level='body-xs' textColor='text.tertiary'>
+                  {t('assignmentRotation.notInRotation')}
+                </Typography>
+              </Box>
+            )}
+            {pool.map(person => (
+              <RosterRow
+                key={person.userId}
+                id={person.userId}
+                name={person.displayName}
+                person={person}
+                draggable
+                onAdd={() => add(person.userId)}
+              />
+            ))}
           </Box>
         </SortableContext>
       </DndContext>
 
-      {(showNow || hasCustomOrder) && (
+      {(showNow || hasCustomOrder || hasPool) && (
         <Box
           sx={{
             display: 'flex',
@@ -301,12 +365,14 @@ const AssigneeRoster = ({
           }}
         >
           <Typography level='body-xs' textColor='text.tertiary'>
-            {showNow &&
-              t(
-                orderable
-                  ? 'assignmentRotation.rosterHintOrder'
-                  : 'assignmentRotation.rosterHintNow',
-              )}
+            {hasPool
+              ? t('assignmentRotation.notInRotationHint')
+              : showNow &&
+                t(
+                  orderable
+                    ? 'assignmentRotation.rosterHintOrder'
+                    : 'assignmentRotation.rosterHintNow',
+                )}
           </Typography>
           {hasCustomOrder && (
             <Button
@@ -318,42 +384,6 @@ const AssigneeRoster = ({
               {t('assignmentRotation.resetOrder')}
             </Button>
           )}
-        </Box>
-      )}
-
-      {pool.length > 0 && (
-        <Box
-          sx={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            gap: 0.75,
-          }}
-        >
-          {pool.map(person => (
-            <Chip
-              key={person.userId}
-              variant='outlined'
-              color='neutral'
-              onClick={() => add(person.userId)}
-              startDecorator={
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                  <Add sx={{ fontSize: 16 }} />
-                  <PersonAvatar person={person} size={20} />
-                </Box>
-              }
-              slotProps={{
-                action: {
-                  'aria-label': t('assignmentRotation.add', {
-                    name: person.displayName,
-                  }),
-                },
-              }}
-              sx={{ '--Chip-minHeight': '32px' }}
-            >
-              {person.displayName}
-            </Chip>
-          ))}
         </Box>
       )}
     </Box>
