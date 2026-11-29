@@ -91,7 +91,6 @@ import { useNotification } from '../../service/NotificationProvider'
 import {
   buildAssignmentRotation,
   canConfigureHandOff,
-  canConfigureOrder,
   isRepeatingFrequency,
   normalizeAssignStrategy,
 } from '../../utils/AssignmentRotation'
@@ -123,6 +122,7 @@ import { useSinglePageTaskEditor } from '../../utils/TaskEditorPreferences'
 import { generateUUID } from '../../utils/UUID'
 import { sortWeekdays } from '../../utils/WeekdayUtils'
 import { useProjectFilter } from '../Chores/hooks/useProjectFilter.js'
+import AssigneeRoster from '../components/AssigneeRoster'
 import AssignmentRotationFields from '../components/AssignmentRotationFields'
 import HiddenLabelIndicator from '../components/HiddenLabelIndicator'
 import LoadingComponent from '../components/Loading.jsx'
@@ -140,15 +140,16 @@ import RepeatSection from './RepeatSection'
 import WizardContainer from './WizardContainer'
 import WizardStepper from './WizardStepper'
 
-const ASSIGN_STRATEGIES = [
+// Strategies that only make sense when picking among several people —
+// these are the chip choices shown under "Take turns".
+const ROTATION_STRATEGIES = [
+  'round_robin',
   'random_except_last_assigned',
   'least_assigned',
   'least_completed',
-  'keep_last_assigned',
-  'round_robin',
-  'no_assignee',
 ]
 const DEFAULT_ASSIGN_STRATEGY = 'keep_last_assigned'
+const DEFAULT_ROTATION_STRATEGY = 'round_robin'
 const REPEAT_ON_TYPE = ['interval', 'days_of_the_week', 'day_of_the_month']
 
 const NO_DUE_DATE_REQUIRED_TYPE = ['no_repeat', 'once']
@@ -180,7 +181,13 @@ const ChoreEdit = () => {
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   const [confirmModelConfig, setConfirmModelConfig] = useState({})
-  const [anyone, setAnyone] = useState(false)
+  // Who can be assigned, as a whole: everyone eligible, one fixed person, or
+  // a pool that takes turns. Drives which controls render, independent of
+  // how many people happen to be selected at any given moment. "anyone" is
+  // just the mode's "everyone eligible" case, kept as its own derived flag
+  // since it feeds several other computations below.
+  const [assignMode, setAssignMode] = useState('anyone')
+  const anyone = assignMode === 'anyone'
   const [assignableTo, setAssignableTo] = useState([])
   const [performers, setPerformers] = useState([])
   const [assignStrategy, setAssignStrategy] = useState(DEFAULT_ASSIGN_STRATEGY)
@@ -282,12 +289,13 @@ const ChoreEdit = () => {
   // A strategy only picks who gets the *next* occurrence, so a one-time task
   // has nothing to choose.
   const isRepeating = isRepeatingFrequency(frequencyType)
-  const canPickStrategy = hasMultipleAssignees && isRepeating
-  const assignStrategyValue = !hasSpecificAssignees
-    ? 'no_assignee'
-    : canPickStrategy
-      ? assignStrategy
-      : DEFAULT_ASSIGN_STRATEGY
+  const canPickStrategy = assignMode === 'rotation' && isRepeating
+  const assignStrategyValue =
+    assignMode === 'unassigned' || !hasSpecificAssignees
+      ? 'no_assignee'
+      : canPickStrategy
+        ? assignStrategy
+        : DEFAULT_ASSIGN_STRATEGY
   const assignedToValue =
     !hasSpecificAssignees || assignStrategyValue === 'no_assignee'
       ? null
@@ -300,17 +308,10 @@ const ChoreEdit = () => {
     frequencyType,
     assignableTo,
   )
-  const showRotationOrder = canConfigureOrder(
-    assignStrategyValue,
-    frequencyType,
-    assignableTo,
-  )
-  // Round robin's order list marks and sets who's up now, so it replaces the
-  // separate picker; "Leave unassigned" has nobody to pick.
+  // The roster marks who has the task now once several people share it;
+  // "Leave unassigned" has nobody to mark.
   const showAssignedNow =
-    hasMultipleAssignees &&
-    assignStrategyValue !== 'no_assignee' &&
-    !showRotationOrder
+    hasMultipleAssignees && assignStrategyValue !== 'no_assignee'
   const assignmentRotation = buildAssignmentRotation({
     strategy: assignStrategyValue,
     frequencyType,
@@ -774,17 +775,28 @@ const ChoreEdit = () => {
       }
 
       const defaultAnyoneSetting = localStorage.getItem('defaultAnyoneSetting')
-      if (defaultAnyoneSetting != null) {
-        const savedAnyone = JSON.parse(defaultAnyoneSetting)
-        setAnyone(savedAnyone)
-      }
-
       const defaultAssigneeSetting = localStorage.getItem(
         'defaultAssigneeSetting',
       )
-      if (defaultAssigneeSetting !== null) {
-        const savedAssignees = JSON.parse(defaultAssigneeSetting)
-        setAssignableTo(savedAssignees)
+      const savedAnyone =
+        defaultAnyoneSetting != null ? JSON.parse(defaultAnyoneSetting) : null
+      const savedAssignees =
+        defaultAssigneeSetting != null
+          ? JSON.parse(defaultAssigneeSetting)
+          : null
+
+      if (savedAssignees != null) setAssignableTo(savedAssignees)
+      if (savedAnyone != null) {
+        setAssignMode(
+          savedAnyone
+            ? 'anyone'
+            : savedAssignees?.length > 1
+              ? 'rotation'
+              : 'single',
+        )
+        if (!savedAnyone && savedAssignees?.length > 1) {
+          setAssignStrategy(DEFAULT_ROTATION_STRATEGY)
+        }
       }
     }
   }, [])
@@ -797,7 +809,7 @@ const ChoreEdit = () => {
     )
 
     if (defaultAnyoneSetting === null && defaultAssigneeSetting === null) {
-      setAnyone(false)
+      setAssignMode('single')
       setAssignableTo([{ userId: userProfile.id }])
       setAssignedTo(userProfile.id)
     }
@@ -833,7 +845,7 @@ const ChoreEdit = () => {
     const kept = assignableTo.filter(a => audience.includes(a.userId))
     if (kept.length === assignableTo.length) return
     setAssignableTo(kept)
-    if (kept.length === 0) setAnyone(true)
+    if (kept.length === 0) setAssignMode('anyone')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectAudienceKey])
 
@@ -889,7 +901,21 @@ const ChoreEdit = () => {
       setName(data.res.name ? data.res.name : '')
       setDescription(data.res.description ? data.res.description : '')
       setAssignableTo(data.res.assignees ? data.res.assignees : [])
-      setAnyone((data.res.assignees?.length || 0) === 0)
+      const loadedAnyone = (data.res.assignees?.length || 0) === 0
+      const loadedStrategy = data.res.assignStrategy
+        ? normalizeAssignStrategy(data.res.assignStrategy)
+        : DEFAULT_ASSIGN_STRATEGY
+      setAssignMode(
+        // Older tasks saved "Leave unassigned" as a rotation strategy rather
+        // than its own mode; keep loading those as unassigned.
+        !loadedAnyone && loadedStrategy === 'no_assignee'
+          ? 'unassigned'
+          : loadedAnyone
+            ? 'anyone'
+            : ROTATION_STRATEGIES.includes(loadedStrategy)
+              ? 'rotation'
+              : 'single',
+      )
       setAssignedTo(data.res.assignedTo)
       setFrequencyType(data.res.frequencyType ? data.res.frequencyType : 'once')
 
@@ -984,6 +1010,14 @@ const ChoreEdit = () => {
   //   const labelIds = labelsV2.map(l => l.id)
   //   setLabelsV2(userLabels.filter(l => labelIds.indexOf(l.id) > -1))
   // }, [userLabels, labelsV2])
+
+  useEffect(() => {
+    // "Take turns" only makes sense across repeated occurrences; if the task
+    // becomes one-time while it's selected, fall back to a single assignee.
+    if (assignMode === 'rotation' && !isRepeatingFrequency(frequencyType)) {
+      setAssignMode('single')
+    }
+  }, [assignMode, frequencyType])
 
   useEffect(() => {
     // if frequency type change to something need a due date then set it to the current date:
@@ -1125,10 +1159,12 @@ const ChoreEdit = () => {
     ? selectedProjectIsPrivate
       ? t('taskEditor.anyoneInProject')
       : t('taskEditor.anyoneInCircle')
-    : assignablePerformers
-        .filter(user => assignableTo.some(a => a.userId === user.userId))
-        .map(user => user.displayName)
-        .join(', ') || t('taskEditor.noEligibleUsers')
+    : assignMode === 'unassigned'
+      ? t('taskEditor.assignMode.unassigned')
+      : assignablePerformers
+          .filter(user => assignableTo.some(a => a.userId === user.userId))
+          .map(user => user.displayName)
+          .join(', ') || t('taskEditor.noEligibleUsers')
   if (
     (isChoreLoading && choreId) ||
     isUserLabelsLoading ||
@@ -1705,143 +1741,167 @@ const ChoreEdit = () => {
                 >
                   {t('taskEditor.chooseWhoCanBeAssignedThisTask')}
                 </Typography>
-                <Card variant='plain' sx={{ p: 0, bgcolor: 'transparent' }}>
-                  <List
-                    orientation='horizontal'
-                    wrap
-                    sx={{
-                      '--List-gap': '8px',
-                      '--ListItem-radius': '20px',
-                      p: 0,
-                      '& .MuiListItem-root': { minHeight: 36, px: 1.5 },
-                    }}
-                  >
-                    {/* add one for Anyone if no specific assignee is selected */}
 
-                    <ListItem
-                      key={'anyone'}
-                      sx={{
-                        border: '1px solid',
-                        borderColor: anyone
-                          ? 'primary.outlinedBorder'
-                          : 'neutral.outlinedBorder',
-                        bgcolor: anyone
-                          ? 'primary.softBg'
-                          : 'background.surface',
-                      }}
-                    >
-                      <Checkbox
-                        checked={anyone}
-                        onClick={() => {
-                          if (!anyone) {
-                            // An "Anyone" task is visible to everyone who can
-                            // pick it up, so it can't stay private.
-                            setAnyone(true)
-                            setIsPrivate(false)
-                            return
-                          }
-                          // Turning "Anyone" off with nobody picked would leave
-                          // the task with no one; start from the current user.
-                          if (assignableTo.length === 0) {
-                            const me = assignablePerformers.find(
-                              p => p.userId === userProfile?.id,
-                            )
-                            const fallback = me ?? assignablePerformers[0]
-                            if (!fallback) return
-                            setAssignableTo([{ userId: fallback.userId }])
-                          }
-                          setAnyone(false)
-                        }}
-                        overlay
-                        disableIcon
-                        variant='plain'
-                        label={
-                          <Box
-                            sx={{
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: 0.75,
-                            }}
-                          >
-                            {t('choreEdit.anyone')}
-                            {anyone && <Check sx={{ fontSize: 16 }} />}
-                          </Box>
-                        }
-                      />
-                    </ListItem>
-
-                    {assignablePerformers.map((item, index) => (
-                      <ListItem
-                        key={item.id}
-                        sx={{
-                          border: '1px solid',
-                          borderColor:
-                            !anyone &&
-                            assignableTo.some(a => a.userId === item.userId)
-                              ? 'primary.outlinedBorder'
-                              : 'neutral.outlinedBorder',
-                          bgcolor:
-                            !anyone &&
-                            assignableTo.some(a => a.userId === item.userId)
-                              ? 'primary.softBg'
-                              : 'background.surface',
-                        }}
-                      >
+                <List
+                  orientation='horizontal'
+                  wrap
+                  sx={{
+                    '--List-gap': '8px',
+                    '--ListItem-radius': '20px',
+                    mb: 1.5,
+                  }}
+                >
+                  {['single', 'anyone', 'rotation', 'unassigned']
+                    .filter(mode => mode !== 'rotation' || isRepeating)
+                    .map(mode => (
+                      <ListItem key={mode}>
                         <Checkbox
-                          checked={
-                            !anyone &&
-                            assignableTo.some(a => a.userId == item.userId)
-                          }
-                          onClick={() => {
-                            if (anyone) {
-                              setAnyone(false)
-                              setAssignableTo([{ userId: item.userId }])
-                              return
-                            }
-                            const assignees = assignableTo
-                            const setAssignees = setAssignableTo
-                            if (assignees.some(a => a.userId === item.userId)) {
-                              const newAssignees = assignees.filter(
-                                a => a.userId !== item.userId,
-                              )
-                              setAnyone(newAssignees.length === 0)
-                              setAssignees(newAssignees)
-                            } else {
-                              setAssignees([
-                                ...assignees,
-                                { userId: item.userId },
-                              ])
-                            }
-                          }}
+                          checked={assignMode === mode}
                           overlay
                           disableIcon
-                          variant='plain'
-                          label={
-                            <Box
-                              sx={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: 0.75,
-                              }}
-                            >
-                              <Avatar
-                                sx={{ width: 22, height: 22, fontSize: 12 }}
-                                color='primary'
-                              >
-                                {item.displayName?.charAt(0).toUpperCase()}
-                              </Avatar>
-                              {item.displayName}
-                              {!anyone &&
-                                assignableTo.some(
-                                  a => a.userId === item.userId,
-                                ) && <Check sx={{ fontSize: 16 }} />}
-                            </Box>
-                          }
+                          variant='soft'
+                          label={t(
+                            `taskEditor.assignMode.${
+                              mode === 'single'
+                                ? 'onePerson'
+                                : mode === 'rotation'
+                                  ? 'takeTurns'
+                                  : mode === 'unassigned'
+                                    ? 'unassigned'
+                                    : 'anyone'
+                            }`,
+                          )}
+                          onClick={() => {
+                            setAssignMode(mode)
+                            if (mode === 'anyone') {
+                              // An "Anyone" task is visible to everyone who can
+                              // pick it up, so it can't stay private.
+                              setIsPrivate(false)
+                            } else if (mode === 'unassigned') {
+                              setAssignableTo([])
+                            } else if (
+                              mode === 'rotation' &&
+                              !ROTATION_STRATEGIES.includes(assignStrategy)
+                            ) {
+                              setAssignStrategy(DEFAULT_ROTATION_STRATEGY)
+                            }
+                          }}
                         />
                       </ListItem>
                     ))}
-                  </List>
-                </Card>
+                </List>
+
+                {assignMode === 'rotation' && isRepeating && (
+                  <Box sx={{ mb: 1.5 }}>
+                    <Typography level='title-sm' sx={{ mb: 0.5 }}>
+                      {t('assignmentRotation.strategy')}
+                    </Typography>
+                    <List
+                      aria-label={t('assignmentRotation.strategy')}
+                      orientation='horizontal'
+                      wrap
+                      sx={{
+                        '--List-gap': '8px',
+                        '--ListItem-radius': '20px',
+                      }}
+                    >
+                      {ROTATION_STRATEGIES.filter(
+                        // Kept selectable only for tasks that already use it,
+                        // so older tasks don't lose their saved strategy.
+                        value =>
+                          value !== 'least_assigned' ||
+                          assignStrategy === 'least_assigned',
+                      ).map(value => (
+                        <ListItem key={value}>
+                          <Checkbox
+                            checked={assignStrategy === value}
+                            overlay
+                            disableIcon
+                            variant='soft'
+                            label={t(`choreEdit.strategy.${value}`)}
+                            onClick={() => {
+                              setAssignStrategy(value)
+                              // Round robin needs a pool to rotate through;
+                              // with nobody picked yet (no saved default),
+                              // start from everyone rather than an empty list.
+                              if (
+                                value === 'round_robin' &&
+                                assignableTo.length === 0
+                              ) {
+                                setAssignableTo(
+                                  assignablePerformers.map(({ userId }) => ({
+                                    userId,
+                                  })),
+                                )
+                              }
+                            }}
+                          />
+                        </ListItem>
+                      ))}
+                    </List>
+                  </Box>
+                )}
+
+                {showHandOff && (
+                  <Box className='task-properties' sx={{ mb: 1.5 }}>
+                    <AssignmentRotationFields
+                      strategy={assignStrategyValue}
+                      assignees={assignableTo}
+                      people={assignablePerformers}
+                      showHandOff
+                      showOrder={false}
+                      value={rotation}
+                      onChange={setRotation}
+                    />
+                  </Box>
+                )}
+
+                {assignMode === 'single' && (
+                  <Autocomplete
+                    options={assignablePerformers}
+                    value={
+                      assignablePerformers.find(
+                        person => person.userId === assignableTo[0]?.userId,
+                      ) || null
+                    }
+                    getOptionLabel={person => person.displayName}
+                    isOptionEqualToValue={(option, value) =>
+                      option.userId === value.userId
+                    }
+                    onChange={(event, newValue) => {
+                      setAssignableTo(
+                        newValue ? [{ userId: newValue.userId }] : [],
+                      )
+                      if (newValue) setAssignedTo(newValue.userId)
+                    }}
+                    placeholder={t('taskEditor.selectAssignee')}
+                    renderOption={(props, person) => (
+                      <AutocompleteOption {...props} key={person.userId}>
+                        <Avatar
+                          src={resolvePhotoURL(person.image) || undefined}
+                          sx={{ width: 24, height: 24, fontSize: 12 }}
+                        >
+                          {person.displayName?.charAt(0).toUpperCase()}
+                        </Avatar>
+                        {person.displayName}
+                      </AutocompleteOption>
+                    )}
+                  />
+                )}
+
+                {assignMode === 'rotation' && (
+                  <AssigneeRoster
+                    people={assignablePerformers}
+                    selected={assignableTo}
+                    onSelectedChange={setAssignableTo}
+                    assignedTo={assignedToValue}
+                    onAssignedToChange={setAssignedTo}
+                    showNow={showAssignedNow}
+                    orderable={showAssignedNow}
+                    rotation={rotation}
+                    onRotationChange={setRotation}
+                  />
+                )}
                 {selectedProjectIsPrivate && (
                   <Typography
                     level='body-xs'
@@ -1902,83 +1962,6 @@ const ChoreEdit = () => {
                   </FormControl>
                 )}
               </Box>
-
-              {hasMultipleAssignees && (
-                <Box
-                  className='task-properties'
-                  sx={{ display: 'grid', gap: 2 }}
-                >
-                  {canPickStrategy && (
-                    <Box>
-                      <Typography level='h4'>
-                        {t('assignmentRotation.strategy')}
-                      </Typography>
-                      <Select
-                        aria-label={t('assignmentRotation.strategy')}
-                        aria-describedby='assign-strategy-hint'
-                        value={assignStrategy}
-                        onChange={(_, value) => {
-                          if (value) setAssignStrategy(value)
-                        }}
-                      >
-                        {ASSIGN_STRATEGIES.map(value => (
-                          <Option key={value} value={value}>
-                            {t(`choreEdit.strategy.${value}`)}
-                          </Option>
-                        ))}
-                      </Select>
-                      <Typography
-                        id='assign-strategy-hint'
-                        level='body-xs'
-                        textColor='text.tertiary'
-                        sx={{ mt: 0.75 }}
-                      >
-                        {t(`assignmentRotation.strategyHint.${assignStrategy}`)}
-                      </Typography>
-                    </Box>
-                  )}
-
-                  {showAssignedNow && (
-                    <Box>
-                      <Typography level='h4'>
-                        {t('taskEditor.assignedNow')}
-                      </Typography>
-                      <Select
-                        aria-label={t('taskEditor.assignedNow')}
-                        placeholder={t('taskEditor.selectAssignee')}
-                        value={assignedToValue}
-                        onChange={(_, selectedUserId) =>
-                          setAssignedTo(selectedUserId)
-                        }
-                      >
-                        {assignablePerformers
-                          .filter(p =>
-                            assignableTo.some(a => a.userId === p.userId),
-                          )
-                          .map(item => (
-                            <Option value={item.userId} key={item.userId}>
-                              {item.displayName}
-                            </Option>
-                          ))}
-                      </Select>
-                    </Box>
-                  )}
-
-                  {(showHandOff || showRotationOrder) && (
-                    <AssignmentRotationFields
-                      strategy={assignStrategyValue}
-                      assignees={assignableTo}
-                      people={assignablePerformers}
-                      assignedTo={assignedToValue}
-                      onAssignedToChange={setAssignedTo}
-                      showHandOff={showHandOff}
-                      showOrder={showRotationOrder}
-                      value={rotation}
-                      onChange={setRotation}
-                    />
-                  )}
-                </Box>
-              )}
             </EditorSection>
             <EditorSection
               title={t('taskEditor.descriptionAttachments')}

@@ -11,7 +11,7 @@ export const normalizeAssignStrategy = strategy =>
 export const ROTATION_MODES = [
   'default',
   'completions',
-  'scheduled_occurrences',
+  // 'scheduled_occurrences', -- disabled for now, may come back later
   'week',
   'month',
 ]

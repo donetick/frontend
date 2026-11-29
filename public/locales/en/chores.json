@@ -1379,13 +1379,23 @@
     "drag": "Drag to move {{name}}",
     "strategyHint": {
       "keep_last_assigned": "The person assigned now keeps it each time it repeats.",
-      "round_robin": "Passes to the next person in the rotation order.",
+      "round_robin": "Passes to the next person in order.",
       "random_except_last_assigned": "Passes to a random person, never the one who just had it.",
       "least_assigned": "Passes to whoever has been assigned it the fewest times.",
       "least_completed": "Passes to whoever has completed it the fewest times.",
       "no_assignee": "Nobody is assigned. Anyone selected above can pick it up."
     },
-    "orderHintCurrent": "The person at the top has it now. Drag to change the order or who goes first."
+    "orderHintCurrent": "The person at the top has it now. Drag to change the order or who goes first.",
+    "add": "Add {{name}}",
+    "remove": "Remove {{name}}",
+    "makeCurrent": "Give {{name}} the task now",
+    "anyoneHint": "Anyone who can see it can pick it up",
+    "switchToAnyone": "Anyone",
+    "restOfRotation": "Everyone else in the rotation",
+    "rosterHintNow": "Tap someone to give them the task now.",
+    "rosterHintOrder": "The person at the top has it now. Drag to change the order, or tap someone to start with them.",
+    "notInRotation": "Not in the rotation",
+    "notInRotationHint": "Drag someone up to add them to the rotation, or tap add."
   },
   "taskEditor": {
     "unsaved": "Unsaved",
@@ -1415,6 +1425,12 @@
     "savedDefault": "Saved default",
     "useAsDefault": "Use as default",
     "chooseWhoCanBeAssignedThisTask": "Choose who can be assigned this task.",
+    "assignMode": {
+      "onePerson": "One person",
+      "takeTurns": "Take turns",
+      "anyone": "Anyone",
+      "unassigned": "Unassigned"
+    },
     "assignedNow": "Assigned now",
     "nextAssignment": "Next assignment",
     "descriptionAttachments": "Description & attachments",
