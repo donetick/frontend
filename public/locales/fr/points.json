@@ -1,5 +1,8 @@
 {
   "redeem": "Déduire des points",
+  "sections": {
+    "overview": "Aperçu"
+  },
   "redeemModal": {
     "redeemButton": "Déduire",
     "pointsAvailable": "Disponibles : {{count}}",
@@ -63,6 +66,7 @@
   },
   "summary": {
     "showingFor": "Points affichés pour",
+    "selectUser": "Choisir le membre dont vous voulez voir les points",
     "unknownUser": "Utilisateur inconnu",
     "overThe": "sur",
     "allTime": "toute la période",
