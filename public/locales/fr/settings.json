@@ -924,7 +924,7 @@
     "taskScope": {
       "title": "Visibilité des tâches",
       "label": "Tâches à afficher",
-      "description": "Choisissez les tâches de qui apparaissent dans les listes et les résumés de votre aperçu. La section Votre cercle affiche toujours l'activité du cercle.",
+      "description": "Choisissez à qui appartiennent les tâches affichées dans les listes et les résumés de votre aperçu. La section Votre cercle affiche toujours l'activité du cercle.",
       "myTasks": "Mes tâches uniquement",
       "allCircleTasks": "Toutes les tâches du cercle"
     },

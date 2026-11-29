@@ -169,7 +169,7 @@
   "swipeNoPermission": "Non autorisé",
   "swipePermissionTitle": "Vous n'avez pas l'autorisation d'effectuer ces actions",
   "swipeUnavailable": "Pas encore disponible",
-  "swipeHistoryPermission": "Seules la personne assignée enregistrée, la personne qui a terminé la tâche ou un administrateur ou gestionnaire du cercle peuvent modifier cette entrée. La suppression est réservée au propriétaire de la tâche, à la personne assignée enregistrée, à la personne qui a terminé la tâche ou à un administrateur du cercle.",
+  "swipeHistoryPermission": "Seuls la personne assignée enregistrée, la personne qui a terminé la tâche ou un administrateur ou gestionnaire du cercle peuvent modifier cette entrée. La suppression est réservée au propriétaire de la tâche, à la personne assignée enregistrée, à la personne qui a terminé la tâche ou à un administrateur du cercle.",
   "swipeReviewPermission": "Seuls les administrateurs et gestionnaires du cercle peuvent approuver ou rejeter cette tâche terminée. Seuls le propriétaire de la tâche ou un administrateur du cercle peuvent la modifier ou la supprimer.",
   "permissions": {
     "complete": "Vous ne pouvez pas terminer cette tâche ni utiliser son minuteur.",
