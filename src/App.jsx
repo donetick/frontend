@@ -2,6 +2,7 @@ import './styles/safe-area.css'
 
 import { Capacitor } from '@capacitor/core'
 import { Box, Button, Snackbar, Typography, useColorScheme } from '@mui/joy'
+import PropTypes from 'prop-types'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -20,6 +21,7 @@ import GlobalQuickAdd from './components/GlobalQuickAdd'
 import TaskRouteLayout from './components/TaskRouteLayout'
 import TimezonePrompt from './components/TimezonePrompt'
 import { viewportMedia } from './constants/responsive'
+import { AppUpdateContext } from './contexts/AppUpdateContext'
 import { ImpersonateUserProvider } from './contexts/ImpersonateUserContext'
 import { KeyboardShortcutScopeProvider } from './contexts/KeyboardShortcutScopeContext'
 import { NavBarTitleProvider } from './contexts/NavBarTitleContext'
@@ -50,9 +52,10 @@ const SERVICE_WORKER_UPDATE_INTERVAL_MS = 60 * 60 * 1000
  * Registers and manages the PWA service worker. Keeping this in its own
  * component prevents the registration code from running in Capacitor.
  */
-const WebServiceWorkerManager = () => {
+const WebServiceWorkerManager = ({ children }) => {
   const { t } = useTranslation()
   const [isUpdating, setIsUpdating] = useState(false)
+  const [promptDismissed, setPromptDismissed] = useState(false)
   const [registration, setRegistration] = useState(null)
   const {
     needRefresh: [needRefresh],
@@ -116,24 +119,56 @@ const WebServiceWorkerManager = () => {
   }
 
   return (
-    <Snackbar
-      anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
-      open={needRefresh}
-      variant='solid'
+    <AppUpdateContext.Provider
+      value={{ updateAvailable: needRefresh, isUpdating, applyUpdate }}
     >
-      <Typography level='body-md'>{t('newVersionAvailable')}</Typography>
-      <Button
-        color='secondary'
-        loading={isUpdating}
-        onClick={applyUpdate}
-        size='small'
-        sx={{ ml: 2 }}
+      {children}
+      <Snackbar
+        anchorOrigin={{ horizontal: 'right', vertical: 'top' }}
+        open={needRefresh && !promptDismissed}
+        onClose={(_event, reason) => {
+          if (reason === 'escapeKeyDown' && !isUpdating)
+            setPromptDismissed(true)
+        }}
+        sx={{
+          mt: 'env(safe-area-inset-top, 0px)',
+          flexWrap: 'wrap',
+        }}
+        variant='solid'
       >
-        {t('refresh')}
-      </Button>
-    </Snackbar>
+        <Typography level='body-md'>{t('newVersionAvailable')}</Typography>
+        <Button
+          color='neutral'
+          disabled={isUpdating}
+          onClick={() => setPromptDismissed(true)}
+          size='small'
+          variant='plain'
+        >
+          {t('close')}
+        </Button>
+        <Button
+          color='secondary'
+          loading={isUpdating}
+          onClick={applyUpdate}
+          size='small'
+          sx={{ ml: 2 }}
+        >
+          {t('refresh')}
+        </Button>
+      </Snackbar>
+    </AppUpdateContext.Provider>
   )
 }
+
+const AppUpdateProvider = ({ children }) =>
+  Capacitor.isNativePlatform() ? (
+    children
+  ) : (
+    <WebServiceWorkerManager>{children}</WebServiceWorkerManager>
+  )
+
+WebServiceWorkerManager.propTypes = { children: PropTypes.node }
+AppUpdateProvider.propTypes = { children: PropTypes.node }
 
 const AppContent = () => {
   const location = useLocation()
@@ -157,38 +192,39 @@ const AppContent = () => {
   if (isRedirectingToOnboarding) return null
 
   return (
-    <div>
-      {!Capacitor.isNativePlatform() && <WebServiceWorkerManager />}
-      <ImpersonateUserProvider>
-        <TimezonePrompt />
-        <NavBarTitleProvider>
-          <GlobalQuickAdd>
-            <Box
-              sx={{
-                alignItems: 'stretch',
-                display: 'flex',
-                flexDirection: 'column',
-                width: '100%',
-                // Only force full viewport height on desktop, where the
-                // sidebar NavBar needs to span the full column height. On
-                // mobile the NavBar isn't a sidebar, so forcing 100dvh here
-                // just leaves blank space below short pages once you scroll.
-                [viewportMedia.desktopNav]: {
-                  flexDirection: 'row',
-                  minHeight: '100dvh',
-                },
-              }}
-            >
-              <NavBar />
-              <Box sx={{ flex: 1, minWidth: 0, width: '100%' }}>
-                <TaskRouteLayout />
-                <MobileBottomNav />
+    <AppUpdateProvider>
+      <div>
+        <ImpersonateUserProvider>
+          <TimezonePrompt />
+          <NavBarTitleProvider>
+            <GlobalQuickAdd>
+              <Box
+                sx={{
+                  alignItems: 'stretch',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  width: '100%',
+                  // Only force full viewport height on desktop, where the
+                  // sidebar NavBar needs to span the full column height. On
+                  // mobile the NavBar isn't a sidebar, so forcing 100dvh here
+                  // just leaves blank space below short pages once you scroll.
+                  [viewportMedia.desktopNav]: {
+                    flexDirection: 'row',
+                    minHeight: '100dvh',
+                  },
+                }}
+              >
+                <NavBar />
+                <Box sx={{ flex: 1, minWidth: 0, width: '100%' }}>
+                  <TaskRouteLayout />
+                  <MobileBottomNav />
+                </Box>
               </Box>
-            </Box>
-          </GlobalQuickAdd>
-        </NavBarTitleProvider>
-      </ImpersonateUserProvider>
-    </div>
+            </GlobalQuickAdd>
+          </NavBarTitleProvider>
+        </ImpersonateUserProvider>
+      </div>
+    </AppUpdateProvider>
   )
 }
 
