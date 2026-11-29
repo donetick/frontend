@@ -147,7 +147,6 @@ const ROTATION_STRATEGIES = [
   'random_except_last_assigned',
   'least_assigned',
   'least_completed',
-  'no_assignee',
 ]
 const DEFAULT_ASSIGN_STRATEGY = 'keep_last_assigned'
 const DEFAULT_ROTATION_STRATEGY = 'round_robin'
@@ -291,11 +290,12 @@ const ChoreEdit = () => {
   // has nothing to choose.
   const isRepeating = isRepeatingFrequency(frequencyType)
   const canPickStrategy = assignMode === 'rotation' && isRepeating
-  const assignStrategyValue = !hasSpecificAssignees
-    ? 'no_assignee'
-    : canPickStrategy
-      ? assignStrategy
-      : DEFAULT_ASSIGN_STRATEGY
+  const assignStrategyValue =
+    assignMode === 'unassigned' || !hasSpecificAssignees
+      ? 'no_assignee'
+      : canPickStrategy
+        ? assignStrategy
+        : DEFAULT_ASSIGN_STRATEGY
   const assignedToValue =
     !hasSpecificAssignees || assignStrategyValue === 'no_assignee'
       ? null
@@ -906,11 +906,15 @@ const ChoreEdit = () => {
         ? normalizeAssignStrategy(data.res.assignStrategy)
         : DEFAULT_ASSIGN_STRATEGY
       setAssignMode(
-        loadedAnyone
-          ? 'anyone'
-          : ROTATION_STRATEGIES.includes(loadedStrategy)
-            ? 'rotation'
-            : 'single',
+        // Older tasks saved "Leave unassigned" as a rotation strategy rather
+        // than its own mode; keep loading those as unassigned.
+        !loadedAnyone && loadedStrategy === 'no_assignee'
+          ? 'unassigned'
+          : loadedAnyone
+            ? 'anyone'
+            : ROTATION_STRATEGIES.includes(loadedStrategy)
+              ? 'rotation'
+              : 'single',
       )
       setAssignedTo(data.res.assignedTo)
       setFrequencyType(data.res.frequencyType ? data.res.frequencyType : 'once')
@@ -1155,10 +1159,12 @@ const ChoreEdit = () => {
     ? selectedProjectIsPrivate
       ? t('taskEditor.anyoneInProject')
       : t('taskEditor.anyoneInCircle')
-    : assignablePerformers
-        .filter(user => assignableTo.some(a => a.userId === user.userId))
-        .map(user => user.displayName)
-        .join(', ') || t('taskEditor.noEligibleUsers')
+    : assignMode === 'unassigned'
+      ? t('taskEditor.assignMode.unassigned')
+      : assignablePerformers
+          .filter(user => assignableTo.some(a => a.userId === user.userId))
+          .map(user => user.displayName)
+          .join(', ') || t('taskEditor.noEligibleUsers')
   if (
     (isChoreLoading && choreId) ||
     isUserLabelsLoading ||
@@ -1745,7 +1751,7 @@ const ChoreEdit = () => {
                     mb: 1.5,
                   }}
                 >
-                  {['single', 'anyone', 'rotation'].map(mode => (
+                  {['single', 'anyone', 'rotation', 'unassigned'].map(mode => (
                     <ListItem key={mode}>
                       <Checkbox
                         checked={assignMode === mode}
@@ -1759,7 +1765,9 @@ const ChoreEdit = () => {
                               ? 'onePerson'
                               : mode === 'rotation'
                                 ? 'takeTurns'
-                                : 'anyone'
+                                : mode === 'unassigned'
+                                  ? 'unassigned'
+                                  : 'anyone'
                           }`,
                         )}
                         onClick={() => {
@@ -1768,6 +1776,8 @@ const ChoreEdit = () => {
                             // An "Anyone" task is visible to everyone who can
                             // pick it up, so it can't stay private.
                             setIsPrivate(false)
+                          } else if (mode === 'unassigned') {
+                            setAssignableTo([])
                           } else if (
                             mode === 'rotation' &&
                             !ROTATION_STRATEGIES.includes(assignStrategy)
@@ -1794,7 +1804,13 @@ const ChoreEdit = () => {
                         '--ListItem-radius': '20px',
                       }}
                     >
-                      {ROTATION_STRATEGIES.map(value => (
+                      {ROTATION_STRATEGIES.filter(
+                        // Kept selectable only for tasks that already use it,
+                        // so older tasks don't lose their saved strategy.
+                        value =>
+                          value !== 'least_assigned' ||
+                          assignStrategy === 'least_assigned',
+                      ).map(value => (
                         <ListItem key={value}>
                           <Checkbox
                             checked={assignStrategy === value}
@@ -1807,13 +1823,15 @@ const ChoreEdit = () => {
                         </ListItem>
                       ))}
                     </List>
-                    <Typography
-                      level='body-xs'
-                      textColor='text.tertiary'
-                      sx={{ mt: 0.75 }}
-                    >
-                      {t(`assignmentRotation.strategyHint.${assignStrategy}`)}
-                    </Typography>
+                    {t(`assignmentRotation.strategyHint.${assignStrategy}`) && (
+                      <Typography
+                        level='body-xs'
+                        textColor='text.tertiary'
+                        sx={{ mt: 0.75 }}
+                      >
+                        {t(`assignmentRotation.strategyHint.${assignStrategy}`)}
+                      </Typography>
+                    )}
                   </Box>
                 )}
 
