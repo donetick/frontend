@@ -3,13 +3,9 @@ import {
   Box,
   Button,
   Checkbox,
-  Divider,
   IconButton,
-  Input,
   List,
   ListItem,
-  Radio,
-  RadioGroup,
   Typography,
 } from '@mui/joy'
 import moment from 'moment'
@@ -20,42 +16,21 @@ import ModalActions from '../../components/common/ModalActions'
 import NumberInput from '../../components/common/NumberInput'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
 import { getRecurrentChipText } from '../../utils/ChoreCardHelpers'
+import { MONTHS } from '../../utils/MonthUtils'
+import {
+  applyCadencePattern,
+  applyEveryNChange,
+  CADENCES,
+  deriveScheduleUiState,
+  MONTHLY_PATTERNS,
+  WEEKLY_PATTERNS,
+} from '../../utils/RepeatScheduling'
+import { DAYS } from '../../utils/WeekdayUtils'
 
-const FREQUENCY_TYPES = [
-  'daily',
-  'weekly',
-  'monthly',
-  'yearly',
-  'adaptive',
-  'always',
-  'custom',
-]
-const REPEAT_ON_TYPE = ['interval', 'days_of_the_week', 'day_of_the_month']
-
-const DAYS = [
-  'monday',
-  'tuesday',
-  'wednesday',
-  'thursday',
-  'friday',
-  'saturday',
-  'sunday',
-]
-
-const MONTHS = [
-  'january',
-  'february',
-  'march',
-  'april',
-  'may',
-  'june',
-  'july',
-  'august',
-  'september',
-  'october',
-  'november',
-  'december',
-]
+// 'always' has no separate top-level Schedule Type control in this compact
+// picker (unlike ChoreEdit.jsx), so it stays as a 6th chip alongside the
+// Cadence set.
+const FREQUENCY_TYPES = [...CADENCES, 'always']
 
 const OCCURRENCE_VALUES = [1, 2, 3, 4, -1]
 
@@ -77,19 +52,7 @@ const initLocalState = value => {
     }
   }
 
-  let { frequency, frequencyMetadata, frequencyType } = value
-
-  // Normalize parser output: interval/1/days → daily, etc.
-  if (frequencyType === 'interval' && frequency === 1) {
-    const unitTypeMap = {
-      days: 'daily',
-      weeks: 'weekly',
-      months: 'monthly',
-      years: 'yearly',
-    }
-    frequencyType = unitTypeMap[frequencyMetadata?.unit] || frequencyType
-  }
-
+  const { frequency, frequencyMetadata, frequencyType } = value
   return {
     frequencyType,
     frequency: frequency ?? 1,
@@ -99,9 +62,6 @@ const initLocalState = value => {
     },
   }
 }
-
-const getDisplayType = frequencyType =>
-  REPEAT_ON_TYPE.includes(frequencyType) ? 'custom' : frequencyType
 
 // Shared section label
 const SectionLabel = ({ children }) => (
@@ -118,106 +78,61 @@ const SectionLabel = ({ children }) => (
   </Typography>
 )
 
-// Shared time-of-day picker
-const TimeRow = ({ metadata, onUpdate }) => {
-  const { t } = useTranslation('chores')
-  return (
-    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mt: 2 }}>
-      <SectionLabel>{t('repeat.picker.timeOfDay')}</SectionLabel>
-      <Input
-        type='time'
-        size='sm'
-        value={moment(metadata?.time).format('HH:mm')}
-        onChange={e =>
-          onUpdate({
-            ...metadata,
-            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-            time: moment(
-              moment(new Date()).format('YYYY-MM-DD') + 'T' + e.target.value,
-            ).format(),
-          })
-        }
-        sx={{ width: 120 }}
-      />
-    </Box>
-  )
-}
-
 const pillListSx = {
   '--List-gap': '8px',
   '--ListItem-radius': '20px',
 }
 
-// Interval section
-const IntervalSection = ({
-  frequency,
-  frequencyMetadata,
-  onFrequencyMetadataUpdate,
-  onFrequencyUpdate,
-}) => {
+// "Every [N] ___" field shared by Daily/Yearly (their only customization)
+// and as one of Weekly/Monthly's inline patterns.
+const EveryNField = ({ cadence, frequency, onChange }) => {
   const { t } = useTranslation('chores')
+  const unit = {
+    daily: 'days',
+    weekly: 'weeks',
+    monthly: 'months',
+    yearly: 'years',
+  }[cadence]
   return (
-    <Box>
+    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
       <SectionLabel>{t('repeat.picker.repeatEvery')}</SectionLabel>
-      <Box
-        sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}
-      >
-        <NumberInput
-          size='sm'
-          value={frequency}
-          min={1}
-          max={999}
-          selectOnFocus
-          onValueChange={onFrequencyUpdate}
-          sx={{ width: 72 }}
-        />
-        <List orientation='horizontal' wrap sx={pillListSx}>
-          {['days', 'weeks', 'months', 'years'].map(unit => (
-            <ListItem key={unit}>
-              <Checkbox
-                checked={frequencyMetadata?.unit === unit}
-                onClick={() =>
-                  onFrequencyMetadataUpdate({ ...frequencyMetadata, unit })
-                }
-                overlay
-                disableIcon
-                variant='soft'
-                label={t(`repeat.unit.${unit}`)}
-              />
-            </ListItem>
-          ))}
-        </List>
-      </Box>
-      <TimeRow
-        metadata={frequencyMetadata}
-        onUpdate={onFrequencyMetadataUpdate}
+      <NumberInput
+        size='sm'
+        value={frequency}
+        min={1}
+        max={999}
+        selectOnFocus
+        onValueChange={count => onChange(applyEveryNChange(cadence, count))}
+        sx={{ width: 72 }}
       />
+      <Typography level='body-sm'>{t(`repeat.unit.${unit}`)}</Typography>
     </Box>
   )
 }
 
-// Days of week section
-const DaysOfWeekSection = ({
+// Weekday pills, reused by Weekly's "Specific weekdays" and Monthly's
+// "Nth weekday of the month" (which also shows the occurrence pills).
+const WeekdaySelector = ({
   frequencyMetadata,
-  onFrequencyMetadataUpdate,
+  onDaysChange,
+  showOccurrences,
 }) => {
   const { t } = useTranslation('chores')
   const selectedDays = frequencyMetadata?.days || []
-  const weekPattern = frequencyMetadata?.weekPattern || 'every_week'
   const selectedOccurrences = frequencyMetadata?.occurrences || []
 
   const toggleDay = day => {
     const next = selectedDays.includes(day)
       ? selectedDays.filter(d => d !== day)
       : [...selectedDays, day]
-    onFrequencyMetadataUpdate({ ...frequencyMetadata, days: next })
+    onDaysChange({ ...frequencyMetadata, days: next })
   }
 
   const toggleOccurrence = val => {
     const next = selectedOccurrences.includes(val)
       ? selectedOccurrences.filter(v => v !== val)
       : [...selectedOccurrences, val]
-    onFrequencyMetadataUpdate({ ...frequencyMetadata, occurrences: next })
+    onDaysChange({ ...frequencyMetadata, occurrences: next })
   }
 
   return (
@@ -238,57 +153,7 @@ const DaysOfWeekSection = ({
         ))}
       </List>
 
-      <Box sx={{ mt: 2 }}>
-        <SectionLabel>{t('repeat.picker.pattern')}</SectionLabel>
-        <RadioGroup
-          orientation='horizontal'
-          value={weekPattern}
-          onChange={e =>
-            onFrequencyMetadataUpdate({
-              ...frequencyMetadata,
-              weekPattern: e.target.value,
-              occurrences:
-                e.target.value === 'every_week' ? [] : selectedOccurrences,
-            })
-          }
-          sx={{
-            padding: '3px',
-            borderRadius: '10px',
-            bgcolor: 'neutral.softBg',
-            '--RadioGroup-gap': '3px',
-            '--Radio-actionRadius': '7px',
-            display: 'inline-flex',
-          }}
-        >
-          {[
-            { value: 'every_week', labelKey: 'everyWeek' },
-            { value: 'week_of_month', labelKey: 'specificWeeks' },
-          ].map(opt => (
-            <Radio
-              key={opt.value}
-              value={opt.value}
-              color='neutral'
-              disableIcon
-              label={t(`repeat.picker.${opt.labelKey}`)}
-              variant='plain'
-              sx={{ px: 1.5, py: 0.5 }}
-              slotProps={{
-                action: ({ checked }) => ({
-                  sx: checked
-                    ? {
-                        bgcolor: 'background.surface',
-                        boxShadow: 'sm',
-                        '&:hover': { bgcolor: 'background.surface' },
-                      }
-                    : {},
-                }),
-              }}
-            />
-          ))}
-        </RadioGroup>
-      </Box>
-
-      {weekPattern === 'week_of_month' && (
+      {showOccurrences && (
         <Box sx={{ mt: 1.5 }}>
           <SectionLabel>{t('repeat.picker.occurrences')}</SectionLabel>
           <List orientation='horizontal' wrap sx={pillListSx}>
@@ -307,22 +172,13 @@ const DaysOfWeekSection = ({
           </List>
         </Box>
       )}
-
-      <TimeRow
-        metadata={frequencyMetadata}
-        onUpdate={onFrequencyMetadataUpdate}
-      />
     </Box>
   )
 }
 
-// Day of month section
-const DayOfMonthSection = ({
-  frequency,
-  frequencyMetadata,
-  onFrequencyMetadataUpdate,
-  onFrequencyUpdate,
-}) => {
+// Month pills + day-of-month number, reused by Monthly's "On day D of
+// [months]" pattern.
+const DayOfMonthSelector = ({ frequency, frequencyMetadata, onChange }) => {
   const { t } = useTranslation('chores')
   const selectedMonths = frequencyMetadata?.months || []
 
@@ -330,7 +186,7 @@ const DayOfMonthSection = ({
     const next = selectedMonths.includes(month)
       ? selectedMonths.filter(m => m !== month)
       : [...selectedMonths, month]
-    onFrequencyMetadataUpdate({ ...frequencyMetadata, months: next })
+    onChange({ ...frequencyMetadata, months: next }, frequency)
   }
 
   return (
@@ -359,17 +215,186 @@ const DayOfMonthSection = ({
           min={1}
           max={31}
           selectOnFocus
-          onValueChange={onFrequencyUpdate}
+          onValueChange={count => onChange(frequencyMetadata, count)}
           sx={{ width: 72 }}
         />
       </Box>
-
-      <TimeRow
-        metadata={frequencyMetadata}
-        onUpdate={onFrequencyMetadataUpdate}
-      />
     </Box>
   )
+}
+
+const WeeklyPatternFields = ({
+  frequency,
+  frequencyMetadata,
+  onScheduleChange,
+  pattern,
+}) => {
+  const { t } = useTranslation('chores')
+
+  return (
+    <Box sx={{ display: 'grid', gap: 2 }}>
+      <List orientation='horizontal' wrap sx={pillListSx}>
+        {WEEKLY_PATTERNS.map(value => (
+          <ListItem key={value}>
+            <Checkbox
+              checked={(pattern || WEEKLY_PATTERNS[0]) === value}
+              onClick={() =>
+                onScheduleChange(
+                  applyCadencePattern({
+                    cadence: 'weekly',
+                    pattern: value === WEEKLY_PATTERNS[0] ? null : value,
+                    previousMetadata: frequencyMetadata,
+                  }),
+                )
+              }
+              overlay
+              disableIcon
+              variant='soft'
+              label={t(`repeat.pattern.${value}`)}
+            />
+          </ListItem>
+        ))}
+      </List>
+
+      {pattern === 'every_n_weeks' && (
+        <EveryNField
+          cadence='weekly'
+          frequency={frequency}
+          onChange={onScheduleChange}
+        />
+      )}
+      {pattern === 'specific_weekdays' && (
+        <WeekdaySelector
+          frequencyMetadata={frequencyMetadata}
+          onDaysChange={metadata =>
+            onScheduleChange({
+              frequencyType: 'days_of_the_week',
+              frequency,
+              frequencyMetadata: metadata,
+            })
+          }
+          showOccurrences={false}
+        />
+      )}
+    </Box>
+  )
+}
+
+const MonthlyPatternFields = ({
+  frequency,
+  frequencyMetadata,
+  onScheduleChange,
+  pattern,
+}) => {
+  const { t } = useTranslation('chores')
+
+  return (
+    <Box sx={{ display: 'grid', gap: 2 }}>
+      <List orientation='horizontal' wrap sx={pillListSx}>
+        {MONTHLY_PATTERNS.map(value => (
+          <ListItem key={value}>
+            <Checkbox
+              checked={(pattern || MONTHLY_PATTERNS[0]) === value}
+              onClick={() =>
+                onScheduleChange(
+                  applyCadencePattern({
+                    cadence: 'monthly',
+                    pattern: value === MONTHLY_PATTERNS[0] ? null : value,
+                    previousMetadata: frequencyMetadata,
+                  }),
+                )
+              }
+              overlay
+              disableIcon
+              variant='soft'
+              label={t(`repeat.pattern.${value}`)}
+            />
+          </ListItem>
+        ))}
+      </List>
+
+      {pattern === 'every_n_months' && (
+        <EveryNField
+          cadence='monthly'
+          frequency={frequency}
+          onChange={onScheduleChange}
+        />
+      )}
+      {pattern === 'day_of_month' && (
+        <DayOfMonthSelector
+          frequency={frequency}
+          frequencyMetadata={frequencyMetadata}
+          onChange={(metadata, count) =>
+            onScheduleChange({
+              frequencyType: 'day_of_the_month',
+              frequency: count,
+              frequencyMetadata: metadata,
+            })
+          }
+        />
+      )}
+      {pattern === 'nth_weekday' && (
+        <WeekdaySelector
+          frequencyMetadata={frequencyMetadata}
+          onDaysChange={metadata =>
+            onScheduleChange({
+              frequencyType: 'days_of_the_week',
+              frequency,
+              frequencyMetadata: metadata,
+            })
+          }
+          showOccurrences
+        />
+      )}
+    </Box>
+  )
+}
+
+const CadenceFields = ({
+  cadence,
+  frequency,
+  frequencyMetadata,
+  onScheduleChange,
+  pattern,
+}) => {
+  switch (cadence) {
+    case 'daily':
+      return (
+        <EveryNField
+          cadence='daily'
+          frequency={frequency}
+          onChange={onScheduleChange}
+        />
+      )
+    case 'yearly':
+      return (
+        <EveryNField
+          cadence='yearly'
+          frequency={frequency}
+          onChange={onScheduleChange}
+        />
+      )
+    case 'weekly':
+      return (
+        <WeeklyPatternFields
+          frequency={frequency}
+          frequencyMetadata={frequencyMetadata}
+          onScheduleChange={onScheduleChange}
+          pattern={pattern}
+        />
+      )
+    case 'monthly':
+      return (
+        <MonthlyPatternFields
+          frequency={frequency}
+          frequencyMetadata={frequencyMetadata}
+          onScheduleChange={onScheduleChange}
+          pattern={pattern}
+        />
+      )
+    default:
+      return null
+  }
 }
 
 const RepeatPickerField = ({
@@ -400,35 +425,33 @@ const RepeatPickerField = ({
   const displayLabel = hasRepeat
     ? getRecurrentChipText(value)
     : t('repeat.picker.trigger')
-  const displayType = getDisplayType(localFrequencyType)
 
-  const handleTypeSelect = type => {
-    if (type === 'custom') {
-      setLocalFrequencyType('interval')
-      setLocalFrequency(1)
-      setLocalFrequencyMetadata({ ...defaultMetadata(), unit: 'days' })
-    } else {
-      setLocalFrequencyType(type)
-      setLocalFrequency(1)
-    }
+  const { cadence, pattern } = deriveScheduleUiState(
+    localFrequencyType,
+    localFrequencyMetadata,
+  )
+  const activeChip = localFrequencyType === 'always' ? 'always' : cadence
+
+  const applySchedule = next => {
+    setLocalFrequencyType(next.frequencyType)
+    setLocalFrequency(next.frequency)
+    setLocalFrequencyMetadata(next.frequencyMetadata)
   }
 
-  const handleSubTypeSelect = newType => {
-    setLocalFrequencyType(newType)
-    if (newType === 'interval') {
+  const handleChipSelect = chip => {
+    if (chip === 'always') {
+      setLocalFrequencyType('always')
       setLocalFrequency(1)
-      setLocalFrequencyMetadata(prev => ({ ...prev, unit: 'days' }))
-    } else if (newType === 'days_of_the_week') {
-      setLocalFrequencyMetadata(prev => ({
-        ...prev,
-        days: [],
-        weekPattern: 'every_week',
-        occurrences: [],
-      }))
-    } else if (newType === 'day_of_the_month') {
-      setLocalFrequency(1)
-      setLocalFrequencyMetadata(prev => ({ ...prev, months: [] }))
+      setLocalFrequencyMetadata(defaultMetadata())
+      return
     }
+    applySchedule(
+      applyCadencePattern({
+        cadence: chip,
+        pattern: null,
+        previousMetadata: localFrequencyMetadata,
+      }),
+    )
   }
 
   const handleSave = () => {
@@ -527,7 +550,6 @@ const RepeatPickerField = ({
           />
         }
       >
-        {/* Frequency type selector */}
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
           <Box>
             <SectionLabel>{t('repeat.picker.frequency')}</SectionLabel>
@@ -535,8 +557,8 @@ const RepeatPickerField = ({
               {FREQUENCY_TYPES.map(type => (
                 <ListItem key={type}>
                   <Checkbox
-                    checked={displayType === type}
-                    onClick={() => handleTypeSelect(type)}
+                    checked={activeChip === type}
+                    onClick={() => handleChipSelect(type)}
                     overlay
                     disableIcon
                     variant='soft'
@@ -547,74 +569,20 @@ const RepeatPickerField = ({
             </List>
           </Box>
 
-          {/* Custom sub-type + detail panel */}
-          {displayType === 'custom' && (
-            <>
-              <Box>
-                <SectionLabel>{t('repeat.picker.scheduleType')}</SectionLabel>
-                <RadioGroup
-                  orientation='horizontal'
-                  value={localFrequencyType}
-                  onChange={e => handleSubTypeSelect(e.target.value)}
-                  sx={{
-                    padding: '3px',
-                    borderRadius: '10px',
-                    bgcolor: 'neutral.softBg',
-                    '--RadioGroup-gap': '3px',
-                    '--Radio-actionRadius': '7px',
-                    display: 'inline-flex',
-                  }}
-                >
-                  {REPEAT_ON_TYPE.map(type => (
-                    <Radio
-                      key={type}
-                      value={type}
-                      color='neutral'
-                      disableIcon
-                      label={t(`repeat.repeatOnType.${type}`)}
-                      variant='plain'
-                      sx={{ px: 1.5, py: 0.5 }}
-                      slotProps={{
-                        action: ({ checked }) => ({
-                          sx: checked
-                            ? {
-                                bgcolor: 'background.surface',
-                                boxShadow: 'sm',
-                                '&:hover': { bgcolor: 'background.surface' },
-                              }
-                            : {},
-                        }),
-                      }}
-                    />
-                  ))}
-                </RadioGroup>
-              </Box>
+          {cadence === 'adaptive' && (
+            <Typography level='body-sm'>
+              {t('repeat.freqMessage.adaptive')}
+            </Typography>
+          )}
 
-              <Divider />
-
-              {localFrequencyType === 'interval' && (
-                <IntervalSection
-                  frequency={localFrequency}
-                  frequencyMetadata={localFrequencyMetadata}
-                  onFrequencyUpdate={setLocalFrequency}
-                  onFrequencyMetadataUpdate={setLocalFrequencyMetadata}
-                />
-              )}
-              {localFrequencyType === 'days_of_the_week' && (
-                <DaysOfWeekSection
-                  frequencyMetadata={localFrequencyMetadata}
-                  onFrequencyMetadataUpdate={setLocalFrequencyMetadata}
-                />
-              )}
-              {localFrequencyType === 'day_of_the_month' && (
-                <DayOfMonthSection
-                  frequency={localFrequency}
-                  frequencyMetadata={localFrequencyMetadata}
-                  onFrequencyUpdate={setLocalFrequency}
-                  onFrequencyMetadataUpdate={setLocalFrequencyMetadata}
-                />
-              )}
-            </>
+          {cadence && cadence !== 'adaptive' && (
+            <CadenceFields
+              cadence={cadence}
+              frequency={localFrequency}
+              frequencyMetadata={localFrequencyMetadata}
+              onScheduleChange={applySchedule}
+              pattern={pattern}
+            />
           )}
         </Box>
       </ResponsiveModal>

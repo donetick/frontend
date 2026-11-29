@@ -117,6 +117,10 @@ import {
   PROJECT_VISIBILITY,
 } from '../../utils/ProjectAccess'
 import { getIconComponent } from '../../utils/ProjectIcons'
+import {
+  applyDueTimeToMetadata,
+  TIME_OVERLAY_TYPES,
+} from '../../utils/RepeatScheduling'
 import { getSafeBottomPadding } from '../../utils/SafeAreaUtils.js'
 import { useSinglePageTaskEditor } from '../../utils/TaskEditorPreferences'
 import { generateUUID } from '../../utils/UUID'
@@ -150,7 +154,6 @@ const ROTATION_STRATEGIES = [
 ]
 const DEFAULT_ASSIGN_STRATEGY = 'keep_last_assigned'
 const DEFAULT_ROTATION_STRATEGY = 'round_robin'
-const REPEAT_ON_TYPE = ['interval', 'days_of_the_week', 'day_of_the_month']
 
 const NO_DUE_DATE_REQUIRED_TYPE = ['no_repeat', 'once']
 const NO_DUE_DATE_ALLOWED_TYPE = ['trigger', 'always']
@@ -487,7 +490,7 @@ const ChoreEdit = () => {
         errors.assignedTo = t('choreEdit.errAssignedToRequired')
       }
     }
-    if (frequencyType === 'interval' && !frequency > 0) {
+    if (frequencyType === 'interval' && !(frequency > 0)) {
       errors.frequency = t('choreEdit.errFrequencyInvalid', {
         unit: frequencyMetadata.unit,
       })
@@ -519,9 +522,7 @@ const ChoreEdit = () => {
       !NO_DUE_DATE_REQUIRED_TYPE.includes(frequencyType) &&
       !NO_DUE_DATE_ALLOWED_TYPE.includes(frequencyType)
     ) {
-      if (REPEAT_ON_TYPE.includes(frequencyType)) {
-        console.log('VALIDATION:', dueDate, frequencyType)
-
+      if (TIME_OVERLAY_TYPES.includes(frequencyType)) {
         errors.dueDate = t('choreEdit.errStartDateRequired')
       } else {
         errors.dueDate = t('choreEdit.errDueDateRequired')
@@ -559,6 +560,15 @@ const ChoreEdit = () => {
     return true
   }
 
+  // The chosen due-date time is the only time a user ever edits; whenever
+  // frequencyType is one of TIME_OVERLAY_TYPES (the only types the backend
+  // overlays a time onto), it's copied onto frequencyMetadata.time here so
+  // there's never a second, independently-editable time field.
+  const syncDueTimeToMetadata = isoDateTime =>
+    setFrequencyMetadata(prev =>
+      applyDueTimeToMetadata(frequencyType, prev, isoDateTime),
+    )
+
   const handleDueDateChange = e => {
     const dateValue = e.target.value // YYYY-MM-DD format
     if (!dateValue) {
@@ -575,21 +585,14 @@ const ChoreEdit = () => {
         'YYYY-MM-DDTHH:mm:00',
       )
       setDueDate(combinedDateTime)
-
-      // Update frequencyMetadata.time for REPEAT_ON_TYPE frequencies
-      if (REPEAT_ON_TYPE.includes(frequencyType)) {
-        setFrequencyMetadata({
-          ...frequencyMetadata,
-          time: moment(`${dateValue}T${dueTime}`).format(),
-          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        })
-      }
+      syncDueTimeToMetadata(combinedDateTime)
     } else {
       // Default to end of day (23:59:59) in user's timezone
       const endOfDay = moment(dateValue)
         .endOf('day')
         .format('YYYY-MM-DDTHH:mm:59')
       setDueDate(endOfDay)
+      syncDueTimeToMetadata(endOfDay)
     }
   }
 
@@ -603,15 +606,7 @@ const ChoreEdit = () => {
         'YYYY-MM-DDTHH:mm:00',
       )
       setDueDate(combinedDateTime)
-
-      // Update frequencyMetadata.time for REPEAT_ON_TYPE frequencies
-      if (REPEAT_ON_TYPE.includes(frequencyType)) {
-        setFrequencyMetadata({
-          ...frequencyMetadata,
-          time: moment(`${dueDateOnly}T${timeValue}`).format(),
-          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        })
-      }
+      syncDueTimeToMetadata(combinedDateTime)
     }
   }
 
@@ -628,15 +623,7 @@ const ChoreEdit = () => {
           'YYYY-MM-DDTHH:mm:59',
         )
         setDueDate(combinedDateTime)
-
-        // Update frequencyMetadata.time for REPEAT_ON_TYPE frequencies
-        if (REPEAT_ON_TYPE.includes(frequencyType)) {
-          setFrequencyMetadata({
-            ...frequencyMetadata,
-            time: moment(`${dueDateOnly}T${defaultTime}`).format(),
-            timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-          })
-        }
+        syncDueTimeToMetadata(combinedDateTime)
       }
     } else {
       // Revert to end of day
@@ -645,6 +632,7 @@ const ChoreEdit = () => {
           .endOf('day')
           .format('YYYY-MM-DDTHH:mm:ss')
         setDueDate(endOfDay)
+        syncDueTimeToMetadata(endOfDay)
       }
     }
   }
@@ -1545,7 +1533,6 @@ const ChoreEdit = () => {
 
               <RepeatSection
                 frequency={frequency}
-                onFrequencyUpdate={setFrequency}
                 frequencyType={frequencyType}
                 onFrequencyTypeUpdate={value => {
                   setFrequencyType(value)
@@ -1557,7 +1544,17 @@ const ChoreEdit = () => {
                   }
                 }}
                 frequencyMetadata={frequencyMetadata}
-                onFrequencyMetadataUpdate={setFrequencyMetadata}
+                onScheduleChange={next => {
+                  setFrequencyType(next.frequencyType)
+                  setFrequency(next.frequency)
+                  setFrequencyMetadata(
+                    applyDueTimeToMetadata(
+                      next.frequencyType,
+                      next.frequencyMetadata,
+                      dueDate,
+                    ),
+                  )
+                }}
                 frequencyError={errors?.frequency}
                 allUserThings={allUserThings}
                 onTriggerUpdate={thingUpdate => {
@@ -1602,7 +1599,7 @@ const ChoreEdit = () => {
                     >
                       <FormControl error={Boolean(errors.dueDate)}>
                         <Typography level='h4'>
-                          {REPEAT_ON_TYPE.includes(frequencyType)
+                          {TIME_OVERLAY_TYPES.includes(frequencyType)
                             ? 'Start date'
                             : 'Date'}
                         </Typography>

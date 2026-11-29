@@ -1083,21 +1083,11 @@
       "monthly": "Monthly",
       "yearly": "Yearly",
       "adaptive": "Adaptive",
-      "always": "Always",
-      "custom": "Custom"
+      "always": "Always"
     },
     "freqMessage": {
       "adaptive": "This chore will be scheduled dynamically based on previous completion dates.",
-      "always": "This chore has no due date and stays available to complete at any time. It won't be archived when completed.",
-      "custom": "This chore will be scheduled based on a custom frequency."
-    },
-    "weekPattern": {
-      "every_week": "Every week",
-      "week_of_month": "Specific occurrences in the month"
-    },
-    "weekPatternHelp": {
-      "every_week": "Task repeats every week on selected days",
-      "week_of_month": "Task repeats on specific day occurrences each month (e.g., 1st Monday, 3rd Friday)"
+      "always": "This chore has no due date and stays available to complete at any time. It won't be archived when completed."
     },
     "occurrence": {
       "1": "1st occurrence",
@@ -1119,11 +1109,6 @@
       "weeks": "Weeks",
       "months": "Months",
       "years": "Years"
-    },
-    "repeatOnType": {
-      "interval": "Interval",
-      "days_of_the_week": "Days of the week",
-      "day_of_the_month": "Day of the month"
     },
     "timeOfDay": "Time of day: ",
     "every": "Every: ",
@@ -1185,12 +1170,18 @@
       "timeOfDay": "Time of day",
       "repeatEvery": "Repeat every",
       "days": "Days",
-      "pattern": "Pattern",
-      "everyWeek": "Every week",
-      "specificWeeks": "Specific weeks",
       "occurrences": "Occurrences",
       "months": "Months",
       "dayOfMonth": "Day of month"
+    },
+    "pattern": {
+      "same_day_week": "Same day each week",
+      "every_n_weeks": "Every N weeks",
+      "specific_weekdays": "Specific weekdays",
+      "same_day_month": "Same day each month",
+      "every_n_months": "Every N months",
+      "day_of_month": "On a specific day of the month",
+      "nth_weekday": "On the Nth weekday of the month"
     }
   },
   "advancedOptions": {

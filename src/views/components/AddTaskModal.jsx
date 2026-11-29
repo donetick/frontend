@@ -57,6 +57,7 @@ import {
 } from '../../utils/ProjectAccess'
 import { getIconComponent } from '../../utils/ProjectIcons'
 import { useQuickAddMoreFields } from '../../utils/QuickAddFieldsPreference'
+import { applyDueTimeToMetadata } from '../../utils/RepeatScheduling'
 import { generateUUID } from '../../utils/UUID'
 import { useLabels } from '../Labels/LabelQueries'
 import { useProjects, useProjectSections } from '../Projects/ProjectQueries'
@@ -1469,7 +1470,11 @@ const TaskInput = ({
 
     if (frequency) {
       chore.frequencyType = frequency.frequencyType
-      chore.frequencyMetadata = frequency.frequencyMetadata
+      chore.frequencyMetadata = applyDueTimeToMetadata(
+        frequency.frequencyType,
+        frequency.frequencyMetadata,
+        dueDate,
+      )
       chore.frequency = frequency.frequency
     }
     if (dueDate && !isAlwaysAvailable) {
