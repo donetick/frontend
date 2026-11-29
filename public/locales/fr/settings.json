@@ -32,9 +32,26 @@
     "plusFeature": "Fonctionnalité Plus",
     "earlyAccess": "Accès anticipé"
   },
+  "navigation": {
+    "breadcrumbs": "Navigation dans les paramètres"
+  },
+  "integrations": {
+    "adminOnly": "Seuls les administrateurs du cercle peuvent gérer les connexions webhook.",
+    "loadFailed": "Impossible de charger votre cercle. Veuillez réessayer.",
+    "hint": "Connectez Donetick aux services que vous utilisez. Les horaires de notification et les préférences de rappel se gèrent toujours dans Notifications."
+  },
   "overview": {
     "title": "Paramètres",
-    "subtitle": "Personnalisez votre expérience et gérez les préférences de votre compte",
+    "subtitle": "Votre compte, votre cercle et la façon dont Donetick fonctionne pour vous.",
+    "support": "Aide et retours",
+    "groups": {
+      "account": "Votre compte",
+      "circle": "Votre cercle",
+      "preferences": "Préférences",
+      "connections": "Connexions",
+      "data": "Données et confidentialité",
+      "advanced": "Avancé"
+    },
     "upgrade": {
       "title": "Passer à Plus",
       "description": "Débloquez des fonctionnalités puissantes pour gagner en productivité",
@@ -47,40 +64,64 @@
       }
     },
     "sections": {
+      "integrations": {
+        "title": "Intégrations",
+        "description": "Connectez des calendriers, des services de notification et d'autres applications."
+      },
+      "webhooks": {
+        "title": "Webhooks du cercle",
+        "description": "Envoyez les mises à jour des tâches et des objets du cercle à un service externe."
+      },
       "mcp": {
         "title": "Assistants IA (MCP)",
         "description": "Autorisez Claude, Cursor et d’autres assistants IA à consulter et à gérer vos tâches."
       },
+      "notification-integrations": {
+        "title": "Intégrations de notification",
+        "description": "Connectez Telegram, Pushover ou des webhooks pour les notifications de tâches."
+      },
       "profile": {
-        "title": "Paramètres du profil",
+        "title": "Profil",
         "description": "Mettez à jour vos informations de profil, votre photo, votre nom affiché et votre fuseau horaire."
       },
       "circle": {
-        "title": "Paramètres du cercle",
-        "description": "Gérez votre cercle, invitez des membres et traitez les demandes d'adhésion."
+        "title": "Cercle",
+        "description": "Membres, invitations, demandes d'adhésion et sous-comptes."
       },
       "account": {
-        "title": "Paramètres du compte",
-        "description": "Gérez votre abonnement, changez votre mot de passe et supprimez votre compte."
+        "title": "Compte et abonnement",
+        "description": "Gérez votre formule, votre mot de passe et la suppression de votre compte."
       },
       "subaccounts": {
-        "title": "Comptes gérés",
-        "description": "Créez et gérez des sous-comptes pouvant se connecter et terminer les tâches assignées."
+        "title": "Sous-comptes",
+        "description": "Créez et gérez des comptes pour les membres du foyer qui ont besoin d'aide pour se connecter."
       },
       "notifications": {
         "title": "Notifications",
-        "description": "Configurez les notifications push, les alertes par e-mail et les destinations de notification des tâches."
+        "description": "Réglez le moment des rappels, les alertes dans l'application et push, et les appareils enregistrés."
       },
       "mfa": {
-        "title": "Authentification multifacteur",
+        "title": "Sécurité",
         "description": "Ajoutez une couche de sécurité supplémentaire avec la MFA via une application d'authentification."
       },
       "apitokens": {
         "title": "Jetons d'API",
         "description": "Générez et gérez des jetons d'accès pour les intégrations tierces et l'accès à l'API."
       },
+      "bridge": {
+        "title": "Donetick Bridge",
+        "description": "Connectez-vous à Donetick Bridge pour envoyer des notifications push depuis cette instance auto-hébergée."
+      },
+      "calendar": {
+        "title": "Synchronisation du calendrier",
+        "description": "Abonnez-vous à vos tâches depuis Calendrier d'Apple, Google Agenda, Outlook ou une autre application de calendrier."
+      },
+      "templates": {
+        "title": "Modèles",
+        "description": "Des ensembles prêts à l'emploi de tâches récurrentes pour ce que vous possédez. Choisissez-en un, personnalisez-le et ajoutez toutes les tâches d'un coup."
+      },
       "storage": {
-        "title": "Paramètres de stockage",
+        "title": "Stockage et sauvegardes",
         "description": "Sauvegardez et restaurez vos données, gérez le stockage local et la synchronisation."
       },
       "layout": {
@@ -88,23 +129,23 @@
         "description": "Choisissez l'écran sur lequel l'application s'ouvre, ainsi que les raccourcis et panneaux qui l'entourent."
       },
       "theme": {
-        "title": "Préférences de thème",
+        "title": "Apparence",
         "description": "Choisissez votre thème préféré et configurez le mode clair/sombre."
       },
       "localization": {
-        "title": "Localisation",
+        "title": "Langue et région",
         "description": "Personnalisez la langue, le format de date et d'heure et les préférences régionales."
       },
       "advanced": {
-        "title": "Paramètres avancés",
-        "description": "Configurez les webhooks, les mises à jour en temps réel et d'autres fonctionnalités avancées."
+        "title": "Options avancées",
+        "description": "Fonctionnement hors ligne, mises à jour en temps réel et outils de développement."
       },
       "privacy": {
         "title": "Confidentialité et statistiques d'utilisation",
         "description": "Contrôlez l'envoi de statistiques d'utilisation anonymes et de rapports de plantage."
       },
       "developer": {
-        "title": "Paramètres développeur",
+        "title": "Outils de développement",
         "description": "Consultez les informations techniques sur les jetons d'authentification, les connexions SSE et les données de débogage."
       },
       "feedback": {
@@ -112,12 +153,24 @@
         "description": "Dites-nous ce que vous pensez de Donetick ou demandez une fonctionnalité."
       },
       "bugReport": {
-        "title": "Signaler un bug",
-        "description": "Quelque chose ne fonctionne pas ? Envoyez-nous les détails avec un instantané technique."
+        "title": "Signaler un problème",
+        "description": "Dites-nous ce qui ne fonctionne pas, nous joindrons les détails techniques pour vous."
+      },
+      "home-sections": {
+        "title": "Personnalisation de l'aperçu",
+        "description": "Affichez, masquez et réordonnez les sections de votre écran Aperçu."
+      },
+      "quick-add": {
+        "title": "Personnalisation de l'ajout rapide",
+        "description": "Choisissez les champs de tâche qui restent visibles dans l'ajout rapide et ceux qui passent sous « Plus »."
       },
       "widgets": {
         "title": "Widgets de l'écran d'accueil",
         "description": "Choisissez l'apparence des widgets Donetick sur l'écran d'accueil de cet appareil."
+      },
+      "connection": {
+        "title": "Connexion et serveur",
+        "description": "Vérifiez si Donetick parvient à joindre son serveur et voyez quel serveur cette application utilise."
       },
       "sidepanel": {
         "title": "Personnalisation du panneau latéral",
@@ -150,6 +203,13 @@
     "description": "Votre compte est automatiquement rattaché à un cercle lorsque vous en créez un ou que vous en rejoignez un. Invitez facilement vos proches en partageant le code ou le lien du cercle ci-dessous. Vous recevrez une notification ici lorsque quelqu'un demandera à rejoindre votre cercle.",
     "memberOf": "Vous faites partie de {{name}}",
     "yourCircleCode": "Votre code de cercle est :",
+    "pendingApprovalMessage": "Votre demande pour rejoindre {{name}} attend l'approbation d'un administrateur du cercle.",
+    "cancelRequest": "Annuler la demande",
+    "cancelRequestTitle": "Annuler la demande d'adhésion",
+    "cancelRequestMessage": "Voulez-vous vraiment annuler votre demande pour rejoindre ce cercle ?",
+    "cancelRequestButton": "Annuler la demande",
+    "requestCancelled": "Demande annulée avec succès",
+    "cancelRequestFailed": "Impossible d'annuler la demande",
     "copyCode": "Copier le code",
     "shareInvite": "Partager l'invitation",
     "codeCopied": "Code copié dans le presse-papiers",
@@ -186,10 +246,19 @@
     "refreshing": "Actualisation...",
     "refreshFailed": "Impossible d'actualiser les demandes d'adhésion",
     "wantsToJoin": "{{name}} souhaite rejoindre votre cercle.",
+    "noPendingRequests": "Personne n'attend de rejoindre le cercle pour l'instant.",
     "accept": "Accepter",
+    "memberLimitReachedTitle": "Votre cercle est complet",
+    "memberLimitReachedMessage": "Votre formule actuelle comprend {{memberLimit}} membres actifs dans le cercle. Passez à Plus pour en accepter davantage.",
     "acceptRequestTitle": "Accepter la demande d'adhésion",
     "acceptRequestMessage": "Voulez-vous vraiment accepter {{name}} (identifiant : {{username}}) dans votre cercle ?",
     "requestAccepted": "Demande acceptée avec succès",
+    "decline": "Refuser",
+    "declineRequestTitle": "Refuser la demande d'adhésion",
+    "declineRequestMessage": "Voulez-vous vraiment refuser la demande d'adhésion de {{name}} (identifiant : {{username}}) ?",
+    "declineRequestButton": "Refuser",
+    "requestDeclined": "Demande refusée avec succès",
+    "declineRequestFailed": "Impossible de refuser la demande",
     "or": "ou",
     "joinOtherDescription": "Vous souhaitez rejoindre le cercle de quelqu'un d'autre ? Demandez-lui son code de cercle ou son lien d'invitation. Saisissez le code ci-dessous pour le rejoindre.",
     "enterCircleCode": "Saisissez le code du cercle :",
@@ -214,6 +283,15 @@
     "cancel": "Résilier",
     "password": "Mot de passe :",
     "changePassword": "Changer le mot de passe",
+    "resetPassword": "Réinitialiser le mot de passe",
+    "passwordLocalDescription": "Définissez un nouveau mot de passe pour ce compte.",
+    "passwordResetDescription": "Nous vous enverrons par e-mail un lien sécurisé pour définir un nouveau mot de passe.",
+    "passwordNoEmailDescription": "Ce compte n'a pas d'adresse e-mail : impossible d'envoyer un lien de réinitialisation. Demandez à la personne qui gère votre compte de définir un nouveau mot de passe.",
+    "passwordManagedBy": "Géré par {{provider}}",
+    "passwordProviderDescription": "Vous vous connectez avec {{provider}} : il n'y a donc pas de mot de passe Donetick à modifier. Gérez votre mot de passe avec {{provider}}.",
+    "providerGoogle": "Google",
+    "providerApple": "Apple",
+    "providerSso": "votre fournisseur d'authentification unique",
     "passwordChanged": "Mot de passe modifié avec succès",
     "passwordChangeFailed": "Échec du changement de mot de passe",
     "dangerZone": "Zone sensible",
@@ -237,7 +315,7 @@
     }
   },
   "subaccounts": {
-    "title": "Comptes gérés",
+    "title": "Sous-comptes",
     "description": "Gérez les sous-comptes. Leurs utilisateurs peuvent se connecter et terminer les tâches qui leur sont assignées.",
     "notParentTitle": "Gestion des sous-comptes",
     "notParentMessage": "Seuls les comptes principaux peuvent gérer des sous-comptes.",
@@ -263,18 +341,31 @@
     "deleted": "Sous-compte « {{name}} » supprimé avec succès",
     "deleteFailed": "Impossible de supprimer le sous-compte : {{error}}",
     "deleteFailedGeneric": "Impossible de supprimer le sous-compte",
-    "howItWorksTitle": "Comment fonctionnent les comptes gérés",
-    "howItWorks1": "Les comptes gérés sont créés par le compte principal ; ils sont destinés aux personnes dont vous voulez pouvoir supprimer le compte et réinitialiser le mot de passe.",
+    "howItWorksTitle": "Fonctionnement des sous-comptes",
+    "howItWorks1": "Les sous-comptes, créés par le compte principal, sont destinés aux personnes dont vous voulez pouvoir supprimer le compte et réinitialiser le mot de passe.",
     "howItWorks2": "Les sous-comptes peuvent se connecter avec leur propre identifiant et mot de passe.",
-    "howItWorks3": "Les comptes gérés peuvent terminer des tâches mais disposent de permissions administratives limitées",
-    "howItWorks4": "Les comptes gérés sont automatiquement ajoutés à votre cercle"
+    "howItWorks3": "Les sous-comptes peuvent terminer des tâches, mais disposent de permissions administratives limitées",
+    "howItWorks4": "Les sous-comptes sont automatiquement ajoutés à votre cercle"
   },
   "notifications": {
     "title": "Paramètres de notification",
+    "description": "Un petit rappel, comme vous le souhaitez. Choisissez les notifications que vous recevez et où arrivent vos rappels.",
+    "taskReminders": "Rappels de tâches",
+    "approvals": "Approbations et demandes",
+    "summaries": "Résumés",
+    "deliveryTitle": "Où recevoir les notifications",
+    "deliveryDescription": "Activez les notifications sur cet appareil, nous nous occupons du reste.",
+    "serviceLabel": "Service",
+    "thisDevice": "Cet appareil",
+    "testFailed": "Impossible d'envoyer une notification de test. Veuillez réessayer.",
     "deviceSection": "Notifications de l'appareil",
     "deviceSectionDescription": "Gérez les notifications de votre appareil",
     "deviceLabel": "Notification de l'appareil",
     "deviceHelper": "Recevez une notification sur votre appareil lorsqu'une tâche arrive à échéance",
+    "enableLabel": "Activer les notifications",
+    "enableHelper": "Recevez les rappels de tâches sur cet appareil, ainsi que les rappels, annonces et assignations envoyés à votre compte.",
+    "enableHelperLocal": "Recevez des rappels sur cet appareil quand une tâche arrive à échéance.",
+    "pushOnlyFailed": "Les rappels sont activés sur cet appareil, mais nous n'avons pas pu l'enregistrer pour les notifications envoyées à votre compte. Vous pouvez réessayer ci-dessous.",
     "mobileOnly": "Cette fonctionnalité n'est disponible que sur mobile",
     "testNotification": "Notification de test",
     "testNotificationBody": "Une tâche arrive bientôt à échéance",
@@ -296,9 +387,9 @@
     "deviceCreatedAt": "Créé le : {{date}}",
     "noDevices": "Aucun appareil enregistré pour les notifications push",
     "customSection": "Notification personnalisée",
-    "customSectionDescription": "Notification via une autre plateforme comme Telegram ou Pushover",
+    "customSectionDescription": "Recevez les notifications de tâches via Telegram, Pushover ou la connexion webhook de votre cercle.",
     "customLabel": "Notification personnalisée",
-    "customHelper": "Recevoir les notifications sur une autre plateforme",
+    "customHelper": "Choisissez un service externe pour vos notifications de tâches.",
     "targetNone": "Aucune",
     "targetTelegram": "Telegram",
     "targetPushover": "Pushover",
@@ -331,7 +422,51 @@
     "permissionDeniedMessage": "Vous avez refusé les autorisations de notification. Vous pourrez les activer plus tard dans les réglages de votre appareil.",
     "pushPermissionDeniedTitle": "Autorisation de notifications push refusée",
     "pushPermissionDeniedMessage": "Les notifications push ont été désactivées. Vous pouvez les activer dans les réglages de votre appareil si besoin.",
-    "unregisterFailed": "Impossible de désenregistrer l'appareil"
+    "unregisterFailed": "Impossible de désenregistrer l'appareil",
+    "preferenceSection": "Préférences de notification",
+    "preferenceSectionDescription": "Choisissez un profil de notification, puis ajustez chaque rappel, y compris les résumés quotidiens et hebdomadaires.",
+    "profileLabel": "Profil de notification",
+    "profileSummary": "Vous recevrez des notifications pour {{list}}.",
+    "profileSummaryWithDigest": "Vous recevrez des notifications pour {{list}}, avec des résumés à {{time}}.",
+    "profileSummaryMuted": "Vous ne recevrez aucune notification. Choisissez un profil ou activez un rappel ci-dessous.",
+    "profileSummaryLoading": "Chargement de vos réglages actuels...",
+    "profileCustomized_one": "{{count}} modification par rapport à ce profil",
+    "profileCustomized_other": "{{count}} modifications par rapport à ce profil",
+    "resetToProfile": "Revenir au profil {{profile}}",
+    "fineTune": "Ajuster vos notifications",
+    "profileBalanced": "Équilibré",
+    "profilePlanner": "Prévoyant",
+    "profileJustInTime": "Juste à temps",
+    "profilePersistent": "Tenace",
+    "profileQuiet": "Discret",
+    "profileCustom": "Personnalisé",
+    "eventOnAssignmentTitle": "Assignation",
+    "eventOnAssignmentLabel": "M'avertir quand une tâche, nouvelle ou existante, m'est assignée",
+    "eventOnAssignmentShort": "les nouvelles assignations",
+    "eventOnPendingApprovalTitle": "Approbation requise",
+    "eventOnPendingApprovalLabel": "M'avertir quand une tâche terminée attend mon approbation",
+    "eventOnPendingApprovalShort": "les approbations qui vous attendent",
+    "eventOnRedemptionRequestTitle": "Demande d'échange",
+    "eventOnRedemptionRequestLabel": "M'avertir quand quelqu'un demande à échanger des points contre une récompense",
+    "eventOnRedemptionRequestShort": "les demandes d'échange",
+    "eventPreDueTitle": "Rappel avant échéance",
+    "eventPreDueLabel": "Me rappeler une tâche avant son échéance",
+    "eventPreDueShort": "les rappels avant échéance",
+    "eventDueTitle": "Rappel d'échéance",
+    "eventDueLabel": "Me rappeler une tâche quand elle arrive à échéance",
+    "eventDueShort": "les tâches qui arrivent à échéance",
+    "eventOverdueFollowupTitle": "Relance de retard",
+    "eventOverdueFollowupLabel": "Me relancer selon les rappels après échéance définis sur une tâche",
+    "eventOverdueFollowupShort": "les relances de retard",
+    "eventDailyDigestTitle": "Résumé quotidien",
+    "eventDailyDigestLabel": "Un résumé quotidien des tâches en retard et à venir",
+    "eventDailyDigestShort": "un résumé quotidien",
+    "eventWeeklyDigestTitle": "Résumé hebdomadaire",
+    "eventWeeklyDigestLabel": "Un aperçu hebdomadaire de la semaine à venir",
+    "eventWeeklyDigestShort": "un aperçu hebdomadaire",
+    "digestHourLabel": "Heure d'envoi des résumés",
+    "digestHourHelper": "Heure locale (selon le fuseau horaire de votre profil) à laquelle les résumés sont envoyés",
+    "preferenceUpdateFailed": "Impossible de mettre à jour la préférence de notification. Veuillez réessayer."
   },
   "mfa": {
     "title": "Authentification multifacteur",
@@ -437,11 +572,132 @@
       "otherHint": "Tout client MCP prenant en charge Streamable HTTP convient : indiquez-lui l’URL du serveur et un en-tête secretkey. Exécutez cette commande pour tester la connexion ; elle doit renvoyer la liste des outils disponibles."
     }
   },
+  "calendar": {
+    "title": "Synchronisation du calendrier",
+    "description": "Gardez vos tâches Donetick visibles dans votre application de calendrier préférée grâce à un abonnement iCalendar privé.",
+    "plusTitle": "La synchronisation du calendrier est une fonctionnalité Plus",
+    "plusNotice": "Passez à Plus pour vous abonner à vos tâches depuis Calendrier d'Apple, Google Agenda, Outlook et d'autres applications de calendrier.",
+    "upgrade": "Passer à Plus",
+    "activeTitle": "Abonnement au calendrier",
+    "activeStatus": "Actif",
+    "urlLabel": "URL privée d'abonnement au calendrier",
+    "copy": "Copier l'URL",
+    "copied": "URL du calendrier copiée dans le presse-papiers",
+    "copyFailed": "Impossible de copier l'URL du calendrier. Copiez-la directement depuis le champ.",
+    "createdAt": "Création : {{date}}",
+    "lastUsedAt": "Dernière récupération : {{date}}",
+    "neverUsed": "Ce calendrier n'a encore jamais été récupéré.",
+    "keepPrivateTitle": "Gardez cette URL privée",
+    "keepPrivateDescription": "Toute personne disposant de cette URL peut voir le calendrier de vos tâches sans se connecter. Renouvelez-la ou révoquez-la immédiatement si elle a été partagée par erreur.",
+    "manageTitle": "Gérer l'abonnement",
+    "rotate": "Renouveler l'URL",
+    "rotateTitle": "Renouveler l'URL du calendrier ?",
+    "rotateMessage": "Votre URL actuelle cessera immédiatement de fonctionner. Vous devrez ajouter la nouvelle URL dans chaque application de calendrier.",
+    "rotated": "URL du calendrier renouvelée avec succès",
+    "revoke": "Révoquer l'URL",
+    "revokeTitle": "Révoquer l'URL du calendrier ?",
+    "revokeMessage": "Votre URL actuelle cessera immédiatement de fonctionner et les applications de calendrier abonnées ne recevront plus de mises à jour.",
+    "revoked": "URL du calendrier révoquée avec succès",
+    "inactiveTitle": "Aucun abonnement au calendrier pour l'instant",
+    "inactiveDescription": "Générez une URL privée, puis ajoutez-la comme calendrier abonné dans votre application de calendrier. L'application récupère les mises à jour automatiquement.",
+    "generate": "Générer l'URL du calendrier",
+    "generated": "URL du calendrier générée avec succès",
+    "howToTitle": "Ajoutez-la à votre calendrier",
+    "howToDescription": "Copiez l'URL et choisissez « Ajouter un calendrier par URL » ou « S'abonner à un calendrier » dans votre application de calendrier. La fréquence d'actualisation dépend de cette application : les modifications peuvent ne pas apparaître immédiatement.",
+    "errorTitle": "Erreur de synchronisation du calendrier",
+    "actionFailed": "Impossible de mettre à jour votre abonnement au calendrier. Veuillez réessayer.",
+    "loadFailed": "Impossible de charger votre abonnement au calendrier. Ce serveur ne prend peut-être pas encore en charge la synchronisation du calendrier."
+  },
+  "bridge": {
+    "title": "Donetick Bridge",
+    "description": "Connectez votre instance auto-hébergée à l'application Donetick officielle et recevez des notifications push natives fiables, sans maintenir votre propre infrastructure pour cela.",
+    "heroEyebrow": "Conçu pour l'auto-hébergement",
+    "freeToStart": "Gratuit pour commencer",
+    "heroTitle": "Gardez le contrôle. Ne manquez rien.",
+    "pricingSummary": "Commencez avec la formule gratuite. Passez à Plus si vous avez besoin de plus de notifications ou d'appareils, ou pour soutenir Donetick !",
+    "connectedBadge": "Bridge est actif",
+    "benefits": {
+      "native": {
+        "title": "Notifications natives",
+        "description": "Touchez votre foyer dans les applications officielles iOS et Android."
+      },
+      "support": {
+        "title": "Soutenir Donetick",
+        "description": "Votre formule contribue à financer le développement et la maintenance."
+      },
+      "simple": {
+        "title": "Pas de configuration Firebase",
+        "description": "Pas besoin d'identifiants de fournisseur : votre installation auto-hébergée reste simple."
+      }
+    },
+    "privacyTitle": "Confidentiel par conception",
+    "privacyNotice": "Le contenu des notifications (titre, corps et données) n'est relayé que pendant le traitement d'une requête ; il n'est jamais stocké ni journalisé. Bridge ne conserve que les informations de compte et d'appareils, et le nombre d'envois.",
+    "adminOnly": "Seul un administrateur Donetick peut configurer Bridge.",
+    "notConnected": "Pas encore connecté",
+    "checkingStatus": "Vérification de votre connexion Bridge...",
+    "connectionTitle": "Votre connexion",
+    "connectTitle": "Connecter Bridge",
+    "credentialsTitle": "Saisissez les identifiants de votre instance",
+    "steps": {
+      "1": "Créez votre compte Bridge",
+      "2": "Ajoutez cette instance Donetick",
+      "3": "Collez les identifiants fournis"
+    },
+    "unnamedInstance": "Instance connectée",
+    "connectedAs": "Compte Bridge : {{email}}",
+    "planFree": "Formule gratuite",
+    "planPlus": "Formule Plus",
+    "emailUnverified": "Adresse e-mail non vérifiée",
+    "getStarted": "Créer un compte Bridge",
+    "getStartedHint": "Pas encore de compte Bridge ? Créez-en un et ajoutez une instance pour obtenir son identifiant et son jeton.",
+    "connectIntro": "Saisissez l'identifiant et le jeton d'instance affichés une seule fois lors de la création ou de la sélection de cette instance dans votre compte Bridge.",
+    "connect": "Connecter",
+    "connectedTitle": "Connecté à Bridge",
+    "rotateCredential": "Renouveler le jeton",
+    "rotateInstructions": "Générez un nouveau jeton d'instance depuis votre compte Bridge, puis collez-le ci-dessous pour le renouveler. L'ancien jeton cesse immédiatement de fonctionner.",
+    "rotatedTitle": "Jeton renouvelé",
+    "disconnect": "Déconnecter",
+    "disconnectTitle": "Déconnecter Bridge",
+    "disconnectMessage": "Cette instance n'enverra plus de notifications push via Bridge. Les jetons d'appareil locaux sont conservés et vous pouvez vous reconnecter à tout moment. Votre compte Bridge et son historique d'utilisation ne sont pas supprimés.",
+    "disconnectedTitle": "Déconnecté",
+    "refresh": "Actualiser l'état",
+    "upgrade": "Passer à Plus",
+    "manageBilling": "Gérer la facturation",
+    "upgradeBillingNote": "L'abonnement et la facturation se gèrent dans votre compte Bridge.",
+    "connectForm": {
+      "baseUrl": "URL de Bridge",
+      "instanceId": "Identifiant d'instance",
+      "instanceIdPlaceholder": "Identifiant d'instance de votre compte Bridge",
+      "instanceToken": "Jeton d'instance",
+      "instanceTokenPlaceholder": "Affiché une seule fois à la création ou au renouvellement de l'instance",
+      "instanceTokenHint": "Ce jeton n'est envoyé qu'à ce serveur et ne s'affiche plus une fois cette page quittée.",
+      "required": "L'URL de Bridge, l'identifiant d'instance et le jeton d'instance sont obligatoires."
+    },
+    "usage": {
+      "notifications": "Notifications sur la période : {{used}} / {{limit}}",
+      "devices": "Appareils actifs : {{used}} / {{limit}}",
+      "notificationsLabel": "Notifications sur la période",
+      "devicesLabel": "Appareils actifs"
+    },
+    "errors": {
+      "title": "Erreur Bridge",
+      "generic": "Un problème est survenu lors de l'échange avec Bridge. Veuillez réessayer.",
+      "revokedToken": "Le jeton de cette instance a été refusé. Il a peut-être été renouvelé ou révoqué depuis votre compte Bridge : reconnectez-vous avec un jeton d'instance valide.",
+      "serviceUnavailable": "Bridge est temporairement indisponible. Les notifications reprendront dès qu'il sera de nouveau joignable : aucune action n'est nécessaire.",
+      "rateLimited": "Trop de requêtes pour le moment. Patientez un instant, puis réessayez.",
+      "quotaExceeded": "Le quota mensuel de notifications de ce compte Bridge est atteint. Passez à Plus ou attendez la période suivante.",
+      "deviceLimitReached": "La limite d'appareils actifs de ce compte Bridge est atteinte. Retirez un appareil inutilisé ou passez à Plus.",
+      "validationError": "Vérifiez les valeurs saisies et réessayez."
+    }
+  },
   "apiTokens": {
     "title": "Jetons d'API",
     "accessToken": "Jeton d'accès",
     "description": "Créez un jeton à utiliser avec l'API pour mettre à jour les objets qui déclenchent des tâches",
     "plusNotice": "Les jetons d'API ne sont pas disponibles dans la formule Basic. Passez à Plus pour générer des jetons d'API, vous intégrer à des systèmes externes et automatiser vos tâches.",
+    "tokenCreatedTitle": "Jeton créé",
+    "tokenCreatedWarning": "Copiez ce jeton maintenant. Pour votre sécurité, vous ne pourrez plus l'afficher.",
+    "copyToken": "Copier le jeton",
     "showToken": "Afficher le jeton",
     "hideToken": "Masquer le jeton",
     "removeTitle": "Retirer le jeton",
@@ -451,7 +707,106 @@
     "tokenCopied": "Jeton copié dans le presse-papiers",
     "generateNew": "Générer un nouveau jeton",
     "nameModalTitle": "Donnez un nom à votre nouveau jeton, quelque chose qui vous permettra de le reconnaître.",
-    "generateToken": "Générer le jeton"
+    "generateToken": "Générer le jeton",
+    "name": "Nom du jeton",
+    "permissions": "Permissions",
+    "scopeHelp": "Ne choisissez que les permissions dont cette intégration a besoin. Chaque permission est indépendante. Les jetons à permissions couvrent les tâches, les étiquettes, les filtres, les projets, les informations du cercle et votre profil. Les objets et les récompenses ne sont pas encore pris en charge.",
+    "homeAssistantPreset": "Home Assistant : lire et terminer des tâches",
+    "readOnlyPreset": "Lecture seule : toutes les ressources prises en charge",
+    "clearSelection": "Effacer la sélection",
+    "permissionIntro": "Que doit pouvoir faire ce jeton ? Sélectionnez des permissions une à une ci-dessous, ou partez d'un préréglage.",
+    "presetHelp": "Un préréglage remplace votre sélection. Vous pouvez ensuite cocher ou décocher n'importe quelle permission. Rien n'est sélectionné automatiquement.",
+    "selectedCount_one": "{{count}} permission sélectionnée",
+    "selectedCount_other": "{{count}} permissions sélectionnées",
+    "loadingPermissions": "Chargement des permissions disponibles...",
+    "selectPermissions": "Aucun accès sélectionné. Choisissez au moins une permission pour continuer.",
+    "otherScopeDescription": "Accorde cette permission précise. Les restrictions existantes du compte s'appliquent toujours.",
+    "scopeGroups": {
+      "tasks": "Tâches : actions courantes",
+      "sensitive": "Actions sensibles",
+      "labels": "Étiquettes",
+      "filters": "Filtres enregistrés",
+      "projects": "Projets et organisation des tableaux",
+      "things": "Objets et automatisations",
+      "rewards": "Récompenses et échanges",
+      "account": "Cercle et profil",
+      "other": "Permissions supplémentaires"
+    },
+    "scopeDescriptions": {
+      "chores:read": "Voir les listes de tâches, le détail des tâches, l'historique et les minuteurs. Ne permet aucune modification.",
+      "chores:write": "Créer des tâches et modifier leur nom, leur planification, leur priorité, leurs assignations et leur archivage. Ne permet pas de terminer ni de supprimer des tâches.",
+      "chores:execute": "Marquer des tâches comme terminées, les passer, démarrer, mettre en pause ou réinitialiser des minuteurs, et terminer des sous-tâches. Ne permet pas de modifier la planification des tâches ni de les supprimer.",
+      "chores:delete": "Supprimer définitivement les tâches que le propriétaire du jeton est autorisé à supprimer.",
+      "chores:history:write": "Modifier ou supprimer des entrées d'historique et des sessions de minuteur passées, ou rouvrir une tâche terminée. Peut modifier l'historique d'activité.",
+      "chores:approve": "Approuver ou rejeter des tâches terminées. Le propriétaire du jeton doit déjà avoir le rôle requis.",
+      "circle:read": "Voir les informations du cercle et la liste de ses membres. Ne permet pas de modifier les membres ni les rôles.",
+      "profile:read": "Voir le profil du propriétaire du jeton. Ne permet pas de modifier les paramètres du compte ni de sécurité.",
+      "labels:read": "Voir les étiquettes qui vous sont visibles. Ne permet pas de créer, modifier ni supprimer d'étiquettes.",
+      "labels:write": "Créer des étiquettes et modifier leur nom, leur couleur ou leur partage. Ne permet pas de supprimer d'étiquettes ni de modifier des tâches.",
+      "labels:delete": "Supprimer les étiquettes que vous êtes autorisé à supprimer. Les tâches qui les utilisent ne sont pas supprimées.",
+      "filters:read": "Voir les filtres enregistrés, les filtres épinglés et leur classement d'utilisation. Ne permet pas de modifier les filtres.",
+      "filters:write": "Créer et modifier des filtres enregistrés, et les épingler ou les désépingler. Ne permet pas de supprimer de filtres.",
+      "filters:delete": "Supprimer les filtres enregistrés que vous êtes autorisé à supprimer. Les tâches correspondantes ne sont pas supprimées.",
+      "projects:read": "Voir les projets et leurs sections, et prévisualiser les changements d'accès. Les restrictions de visibilité existantes des projets s'appliquent toujours.",
+      "projects:write": "Créer et modifier des projets, leur partage et leurs sections ; réordonner les sections et déplacer des tâches sur les tableaux des projets. Ne permet pas de supprimer de projets ni de sections.",
+      "projects:delete": "Supprimer les projets et sections que vous êtes autorisé à supprimer. Les tâches sont conservées, mais leur organisation ou l'accès qu'elles héritent peut changer.",
+      "things:read": "Voir vos objets (appareils et capteurs connectés) et l'historique de leur état. Ne permet pas de modifier leur état ni leurs paramètres.",
+      "things:write": "Créer, modifier et supprimer des objets, et changer leur état actuel. Comprend les points d'accès que les intégrations utilisent pour signaler un nouvel état.",
+      "rewards:read": "Voir les récompenses et les demandes d'échange qui vous sont visibles. Ne permet pas de créer, modifier ni traiter quoi que ce soit.",
+      "rewards:write": "Créer et modifier des récompenses. Ne permet pas de supprimer des récompenses, d'échanger des points contre elles, ni d'approuver ou de rejeter des échanges.",
+      "rewards:delete": "Supprimer les récompenses que vous êtes autorisé à supprimer.",
+      "rewards:redeem": "Échanger des points du propriétaire du jeton contre une récompense, en son nom.",
+      "rewards:approve": "Approuver ou rejeter des demandes d'échange. Le propriétaire du jeton doit déjà avoir le rôle requis."
+    },
+    "editPermissions": "Modifier les permissions",
+    "savePermissions": "Enregistrer les permissions",
+    "expiresAt": "Expire le (heure locale)",
+    "currentCircleOnly": "Limiter à mon cercle actuel",
+    "mfaCode": "Code MFA ou code de secours",
+    "legacy": "Accès hérité",
+    "legacyHelp": "Ce jeton fonctionne toujours avec ses anciennes permissions tant que votre serveur autorise l'accès hérité. Vous pouvez le migrer sans remplacer son secret.",
+    "scoped": "Permissions définies",
+    "needsPermissions": "Permissions requises",
+    "revoked": "Révoqué",
+    "expired": "Expiré",
+    "expiration": "Expiration : {{value}}",
+    "lastUsed": "Dernière utilisation : {{value}}",
+    "noExpiration": "Aucune expiration",
+    "never": "Jamais",
+    "circleBinding": "Limité au cercle n° {{id}}",
+    "circleChanged": "Ce jeton était limité à un autre cercle. Enregistrer avec cette option cochée le rattache à votre cercle actuel.",
+    "loadFailed": "Impossible de charger les paramètres des jetons d'API. Veuillez réessayer.",
+    "saveFailed": "Impossible d'enregistrer les modifications du jeton. Veuillez réessayer.",
+    "invalidPermissions": "Sélectionnez au moins une permission disponible et une date d'expiration future.",
+    "loading": "Chargement des jetons...",
+    "empty": "Aucun jeton d'API pour l'instant.",
+    "retry": "Réessayer",
+    "scopeLabels": {
+      "chores:read": "Lire les tâches, l'historique et les minuteurs",
+      "chores:write": "Créer et modifier des tâches et leur planification",
+      "chores:execute": "Terminer, passer et chronométrer des tâches",
+      "chores:delete": "Supprimer des tâches",
+      "chores:history:write": "Modifier l'historique et rouvrir des tâches terminées",
+      "chores:approve": "Approuver ou rejeter des tâches terminées",
+      "circle:read": "Lire les informations et les membres du cercle",
+      "profile:read": "Lire mon profil",
+      "labels:read": "Lire les étiquettes",
+      "labels:write": "Créer et modifier des étiquettes",
+      "labels:delete": "Supprimer des étiquettes",
+      "filters:read": "Lire les filtres enregistrés",
+      "filters:write": "Créer, modifier et épingler des filtres",
+      "filters:delete": "Supprimer des filtres enregistrés",
+      "projects:read": "Lire les projets et leurs sections",
+      "projects:write": "Modifier les projets, leur partage, leurs sections et leurs tableaux",
+      "projects:delete": "Supprimer des projets et des sections",
+      "things:read": "Lire les objets et leur historique",
+      "things:write": "Créer et modifier des objets, et changer leur état",
+      "rewards:read": "Lire les récompenses et les échanges",
+      "rewards:write": "Créer et modifier des récompenses",
+      "rewards:delete": "Supprimer des récompenses",
+      "rewards:redeem": "Échanger des points contre des récompenses",
+      "rewards:approve": "Approuver ou rejeter des échanges"
+    }
   },
   "storage": {
     "title": "Paramètres de stockage",
@@ -473,6 +828,61 @@
     "clearPreferences": "Effacer les préférences de l'application",
     "clearPreferencesTitle": "Effacer les préférences de l'application",
     "clearPreferencesMessage": "Voulez-vous vraiment effacer toutes les préférences de l'application ? Vos paramètres seront réinitialisés et vous devrez peut-être vous reconnecter."
+  },
+  "connection": {
+    "title": "Connexion et serveur",
+    "states": {
+      "healthy": {
+        "badge": "Connecté",
+        "title": "Donetick communique avec le serveur",
+        "description": "Les requêtes passent normalement. Si quelque chose semble encore obsolète, vérifiez de nouveau pour forcer un nouvel échange."
+      },
+      "degraded": {
+        "badge": "Erreurs serveur",
+        "title": "Le serveur répond avec des erreurs",
+        "description": "Le serveur est joignable, mais des requêtes échouent. Certaines actions risquent de ne pas être enregistrées avant son rétablissement."
+      },
+      "unreachable": {
+        "badge": "Serveur injoignable",
+        "title": "Donetick ne parvient pas à joindre le serveur",
+        "description": "Le serveur n'a rien renvoyé. Il est peut-être arrêté, en cours de redémarrage ou bloqué par ce réseau."
+      },
+      "deviceOffline": {
+        "badge": "Pas d'Internet",
+        "title": "Cet appareil est hors ligne",
+        "description": "Cet appareil n'a aucune connexion réseau : le serveur est injoignable depuis ici."
+      },
+      "unknown": {
+        "badge": "Non vérifié",
+        "title": "Aucune requête n'a encore atteint le serveur",
+        "description": "Rien n'a encore été envoyé au serveur pendant cette session. Vérifiez maintenant qu'il répond."
+      }
+    },
+    "checkNow": "Vérifier maintenant",
+    "checking": "Vérification...",
+    "checkReachable": "Le serveur a répondu.",
+    "checkUnreachable": "Le serveur n'a pas répondu.",
+    "serverTitle": "Serveur",
+    "unknownServer": "Aucun serveur configuré",
+    "officialServer": "Donetick Cloud",
+    "selfHostedServer": "Auto-hébergé",
+    "serverVersion": "Version du serveur : {{version}}",
+    "versionUnknown": "Version du serveur non communiquée",
+    "lastContact": "Dernière réponse réussie",
+    "lastFailure": "Dernière requête en échec",
+    "never": "Jamais",
+    "networkError": "Aucune réponse",
+    "httpStatus": "HTTP {{status}}",
+    "statusPageAction": "Ouvrir la page d'état",
+    "offlineSettings": "Paramètres hors ligne",
+    "statusPageTitle": "Page d'état de Donetick",
+    "statusPageDescription": "Contrôles d'état en direct, fenêtres de maintenance planifiées et suivi des incidents de Donetick Cloud.",
+    "selfHostedTitle": "Vérifier un serveur auto-hébergé",
+    "selfHostedDescription": "La page d'état de Donetick Cloud ne couvre pas votre serveur. Vérifiez que votre instance Donetick fonctionne et qu'elle est joignable depuis cet appareil ou ce réseau.",
+    "recentFailuresTitle": "Requêtes récentes en échec",
+    "recentFailuresDescription": "Les dernières requêtes que le serveur a refusées ou auxquelles il n'a jamais répondu.",
+    "noFailures": "Aucune requête en échec pendant cette session.",
+    "sessionOnlyNote": "Collectées pendant cette session uniquement : ces informations sont réinitialisées au redémarrage de l'application."
   },
   "sidepanel": {
     "title": "Personnalisation du panneau latéral",
@@ -510,7 +920,15 @@
   },
   "homeSections": {
     "title": "Personnalisation de l'aperçu",
-    "description": "Choisissez les sections affichées sur l'écran Aperçu et leur ordre. Faites-les glisser pour les réorganiser, ou affichez et masquez chacune d'elles.",
+    "description": "Adaptez votre écran Aperçu à vos besoins. Choisissez les sections à afficher et placez en premier celles que vous utilisez le plus.",
+    "taskScope": {
+      "title": "Visibilité des tâches",
+      "label": "Tâches à afficher",
+      "description": "Choisissez à qui appartiennent les tâches affichées dans les listes et les résumés de votre aperçu. La section Votre cercle affiche toujours l'activité du cercle.",
+      "myTasks": "Mes tâches uniquement",
+      "allCircleTasks": "Toutes les tâches du cercle"
+    },
+    "sectionsTitle": "Sections de l'écran Aperçu",
     "resetToDefaults": "Rétablir les valeurs par défaut",
     "resetHelper": "Toutes les sections retrouveront leur visibilité et leur ordre par défaut.",
     "sections": {
@@ -551,7 +969,45 @@
   },
   "layout": {
     "title": "Disposition et navigation",
-    "detailedDescription": "Choisissez l'écran sur lequel l'application s'ouvre et les raccourcis et panneaux qui l'entourent.",
+    "detailedDescription": "Faites de la place à votre façon de travailler. Choisissez votre écran de démarrage et gardez vos outils favoris à portée de main.",
+    "savedOnDevice": "Les modifications sont enregistrées automatiquement sur cet appareil ou ce navigateur.",
+    "preview": "Aperçu",
+    "reorderItem": "Réordonner {{name}}",
+    "reorderHint": "Faites glisser les poignées pour réordonner. Au clavier, placez le focus sur une poignée, appuyez sur Espace, puis utilisez les flèches.",
+    "taskEditor": {
+      "title": "Éditeur de tâches",
+      "description": "Choisissez comment parcourir les paramètres d'une tâche.",
+      "singlePage": "Tout garder sur une seule page",
+      "helper": "Afficher tous les paramètres de la tâche sur une seule page défilante plutôt qu'en étapes séparées."
+    },
+    "quickAddSettings": {
+      "title": "Personnalisation de l'ajout rapide",
+      "description": "Choisissez les champs de tâche qui restent visibles dans l'ajout rapide et ceux qui passent sous « Plus ». Cette préférence est enregistrée sur cet appareil.",
+      "fieldsTitle": "Champs de l'ajout rapide",
+      "helper": "Activez un champ pour le garder visible dans l'ajout rapide. Désactivez-le pour le déplacer sous « Plus ».",
+      "inQuickAdd": "Visible dans l'ajout rapide",
+      "inMore": "Disponible sous « Plus »",
+      "fields": {
+        "dueDate": "Date d'échéance",
+        "repeat": "Répétition",
+        "priority": "Priorité",
+        "assignee": "Personne assignée",
+        "labels": "Étiquettes",
+        "attachments": "Pièces jointes",
+        "notifications": "Notifications",
+        "points": "Points"
+      },
+      "fieldDescriptions": {
+        "dueDate": "Définir la date d'échéance de la tâche.",
+        "repeat": "Choisir une récurrence.",
+        "priority": "Définir la priorité de la tâche.",
+        "assignee": "Choisir la personne responsable.",
+        "labels": "Classer la tâche.",
+        "attachments": "Ajouter des photos ou des fichiers.",
+        "notifications": "Configurer les rappels de la tâche.",
+        "points": "Attribuer des points quand la tâche est terminée."
+      }
+    },
     "defaultView": {
       "title": "Vue par défaut",
       "description": "Choisissez l'écran sur lequel l'application s'ouvre.",
@@ -568,6 +1024,8 @@
     },
     "bottomNav": {
       "title": "Navigation inférieure",
+      "selectedCount": "Raccourcis sélectionnés : {{count}} sur {{max}}",
+      "limitHint": "Tous les emplacements de raccourci sont utilisés. Désactivez-en un pour en choisir un autre.",
       "description": "Choisissez jusqu'à {{max}} raccourcis pour la barre de navigation inférieure sur mobile et faites-les glisser pour les réorganiser. « Plus » reste toujours le dernier élément et ouvre le menu complet.",
       "resetToDefaults": "Rétablir les valeurs par défaut",
       "resetHelper": "Les raccourcis et l'ordre par défaut de la navigation inférieure seront rétablis.",
@@ -577,13 +1035,29 @@
       }
     },
     "sidepanel": {
-      "title": "Panneau latéral"
+      "title": "Panneau latéral (ordinateur)"
     }
   },
   "theme": {
     "title": "Préférences de thème",
-    "description": "Choisissez l'apparence du site. Sélectionnez un thème fixe ou synchronisez-le avec votre système pour basculer automatiquement entre thème clair et sombre.",
-    "themeMode": "Mode de thème",
+    "description": "Personnalisez Donetick avec un thème de couleur et choisissez le mode clair, sombre ou système.",
+    "skin": "Thème de couleur",
+    "skinDescription": "Chaque thème existe en mode clair et sombre. Votre choix est enregistré sur cet appareil.",
+    "skins": {
+      "default": "Par défaut",
+      "forest": "Forêt",
+      "lavender": "Lavande",
+      "sand": "Sable",
+      "ocean": "Océan",
+      "rose": "Rose",
+      "sunset": "Coucher de soleil",
+      "bubblegum": "Rose vif",
+      "mint": "Menthe",
+      "graphite": "Graphite"
+    },
+    "themeMode": "Mode d'affichage",
+    "modeDescription": "Choisissez une apparence agréable tout au long de la journée.",
+    "systemHint": "Système suit automatiquement l'apparence claire ou sombre de votre appareil.",
     "light": "Clair",
     "dark": "Sombre",
     "system": "Système"
@@ -610,38 +1084,40 @@
   },
   "localization": {
     "title": "Localisation",
-    "description": "Personnalisez la langue, le format de date et les préférences régionales de votre compte.",
+    "description": "Adaptez Donetick à votre langue, à votre format de date et au rythme de votre semaine.",
     "language": "Langue",
-    "languageDescription": "Sélectionnez votre langue préférée",
+    "languageDescription": "Choisissez la langue utilisée dans Donetick.",
+    "languageDefaultsHint": "Changer de langue définit aussi les valeurs régionales par défaut pour les dates, l'heure et le premier jour de la semaine. Vous pouvez les ajuster ci-dessous.",
     "rtlNotice": "Cette langue s'écrit de droite à gauche (RTL)",
     "dateFormat": "Format de date",
-    "dateFormatDescription": "Choisissez comment les dates s'affichent dans toute l'application",
+    "dateFormatDescription": "Choisissez comment les dates s'affichent. Chaque option montre la même date d'exemple.",
     "timeFormat": "Format d'heure",
-    "timeFormatDescription": "Sélectionnez le format 12 ou 24 heures",
+    "timeFormatDescription": "Choisissez une horloge sur 12 ou 24 heures.",
     "preview": "Aperçu : {{value}}",
     "12hour": "12 heures (AM/PM)",
     "24hour": "24 heures",
-    "firstDayOfWeek": "Premier jour de la semaine",
-    "firstDayOfWeekDescription": "Choisissez le jour qui commence votre semaine",
+    "firstDayOfWeek": "Début de la semaine",
+    "firstDayOfWeekDescription": "Choisissez le jour qui vient en premier dans votre calendrier.",
     "sunday": "Dimanche",
     "monday": "Lundi",
     "saturday": "Samedi",
     "helpTranslate": "Aider à améliorer cette traduction",
     "formats": {
-      "mdy": "MM/JJ/AAAA (États-Unis)",
-      "dmy": "JJ/MM/AAAA (Europe)",
-      "ymd": "AAAA-MM-JJ (ISO)",
-      "long": "Format long (ex. : 1 janvier 2024)",
-      "short": "Format court (ex. : 1 janv. 2024)"
+      "mdy": "Mois / jour / année",
+      "dmy": "Jour / mois / année",
+      "ymd": "Année / mois / jour",
+      "long": "Nom du mois en entier",
+      "short": "Nom du mois abrégé"
     },
     "descriptionLong": "Personnalisez la langue, le format de date et les préférences régionales de votre compte. Ces paramètres s'appliqueront dans toute l'application."
   },
   "advanced": {
     "title": "Paramètres avancés",
-    "description": "Configurez des fonctionnalités avancées comme les webhooks et les mises à jour en temps réel pour gagner en productivité.",
+    "description": "Gérez l'accès hors ligne et la synchronisation avec votre cercle.",
     "offlineTitle": "Mode hors ligne",
     "offlineDescription": "Continuez à utiliser Donetick hors ligne sur cet appareil ou navigateur. Vos modifications sont enregistrées localement et synchronisées dès votre retour en ligne.",
-    "offlineToggle": "Activer le mode hors ligne",
+    "offlineToggle": "Utiliser le mode hors ligne",
+    "clearingOffline": "Effacement des données hors ligne...",
     "offlineHelper": "Le désactiver supprime les modifications hors ligne non synchronisées et les données enregistrées sur cet appareil ou navigateur.",
     "offlineEnabled": "Mode hors ligne activé pour cet appareil/navigateur",
     "offlineDisabled": "Mode hors ligne désactivé et données locales effacées",
@@ -658,19 +1134,26 @@
     "webhookUpdated": "URL du webhook mise à jour avec succès",
     "webhookUpdateFailed": "Impossible de mettre à jour l'URL du webhook",
     "realtimeTitle": "Mises à jour en temps réel",
-    "realtimeDescription": "Configurez la façon dont vous recevez les mises à jour en direct lorsque les tâches et activités changent dans votre cercle.",
+    "realtimeDescription": "Suivez en direct l'activité de votre cercle.",
     "realtime": {
-      "toggleLabel": "Activer les mises à jour en temps réel",
+      "toggleLabel": "Mises à jour en temps réel",
       "title": "Mises à jour en temps réel",
-      "subtitle": "Recevez des notifications instantanées lorsque les tâches sont mises à jour",
-      "statusLabel": "Statut :",
+      "subtitle": "Voyez les modifications des tâches sans actualiser la page.",
+      "statusLabel": "Connexion",
+      "status": {
+        "off": "Désactivé",
+        "connected": "Connecté",
+        "connecting": "Connexion...",
+        "error": "Problème de connexion",
+        "disconnected": "Déconnecté"
+      },
       "basicPlan": "Les mises à jour en temps réel ne sont pas disponibles dans la formule Basic. Passez à Plus pour recevoir des notifications instantanées lorsque les tâches sont mises à jour.",
-      "disabled": "Les mises à jour en temps réel sont désactivées. Activez-les pour voir les changements en direct lorsque vous ou d'autres membres du cercle terminez, passez ou modifiez des tâches.",
-      "connected": "Les mises à jour en temps réel fonctionnent. Vous verrez les changements en direct lorsque vous ou d'autres membres du cercle terminez, passez ou modifiez des tâches.",
+      "disabled": "Les mises à jour en temps réel sont désactivées. Actualisez la page pour voir les dernières modifications.",
+      "connected": "Les modifications de votre cercle s'affichent automatiquement.",
       "connecting": "Connexion aux mises à jour en temps réel...",
       "errored": "Les mises à jour en temps réel sont activées mais ne fonctionnent pas : {{error}}",
       "notConnected": "Les mises à jour en temps réel sont activées mais non connectées actuellement.",
-      "basicPlanNotice": "Les mises à jour en temps réel ne sont pas disponibles dans la formule Basic. Passez à Plus pour recevoir des notifications instantanées lorsque vous ou d'autres membres du cercle terminez, passez ou modifiez des tâches."
+      "basicPlanNotice": "Disponible avec Donetick Plus. Activez les mises à jour en temps réel pour découvrir l'offre."
     }
   },
   "privacyAnalytics": {
@@ -704,7 +1187,9 @@
     "reasonThingTriggers": "Le déclenchement automatique de tâches lorsqu'un objet change d'état est une fonctionnalité Plus.",
     "reasonProjectLimit": "Votre formule actuelle inclut {{projectLimit}} projets. Passez à Plus pour en créer autant que nécessaire.",
     "reasonQuickFilterLimit": "Votre formule actuelle inclut {{filterLimit}} filtres rapides enregistrés. Passez à Plus pour des filtres illimités.",
-    "reasonFileUpload": "Joindre des fichiers et des images est une fonctionnalité Plus. Passez à Plus pour ajouter photos, scans et documents à vos tâches."
+    "reasonCircleMemberLimit": "Votre formule actuelle comprend {{memberLimit}} membres actifs dans le cercle. Passez à Plus pour en ajouter davantage.",
+    "reasonFileUpload": "Joindre des fichiers et des images est une fonctionnalité Plus. Passez à Plus pour ajouter photos, scans et documents à vos tâches.",
+    "reasonCalendarSync": "S'abonner à vos tâches depuis Calendrier d'Apple, Google Agenda, Outlook ou une autre application de calendrier est une fonctionnalité Plus."
   },
   "childUsers": {
     "errNameRequired": "Le nom du sous-compte est obligatoire",
@@ -781,6 +1266,10 @@
     "selectedFile": "Sélectionné : {{name}}"
   },
   "deletion": {
+    "passwordResetHelp": "Si vous vous connectez avec Apple ou Google, vous devez d'abord définir un mot de passe. Saisissez-le ensuite ici pour confirmer votre identité.",
+    "sendPasswordReset": "Envoyer l'e-mail de réinitialisation du mot de passe",
+    "passwordResetSent": "Nous avons envoyé un lien de réinitialisation du mot de passe à {{email}}. Suivez-le pour définir votre mot de passe, puis revenez ici pour confirmer votre identité et poursuivre la suppression de votre compte.",
+    "passwordResetFailed": "Impossible d'envoyer l'e-mail de réinitialisation du mot de passe. Veuillez réessayer.",
     "passwordRequired": "Veuillez saisir votre mot de passe pour continuer",
     "passwordAndDelete": "Saisissez votre mot de passe et tapez DELETE pour confirmer",
     "failed": "Impossible de supprimer le compte",

@@ -1,0 +1,59 @@
+{
+  "blurb": "Échangez vos points contre des récompenses, ou gérez le catalogue de récompenses si vous avez le rôle d'administrateur. Solde : {{points}} points.",
+  "redeem": "Échanger",
+  "notEnoughPoints": "Points insuffisants",
+  "approve": "Approuver",
+  "reject": "Rejeter",
+  "actions": {
+    "menu": "Actions pour {{name}}"
+  },
+  "pointsCost_one": "{{count}} point",
+  "pointsCost_other": "{{count}} points",
+  "tabs": {
+    "store": "Boutique",
+    "requests": "Demandes"
+  },
+  "status": {
+    "pending": "En attente",
+    "approved": "Approuvée",
+    "rejected": "Rejetée"
+  },
+  "delete": {
+    "title": "Supprimer la récompense",
+    "message": "Voulez-vous vraiment supprimer cette récompense ? Elle ne sera plus proposée à l'échange."
+  },
+  "redeemConfirm": {
+    "title": "Échanger des points",
+    "message": "Demander « {{name}} » contre {{cost}} points ? La demande devra être approuvée par un administrateur.",
+    "autoApproveMessage": "Échanger {{cost}} points contre « {{name}} » ? La demande sera approuvée et les points déduits immédiatement."
+  },
+  "requests": {
+    "emptyTitle": "Aucune demande d'échange",
+    "emptyDescription": "Les demandes d'échange apparaîtront ici dès qu'un membre échangera des points contre une récompense."
+  },
+  "modal": {
+    "errorEmptyName": "Le nom ne peut pas être vide",
+    "errorInvalidCost": "Le coût en points doit être un nombre supérieur à 0",
+    "saveFailedTitle": "Échec de l'enregistrement de la récompense",
+    "saveFailedMessage": "Impossible d'enregistrer la récompense. Veuillez réessayer.",
+    "name": "Nom",
+    "description": "Description",
+    "pointsCost": "Coût en points",
+    "active": "Active",
+    "autoApprove": "Approuver automatiquement les échanges",
+    "autoApproveDescription": "Approuver les demandes et déduire les points immédiatement si le membre a assez de points.",
+    "editTitle": "Modifier la récompense",
+    "addTitle": "Ajouter une récompense",
+    "saveChanges": "Enregistrer les modifications",
+    "addReward": "Ajouter une récompense"
+  },
+  "view": {
+    "subtitle": "Échangez les points gagnés contre quelque chose de spécial.",
+    "availableBalance": "Solde disponible",
+    "pointsLabel": "points",
+    "rewardFallbackDescription": "Une petite récompense à attendre avec impatience.",
+    "emptyTitle": "Aucune récompense pour l'instant",
+    "emptyDescription": "Ajoutez une récompense — une soirée cinéma ou une gourmandise, par exemple — que les membres du cercle pourront obtenir en échange de leurs points.",
+    "createReward": "Créer une récompense"
+  }
+}

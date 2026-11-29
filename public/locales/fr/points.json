@@ -1,13 +1,16 @@
 {
-  "redeem": "Utiliser des points",
+  "redeem": "Déduire des points",
+  "sections": {
+    "overview": "Aperçu"
+  },
   "redeemModal": {
-    "redeemButton": "Utiliser",
+    "redeemButton": "Déduire",
     "pointsAvailable": "Disponibles : {{count}}",
-    "pointsToRedeem": "Points à utiliser",
+    "pointsToRedeem": "Points à déduire",
     "placeholder": "Saisissez un nombre de points...",
     "cannotExceed": "Le solde de points disponibles ne peut pas être dépassé",
     "quickAdd": "Ajout rapide :",
-    "aboutToRedeem": "Vous allez utiliser",
+    "aboutToRedeem": "Vous allez déduire",
     "amount": "Points : {{count}}",
     "remaining": "Points restants : {{count}}"
   },
@@ -63,6 +66,7 @@
   },
   "summary": {
     "showingFor": "Points affichés pour",
+    "selectUser": "Choisir le membre dont vous voulez voir les points",
     "unknownUser": "Utilisateur inconnu",
     "overThe": "sur",
     "allTime": "toute la période",
