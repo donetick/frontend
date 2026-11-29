@@ -42,7 +42,7 @@
   },
   "overview": {
     "title": "Paramètres",
-    "subtitle": "Personnalisez votre expérience et gérez les préférences de votre compte",
+    "subtitle": "Votre compte, votre cercle et la façon dont Donetick fonctionne pour vous.",
     "support": "Aide et retours",
     "groups": {
       "account": "Votre compte",
@@ -81,27 +81,27 @@
         "description": "Connectez Telegram, Pushover ou des webhooks pour les notifications de tâches."
       },
       "profile": {
-        "title": "Paramètres du profil",
+        "title": "Profil",
         "description": "Mettez à jour vos informations de profil, votre photo, votre nom affiché et votre fuseau horaire."
       },
       "circle": {
-        "title": "Paramètres du cercle",
-        "description": "Gérez votre cercle, invitez des membres et traitez les demandes d'adhésion."
+        "title": "Cercle",
+        "description": "Membres, invitations, demandes d'adhésion et sous-comptes."
       },
       "account": {
-        "title": "Paramètres du compte",
-        "description": "Gérez votre abonnement, changez votre mot de passe et supprimez votre compte."
+        "title": "Compte et abonnement",
+        "description": "Gérez votre formule, votre mot de passe et la suppression de votre compte."
       },
       "subaccounts": {
-        "title": "Comptes gérés",
-        "description": "Créez et gérez des sous-comptes pouvant se connecter et terminer les tâches assignées."
+        "title": "Sous-comptes",
+        "description": "Créez et gérez des comptes pour les membres du foyer qui ont besoin d'aide pour se connecter."
       },
       "notifications": {
         "title": "Notifications",
-        "description": "Configurez les notifications push, les alertes par e-mail et les destinations de notification des tâches."
+        "description": "Réglez le moment des rappels, les alertes dans l'application et push, et les appareils enregistrés."
       },
       "mfa": {
-        "title": "Authentification multifacteur",
+        "title": "Sécurité",
         "description": "Ajoutez une couche de sécurité supplémentaire avec la MFA via une application d'authentification."
       },
       "apitokens": {
@@ -121,7 +121,7 @@
         "description": "Des ensembles prêts à l'emploi de tâches récurrentes pour ce que vous possédez. Choisissez-en un, personnalisez-le et ajoutez toutes les tâches d'un coup."
       },
       "storage": {
-        "title": "Paramètres de stockage",
+        "title": "Stockage et sauvegardes",
         "description": "Sauvegardez et restaurez vos données, gérez le stockage local et la synchronisation."
       },
       "layout": {
@@ -129,23 +129,23 @@
         "description": "Choisissez l'écran sur lequel l'application s'ouvre, ainsi que les raccourcis et panneaux qui l'entourent."
       },
       "theme": {
-        "title": "Préférences de thème",
+        "title": "Apparence",
         "description": "Choisissez votre thème préféré et configurez le mode clair/sombre."
       },
       "localization": {
-        "title": "Localisation",
+        "title": "Langue et région",
         "description": "Personnalisez la langue, le format de date et d'heure et les préférences régionales."
       },
       "advanced": {
-        "title": "Paramètres avancés",
-        "description": "Configurez les webhooks, les mises à jour en temps réel et d'autres fonctionnalités avancées."
+        "title": "Options avancées",
+        "description": "Fonctionnement hors ligne, mises à jour en temps réel et outils de développement."
       },
       "privacy": {
         "title": "Confidentialité et statistiques d'utilisation",
         "description": "Contrôlez l'envoi de statistiques d'utilisation anonymes et de rapports de plantage."
       },
       "developer": {
-        "title": "Paramètres développeur",
+        "title": "Outils de développement",
         "description": "Consultez les informations techniques sur les jetons d'authentification, les connexions SSE et les données de débogage."
       },
       "feedback": {
@@ -153,8 +153,8 @@
         "description": "Dites-nous ce que vous pensez de Donetick ou demandez une fonctionnalité."
       },
       "bugReport": {
-        "title": "Signaler un bug",
-        "description": "Quelque chose ne fonctionne pas ? Envoyez-nous les détails avec un instantané technique."
+        "title": "Signaler un problème",
+        "description": "Dites-nous ce qui ne fonctionne pas, nous joindrons les détails techniques pour vous."
       },
       "home-sections": {
         "title": "Personnalisation de l'aperçu",
@@ -315,7 +315,7 @@
     }
   },
   "subaccounts": {
-    "title": "Comptes gérés",
+    "title": "Sous-comptes",
     "description": "Gérez les sous-comptes. Leurs utilisateurs peuvent se connecter et terminer les tâches qui leur sont assignées.",
     "notParentTitle": "Gestion des sous-comptes",
     "notParentMessage": "Seuls les comptes principaux peuvent gérer des sous-comptes.",
@@ -341,11 +341,11 @@
     "deleted": "Sous-compte « {{name}} » supprimé avec succès",
     "deleteFailed": "Impossible de supprimer le sous-compte : {{error}}",
     "deleteFailedGeneric": "Impossible de supprimer le sous-compte",
-    "howItWorksTitle": "Comment fonctionnent les comptes gérés",
-    "howItWorks1": "Les comptes gérés sont créés par le compte principal ; ils sont destinés aux personnes dont vous voulez pouvoir supprimer le compte et réinitialiser le mot de passe.",
+    "howItWorksTitle": "Fonctionnement des sous-comptes",
+    "howItWorks1": "Les sous-comptes, créés par le compte principal, sont destinés aux personnes dont vous voulez pouvoir supprimer le compte et réinitialiser le mot de passe.",
     "howItWorks2": "Les sous-comptes peuvent se connecter avec leur propre identifiant et mot de passe.",
-    "howItWorks3": "Les comptes gérés peuvent terminer des tâches mais disposent de permissions administratives limitées",
-    "howItWorks4": "Les comptes gérés sont automatiquement ajoutés à votre cercle"
+    "howItWorks3": "Les sous-comptes peuvent terminer des tâches, mais disposent de permissions administratives limitées",
+    "howItWorks4": "Les sous-comptes sont automatiquement ajoutés à votre cercle"
   },
   "notifications": {
     "title": "Paramètres de notification",
@@ -387,9 +387,9 @@
     "deviceCreatedAt": "Créé le : {{date}}",
     "noDevices": "Aucun appareil enregistré pour les notifications push",
     "customSection": "Notification personnalisée",
-    "customSectionDescription": "Notification via une autre plateforme comme Telegram ou Pushover",
+    "customSectionDescription": "Recevez les notifications de tâches via Telegram, Pushover ou la connexion webhook de votre cercle.",
     "customLabel": "Notification personnalisée",
-    "customHelper": "Recevoir les notifications sur une autre plateforme",
+    "customHelper": "Choisissez un service externe pour vos notifications de tâches.",
     "targetNone": "Aucune",
     "targetTelegram": "Telegram",
     "targetPushover": "Pushover",
@@ -920,7 +920,7 @@
   },
   "homeSections": {
     "title": "Personnalisation de l'aperçu",
-    "description": "Choisissez les sections affichées sur l'écran Aperçu et leur ordre. Faites-les glisser pour les réorganiser, ou affichez et masquez chacune d'elles.",
+    "description": "Adaptez votre écran Aperçu à vos besoins. Choisissez les sections à afficher et placez en premier celles que vous utilisez le plus.",
     "taskScope": {
       "title": "Visibilité des tâches",
       "label": "Tâches à afficher",
@@ -969,7 +969,7 @@
   },
   "layout": {
     "title": "Disposition et navigation",
-    "detailedDescription": "Choisissez l'écran sur lequel l'application s'ouvre et les raccourcis et panneaux qui l'entourent.",
+    "detailedDescription": "Faites de la place à votre façon de travailler. Choisissez votre écran de démarrage et gardez vos outils favoris à portée de main.",
     "savedOnDevice": "Les modifications sont enregistrées automatiquement sur cet appareil ou ce navigateur.",
     "preview": "Aperçu",
     "reorderItem": "Réordonner {{name}}",
@@ -1035,12 +1035,12 @@
       }
     },
     "sidepanel": {
-      "title": "Panneau latéral"
+      "title": "Panneau latéral (ordinateur)"
     }
   },
   "theme": {
     "title": "Préférences de thème",
-    "description": "Choisissez l'apparence du site. Sélectionnez un thème fixe ou synchronisez-le avec votre système pour basculer automatiquement entre thème clair et sombre.",
+    "description": "Personnalisez Donetick avec un thème de couleur et choisissez le mode clair, sombre ou système.",
     "skin": "Thème de couleur",
     "skinDescription": "Chaque thème existe en mode clair et sombre. Votre choix est enregistré sur cet appareil.",
     "skins": {
@@ -1055,7 +1055,7 @@
       "mint": "Menthe",
       "graphite": "Graphite"
     },
-    "themeMode": "Mode de thème",
+    "themeMode": "Mode d'affichage",
     "modeDescription": "Choisissez une apparence agréable tout au long de la journée.",
     "systemHint": "Système suit automatiquement l'apparence claire ou sombre de votre appareil.",
     "light": "Clair",
@@ -1084,39 +1084,39 @@
   },
   "localization": {
     "title": "Localisation",
-    "description": "Personnalisez la langue, le format de date et les préférences régionales de votre compte.",
+    "description": "Adaptez Donetick à votre langue, à votre format de date et au rythme de votre semaine.",
     "language": "Langue",
-    "languageDescription": "Sélectionnez votre langue préférée",
+    "languageDescription": "Choisissez la langue utilisée dans Donetick.",
     "languageDefaultsHint": "Changer de langue définit aussi les valeurs régionales par défaut pour les dates, l'heure et le premier jour de la semaine. Vous pouvez les ajuster ci-dessous.",
     "rtlNotice": "Cette langue s'écrit de droite à gauche (RTL)",
     "dateFormat": "Format de date",
-    "dateFormatDescription": "Choisissez comment les dates s'affichent dans toute l'application",
+    "dateFormatDescription": "Choisissez comment les dates s'affichent. Chaque option montre la même date d'exemple.",
     "timeFormat": "Format d'heure",
-    "timeFormatDescription": "Sélectionnez le format 12 ou 24 heures",
+    "timeFormatDescription": "Choisissez une horloge sur 12 ou 24 heures.",
     "preview": "Aperçu : {{value}}",
     "12hour": "12 heures (AM/PM)",
     "24hour": "24 heures",
-    "firstDayOfWeek": "Premier jour de la semaine",
-    "firstDayOfWeekDescription": "Choisissez le jour qui commence votre semaine",
+    "firstDayOfWeek": "Début de la semaine",
+    "firstDayOfWeekDescription": "Choisissez le jour qui vient en premier dans votre calendrier.",
     "sunday": "Dimanche",
     "monday": "Lundi",
     "saturday": "Samedi",
     "helpTranslate": "Aider à améliorer cette traduction",
     "formats": {
-      "mdy": "MM/JJ/AAAA (États-Unis)",
-      "dmy": "JJ/MM/AAAA (Europe)",
-      "ymd": "AAAA-MM-JJ (ISO)",
-      "long": "Format long (ex. : 1 janvier 2024)",
-      "short": "Format court (ex. : 1 janv. 2024)"
+      "mdy": "Mois / jour / année",
+      "dmy": "Jour / mois / année",
+      "ymd": "Année / mois / jour",
+      "long": "Nom du mois en entier",
+      "short": "Nom du mois abrégé"
     },
     "descriptionLong": "Personnalisez la langue, le format de date et les préférences régionales de votre compte. Ces paramètres s'appliqueront dans toute l'application."
   },
   "advanced": {
     "title": "Paramètres avancés",
-    "description": "Configurez des fonctionnalités avancées comme les webhooks et les mises à jour en temps réel pour gagner en productivité.",
+    "description": "Gérez l'accès hors ligne et la synchronisation avec votre cercle.",
     "offlineTitle": "Mode hors ligne",
     "offlineDescription": "Continuez à utiliser Donetick hors ligne sur cet appareil ou navigateur. Vos modifications sont enregistrées localement et synchronisées dès votre retour en ligne.",
-    "offlineToggle": "Activer le mode hors ligne",
+    "offlineToggle": "Utiliser le mode hors ligne",
     "clearingOffline": "Effacement des données hors ligne...",
     "offlineHelper": "Le désactiver supprime les modifications hors ligne non synchronisées et les données enregistrées sur cet appareil ou navigateur.",
     "offlineEnabled": "Mode hors ligne activé pour cet appareil/navigateur",
@@ -1134,12 +1134,12 @@
     "webhookUpdated": "URL du webhook mise à jour avec succès",
     "webhookUpdateFailed": "Impossible de mettre à jour l'URL du webhook",
     "realtimeTitle": "Mises à jour en temps réel",
-    "realtimeDescription": "Configurez la façon dont vous recevez les mises à jour en direct lorsque les tâches et activités changent dans votre cercle.",
+    "realtimeDescription": "Suivez en direct l'activité de votre cercle.",
     "realtime": {
-      "toggleLabel": "Activer les mises à jour en temps réel",
+      "toggleLabel": "Mises à jour en temps réel",
       "title": "Mises à jour en temps réel",
-      "subtitle": "Recevez des notifications instantanées lorsque les tâches sont mises à jour",
-      "statusLabel": "Statut :",
+      "subtitle": "Voyez les modifications des tâches sans actualiser la page.",
+      "statusLabel": "Connexion",
       "status": {
         "off": "Désactivé",
         "connected": "Connecté",
@@ -1148,12 +1148,12 @@
         "disconnected": "Déconnecté"
       },
       "basicPlan": "Les mises à jour en temps réel ne sont pas disponibles dans la formule Basic. Passez à Plus pour recevoir des notifications instantanées lorsque les tâches sont mises à jour.",
-      "disabled": "Les mises à jour en temps réel sont désactivées. Activez-les pour voir les changements en direct lorsque vous ou d'autres membres du cercle terminez, passez ou modifiez des tâches.",
-      "connected": "Les mises à jour en temps réel fonctionnent. Vous verrez les changements en direct lorsque vous ou d'autres membres du cercle terminez, passez ou modifiez des tâches.",
+      "disabled": "Les mises à jour en temps réel sont désactivées. Actualisez la page pour voir les dernières modifications.",
+      "connected": "Les modifications de votre cercle s'affichent automatiquement.",
       "connecting": "Connexion aux mises à jour en temps réel...",
       "errored": "Les mises à jour en temps réel sont activées mais ne fonctionnent pas : {{error}}",
       "notConnected": "Les mises à jour en temps réel sont activées mais non connectées actuellement.",
-      "basicPlanNotice": "Les mises à jour en temps réel ne sont pas disponibles dans la formule Basic. Passez à Plus pour recevoir des notifications instantanées lorsque vous ou d'autres membres du cercle terminez, passez ou modifiez des tâches."
+      "basicPlanNotice": "Disponible avec Donetick Plus. Activez les mises à jour en temps réel pour découvrir l'offre."
     }
   },
   "privacyAnalytics": {
