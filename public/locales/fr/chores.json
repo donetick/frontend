@@ -1358,6 +1358,8 @@
     "dayN": "Jour {{day}}",
     "summary": {
       "default": "Passe à la personne suivante chaque fois que la tâche est terminée.",
+      "completions_one": "Passe la main après chaque tâche terminée. Les tâches non terminées ne comptent pas.",
+      "completions_other": "Passe la main après {{count}} tâches terminées. Les tâches non terminées ne comptent pas.",
       "scheduled_occurrences_one": "Passe la main après chaque date prévue, même manquée.",
       "scheduled_occurrences_other": "Passe la main après {{count}} dates prévues, même si certaines ont été manquées.",
       "week": "Passe la main à la première date prévue à partir de chaque {{day}}.",
