@@ -1,4 +1,9 @@
-import { Feedback, ReportProblem, Star } from '@mui/icons-material'
+import {
+  Feedback,
+  ReportProblem,
+  Star,
+  SystemUpdateAlt,
+} from '@mui/icons-material'
 import { Box, Button, Container, Sheet, Stack, Typography } from '@mui/joy'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,6 +11,7 @@ import { Link } from 'react-router-dom'
 
 import { version } from '../../../package.json'
 import { SETTINGS_GROUPS } from '../../constants/settingsSections'
+import { useAppUpdate } from '../../contexts/AppUpdateContext'
 import { useResource } from '../../queries/ResourceQueries'
 import { useUserProfile } from '../../queries/UserQueries'
 import { isPlusAccount } from '../../utils/Helpers'
@@ -21,6 +27,7 @@ const SettingsOverview = () => {
   const { data: resource } = useResource()
   const { data: userProfile } = useUserProfile()
   const sections = useVisibleSettings()
+  const { applyUpdate, isUpdating, updateAvailable } = useAppUpdate()
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const [bugReportOpen, setBugReportOpen] = useState(false)
 
@@ -118,6 +125,17 @@ const SettingsOverview = () => {
         >
           {t('overview.sections.bugReport.title')}
         </Button>
+        {updateAvailable && (
+          <Button
+            variant='soft'
+            color='primary'
+            startDecorator={<SystemUpdateAlt />}
+            loading={isUpdating}
+            onClick={applyUpdate}
+          >
+            {t('overview.updateAvailable')}
+          </Button>
+        )}
       </Stack>
       <Typography
         component='p'

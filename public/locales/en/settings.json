@@ -44,6 +44,7 @@
     "title": "Settings",
     "subtitle": "Your account, your circle, and the way Donetick works for you.",
     "support": "Help and feedback",
+    "updateAvailable": "Update available",
     "groups": {
       "account": "Your account",
       "circle": "Your circle",
