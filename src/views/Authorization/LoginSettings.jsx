@@ -11,6 +11,7 @@ import { API_URL } from '../../Config'
 import { useResource } from '../../queries/ResourceQueries'
 import { apiClient } from '../../utils/ApiClient'
 import { offlineDB } from '../../utils/OfflineDB'
+import { normalizeServerUrl } from '../../utils/ServerUrl'
 import { AuthSubmitButton, AuthTextField } from './AuthFields'
 import AuthShell from './AuthShell'
 import { authButtonSx } from './authStyles'
@@ -36,7 +37,7 @@ const LoginSettings = () => {
   }
 
   const testConnection = async url => {
-    const testURL = url.replace(/\/+$/, '') + '/api/v1/resource'
+    const testURL = `${normalizeServerUrl(url)}/api/v1/resource`
     const controller = new AbortController()
     const timeoutId = setTimeout(
       () => controller.abort(),
@@ -132,15 +133,18 @@ const LoginSettings = () => {
 
   const handleSave = async e => {
     e.preventDefault()
-    const trimmedURL = serverURL.trim()
+    const normalizedURL = normalizeServerUrl(serverURL)
 
-    if (trimmedURL === '') {
-      await Preferences.set({ key: 'customServerUrl', value: API_URL })
+    if (normalizedURL === '') {
+      await Preferences.set({
+        key: 'customServerUrl',
+        value: normalizeServerUrl(API_URL),
+      })
       Navigate('/login')
       return
     }
 
-    if (!isValidURL(trimmedURL)) {
+    if (!isValidURL(normalizedURL)) {
       setStatus('error')
       setErrorMessage(t('server.invalidUrl'))
       return
@@ -149,7 +153,7 @@ const LoginSettings = () => {
     setStatus('testing')
     setErrorMessage('')
 
-    const result = await testConnection(trimmedURL)
+    const result = await testConnection(normalizedURL)
 
     if (!result.ok) {
       setStatus('error')
@@ -157,7 +161,7 @@ const LoginSettings = () => {
       return
     }
 
-    await Preferences.set({ key: 'customServerUrl', value: trimmedURL })
+    await Preferences.set({ key: 'customServerUrl', value: normalizedURL })
     try {
       await offlineDB.clearAll()
     } catch (e) {
@@ -275,7 +279,10 @@ const LoginSettings = () => {
           disabled={isTesting}
           sx={{ ...authButtonSx, mt: 1 }}
           onClick={async () => {
-            await Preferences.set({ key: 'customServerUrl', value: API_URL })
+            await Preferences.set({
+              key: 'customServerUrl',
+              value: normalizeServerUrl(API_URL),
+            })
             await apiClient.init(true)
             refetchResource()
             Navigate('/login')

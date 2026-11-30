@@ -10,13 +10,14 @@ import { clearSession } from './AuthSession'
 import { logout, RefreshToken } from './Fetcher'
 import { isOAuthExchangeInProgress } from './OAuthExchangeState'
 import { recordServerResponse, recordServerUnreachable } from './ServerHealth'
+import { normalizeServerUrl } from './ServerUrl'
 import { isRefreshTokenExpired, saveTokens } from './TokenStorage'
 
 const OAUTH_EXCHANGE_IN_PROGRESS = 'OAuth exchange in progress'
 
 class ApiClient {
   constructor() {
-    this.customServerURL = `${API_URL}/api/v1`
+    this.customServerURL = `${normalizeServerUrl(API_URL)}/api/v1`
     this.isRefreshing = false
     this.failedQueue = []
     this.lastRefreshTime = 0
@@ -44,7 +45,7 @@ class ApiClient {
       key: 'customServerUrl',
     })
 
-    this.customServerURL = `${serverURL || API_URL}/api/v1`
+    this.customServerURL = `${normalizeServerUrl(serverURL || API_URL)}/api/v1`
     this.initialized = true
   }
   getApiURL() {
