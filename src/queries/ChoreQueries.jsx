@@ -319,6 +319,12 @@ export const useUpdateChore = () => {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['chores'] })
+      // The detail query stays fresh for minutes, so without this the view (and
+      // the editor) keeps serving the pre-save chore — subtasks added while
+      // editing only appeared after a reload.
+      queryClient.invalidateQueries({
+        queryKey: ['chore', String(variables.id)],
+      })
       queryClient.invalidateQueries({
         queryKey: ['choreHistory', String(variables.id)],
       })
