@@ -35,11 +35,13 @@ export const PageActionsButton = forwardRef(function PageActionsButton(
   )
 
   if (!count) return button
+  // Inset the badge to keep it clear of clipping at the header edges.
   return (
     <Badge
       badgeContent={count}
       color='primary'
       size='sm'
+      badgeInset='8px'
       anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
       sx={{ display: 'inline-flex' }}
     >

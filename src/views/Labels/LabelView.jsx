@@ -28,7 +28,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import EmptyState from '../../components/common/EmptyState'
 import ItemAudience from '../../components/common/ItemAudience'
-import SortAndFilterMenu from '../../components/common/SortAndFilterMenu'
+import SortAndFilterPageActions from '../../components/common/SortAndFilterPageActions'
 import SwipeActionButton from '../../components/common/SwipeActionButton'
 import { TrailingSwipeActions as TrailingActions } from '../../components/common/SwipeActionTray'
 import SwipeListItem, {
@@ -367,7 +367,7 @@ const LabelView = () => {
               )
             }
           />
-          <SortAndFilterMenu
+          <SortAndFilterPageActions
             sortOptions={[
               { name: t('view.sortName'), value: 'name' },
               { name: t('view.sortColor'), value: 'color' },
