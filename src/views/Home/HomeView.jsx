@@ -1,13 +1,14 @@
 import { AddTask, GroupAdd, Tune } from '@mui/icons-material'
-import { Box, Button, Container, IconButton, Sheet, Typography } from '@mui/joy'
+import { Box, Button, Container, Sheet, Typography } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import moment from 'moment'
 import PropTypes from 'prop-types'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 import EmptyState from '../../components/common/EmptyState'
+import PageActions from '../../components/PageActions'
 import { viewportMedia } from '../../constants/responsive'
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext'
 import { useChores } from '../../queries/ChoreQueries'
@@ -93,6 +94,7 @@ SectionHeader.propTypes = {
 const HomeView = () => {
   const { t } = useTranslation('common')
   const queryClient = useQueryClient()
+  const navigate = useNavigate()
   const { showError, showSuccess, showUndo, showWarning } = useNotification()
   const { impersonatedUser } = useImpersonateUser()
 
@@ -435,17 +437,16 @@ const HomeView = () => {
         ) : (
           <Box />
         )}
-        <IconButton
-          component={Link}
-          to='/settings/home-sections'
-          variant='plain'
-          color='neutral'
-          size='sm'
-          aria-label={t('home.customize.action')}
-          sx={{ mt: 0.25 }}
-        >
-          <Tune sx={{ fontSize: 20 }} />
-        </IconButton>
+        <PageActions
+          actions={[
+            {
+              key: 'customize',
+              icon: <Tune />,
+              label: t('home.customize.action'),
+              onClick: () => navigate('/settings/home-sections'),
+            },
+          ]}
+        />
       </Box>
 
       {!hasAnyTask ? (
