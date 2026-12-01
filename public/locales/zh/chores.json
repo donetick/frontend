@@ -1085,6 +1085,8 @@
     "yesterday": "",
     "noteTitle": ""
   },
+  "selectTaskNamed": "选择{{name}}",
+  "filterByLabel": "按标签“{{name}}”筛选",
   "tasksForDate": "{{date}} 的任务",
   "createSuggestion": "创建“{{value}}”"
 }
