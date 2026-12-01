@@ -60,6 +60,10 @@ function render(overrides = {}) {
       getPriorityColor: () => '#d32f2f',
       getTextColorFromBackgroundColor: () => '#000000',
     },
+    '../../utils/Labels': {
+      visibleLabels: labels =>
+        (labels || []).filter(label => !label?.name?.startsWith('_')),
+    },
     '../../utils/ExternalLinks.js': {
       getFirstLink: () => null,
       splitTextAtFirstLink: name => ({ before: name, after: '', link: null }),
