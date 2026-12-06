@@ -33,7 +33,9 @@
     "noResultsDescription": "Нет дел с этой меткой по запросу «{{searchTerm}}».",
     "notFoundTitle": "Метка не найдена",
     "notFoundDescription": "Метку могли удалить, или ей больше с вами не делятся.",
-    "backToLabels": "К меткам"
+    "backToLabels": "К меткам",
+    "taskCount_few": "{{count}} задачи",
+    "taskCount_many": "{{count}} задач"
   },
   "blurb": "Управляйте метками, чтобы удобнее раскладывать дела. Метка автоматически станет общей для группы, если её поставить на общее дело.",
   "modal": {
@@ -43,29 +45,34 @@
     "saveFailedTitle": "Не удалось сохранить метку",
     "saveFailedMessage": "Метка не сохранилась. Попробуйте ещё раз.",
     "name": "Название",
-    "editTitle": "",
-    "addTitle": "",
-    "color": "",
-    "saveChanges": "",
-    "addLabel": "",
-    "colorAriaSelect": ""
+    "editTitle": "Изменить метку",
+    "addTitle": "Добавить метку",
+    "color": "Цвет",
+    "saveChanges": "Сохранить изменения",
+    "addLabel": "Добавить метку",
+    "colorAriaSelect": "Выбрать цвет {{color}}",
+    "systemLabelHelper": "Это системная метка: её название начинается с _. Она подходит для интеграций и автоматизации. Метка скрыта на карточках и в деталях задач, но доступна при редактировании, в поиске и в условиях фильтрации."
   },
   "picker": {
-    "label": "",
-    "createLabel": "",
-    "labelsCount_one": "",
-    "labelsCount_other": ""
+    "label": "Метки",
+    "createLabel": "Создать метку",
+    "labelsCount_one": "{{count}} метка",
+    "labelsCount_other": "{{count}} метки",
+    "labelsCount_few": "{{count}} метки",
+    "labelsCount_many": "{{count}} меток"
   },
   "view": {
-    "emptyTitle": "",
-    "emptyDescription": "",
-    "createLabel": "",
-    "filterTitle": "",
-    "sortName": "",
-    "sortColor": "",
-    "sortRecent": "",
-    "filterAll": "",
-    "filterMine": "",
-    "filterShared": ""
-  }
+    "emptyTitle": "Пока нет меток",
+    "emptyDescription": "Метки, например «кухня» или «счета», помогают быстро найти подходящие задачи круга.",
+    "createLabel": "Создать метку",
+    "filterTitle": "Показать",
+    "sortName": "Название",
+    "sortColor": "Цвет",
+    "sortRecent": "Недавно созданные",
+    "filterAll": "Все метки",
+    "filterMine": "Мои",
+    "filterShared": "Доступные мне"
+  },
+  "hidden": "Скрытая",
+  "hiddenDescription": "Метка скрыта в обычных списках. Используйте её для автоматизации и внутренней организации."
 }

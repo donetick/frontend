@@ -1358,9 +1358,9 @@
     "dayN": "Day {{day}}",
     "summary": {
       "default": "Moves to the next person each time it's done.",
-      "completions_one": "Moves on after each completion. Skips don’t count.",
+      "completions_one": "Moves on after {{count}} completion. Skips don’t count.",
       "completions_other": "Moves on after {{count}} completions. Skips don’t count.",
-      "scheduled_occurrences_one": "Moves on after each scheduled date, even if it was missed.",
+      "scheduled_occurrences_one": "Moves on after {{count}} scheduled date, even if it was missed.",
       "scheduled_occurrences_other": "Moves on after {{count}} scheduled dates, even if some were missed.",
       "week": "Moves on with the first date on or after each {{day}}.",
       "month": "Moves on with the first date on or after day {{day}} of each month."
