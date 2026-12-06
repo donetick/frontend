@@ -4,7 +4,7 @@ import { useLocalization } from '../../contexts/LocalizationContext'
 import { getPriorityColor } from '../../utils/Colors'
 import styles from './Calendar.module.css'
 const CalendarMonthly = ({ chores, onDateChange }) => {
-  const { firstDayOfWeek } = useLocalization()
+  const { firstDayOfWeek, language } = useLocalization()
   const calendarType =
     firstDayOfWeek === 1
       ? 'iso8601'
@@ -61,30 +61,9 @@ const CalendarMonthly = ({ chores, onDateChange }) => {
       <Calendar
         tileContent={tileContent}
         calendarType={calendarType}
+        locale={language}
         onChange={d => {
           onDateChange(new Date(d))
-        }}
-        // format the days from MON, TUE, WED, THU, FRI, SAT, SUN to first three letters:
-        formatShortWeekday={(locale, date) =>
-          ['S', 'M', 'T', 'W', 'T', 'F', 'S'][date.getDay()]
-        }
-        // format month names to show only first 3 characters
-        formatMonth={(locale, date) => {
-          const monthNames = [
-            'Jan',
-            'Feb',
-            'Mar',
-            'Apr',
-            'May',
-            'Jun',
-            'Jul',
-            'Aug',
-            'Sep',
-            'Oct',
-            'Nov',
-            'Dec',
-          ]
-          return monthNames[date.getMonth()]
         }}
       />
     </div>

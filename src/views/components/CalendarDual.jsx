@@ -15,7 +15,7 @@ const getAssigneeColor = (assignee, userProfile) => {
 }
 const CalendarDual = ({ chores, onDateChange }) => {
   const { data: userProfile } = useUserProfile()
-  const { firstDayOfWeek, fmt } = useLocalization()
+  const { firstDayOfWeek, fmt, language } = useLocalization()
   const calendarType =
     firstDayOfWeek === 1
       ? 'iso8601'
@@ -113,6 +113,7 @@ const CalendarDual = ({ chores, onDateChange }) => {
         className={styles.reactCalendar}
         tileContent={tileContent}
         calendarType={calendarType}
+        locale={language}
         onChange={d => {
           let date = new Date(d)
           setSeletedDate(date)
@@ -122,10 +123,6 @@ const CalendarDual = ({ chores, onDateChange }) => {
         activeStartDate={date}
         // Don't show navigation on secondary calendar
         showNavigation={!isSecondary}
-        // format the days from MON, TUE, WED, THU, FRI, SAT, SUN to first three letters:
-        formatShortWeekday={(locale, date) =>
-          ['S', 'M', 'T', 'W', 'T', 'F', 'S'][date.getDay()]
-        }
         onActiveStartDateChange={({ activeStartDate }) => {
           if (!isSecondary) {
             setCurrentDate(activeStartDate)

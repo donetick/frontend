@@ -22,7 +22,9 @@
     "tasksAndAvg": "дел: {{tasks}} • в среднем {{avg}} за дело",
     "available": "доступно {{count}}",
     "points_one": "{{count}} балл",
-    "points_other": "{{count}} балла"
+    "points_other": "{{count}} балла",
+    "points_few": "{{count}} балла",
+    "points_many": "{{count}} баллов"
   },
   "tabs": {
     "short7d": "7д",
@@ -58,7 +60,9 @@
       "allTime": "Всё время",
       "last6Months": "Последние 6 месяцев",
       "lastDays_one": "Последний {{count}} день",
-      "lastDays_other": "Последние {{count}} дня"
+      "lastDays_other": "Последние {{count}} дня",
+      "lastDays_few": "Последние {{count}} дня",
+      "lastDays_many": "Последние {{count}} дней"
     }
   },
   "summary": {
@@ -68,9 +72,15 @@
     "allTime": "всё время",
     "last6Months": "последние 6 месяцев",
     "lastDays_one": "последний {{count}} день",
-    "lastDays_other": "последние {{count}} дня"
+    "lastDays_other": "последние {{count}} дня",
+    "selectUser": "Выберите участника, чтобы посмотреть его баллы",
+    "lastDays_few": "Последние {{count}} дня",
+    "lastDays_many": "Последние {{count}} дней"
   },
   "trend": {
     "title": "Динамика баллов"
+  },
+  "sections": {
+    "overview": "Обзор"
   }
 }

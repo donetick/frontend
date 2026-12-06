@@ -113,7 +113,7 @@ const DueDatePickerModal = ({
 }) => {
   const { t } = useTranslation('chores')
   const { ResponsiveModal } = useResponsiveModal()
-  const { firstDayOfWeek } = useLocalization()
+  const { firstDayOfWeek, language } = useLocalization()
 
   // Local buffered state — only committed on Apply
   const [localDueDateOnly, setLocalDueDateOnly] = useState(dueDateOnly)
@@ -486,26 +486,8 @@ const DueDatePickerModal = ({
               localDueDateOnly ? new Date(`${localDueDateOnly}T00:00:00`) : null
             }
             calendarType={calendarType}
+            locale={language}
             onChange={handleCalendarChange}
-            formatShortWeekday={(locale, date) =>
-              ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][date.getDay()]
-            }
-            formatMonth={(locale, date) =>
-              [
-                'Jan',
-                'Feb',
-                'Mar',
-                'Apr',
-                'May',
-                'Jun',
-                'Jul',
-                'Aug',
-                'Sep',
-                'Oct',
-                'Nov',
-                'Dec',
-              ][date.getMonth()]
-            }
           />
         </Box>
         <Typography
