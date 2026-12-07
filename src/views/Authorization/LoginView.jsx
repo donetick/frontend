@@ -21,6 +21,7 @@ import { useUserProfile } from '../../queries/UserQueries.jsx'
 import { useNotification } from '../../service/NotificationProvider'
 import { apiClient } from '../../utils/ApiClient'
 import { SessionStorageError, startSession } from '../../utils/AuthSession'
+import { resolvePhotoURL } from '../../utils/Helpers'
 import { getPendingInvite } from '../../utils/PendingInvite'
 import statusBarManager from '../../utils/StatusBarManager'
 import { buildChildUsername, getUserDisplayInfo } from '../../utils/UserHelpers'
@@ -487,7 +488,7 @@ const LoginView = () => {
           }}
         >
           <Avatar
-            src={userProfile?.image}
+            src={resolvePhotoURL(userProfile?.image)}
             alt={displayName}
             sx={{ width: 88, height: 88 }}
           />
