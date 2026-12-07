@@ -141,9 +141,9 @@ const scheduleNotificationFromTemplate = (
         title,
         body,
         id: notificationId,
-        allowWhileIdle: true,
         schedule: {
           at: time,
+          allowWhileIdle: true,
         },
         extra: {
           choreId: chore.id,
