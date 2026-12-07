@@ -12,6 +12,7 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { resolvePhotoURL } from '../../utils/Helpers'
 import AppModal from './AppModal'
 import ActiveFilterChips from './filter/ActiveFilterChips'
 import ModalActions from './ModalActions'
@@ -503,7 +504,7 @@ const FilterBar = ({
                         startDecorator={
                           opt.avatar ? (
                             <Avatar
-                              src={opt.avatar}
+                              src={resolvePhotoURL(opt.avatar)}
                               alt={opt.label}
                               sx={{ '--Avatar-size': '20px' }}
                             />
@@ -538,7 +539,7 @@ const FilterBar = ({
                         startDecorator={
                           opt.avatar ? (
                             <Avatar
-                              src={opt.avatar}
+                              src={resolvePhotoURL(opt.avatar)}
                               alt={opt.label}
                               sx={{ '--Avatar-size': '20px' }}
                             />
