@@ -222,7 +222,11 @@ class ApiClient {
       console.error('Error during logout', e)
     }
 
-    if (window.location.pathname !== '/login') window.location.href = '/login'
+    if (window.location.pathname === '/login') {
+      window.location.assign(window.location.href)
+    } else {
+      window.location.href = '/login'
+    }
   }
   async request(endpoint, options = {}) {
     await this.init()
