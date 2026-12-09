@@ -800,9 +800,11 @@
   "storage": {
     "title": "Storage Settings",
     "serverTitle": "Server Storage Usage",
-    "serverDescription": "This is the storage used by your account on our servers (e.g. files, images, and data you have uploaded).",
+    "serverDescription": "Storage used by uploads from this circle.",
     "usagePlaceholder": "-- MB used / -- MB total (--)",
     "usage": "{{used}} MB used / {{total}} MB total ({{percent}}%)",
+    "usageWithoutQuota": "{{used}} MB used · No storage quota configured",
+    "loadFailed": "Unable to load server storage usage.",
     "basicPlanNotice": "Server storage is not available in the Basic plan. Upgrade to Plus to track your server storage usage.",
     "localTitleApp": "App Local Storage & Cache",
     "localTitleBrowser": "Browser Local Storage & Cache",
