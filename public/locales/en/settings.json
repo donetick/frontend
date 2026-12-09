@@ -803,7 +803,7 @@
     "serverDescription": "Storage used by uploads from this circle.",
     "usagePlaceholder": "-- MB used / -- MB total (--)",
     "usage": "{{used}} MB used / {{total}} MB total ({{percent}}%)",
-    "usageWithoutQuota": "{{used}} MB used · No storage quota configured",
+    "usageWithoutQuota": "{{used}} MB used · Unlimited storage",
     "loadFailed": "Unable to load server storage usage.",
     "basicPlanNotice": "Server storage is not available in the Basic plan. Upgrade to Plus to track your server storage usage.",
     "localTitleApp": "App Local Storage & Cache",
