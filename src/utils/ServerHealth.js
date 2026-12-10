@@ -12,6 +12,8 @@
  * static import of anything ApiClient touches would risk a module cycle.
  */
 
+import { applyCustomHeaders } from './CustomHeaders'
+
 export const SERVER_STATUS = {
   unknown: 'unknown',
   healthy: 'healthy',
@@ -108,9 +110,10 @@ export const probeServer = () => {
       // Raw fetch rather than apiClient: a probe must not drag an expired
       // session through token refresh and a forced logout. Whether this user is
       // still authorized is a different question from whether the server is up.
-      const response = await fetch(`${apiClient.getApiURL()}/resource`, {
+      const probeURL = `${apiClient.getApiURL()}/resource`
+      const response = await fetch(probeURL, {
         method: 'GET',
-        headers: apiClient.getHeaders(),
+        headers: applyCustomHeaders(apiClient.getHeaders(), probeURL),
         signal: controller.signal,
       })
       recordServerResponse(response.status)

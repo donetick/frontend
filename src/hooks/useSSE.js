@@ -8,6 +8,7 @@ import { useUserProfile } from '../queries/UserQueries'
 import { useAlerts } from '../service/AlertsProvider'
 import { useNotification } from '../service/NotificationProvider'
 import { apiClient } from '../utils/ApiClient'
+import { getCustomHeadersFor } from '../utils/CustomHeaders'
 import { useAuth } from './useAuth.jsx'
 
 const SSE_STATES = {
@@ -424,6 +425,7 @@ export const useSSE = () => {
       } else {
         eventSourceRef.current = new EventSourcePolyfill(sseConfig.url, {
           headers: {
+            ...getCustomHeadersFor(sseConfig.url),
             Authorization: `Bearer ${localStorage.getItem('token')}`,
             'Cache-Control': 'no-cache',
             Accept: 'text/event-stream',

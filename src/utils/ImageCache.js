@@ -1,3 +1,4 @@
+import { getCustomHeadersFor } from './CustomHeaders'
 import {
   getSignedAssetUrl,
   isSignedUrlExpired,
@@ -76,7 +77,11 @@ const isImageCached = async path => {
 const cacheImageFromUrl = async (path, fetchUrl, meta = {}) => {
   if (!path || !fetchUrl || !hasCacheSupport()) return false
   try {
-    const response = await fetch(fetchUrl)
+    // Signed asset URLs live on the server too, so a proxy-gated server
+    // rejects the download unless the headers go with it.
+    const response = await fetch(fetchUrl, {
+      headers: getCustomHeadersFor(fetchUrl),
+    })
     if (!response.ok) return false
     const cache = await caches.open(CACHE_NAME)
     await cache.put(keyForPath(path), response)

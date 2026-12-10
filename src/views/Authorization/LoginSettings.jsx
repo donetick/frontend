@@ -1,8 +1,18 @@
 import { Preferences } from '@capacitor/preferences'
+import AddIcon from '@mui/icons-material/Add'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import WifiIcon from '@mui/icons-material/Wifi'
-import { Alert, Box, Button, CircularProgress, Typography } from '@mui/joy'
+import {
+  Alert,
+  Box,
+  Button,
+  CircularProgress,
+  IconButton,
+  Input,
+  Typography,
+} from '@mui/joy'
 import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -10,13 +20,35 @@ import { useNavigate } from 'react-router-dom'
 import { API_URL } from '../../Config'
 import { useResource } from '../../queries/ResourceQueries'
 import { apiClient } from '../../utils/ApiClient'
+import {
+  applyCustomHeaders,
+  clearCustomHeadersFor,
+  getCustomHeadersFor,
+  loadCustomHeaders,
+  MAX_CUSTOM_HEADERS,
+  saveCustomHeadersFor,
+} from '../../utils/CustomHeaders'
 import { offlineDB } from '../../utils/OfflineDB'
 import { normalizeServerUrl } from '../../utils/ServerUrl'
 import { AuthSubmitButton, AuthTextField } from './AuthFields'
 import AuthShell from './AuthShell'
-import { authButtonSx } from './authStyles'
+import { authButtonSx, authInputSx } from './authStyles'
 
 const CONNECTION_TIMEOUT_MS = 8000
+
+const originOf = url => {
+  try {
+    return new URL(url).origin
+  } catch {
+    return null
+  }
+}
+
+const headerRowsFor = url =>
+  Object.entries(getCustomHeadersFor(url)).map(([name, value]) => ({
+    name,
+    value,
+  }))
 
 const LoginSettings = () => {
   const { t } = useTranslation('auth')
@@ -25,10 +57,20 @@ const LoginSettings = () => {
   const [serverURL, setServerURL] = React.useState('')
   const [status, setStatus] = React.useState('idle') // 'idle' | 'testing' | 'success' | 'error'
   const [errorMessage, setErrorMessage] = React.useState('')
+  const [customHeaders, setCustomHeaders] = React.useState([])
+  // Which server the visible rows belong to. Without this, retyping the URL
+  // would save server A's token onto server B.
+  const [headersOrigin, setHeadersOrigin] = React.useState(null)
 
   React.useEffect(() => {
-    Preferences.get({ key: 'customServerUrl' }).then(result => {
-      setServerURL(result.value || API_URL)
+    Preferences.get({ key: 'customServerUrl' }).then(async result => {
+      const url = result.value || API_URL
+      setServerURL(url)
+      // Reflect what is already stored for this server instead of starting
+      // blank, so re-opening the screen shows the working configuration.
+      await loadCustomHeaders()
+      setHeadersOrigin(originOf(url))
+      setCustomHeaders(headerRowsFor(url))
     })
   }, [])
 
@@ -47,6 +89,7 @@ const LoginSettings = () => {
     try {
       const response = await fetch(testURL, {
         method: 'GET',
+        headers: applyCustomHeaders({}, testURL),
         signal: controller.signal,
       })
       clearTimeout(timeoutId)
@@ -150,6 +193,17 @@ const LoginSettings = () => {
       return
     }
 
+    // Store before probing: the probe is only meaningful if it travels with
+    // the same headers the app will use.
+    const stored = await saveCustomHeadersFor(normalizedURL, customHeaders)
+    if (!stored.ok) {
+      setStatus('error')
+      setErrorMessage(
+        t(`server.headers.${stored.errors[0]}`, { max: MAX_CUSTOM_HEADERS }),
+      )
+      return
+    }
+
     setStatus('testing')
     setErrorMessage('')
 
@@ -162,6 +216,7 @@ const LoginSettings = () => {
     }
 
     await Preferences.set({ key: 'customServerUrl', value: normalizedURL })
+    setHeadersOrigin(originOf(normalizedURL))
     try {
       await offlineDB.clearAll()
     } catch (e) {
@@ -178,6 +233,16 @@ const LoginSettings = () => {
 
   const handleURLChange = e => {
     setServerURL(e.target.value)
+
+    // Switching to another server swaps in that server's headers (usually
+    // none) rather than carrying a token over to a host it was never meant
+    // for. An incomplete URL keeps the rows so typing is not interrupted.
+    const nextOrigin = originOf(normalizeServerUrl(e.target.value))
+    if (nextOrigin && nextOrigin !== headersOrigin) {
+      setHeadersOrigin(nextOrigin)
+      setCustomHeaders(headerRowsFor(e.target.value))
+    }
+
     if (status !== 'idle') {
       setStatus('idle')
       setErrorMessage('')
@@ -225,6 +290,94 @@ const LoginSettings = () => {
           }
           helper={t('server.urlHelper')}
         />
+
+        <Box sx={{ mt: 2.5 }}>
+          <Typography level='title-sm' sx={{ mb: 0.25 }}>
+            {t('server.headers.title')}
+          </Typography>
+          <Typography level='body-xs' sx={{ color: 'text.secondary' }}>
+            {t('server.headers.helper', { max: MAX_CUSTOM_HEADERS })}
+          </Typography>
+
+          {customHeaders.map((header, index) => (
+            <Box
+              key={index}
+              sx={{
+                display: 'flex',
+                gap: 1,
+                mt: 1,
+                alignItems: 'center',
+              }}
+            >
+              <Input
+                size='lg'
+                aria-label={t('server.headers.nameLabel')}
+                placeholder={t('server.headers.namePlaceholder')}
+                autoCapitalize='none'
+                autoCorrect='off'
+                spellCheck='false'
+                value={header.name}
+                disabled={isTesting}
+                sx={{ ...authInputSx, flex: 1 }}
+                onChange={e =>
+                  setCustomHeaders(prev =>
+                    prev.map((row, i) =>
+                      i === index ? { ...row, name: e.target.value } : row,
+                    ),
+                  )
+                }
+              />
+              <Input
+                size='lg'
+                aria-label={t('server.headers.valueLabel')}
+                placeholder={t('server.headers.valuePlaceholder')}
+                autoCapitalize='none'
+                autoCorrect='off'
+                spellCheck='false'
+                type='password'
+                value={header.value}
+                disabled={isTesting}
+                sx={{ ...authInputSx, flex: 1.4 }}
+                onChange={e =>
+                  setCustomHeaders(prev =>
+                    prev.map((row, i) =>
+                      i === index ? { ...row, value: e.target.value } : row,
+                    ),
+                  )
+                }
+              />
+              <IconButton
+                size='sm'
+                variant='plain'
+                color='neutral'
+                disabled={isTesting}
+                aria-label={t('server.headers.remove')}
+                onClick={() =>
+                  setCustomHeaders(prev => prev.filter((_, i) => i !== index))
+                }
+              >
+                <DeleteOutlineIcon fontSize='small' />
+              </IconButton>
+            </Box>
+          ))}
+
+          {customHeaders.length < MAX_CUSTOM_HEADERS && (
+            <Button
+              type='button'
+              size='sm'
+              variant='soft'
+              color='neutral'
+              startDecorator={<AddIcon fontSize='small' />}
+              disabled={isTesting}
+              sx={{ mt: 1.5 }}
+              onClick={() =>
+                setCustomHeaders(prev => [...prev, { name: '', value: '' }])
+              }
+            >
+              {t('server.headers.add')}
+            </Button>
+          )}
+        </Box>
 
         {status === 'error' && (
           <Alert
@@ -283,6 +436,8 @@ const LoginSettings = () => {
               key: 'customServerUrl',
               value: normalizeServerUrl(API_URL),
             })
+            await clearCustomHeadersFor(serverURL)
+            setCustomHeaders([])
             await apiClient.init(true)
             refetchResource()
             Navigate('/login')
