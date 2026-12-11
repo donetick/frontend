@@ -1,4 +1,5 @@
 import { apiClient } from './ApiClient'
+import { applyCustomHeaders } from './CustomHeaders'
 
 // Migration helpers to maintain compatibility with existing code
 const Fetch = async (endpoint, options = {}) => {
@@ -39,6 +40,16 @@ const HEADERS = () => {
   return apiClient.getHeaders()
 }
 
+// fetch() against the user's own server. The auth endpoints (login, signup,
+// password reset, MFA, refresh) run before a token exists, so they skip
+// apiClient — but a server behind an authenticating proxy gates them exactly
+// the same way, so they have to carry the custom headers too.
+const serverFetch = (url, options = {}) =>
+  fetch(url, {
+    ...options,
+    headers: applyCustomHeaders(options.headers, url),
+  })
+
 const apiManager = {
   getApiURL: () => apiClient.getApiURL(),
 }
@@ -56,7 +67,7 @@ const createChore = userID => {
 const signUp = async (username, password, displayName, email) => {
   await apiClient.init(true)
   const baseURL = apiManager.getApiURL()
-  return fetch(`${baseURL}/auth/`, {
+  return serverFetch(`${baseURL}/auth/`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -74,7 +85,7 @@ const signUp = async (username, password, displayName, email) => {
 const UpdatePassword = async newPassword => {
   await apiClient.init(true)
   const baseURL = apiManager.getApiURL()
-  return fetch(`${baseURL}/users/change_password`, {
+  return serverFetch(`${baseURL}/users/change_password`, {
     method: 'PUT',
     headers: HEADERS(),
     body: JSON.stringify({ password: newPassword }),
@@ -84,7 +95,7 @@ const UpdatePassword = async newPassword => {
 const login = async (username, password) => {
   await apiClient.init(true)
   const baseURL = apiManager.getApiURL()
-  return fetch(`${baseURL}/auth/login`, {
+  return serverFetch(`${baseURL}/auth/login`, {
     headers: {
       'Content-Type': 'application/json',
     },
@@ -108,7 +119,7 @@ const logout = async () => {
     config.credentials = 'include'
   }
 
-  return fetch(`${baseURL}/auth/logout`, config)
+  return serverFetch(`${baseURL}/auth/logout`, config)
 }
 
 const GetAllUsers = () => {
@@ -574,7 +585,7 @@ const GetLabels = async () => {
 const GetResource = async () => {
   await apiClient.init()
   const basedURL = apiManager.getApiURL()
-  const resp = await fetch(`${basedURL}/resource`, {
+  const resp = await serverFetch(`${basedURL}/resource`, {
     method: 'GET',
     headers: HEADERS(),
   })
@@ -597,7 +608,7 @@ const DeleteLabel = id => {
 
 const ChangePassword = (verifiticationCode, password) => {
   const baseURL = apiManager.getApiURL()
-  return fetch(`${baseURL}/auth/password?c=${verifiticationCode}`, {
+  return serverFetch(`${baseURL}/auth/password?c=${verifiticationCode}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -609,7 +620,7 @@ const ChangePassword = (verifiticationCode, password) => {
 const ResetPassword = async email => {
   await apiClient.init()
   const basedURL = apiManager.getApiURL()
-  return fetch(`${basedURL}/auth/reset`, {
+  return serverFetch(`${basedURL}/auth/reset`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -663,7 +674,7 @@ const RegenerateBackupCodes = code => {
 
 const VerifyMFA = (sessionToken, code) => {
   const baseURL = apiManager.getApiURL()
-  return fetch(`${baseURL}/auth/mfa/verify`, {
+  return serverFetch(`${baseURL}/auth/mfa/verify`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -777,7 +788,7 @@ const RefreshToken = async () => {
       throw new Error('No refresh token available')
     }
 
-    return fetch(`${basedURL}/auth/refresh`, {
+    return serverFetch(`${basedURL}/auth/refresh`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -786,7 +797,7 @@ const RefreshToken = async () => {
     })
   } else {
     // For web, continue using cookies
-    return fetch(`${basedURL}/auth/refresh`, {
+    return serverFetch(`${basedURL}/auth/refresh`, {
       method: 'POST',
       credentials: 'include',
       headers: HEADERS(),

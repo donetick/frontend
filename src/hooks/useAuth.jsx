@@ -7,6 +7,7 @@ import {
   SessionStorageError,
   startSession,
 } from '../utils/AuthSession'
+import { applyCustomHeaders } from '../utils/CustomHeaders'
 
 const AuthContext = createContext(null)
 
@@ -59,7 +60,12 @@ export const AuthProvider = ({ children }) => {
         config.credentials = 'include'
       }
 
-      const response = await fetch(`${currentBaseURL}/auth/login`, config)
+      // The proxy headers belong on this request too: a gated server refuses
+      // the login itself, and this is the one call that cannot recover by
+      // refreshing a token it does not have yet.
+      const loginURL = `${currentBaseURL}/auth/login`
+      config.headers = applyCustomHeaders(config.headers, loginURL)
+      const response = await fetch(loginURL, config)
 
       if (!response.ok) {
         const res = await response.json()
