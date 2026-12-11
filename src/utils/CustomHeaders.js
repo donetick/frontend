@@ -33,11 +33,8 @@ const RESERVED_HEADERS = new Set([
   'host',
   'keep-alive',
   'origin',
-  'proxy-authorization',
   'referer',
-  'sec-fetch-mode',
-  'sec-websocket-key',
-  'sec-websocket-version',
+  'secretkey',
   'set-cookie',
   'te',
   'trailer',
@@ -46,6 +43,10 @@ const RESERVED_HEADERS = new Set([
   'user-agent',
   'x-forwarded-for',
   'x-forwarded-host',
+  // App-internal credential, not just browser plumbing: the app attaches it
+  // itself while impersonating (ApiClient.getHeaders), and `secretkey` is the
+  // Donetick MCP token (MCPSettings) — neither may come from this config.
+  'x-impersonate-user-id',
   'x-real-ip',
 ])
 
@@ -76,7 +77,13 @@ const normalizeOrigin = url => {
 
 const isReservedName = name => {
   const lower = name.toLowerCase()
-  return RESERVED_HEADERS.has(lower) || lower.startsWith('sec-websocket-')
+  // `Proxy-*` and `Sec-*` are forbidden wholesale by the fetch spec; the
+  // browser would drop them silently, so reject them with a message instead.
+  return (
+    RESERVED_HEADERS.has(lower) ||
+    lower.startsWith('proxy-') ||
+    lower.startsWith('sec-')
+  )
 }
 
 /**
