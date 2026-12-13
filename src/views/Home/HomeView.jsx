@@ -252,6 +252,7 @@ const HomeView = () => {
         dueToday={dueToday.length}
         needsReview={needsReview.length}
         overdue={overdue.length}
+        taskScope={taskScope}
         unplanned={unplanned.length}
       />
     ),
@@ -294,7 +295,7 @@ const HomeView = () => {
         <SectionHeader
           title={t('home.overdue.title')}
           action={t('home.overdue.action')}
-          actionTo='/chores?filterId=overdue'
+          actionTo={`/chores?filterId=home-overdue-${taskScope}`}
         />
         <HomeChoreList
           chores={overduePreview}

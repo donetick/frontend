@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 
 import { useUserProfile } from '../../../queries/UserQueries'
 import { applyFilter, validateFilter } from '../../../utils/FilterEngine'
+import { countOverdue } from '../../../utils/TaskDates'
 import {
   useCreateFilter,
   useDeleteFilter,
@@ -10,7 +11,13 @@ import {
   useUpdateFilter,
 } from '../../Filters/FilterQueries'
 
-export const useCustomFilters = (chores, membersData, labels, projects) => {
+export const useCustomFilters = (
+  chores,
+  membersData,
+  labels,
+  projects,
+  scopedUserId,
+) => {
   const { data: userProfile } = useUserProfile()
 
   // React Query hooks
@@ -26,12 +33,12 @@ export const useCustomFilters = (chores, membersData, labels, projects) => {
 
   const context = useMemo(
     () => ({
-      userId: userProfile?.id,
+      userId: scopedUserId ?? userProfile?.id,
       members: membersData || [],
       labels: labels || [],
       projects: projects || [],
     }),
-    [userProfile?.id, membersData, labels, projects],
+    [scopedUserId, userProfile?.id, membersData, labels, projects],
   )
 
   const filtersWithCounts = useMemo(() => {
@@ -43,13 +50,7 @@ export const useCustomFilters = (chores, membersData, labels, projects) => {
         ? applyFilter(chores, filter, context)
         : []
       const count = matchingChores.length
-      const now = new Date()
-      const overdueCount = matchingChores.reduce((total, chore) => {
-        if (!chore.nextDueDate || new Date(chore.nextDueDate) >= now) {
-          return total
-        }
-        return total + 1
-      }, 0)
+      const overdueCount = countOverdue(matchingChores)
 
       const result = {
         ...filter,
