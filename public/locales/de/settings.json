@@ -32,9 +32,27 @@
     "plusFeature": "Plus-Funktion",
     "earlyAccess": "Frühzugang"
   },
+  "navigation": {
+    "breadcrumbs": "Einstellungsnavigation"
+  },
+  "integrations": {
+    "adminOnly": "Nur Kreis-Administratoren können Webhook-Verbindungen verwalten.",
+    "loadFailed": "Dein Kreis konnte nicht geladen werden. Bitte versuche es erneut.",
+    "hint": "Verbinde Donetick mit den Diensten, die du nutzt. Zeitpunkt der Benachrichtigungen und Erinnerungseinstellungen verwaltest du weiterhin unter Benachrichtigungen."
+  },
   "overview": {
     "title": "Einstellungen",
     "subtitle": "Passe deine Erfahrung an und verwalte deine Kontoeinstellungen",
+    "support": "Hilfe und Feedback",
+    "updateAvailable": "Update verfügbar",
+    "groups": {
+      "account": "Dein Konto",
+      "circle": "Dein Kreis",
+      "preferences": "Präferenzen",
+      "connections": "Verbindungen",
+      "data": "Daten & Privatsphäre",
+      "advanced": "Erweitert"
+    },
     "upgrade": {
       "title": "Auf Plus upgraden",
       "description": "Schalte leistungsstarke Funktionen frei und steigere deine Produktivität",
@@ -47,9 +65,21 @@
       }
     },
     "sections": {
+      "integrations": {
+        "title": "Integrationen",
+        "description": "Verbinde Kalender, Benachrichtigungsdienste und andere Apps."
+      },
+      "webhooks": {
+        "title": "Kreis-Webhooks",
+        "description": "Sende Änderungen an Aufgaben und Dingen im Kreis an einen externen Dienst."
+      },
       "mcp": {
         "title": "KI-Assistenten (MCP)",
         "description": "Erlaube Claude, Cursor und anderen KI-Assistenten, deine Aufgaben einzusehen und zu verwalten."
+      },
+      "notification-integrations": {
+        "title": "Benachrichtigungsintegrationen",
+        "description": "Verbinde Telegram, Pushover oder Webhooks für Aufgabenbenachrichtigungen."
       },
       "profile": {
         "title": "Profileinstellungen",
@@ -78,6 +108,18 @@
       "apitokens": {
         "title": "API-Tokens",
         "description": "Erstelle und verwalte Zugriffstoken für Drittanbieter-Integrationen und API-Zugriff."
+      },
+      "bridge": {
+        "title": "Donetick Bridge",
+        "description": "Verbinde dich mit Donetick Bridge, um Push-Benachrichtigungen von dieser selbst gehosteten Instanz zuzustellen."
+      },
+      "calendar": {
+        "title": "Kalender-Synchronisierung",
+        "description": "Abonniere deine Aufgaben in Apple Kalender, Google Kalender, Outlook oder einer anderen Kalender-App."
+      },
+      "templates": {
+        "title": "Vorlagen",
+        "description": "Fertige Sammlungen wiederkehrender Aufgaben für die Dinge, die du besitzt. Wähle eine aus, passe sie an und füge alle Aufgaben auf einmal hinzu."
       },
       "storage": {
         "title": "Speichereinstellungen",
@@ -115,9 +157,21 @@
         "title": "Fehler melden",
         "description": "Etwas funktioniert nicht richtig? Schick uns die Details zusammen mit einer technischen Momentaufnahme."
       },
+      "home-sections": {
+        "title": "Übersicht anpassen",
+        "description": "Blende Bereiche auf deiner Startseite ein oder aus und ändere ihre Reihenfolge."
+      },
+      "quick-add": {
+        "title": "Schnellerfassung anpassen",
+        "description": "Lege fest, welche Aufgabenfelder in der Schnellerfassung sichtbar bleiben und welche unter „Mehr“ landen."
+      },
       "widgets": {
         "title": "Startbildschirm-Widgets",
         "description": "Lege fest, wie die Donetick-Widgets auf dem Startbildschirm dieses Geräts aussehen."
+      },
+      "connection": {
+        "title": "Verbindung & Server",
+        "description": "Prüfe, ob Donetick seinen Server erreicht, und sieh nach, welchen Server diese App nutzt."
       },
       "sidepanel": {
         "title": "Seitenleisten-Anpassung",
@@ -150,6 +204,13 @@
     "description": "Dein Konto wird automatisch mit einem Kreis verbunden, wenn du einen erstellst oder beitrittst. Lade Freunde ein, indem du den unten stehenden Kreiscode oder Link teilst. Du erhältst unten eine Benachrichtigung, wenn jemand deinem Kreis beitreten möchte.",
     "memberOf": "Du bist Teil von {{name}}",
     "yourCircleCode": "Dein Kreiscode lautet:",
+    "pendingApprovalMessage": "Deine Anfrage, {{name}} beizutreten, wartet auf die Genehmigung durch einen Kreis-Administrator.",
+    "cancelRequest": "Anfrage zurückziehen",
+    "cancelRequestTitle": "Beitrittsanfrage zurückziehen",
+    "cancelRequestMessage": "Möchtest du deine Anfrage, diesem Kreis beizutreten, wirklich zurückziehen?",
+    "cancelRequestButton": "Anfrage zurückziehen",
+    "requestCancelled": "Anfrage erfolgreich zurückgezogen",
+    "cancelRequestFailed": "Anfrage konnte nicht zurückgezogen werden",
     "copyCode": "Code kopieren",
     "shareInvite": "Einladung teilen",
     "codeCopied": "Code in die Zwischenablage kopiert",
@@ -186,10 +247,19 @@
     "refreshing": "Wird aktualisiert …",
     "refreshFailed": "Beitrittsanfragen konnten nicht aktualisiert werden",
     "wantsToJoin": "{{name}} möchte deinem Kreis beitreten.",
+    "noPendingRequests": "Gerade wartet niemand auf den Beitritt.",
     "accept": "Annehmen",
+    "memberLimitReachedTitle": "Dein Kreis ist voll",
+    "memberLimitReachedMessage": "Dein aktueller Tarif umfasst {{memberLimit}} aktive Kreismitglieder. Wechsle zu Plus, um weitere aufzunehmen.",
     "acceptRequestTitle": "Beitrittsanfrage annehmen",
     "acceptRequestMessage": "Möchtest du {{name}} (Benutzername: {{username}}) wirklich in deinen Kreis aufnehmen?",
     "requestAccepted": "Anfrage erfolgreich angenommen",
+    "decline": "Ablehnen",
+    "declineRequestTitle": "Beitrittsanfrage ablehnen",
+    "declineRequestMessage": "Möchtest du die Beitrittsanfrage von {{name}} (Benutzername: {{username}}) wirklich ablehnen?",
+    "declineRequestButton": "Ablehnen",
+    "requestDeclined": "Anfrage erfolgreich abgelehnt",
+    "declineRequestFailed": "Anfrage konnte nicht abgelehnt werden",
     "or": "oder",
     "joinOtherDescription": "Möchtest du dem Kreis einer anderen Person beitreten? Frage nach dem Kreiscode oder Beitrittslink. Gib den Code unten ein, um beizutreten.",
     "enterCircleCode": "Kreiscode eingeben:",
@@ -214,6 +284,15 @@
     "cancel": "Kündigen",
     "password": "Passwort:",
     "changePassword": "Passwort ändern",
+    "resetPassword": "Passwort zurücksetzen",
+    "passwordLocalDescription": "Lege ein neues Passwort für dieses Konto fest.",
+    "passwordResetDescription": "Wir schicken dir per E-Mail einen sicheren Link, mit dem du ein neues Passwort festlegen kannst.",
+    "passwordNoEmailDescription": "Für dieses Konto ist keine E-Mail-Adresse hinterlegt, deshalb kann kein Link zum Zurücksetzen gesendet werden. Bitte die Person, die dein Konto verwaltet, ein neues Passwort für dich festzulegen.",
+    "passwordManagedBy": "Verwaltet über {{provider}}",
+    "passwordProviderDescription": "Du hast dich mit {{provider}} angemeldet, daher gibt es kein Donetick-Passwort, das du ändern könntest. Dein Passwort verwaltest du bei {{provider}}.",
+    "providerGoogle": "Google",
+    "providerApple": "Apple",
+    "providerSso": "deinen Single-Sign-on-Anbieter",
     "passwordChanged": "Passwort erfolgreich geändert",
     "passwordChangeFailed": "Passwortänderung fehlgeschlagen",
     "dangerZone": "Gefahrenzone",
@@ -273,6 +352,7 @@
     "title": "Benachrichtigungseinstellungen",
     "description": "Ein kleiner Anstoß, ganz nach deinen Wünschen. Wähle, worüber du informiert wirst und wo deine Erinnerungen ankommen.",
     "taskReminders": "Aufgabenerinnerungen",
+    "approvals": "Genehmigungen & Anfragen",
     "summaries": "Zusammenfassungen",
     "deliveryTitle": "Wo du benachrichtigt wirst",
     "deliveryDescription": "Verwalte Erinnerungen auf diesem Gerät und Push-Benachrichtigungen für dein Konto.",
@@ -283,6 +363,10 @@
     "deviceSectionDescription": "Verwalte deine Gerätebenachrichtigungen",
     "deviceLabel": "Gerätebenachrichtigung",
     "deviceHelper": "Erhalte eine Benachrichtigung auf deinem Gerät, wenn eine Aufgabe fällig ist",
+    "enableLabel": "Benachrichtigungen aktivieren",
+    "enableHelper": "Erhalte Aufgabenerinnerungen auf diesem Gerät sowie Erinnerungen von anderen, Ankündigungen und Zuweisungen, die an dein Konto gehen.",
+    "enableHelperLocal": "Erhalte Erinnerungen auf diesem Gerät, wenn eine Aufgabe fällig ist.",
+    "pushOnlyFailed": "Erinnerungen auf diesem Gerät sind aktiv, aber das Gerät konnte nicht für Benachrichtigungen an dein Konto registriert werden. Du kannst es unten erneut versuchen.",
     "mobileOnly": "Diese Funktion ist nur auf Mobilgeräten verfügbar",
     "testNotification": "Testbenachrichtigung",
     "testNotificationBody": "Eine Aufgabe wird bald fällig",
@@ -343,6 +427,14 @@
     "preferenceSection": "Benachrichtigungsoptionen",
     "preferenceSectionDescription": "Wähle ein Benachrichtigungsprofil und passe dann einzelne Erinnerungen an, einschließlich täglicher und wöchentlicher Zusammenfassungen.",
     "profileLabel": "Benachrichtigungsprofil",
+    "profileSummary": "Du wirst benachrichtigt über {{list}}.",
+    "profileSummaryWithDigest": "Du wirst benachrichtigt über {{list}}, mit Zusammenfassungen um {{time}}.",
+    "profileSummaryMuted": "Du wirst über nichts benachrichtigt. Wähle ein Profil oder schalte unten eine Erinnerung ein.",
+    "profileSummaryLoading": "Deine aktuelle Auswahl wird geladen…",
+    "profileCustomized_one": "{{count}} Abweichung von diesem Profil",
+    "profileCustomized_other": "{{count}} Abweichungen von diesem Profil",
+    "resetToProfile": "Auf {{profile}} zurücksetzen",
+    "fineTune": "Lege genauer fest, worüber du benachrichtigt wirst",
     "profileHelper": "Ein Profil legt die Standardwerte für alle Erinnerungen unten fest. Du kannst jede Erinnerung trotzdem einzeln anpassen.",
     "profileBalanced": "Ausgewogen",
     "profilePlanner": "Vorausplanend",
@@ -350,18 +442,32 @@
     "profilePersistent": "Hartnäckig",
     "profileQuiet": "Ruhig",
     "profileCustom": "Benutzerdefiniert",
+    "eventOnAssignmentTitle": "Bei Zuweisung",
+    "eventOnAssignmentLabel": "Benachrichtige mich, wenn mir eine neue oder bestehende Aufgabe zugewiesen wird",
+    "eventOnAssignmentShort": "neue Zuweisungen",
+    "eventOnPendingApprovalTitle": "Genehmigung erforderlich",
+    "eventOnPendingApprovalLabel": "Sag mir Bescheid, wenn eine abgeschlossene Aufgabe auf meine Genehmigung wartet",
+    "eventOnPendingApprovalShort": "Genehmigungen, die auf dich warten",
+    "eventOnRedemptionRequestTitle": "Einlöseanfrage",
+    "eventOnRedemptionRequestLabel": "Sag mir Bescheid, wenn jemand eine Belohnung einlösen möchte",
+    "eventOnRedemptionRequestShort": "Einlöseanfragen",
     "eventPreDueTitle": "Vorab-Erinnerung",
     "eventPreDueLabel": "Erinnere mich, bevor eine Aufgabe fällig wird",
+    "eventPreDueShort": "Erinnerungen, bevor eine Aufgabe fällig wird",
     "eventDueTitle": "Fälligkeitserinnerung",
     "eventDueLabel": "Erinnere mich, wenn eine Aufgabe fällig wird",
+    "eventDueShort": "fällig werdende Aufgaben",
     "eventOverdueFollowupTitle": "Erinnerung bei Überfälligkeit",
     "eventOverdueFollowupLabel": "Erinnere mich an Aufgaben, die noch überfällig sind",
+    "eventOverdueFollowupShort": "weitere Erinnerungen bei Überfälligkeit",
     "eventEscalationTitle": "Prioritäts-Eskalation",
     "eventEscalationLabel": "Zusätzlicher Push-Hinweis, nur für Aufgaben mit hoher oder dringender Priorität",
     "eventDailyDigestTitle": "Tägliche Zusammenfassung",
     "eventDailyDigestLabel": "Eine tägliche Übersicht über überfällige und anstehende Aufgaben",
+    "eventDailyDigestShort": "eine tägliche Zusammenfassung",
     "eventWeeklyDigestTitle": "Wöchentliche Zusammenfassung",
     "eventWeeklyDigestLabel": "Eine wöchentliche Vorschau auf die kommende Woche",
+    "eventWeeklyDigestShort": "eine wöchentliche Vorschau",
     "digestHourLabel": "Uhrzeit der Zusammenfassung",
     "digestHourHelper": "Lokale Stunde (in der Zeitzone deines Profils), zu der Zusammenfassungen verschickt werden",
     "preferenceUpdateFailed": "Die Benachrichtigungseinstellung konnte nicht aktualisiert werden. Bitte versuche es erneut."
@@ -470,11 +576,132 @@
       "otherHint": "Jeder MCP-Client mit Unterstützung für Streamable HTTP funktioniert. Gib die Server-URL und einen secretkey-Header an. Mit diesem Befehl prüfst du die Verbindung; als Antwort sollte eine Liste der verfügbaren Werkzeuge erscheinen."
     }
   },
+  "calendar": {
+    "title": "Kalender-Synchronisierung",
+    "description": "Behalte deine Donetick-Aufgaben in deiner bevorzugten Kalender-App im Blick – mit einem privaten iCalendar-Abonnement.",
+    "plusTitle": "Kalender-Synchronisierung ist eine Plus-Funktion",
+    "plusNotice": "Wechsle zu Plus, um deine Aufgaben in Apple Kalender, Google Kalender, Outlook und anderen Kalender-Apps zu abonnieren.",
+    "upgrade": "Upgrade auf Plus",
+    "activeTitle": "Kalenderabonnement",
+    "activeStatus": "Aktiv",
+    "urlLabel": "Private URL des Kalenderabonnements",
+    "copy": "URL kopieren",
+    "copied": "Kalender-URL in die Zwischenablage kopiert",
+    "copyFailed": "Die Kalender-URL konnte nicht kopiert werden. Kopiere sie bitte direkt aus dem Feld.",
+    "createdAt": "Erstellt am {{date}}",
+    "lastUsedAt": "Zuletzt abgerufen am {{date}}",
+    "neverUsed": "Dieser Kalender wurde noch nicht abgerufen.",
+    "keepPrivateTitle": "Halte diese URL geheim",
+    "keepPrivateDescription": "Wer diese URL kennt, kann deinen Aufgabenkalender ohne Anmeldung sehen. Erneuere oder widerrufe sie sofort, falls du sie versehentlich weitergegeben hast.",
+    "manageTitle": "Abonnement verwalten",
+    "rotate": "URL erneuern",
+    "rotateTitle": "Kalender-URL erneuern?",
+    "rotateMessage": "Deine aktuelle URL funktioniert dann sofort nicht mehr. Du musst die neue URL in jeder Kalender-App erneut hinzufügen.",
+    "rotated": "Kalender-URL erfolgreich erneuert",
+    "revoke": "URL widerrufen",
+    "revokeTitle": "Kalender-URL widerrufen?",
+    "revokeMessage": "Deine aktuelle URL funktioniert dann sofort nicht mehr, und abonnierte Kalender-Apps erhalten keine Aktualisierungen mehr.",
+    "revoked": "Kalender-URL erfolgreich widerrufen",
+    "inactiveTitle": "Noch kein Kalenderabonnement",
+    "inactiveDescription": "Erzeuge eine private URL und füge sie dann in deiner Kalender-App als abonnierten Kalender hinzu. Die App ruft Aktualisierungen automatisch ab.",
+    "generate": "Kalender-URL erzeugen",
+    "generated": "Kalender-URL erfolgreich erzeugt",
+    "howToTitle": "Zum Kalender hinzufügen",
+    "howToDescription": "Kopiere die URL und wähle in deiner Kalender-App „Kalender per URL hinzufügen“ oder „Kalender abonnieren“. Wie oft aktualisiert wird, bestimmt die App, daher erscheinen Änderungen eventuell nicht sofort.",
+    "errorTitle": "Fehler bei der Kalender-Synchronisierung",
+    "actionFailed": "Dein Kalenderabonnement konnte nicht aktualisiert werden. Bitte versuche es erneut.",
+    "loadFailed": "Dein Kalenderabonnement konnte nicht geladen werden. Dieser Server unterstützt die Kalender-Synchronisierung möglicherweise noch nicht."
+  },
+  "bridge": {
+    "title": "Donetick Bridge",
+    "description": "Verbinde deine selbst gehostete Instanz mit der offiziellen Donetick-App und stelle zuverlässig native Push-Benachrichtigungen zu, ohne dafür eine eigene Infrastruktur pflegen zu müssen",
+    "heroEyebrow": "Gemacht für Self-Hoster",
+    "freeToStart": "Kostenlos starten",
+    "heroTitle": "Behalte die Kontrolle. Bleib verbunden.",
+    "pricingSummary": "Starte mit dem Free-Tarif. Wechsle zu Plus, wenn du mehr Benachrichtigungen oder Geräte brauchst – oder um Donetick zu unterstützen!",
+    "connectedBadge": "Bridge ist aktiv",
+    "benefits": {
+      "native": {
+        "title": "Native Benachrichtigungen",
+        "description": "Erreiche deinen Haushalt in den offiziellen Apps für iOS und Android."
+      },
+      "support": {
+        "title": "Donetick unterstützen",
+        "description": "Dein Tarif hilft, die Weiterentwicklung und Wartung zu finanzieren."
+      },
+      "simple": {
+        "title": "Keine Firebase-Einrichtung",
+        "description": "Spar dir Zugangsdaten bei Anbietern und halte deine selbst gehostete Einrichtung einfach."
+      }
+    },
+    "privacyTitle": "Privatsphäre von Grund auf",
+    "privacyNotice": "Benachrichtigungsinhalte (Titel, Text und Daten) werden nur während der Verarbeitung einer Anfrage weitergeleitet und nie gespeichert oder protokolliert. Bridge speichert nur Konto- und Geräteinformationen sowie die Anzahl der Zustellungen.",
+    "adminOnly": "Nur ein Donetick-Administrator kann Bridge konfigurieren.",
+    "notConnected": "Noch nicht verbunden",
+    "checkingStatus": "Deine Bridge-Verbindung wird geprüft…",
+    "connectionTitle": "Deine Verbindung",
+    "connectTitle": "Bridge verbinden",
+    "credentialsTitle": "Gib die Zugangsdaten deiner Instanz ein",
+    "steps": {
+      "1": "Erstelle dein Bridge-Konto",
+      "2": "Füge diese Donetick-Instanz hinzu",
+      "3": "Füge die ausgestellten Zugangsdaten ein"
+    },
+    "unnamedInstance": "Verbundene Instanz",
+    "connectedAs": "Bridge-Konto: {{email}}",
+    "planFree": "Free-Tarif",
+    "planPlus": "Plus-Tarif",
+    "emailUnverified": "E-Mail nicht bestätigt",
+    "getStarted": "Bridge-Konto erstellen",
+    "getStartedHint": "Du hast noch kein Bridge-Konto? Erstelle eins und füge eine Instanz hinzu, um ihre ID und ihr Token zu erhalten.",
+    "connectIntro": "Gib die Instanz-ID und das Instanz-Token ein, die einmalig angezeigt wurden, als du diese Instanz in deinem Bridge-Konto erstellt oder ausgewählt hast.",
+    "connect": "Verbinden",
+    "connectedTitle": "Mit Bridge verbunden",
+    "rotateCredential": "Zugangsdaten erneuern",
+    "rotateInstructions": "Erzeuge in deinem Bridge-Konto ein neues Instanz-Token und füge es unten ein, um es auszutauschen. Das alte Token funktioniert dann sofort nicht mehr.",
+    "rotatedTitle": "Zugangsdaten erneuert",
+    "disconnect": "Trennen",
+    "disconnectTitle": "Bridge trennen",
+    "disconnectMessage": "Diese Instanz sendet dann keine Push-Benachrichtigungen mehr über Bridge. Lokale Geräte-Tokens bleiben erhalten, und du kannst dich jederzeit wieder verbinden. Dein Bridge-Konto und der Nutzungsverlauf werden dabei nicht gelöscht.",
+    "disconnectedTitle": "Getrennt",
+    "refresh": "Status aktualisieren",
+    "upgrade": "Upgrade auf Plus",
+    "manageBilling": "Abrechnung verwalten",
+    "upgradeBillingNote": "Upgrade und Abrechnung verwaltest du in deinem Bridge-Konto.",
+    "connectForm": {
+      "baseUrl": "Bridge-URL",
+      "instanceId": "Instanz-ID",
+      "instanceIdPlaceholder": "Instanz-ID aus deinem Bridge-Konto",
+      "instanceToken": "Instanz-Token",
+      "instanceTokenPlaceholder": "Wird einmalig beim Erstellen/Erneuern der Instanz angezeigt",
+      "instanceTokenHint": "Dieses Token wird nur an diesen Server gesendet und nach dem Verlassen dieser Seite nie wieder angezeigt.",
+      "required": "Bridge-URL, Instanz-ID und Instanz-Token sind Pflichtfelder."
+    },
+    "usage": {
+      "notifications": "Benachrichtigungen in diesem Zeitraum: {{used}} / {{limit}}",
+      "devices": "Aktive Geräte: {{used}} / {{limit}}",
+      "notificationsLabel": "Benachrichtigungen in diesem Zeitraum",
+      "devicesLabel": "Aktive Geräte"
+    },
+    "errors": {
+      "title": "Bridge-Fehler",
+      "generic": "Bei der Kommunikation mit Bridge ist etwas schiefgelaufen. Bitte versuche es erneut.",
+      "revokedToken": "Die Zugangsdaten dieser Instanz wurden abgelehnt. Vielleicht wurden sie in deinem Bridge-Konto erneuert oder widerrufen – verbinde dich mit einem aktuellen Instanz-Token neu.",
+      "serviceUnavailable": "Bridge ist vorübergehend nicht verfügbar. Benachrichtigungen werden wieder zugestellt, sobald Bridge erreichbar ist – du musst nichts tun.",
+      "rateLimited": "Gerade zu viele Anfragen. Warte bitte einen Moment und versuche es erneut.",
+      "quotaExceeded": "Das monatliche Benachrichtigungskontingent dieses Bridge-Kontos ist aufgebraucht. Wechsle zu Plus oder warte auf den nächsten Zeitraum.",
+      "deviceLimitReached": "Das Limit für aktive Geräte dieses Bridge-Kontos ist erreicht. Entferne ein nicht genutztes Gerät oder wechsle zu Plus.",
+      "validationError": "Prüfe die eingegebenen Werte und versuche es erneut."
+    }
+  },
   "apiTokens": {
     "title": "API-Tokens",
     "accessToken": "Zugriffstoken",
     "description": "Erstelle ein Token, um über die API Dinge zu aktualisieren, die Aufgaben auslösen",
     "plusNotice": "API-Token sind im Basis-Tarif nicht verfügbar. Wechsle zu Plus, um API-Token für die Anbindung externer Systeme und die Automatisierung deiner Aufgaben zu erstellen.",
+    "tokenCreatedTitle": "Token erstellt",
+    "tokenCreatedWarning": "Kopiere dieses Token jetzt. Aus Sicherheitsgründen kannst du es später nicht mehr sehen.",
+    "copyToken": "Token kopieren",
     "showToken": "Token anzeigen",
     "hideToken": "Token verbergen",
     "removeTitle": "Token entfernen",
@@ -484,7 +711,106 @@
     "tokenCopied": "Token in die Zwischenablage kopiert",
     "generateNew": "Neues Token erstellen",
     "nameModalTitle": "Gib deinem neuen Token einen Namen, an dem du es wiedererkennst.",
-    "generateToken": "Token erstellen"
+    "generateToken": "Token erstellen",
+    "name": "Token-Name",
+    "permissions": "Berechtigungen",
+    "scopeHelp": "Wähle nur die Berechtigungen, die diese Integration braucht. Jede Berechtigung ist unabhängig von den anderen. Eingeschränkte Tokens unterstützen Aufgaben, Labels, Filter, Projekte, Kreisinformationen und dein Profil. Dinge und Belohnungen werden noch nicht unterstützt.",
+    "homeAssistantPreset": "Home Assistant: Aufgaben lesen + abschließen",
+    "readOnlyPreset": "Nur lesen: alle unterstützten Bereiche",
+    "clearSelection": "Auswahl aufheben",
+    "permissionIntro": "Was soll dieses Token dürfen? Wähle unten einzelne Berechtigungen aus oder starte mit einer Vorlage.",
+    "presetHelp": "Vorlagen ersetzen deine Auswahl. Danach kannst du jede Berechtigung an- oder abwählen. Nichts wird automatisch ausgewählt.",
+    "selectedCount_one": "{{count}} Berechtigung ausgewählt",
+    "selectedCount_other": "{{count}} Berechtigungen ausgewählt",
+    "loadingPermissions": "Verfügbare Berechtigungen werden geladen…",
+    "selectPermissions": "Kein Zugriff ausgewählt. Wähle mindestens eine Berechtigung, um fortzufahren.",
+    "otherScopeDescription": "Gewährt diese bestimmte Berechtigung. Bestehende Einschränkungen des Kontos gelten weiterhin.",
+    "scopeGroups": {
+      "tasks": "Aufgaben: alltägliche Aktionen",
+      "sensitive": "Heikle Aktionen",
+      "labels": "Labels",
+      "filters": "Gespeicherte Filter",
+      "projects": "Projekte und Board-Organisation",
+      "things": "Dinge und Automatisierungen",
+      "rewards": "Belohnungen und Einlösungen",
+      "account": "Kreis und Profil",
+      "other": "Weitere Berechtigungen"
+    },
+    "scopeDescriptions": {
+      "chores:read": "Aufgabenlisten, Aufgabendetails, Abschlussverlauf und Timer ansehen. Kann nichts ändern.",
+      "chores:write": "Aufgaben erstellen und Namen, Zeitpläne, Priorität, Zuweisungen und Archivstatus ändern. Erlaubt nicht, Aufgaben abzuschließen oder zu löschen.",
+      "chores:execute": "Aufgaben als erledigt markieren, überspringen, Timer starten, pausieren oder zurücksetzen und Unteraufgaben abschließen. Kann keine Zeitpläne ändern und keine Aufgaben löschen.",
+      "chores:delete": "Aufgaben endgültig löschen, die der Besitzer des Tokens löschen darf.",
+      "chores:history:write": "Frühere Abschlusseinträge und Timer-Sitzungen ändern oder löschen oder einen Abschluss rückgängig machen. Kann den Aktivitätsverlauf beeinflussen.",
+      "chores:approve": "Aufgabenabschlüsse genehmigen oder ablehnen. Der Besitzer muss bereits die nötige Rolle haben.",
+      "circle:read": "Kreisinformationen und das Mitgliederverzeichnis ansehen. Kann weder Mitgliedschaften noch Rollen ändern.",
+      "profile:read": "Das Profil des Token-Besitzers ansehen. Kann weder Konto- noch Sicherheitseinstellungen ändern.",
+      "labels:read": "Für dich sichtbare Labels ansehen. Kann keine Labels erstellen, bearbeiten oder löschen.",
+      "labels:write": "Labels erstellen und ihre Namen, Farben oder Freigabeeinstellungen bearbeiten. Erlaubt nicht, Labels zu löschen oder Aufgaben zu bearbeiten.",
+      "labels:delete": "Labels löschen, die du löschen darfst. Die Aufgaben, die sie verwenden, werden nicht gelöscht.",
+      "filters:read": "Gespeicherte Filter, angeheftete Filter und Nutzungsranglisten ansehen. Kann keine Filter ändern.",
+      "filters:write": "Gespeicherte Filter erstellen, bearbeiten, anheften und lösen. Erlaubt nicht, Filter zu löschen.",
+      "filters:delete": "Gespeicherte Filter löschen, die du löschen darfst. Passende Aufgaben werden nicht gelöscht.",
+      "projects:read": "Projekte und Abschnitte ansehen und eine Vorschau von Zugriffsänderungen anzeigen. Bestehende Sichtbarkeitsbeschränkungen von Projekten gelten weiterhin.",
+      "projects:write": "Projekte, Freigabeeinstellungen und Abschnitte erstellen und bearbeiten; Abschnitte neu anordnen und Aufgaben auf Projekt-Boards verschieben. Erlaubt nicht, Projekte oder Abschnitte zu löschen.",
+      "projects:delete": "Projekte und Abschnitte löschen, die du löschen darfst. Die Aufgaben bleiben erhalten, aber ihre Zuordnung oder ihr geerbter Zugriff kann sich ändern.",
+      "things:read": "Deine Dinge (verbundene Geräte und Sensoren) und ihren Zustandsverlauf ansehen. Kann weder ihren Zustand noch ihre Einstellungen ändern.",
+      "things:write": "Dinge erstellen, bearbeiten und löschen und ihren aktuellen Zustand ändern. Umfasst die Endpunkte, über die Integrationen einen neuen Zustand melden.",
+      "rewards:read": "Belohnungen und Einlöseanfragen ansehen, die du sehen darfst. Kann nichts erstellen, bearbeiten oder entscheiden.",
+      "rewards:write": "Belohnungen erstellen und bearbeiten. Erlaubt nicht, Belohnungen zu löschen, einzulösen oder Einlösungen zu genehmigen bzw. abzulehnen.",
+      "rewards:delete": "Belohnungen löschen, die du löschen darfst.",
+      "rewards:redeem": "Eine Belohnung im Namen des Token-Besitzers einlösen und dabei seine Punkte ausgeben.",
+      "rewards:approve": "Einlöseanfragen für Belohnungen genehmigen oder ablehnen. Der Besitzer muss bereits die nötige Rolle haben."
+    },
+    "editPermissions": "Berechtigungen bearbeiten",
+    "savePermissions": "Berechtigungen speichern",
+    "expiresAt": "Läuft ab am (Ortszeit)",
+    "currentCircleOnly": "Auf meinen aktuellen Kreis beschränken",
+    "mfaCode": "MFA- oder Backup-Code",
+    "legacy": "Alter Zugriff",
+    "legacyHelp": "Dieses Token funktioniert weiter mit seinen bisherigen Berechtigungen, solange dein Server alten Zugriff erlaubt. Du kannst es umstellen, ohne sein Geheimnis zu ersetzen.",
+    "scoped": "Eingeschränkt",
+    "needsPermissions": "Berechtigungen erforderlich",
+    "revoked": "Widerrufen",
+    "expired": "Abgelaufen",
+    "expiration": "Läuft ab: {{value}}",
+    "lastUsed": "Zuletzt verwendet: {{value}}",
+    "noExpiration": "Kein Ablaufdatum",
+    "never": "Nie",
+    "circleBinding": "Auf Kreis {{id}} beschränkt",
+    "circleChanged": "Dieses Token war auf einen anderen Kreis beschränkt. Wenn du mit dieser Option speicherst, wird es an deinen aktuellen Kreis gebunden.",
+    "loadFailed": "API-Token-Einstellungen konnten nicht geladen werden. Bitte versuche es erneut.",
+    "saveFailed": "Änderungen am Token konnten nicht gespeichert werden. Bitte versuche es erneut.",
+    "invalidPermissions": "Wähle mindestens eine verfügbare Berechtigung und ein Ablaufdatum in der Zukunft.",
+    "loading": "Tokens werden geladen…",
+    "empty": "Noch keine API-Tokens.",
+    "retry": "Erneut versuchen",
+    "scopeLabels": {
+      "chores:read": "Aufgaben, Verlauf und Timer lesen",
+      "chores:write": "Aufgaben und Zeitpläne erstellen und bearbeiten",
+      "chores:execute": "Aufgaben abschließen, überspringen und Zeit erfassen",
+      "chores:delete": "Aufgaben löschen",
+      "chores:history:write": "Verlauf bearbeiten und Abschlüsse rückgängig machen",
+      "chores:approve": "Abschlüsse genehmigen oder ablehnen",
+      "circle:read": "Kreisinformationen und Mitglieder lesen",
+      "profile:read": "Mein Profil lesen",
+      "labels:read": "Labels lesen",
+      "labels:write": "Labels erstellen und bearbeiten",
+      "labels:delete": "Labels löschen",
+      "filters:read": "Gespeicherte Filter lesen",
+      "filters:write": "Filter erstellen, bearbeiten und anheften",
+      "filters:delete": "Gespeicherte Filter löschen",
+      "projects:read": "Projekte und Abschnitte lesen",
+      "projects:write": "Projekte, Freigaben, Abschnitte und Boards bearbeiten",
+      "projects:delete": "Projekte und Abschnitte löschen",
+      "things:read": "Dinge und ihren Verlauf lesen",
+      "things:write": "Dinge erstellen, bearbeiten und ihren Zustand ändern",
+      "rewards:read": "Belohnungen und Einlösungen lesen",
+      "rewards:write": "Belohnungen erstellen und bearbeiten",
+      "rewards:delete": "Belohnungen löschen",
+      "rewards:redeem": "Belohnungen einlösen",
+      "rewards:approve": "Einlösungen genehmigen oder ablehnen"
+    }
   },
   "storage": {
     "title": "Speichereinstellungen",
@@ -506,6 +832,61 @@
     "clearPreferences": "App-Einstellungen löschen",
     "clearPreferencesTitle": "App-Einstellungen löschen",
     "clearPreferencesMessage": "Möchtest du wirklich alle App-Einstellungen löschen? Dadurch werden deine App-Einstellungen zurückgesetzt und du musst dich möglicherweise erneut anmelden."
+  },
+  "connection": {
+    "title": "Verbindung & Server",
+    "states": {
+      "healthy": {
+        "badge": "Verbunden",
+        "title": "Donetick kommuniziert mit dem Server",
+        "description": "Anfragen werden normal verarbeitet. Wenn trotzdem etwas veraltet aussieht, prüfe erneut, um eine neue Anfrage zu erzwingen."
+      },
+      "degraded": {
+        "badge": "Serverfehler",
+        "title": "Der Server antwortet mit Fehlern",
+        "description": "Der Server ist erreichbar, aber Anfragen schlagen fehl. Manche Aktionen werden eventuell erst gespeichert, wenn er wieder läuft."
+      },
+      "unreachable": {
+        "badge": "Server nicht erreichbar",
+        "title": "Donetick erreicht den Server nicht",
+        "description": "Vom Server kam keine Antwort. Er ist vielleicht ausgefallen, startet gerade neu oder wird von diesem Netzwerk blockiert."
+      },
+      "deviceOffline": {
+        "badge": "Kein Internet",
+        "title": "Dieses Gerät ist offline",
+        "description": "Dieses Gerät hat keine Netzwerkverbindung, deshalb ist der Server von hier aus nicht erreichbar."
+      },
+      "unknown": {
+        "badge": "Nicht geprüft",
+        "title": "Noch keine Anfrage hat den Server erreicht",
+        "description": "In dieser Sitzung wurde noch nichts an den Server gesendet. Prüfe jetzt, ob er antwortet."
+      }
+    },
+    "checkNow": "Jetzt prüfen",
+    "checking": "Wird geprüft...",
+    "checkReachable": "Der Server hat geantwortet.",
+    "checkUnreachable": "Der Server hat nicht geantwortet.",
+    "serverTitle": "Server",
+    "unknownServer": "Kein Server konfiguriert",
+    "officialServer": "Donetick Cloud",
+    "selfHostedServer": "Selbst gehostet",
+    "serverVersion": "Serverversion {{version}}",
+    "versionUnknown": "Serverversion nicht gemeldet",
+    "lastContact": "Letzte erfolgreiche Antwort",
+    "lastFailure": "Letzte fehlgeschlagene Anfrage",
+    "never": "Nie",
+    "networkError": "Keine Antwort",
+    "httpStatus": "HTTP {{status}}",
+    "statusPageAction": "Statusseite öffnen",
+    "offlineSettings": "Offline-Einstellungen",
+    "statusPageTitle": "Donetick-Statusseite",
+    "statusPageDescription": "Live-Statusprüfungen, geplante Wartungsfenster und aktuelle Meldungen zu Störungen bei Donetick Cloud.",
+    "selfHostedTitle": "Selbst gehosteten Server prüfen",
+    "selfHostedDescription": "Die Statusseite von Donetick Cloud gilt nicht für deinen Server. Prüfe, ob deine Donetick-Instanz läuft und von diesem Gerät oder Netzwerk aus erreichbar ist.",
+    "recentFailuresTitle": "Letzte fehlgeschlagene Anfragen",
+    "recentFailuresDescription": "Die letzten Anfragen, die der Server abgelehnt oder nie beantwortet hat.",
+    "noFailures": "Keine fehlgeschlagenen Anfragen in dieser Sitzung.",
+    "sessionOnlyNote": "Nur in dieser Sitzung erfasst. Diese Angaben werden beim Neustart der App zurückgesetzt."
   },
   "sidepanel": {
     "title": "Seitenleisten-Anpassung",
@@ -599,6 +980,34 @@
         }
       }
     },
+    "quickAddSettings": {
+      "title": "Schnellerfassung anpassen",
+      "description": "Wähle, welche Aufgabenfelder in der Schnellerfassung sichtbar bleiben und welche unter „Mehr“ liegen. Diese Einstellung wird auf diesem Gerät gespeichert.",
+      "fieldsTitle": "Felder der Schnellerfassung",
+      "helper": "Schalte ein Feld ein, damit es in der Schnellerfassung sichtbar bleibt. Schalte es aus, um es unter „Mehr“ zu verschieben.",
+      "inQuickAdd": "In der Schnellerfassung sichtbar",
+      "inMore": "Unter „Mehr“ verfügbar",
+      "fields": {
+        "dueDate": "Fälligkeitsdatum",
+        "repeat": "Wiederholung",
+        "priority": "Priorität",
+        "assignee": "Zugewiesene Person",
+        "labels": "Labels",
+        "attachments": "Anhänge",
+        "notifications": "Benachrichtigungen",
+        "points": "Punkte"
+      },
+      "fieldDescriptions": {
+        "dueDate": "Lege das Fälligkeitsdatum der Aufgabe fest.",
+        "repeat": "Wähle einen Wiederholungsplan.",
+        "priority": "Lege die Priorität der Aufgabe fest.",
+        "assignee": "Wähle, wer zuständig ist.",
+        "labels": "Ordne die Aufgabe ein.",
+        "attachments": "Füge Fotos oder Dateien hinzu.",
+        "notifications": "Richte Erinnerungen für die Aufgabe ein.",
+        "points": "Vergib Punkte, wenn die Aufgabe abgeschlossen wird."
+      }
+    },
     "bottomNav": {
       "title": "Untere Navigation",
       "description": "Wähle bis zu {{max}} Verknüpfungen für die untere Navigationsleiste auf dem Handy und ordne sie per Drag-and-drop. „Mehr“ bleibt immer der letzte Eintrag und öffnet das vollständige Menü.",
@@ -646,6 +1055,7 @@
     "description": "Passe Sprache, Datumsformat und regionale Einstellungen für dein Konto an.",
     "language": "Sprache",
     "languageDescription": "Wähle deine bevorzugte Sprache",
+    "languageDefaultsHint": "Wenn du die Sprache änderst, werden auch die regionalen Standards für Datum, Uhrzeit und Wochenbeginn gesetzt. Du kannst sie unten anpassen.",
     "rtlNotice": "Diese Sprache wird von rechts nach links (RTL) geschrieben",
     "dateFormat": "Datumsformat",
     "dateFormatDescription": "Lege fest, wie Datumsangaben in der App angezeigt werden",
@@ -675,6 +1085,7 @@
     "offlineTitle": "Offline-Unterstützung",
     "offlineDescription": "Nutze Donetick auch offline auf diesem Gerät/Browser. Deine Änderungen werden lokal gespeichert und synchronisiert, sobald du wieder online bist.",
     "offlineToggle": "Offline-Unterstützung aktivieren",
+    "clearingOffline": "Offline-Daten werden gelöscht…",
     "offlineHelper": "Beim Deaktivieren werden nicht synchronisierte Offline-Änderungen und gespeicherte Offline-Daten von diesem Gerät/Browser entfernt.",
     "offlineEnabled": "Offline-Modus für dieses Gerät/diesen Browser aktiviert",
     "offlineDisabled": "Offline-Modus deaktiviert und lokale Daten gelöscht",
@@ -697,6 +1108,13 @@
       "title": "Echtzeit-Updates",
       "subtitle": "Erhalte sofort Benachrichtigungen, wenn Aufgaben aktualisiert werden",
       "statusLabel": "Status:",
+      "status": {
+        "off": "Aus",
+        "connected": "Verbunden",
+        "connecting": "Verbindung wird hergestellt…",
+        "error": "Verbindungsproblem",
+        "disconnected": "Getrennt"
+      },
       "basicPlan": "Echtzeit-Updates sind im Basis-Tarif nicht verfügbar. Wechsle zu Plus, um sofort benachrichtigt zu werden, wenn Aufgaben aktualisiert werden.",
       "disabled": "Echtzeit-Updates sind deaktiviert. Aktiviere sie, um Live-Änderungen zu sehen, wenn du oder andere Kreismitglieder Aufgaben erledigen, überspringen oder ändern.",
       "connected": "Echtzeit-Updates funktionieren. Du siehst Live-Änderungen, wenn du oder andere Kreismitglieder Aufgaben erledigen, überspringen oder ändern.",
@@ -737,7 +1155,9 @@
     "reasonThingTriggers": "Automatisches Auslösen von Aufgaben, wenn sich der Zustand einer Sache ändert, ist eine Plus‑Funktion.",
     "reasonProjectLimit": "Ihr aktueller Tarif umfasst {{projectLimit}} Projekte. Upgrade auf Plus, um beliebig viele Projekte zu erstellen.",
     "reasonQuickFilterLimit": "Ihr aktueller Tarif enthält {{filterLimit}} gespeicherte Schnellfilter. Upgrade auf Plus für unbegrenzte Filter.",
-    "reasonFileUpload": "Anhängen von Dateien und Bildern ist eine Plus‑Funktion. Upgrade auf Plus, um Fotos, Scans und Dokumente zu Aufgaben hinzuzufügen."
+    "reasonCircleMemberLimit": "Dein aktueller Tarif umfasst {{memberLimit}} aktive Kreismitglieder. Wechsle zu Plus, um weitere hinzuzufügen.",
+    "reasonFileUpload": "Anhängen von Dateien und Bildern ist eine Plus‑Funktion. Upgrade auf Plus, um Fotos, Scans und Dokumente zu Aufgaben hinzuzufügen.",
+    "reasonCalendarSync": "Deine Aufgaben in Apple Kalender, Google Kalender, Outlook oder einer anderen Kalender-App zu abonnieren, ist eine Plus-Funktion."
   },
   "childUsers": {
     "errNameRequired": "Name des Unterkontos ist erforderlich",
@@ -814,6 +1234,10 @@
     "selectedFile": "Ausgewählt: {{name}}"
   },
   "deletion": {
+    "passwordResetHelp": "Wenn du dich mit Apple oder Google angemeldet hast, musst du zuerst ein Passwort festlegen. Gib dieses Passwort dann hier ein, um deine Identität zu bestätigen.",
+    "sendPasswordReset": "E-Mail zum Zurücksetzen des Passworts senden",
+    "passwordResetSent": "Wir haben einen Link zum Zurücksetzen des Passworts an {{email}} gesendet. Folge dem Link, um dein Passwort festzulegen, und komm dann hierher zurück, um deine Identität zu bestätigen und dein Konto weiter zu löschen.",
+    "passwordResetFailed": "Die E-Mail zum Zurücksetzen des Passworts konnte nicht gesendet werden. Bitte versuche es erneut.",
     "passwordRequired": "Bitte gib dein Passwort ein, um fortzufahren",
     "passwordAndDelete": "Bitte gib dein Passwort ein und tippe DELETE zur Bestätigung",
     "failed": "Konto konnte nicht gelöscht werden",
