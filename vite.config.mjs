@@ -131,11 +131,13 @@ export default ({ command, mode }) => {
       }),
     ],
 
-    // Dev only: forward /api to the backend so the browser only ever talks to
-    // the vite port (same origin, no CORS, one firewall rule per dev server).
-    // Use with VITE_APP_API_URL= (empty) and set BACKEND_URL per worktree in
-    // .env.development.local, e.g. BACKEND_URL=http://localhost:2022
+    // Development uses a same-origin API URL so each workspace only needs its
+    // Vite port. Set BACKEND_URL in .env.development.local to override the target.
     server: {
+      // Opt in on a trusted development host. Normal dev stays on loopback.
+      ...(command === 'serve' && env.DEV_LAN_HOST
+        ? { host: env.DEV_LAN_HOST, port: 5174 }
+        : {}),
       proxy: {
         '/api': {
           target: env.BACKEND_URL || 'http://localhost:2021',
