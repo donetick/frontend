@@ -36,6 +36,7 @@ import { useSyncOnReconnect } from './hooks/useSyncOnReconnect'
 import { useResource } from './queries/ResourceQueries'
 import { GlobalSearchProvider } from './search/GlobalSearchContext'
 import { recordRoute } from './service/DiagnosticsSession'
+import { hasBasePath } from './utils/BasePath'
 import NetworkBanner from './views/components/NetworkBanner'
 
 const add = className => {
@@ -161,7 +162,7 @@ const WebServiceWorkerManager = ({ children }) => {
 }
 
 const AppUpdateProvider = ({ children }) =>
-  Capacitor.isNativePlatform() ? (
+  Capacitor.isNativePlatform() || hasBasePath() ? (
     children
   ) : (
     <WebServiceWorkerManager>{children}</WebServiceWorkerManager>
