@@ -29,12 +29,13 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import EmptyState from '../../components/common/EmptyState'
 import ItemAudience from '../../components/common/ItemAudience'
-import SortAndFilterMenu from '../../components/common/SortAndFilterMenu'
+import SortAndFilterPageActions from '../../components/common/SortAndFilterPageActions'
 import SwipeActionButton from '../../components/common/SwipeActionButton'
 import { TrailingSwipeActions as TrailingActions } from '../../components/common/SwipeActionTray'
 import SwipeListItem, {
   SWIPE_COMMIT_THRESHOLD,
 } from '../../components/common/SwipeListItem'
+import { viewportMedia } from '../../constants/responsive'
 import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
 import { useChores } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
@@ -532,7 +533,7 @@ const ProjectView = () => {
             )
           }
         />
-        <SortAndFilterMenu
+        <SortAndFilterPageActions
           sortOptions={[
             { name: 'Name', value: 'name' },
             { name: 'Task count', value: 'tasks' },
@@ -676,7 +677,7 @@ const ProjectView = () => {
       <ScrollHideFab
         sx={{
           ...getSafeBottomStyles({ bottom: 0, padding: 16 }),
-          '@media (max-width: 768px)': {
+          [viewportMedia.mobile]: {
             bottom: getSafeBottom(56, 16),
           },
         }}

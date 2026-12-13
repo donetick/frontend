@@ -29,14 +29,16 @@ import {
   Tooltip,
   Typography,
 } from '@mui/joy'
-import useMediaQuery from '@mui/material/useMediaQuery'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 import DoneTickLogo from '../../assets/logo.svg'
 import UserProfileAvatar from '../../components/UserProfileAvatar'
+import { viewportMedia } from '../../constants/responsive'
 import { useNavBarTitleContext } from '../../contexts/NavBarTitleContext'
+import { usePageHeaderConfig } from '../../hooks/usePageHeaderConfig'
+import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useScrollDirection } from '../../hooks/useScrollDirection'
 import { useGlobalSearch } from '../../search/GlobalSearchContext'
 import { apiClient } from '../../utils/ApiClient'
@@ -49,16 +51,8 @@ import SyncStatusIndicator from './SyncStatusIndicator'
 const COMPACT_NAV_WIDTH = 60
 const EXPANDED_NAV_WIDTH = 232
 const PUBLIC_PAGES = ['/landing', '/privacy', '/terms']
-const NAVBAR_TITLE_KEYS = {
-  '/activities': 'navigation.activities',
-  '/archived': 'navigation.archived',
-  '/chores': 'navigation.allTasks',
-  '/filters': 'navigation.filters',
-  '/labels': 'navigation.labels',
-  '/points': 'navigation.points',
-  '/projects': 'navigation.projects',
-  '/things': 'navigation.things',
-}
+// Entry points of the app: there is no parent to go back to from here.
+const ROOT_PAGES = ['/', '/home', '/chores']
 const SHELL_FREE_PAGES = [
   '/signup',
   '/login',
@@ -73,9 +67,19 @@ const SHELL_FREE_PAGES = [
   '/circle/join',
 ]
 
+const PageActionsTarget = () => {
+  const { getPageActionsTargetRef } = useNavBarTitleContext()
+  return (
+    <Box
+      ref={getPageActionsTargetRef('mobile')}
+      sx={{ alignItems: 'center', display: 'flex' }}
+    />
+  )
+}
+
 const NavBar = () => {
   const { t } = useTranslation('common')
-  const { navBarConfig } = useNavBarTitleContext()
+  const { selector: navBarSelector, title: navbarTitle } = usePageHeaderConfig()
   const { openSearch } = useGlobalSearch()
   const navigate = useNavigate()
   const location = useLocation()
@@ -85,20 +89,10 @@ const NavBar = () => {
   const [desktopExpanded, setDesktopExpanded] = useState(
     () => window.localStorage.getItem('desktopNavExpanded') === 'true',
   )
-  const isMobile = useMediaQuery('(max-width:768px)')
-  const isDesktop = useMediaQuery('(min-width:1024px)')
+  const isMobile = useResponsiveQuery('mobile')
+  const isDesktop = useResponsiveQuery('desktopNav')
   const headerHidden = useScrollDirection({ enabled: !isDesktop })
   const mobileHeaderRef = useRef(null)
-  const normalizedPath =
-    location.pathname.length > 1
-      ? location.pathname.replace(/\/$/, '')
-      : location.pathname
-  const navbarTitleKey = NAVBAR_TITLE_KEYS[normalizedPath]
-  const supportsDynamicNavBar =
-    normalizedPath === '/chores' || /^\/labels\/[^/]+$/.test(normalizedPath)
-  const dynamicNavBarConfig = supportsDynamicNavBar ? navBarConfig : null
-  const navbarTitle =
-    dynamicNavBarConfig?.title || (navbarTitleKey ? t(navbarTitleKey) : null)
 
   useEffect(() => {
     const handleOpenDrawer = () => setDrawerOpen(true)
@@ -202,69 +196,65 @@ const NavBar = () => {
     },
   ]
 
-  const getMenuIcon = () => {
-    const menuButton = (
-      <IconButton
-        aria-label={t('navigation.openMenu', { defaultValue: 'Open menu' })}
-        size='md'
-        variant='plain'
-        onClick={() => setDrawerOpen(true)}
-        sx={{ borderRadius: 'md', minHeight: 44, minWidth: 44 }}
-      >
-        <MenuRounded />
-      </IconButton>
-    )
+  const isNative = Capacitor.isNativePlatform()
+  // A filtered /chores view is reached from somewhere else, so it is a child
+  // page even though its path is a root one.
+  const isRootPage =
+    ROOT_PAGES.includes(location.pathname) && !searchParams.get('filterId')
+  const showBack = !isRootPage
+  // Back replaces the menu rather than joining it. A root page has nothing to
+  // go back to, so it shows the menu instead -- except on a native phone,
+  // where the bottom nav's "More" already opens the same drawer.
+  const showMenu = !showBack && !(isNative && isMobile)
 
-    if (location.pathname === '/search') {
-      return (
+  const navigateBack = () => {
+    // Keep the native shortcut out of a filtered task list back to home.
+    if (location.pathname === '/chores') {
+      navigate('/')
+      return
+    }
+    // react-router tracks the entry index; 0 means this is the first entry of
+    // the session (deep link, PWA cold start), where going back would leave
+    // the app, so fall back to the task list instead.
+    if (window.history.state?.idx > 0) navigate(-1)
+    else navigate('/chores', { replace: true })
+  }
+
+  const backLabel =
+    location.pathname === '/search'
+      ? t('backFromSearch')
+      : searchParams.get('from') === 'calendar'
+        ? t('backToCalendar')
+        : t('back')
+
+  const renderLeadingAction = () => (
+    <>
+      {showBack && (
         <IconButton
           size='md'
           variant='plain'
-          onClick={() => {
-            if (window.history.state?.idx > 0) navigate(-1)
-            else navigate('/chores', { replace: true })
-          }}
-          aria-label={t('backFromSearch')}
-          title={t('back')}
+          onClick={navigateBack}
+          aria-label={backLabel}
+          title={backLabel}
           sx={{ borderRadius: 'md', minHeight: 44, minWidth: 44 }}
         >
           <ArrowBack className='rtl-flip' />
         </IconButton>
-      )
-    }
-
-    if (!Capacitor.isNativePlatform()) return menuButton
-
-    if (
-      ['/', '/home', '/chores'].includes(location.pathname) &&
-      !searchParams.get('filterId')
-    ) {
-      return isMobile ? null : menuButton
-    }
-
-    return (
-      <IconButton
-        size='md'
-        variant='plain'
-        onClick={() =>
-          location.pathname === '/chores' ? navigate('/') : navigate(-1)
-        }
-        aria-label={
-          searchParams.get('from') === 'calendar'
-            ? t('backToCalendar')
-            : t('back')
-        }
-        title={
-          searchParams.get('from') === 'calendar'
-            ? t('backToCalendar')
-            : t('back')
-        }
-        sx={{ borderRadius: 'md', minHeight: 44, minWidth: 44 }}
-      >
-        <ArrowBack className='rtl-flip' />
-      </IconButton>
-    )
-  }
+      )}
+      {showMenu && (
+        <IconButton
+          aria-label={t('navigation.openMenu', { defaultValue: 'Open menu' })}
+          title={t('navigation.openMenu', { defaultValue: 'Open menu' })}
+          size='md'
+          variant='plain'
+          onClick={() => setDrawerOpen(true)}
+          sx={{ borderRadius: 'md', minHeight: 44, minWidth: 44 }}
+        >
+          <MenuRounded />
+        </IconButton>
+      )}
+    </>
+  )
 
   const navigation = (closeOnSelect, compact = false) => (
     <List
@@ -597,14 +587,14 @@ const NavBar = () => {
               transform: headerHidden ? 'translateY(-100%)' : 'translateY(0)',
               transition: 'transform 220ms ease',
               zIndex: 'var(--joy-zIndex-popup)',
-              '@media (min-width: 1024px)': { display: 'none' },
+              [viewportMedia.desktopNav]: { display: 'none' },
               '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
             }}
           >
-            {getMenuIcon()}
-            {dynamicNavBarConfig?.selector ? (
+            {renderLeadingAction()}
+            {navBarSelector ? (
               <NavBarResourceSwitcher
-                selector={dynamicNavBarConfig.selector}
+                selector={navBarSelector}
                 title={navbarTitle}
               />
             ) : navbarTitle ? (
@@ -627,6 +617,7 @@ const NavBar = () => {
             )}
             <SyncStatusIndicator />
             <UserProfileAvatar />
+            {!isDesktop && <PageActionsTarget />}
           </Sheet>
 
           <Drawer
@@ -636,7 +627,7 @@ const NavBar = () => {
             size='sm'
             sx={{
               '--Drawer-horizontalSize': 'min(72vw, 248px)',
-              '@media (min-width: 1024px)': { display: 'none' },
+              [viewportMedia.desktopNav]: { display: 'none' },
               // iOS WebKit hides the panel on the next open if the blurred
               // backdrop is still fading out when the route view transition
               // snapshots the page, so drop the blur as soon as it closes.

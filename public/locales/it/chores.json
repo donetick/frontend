@@ -324,8 +324,8 @@
     "searchPlaceholder": "Cerca attività archiviate",
     "switchToCompact": "Passa alla vista compatta",
     "switchToCard": "Passa alla vista a schede",
-    "exitMultiSelect": "Esci dalla modalità selezione multipla (Ctrl+S)",
-    "enableMultiSelect": "Attiva modalità selezione multipla (Ctrl+S)",
+    "exitMultiSelect": "Esci dalla modalità selezione multipla ",
+    "enableMultiSelect": "Attiva modalità selezione multipla ",
     "selected_one": "{{count}} attività selezionata",
     "selected_other": "{{count}} attività selezionate",
     "selectAllTitle": "Seleziona tutte le attività visibili (Ctrl+A)",
@@ -743,7 +743,7 @@
       "least_assigned": "Meno assegnato",
       "least_completed": "Meno completamenti",
       "keep_last_assigned": "Mantieni ultimo assegnatario",
-      "random_except_last_assigned": "Casuale escluso l'ultimo assegnatario",
+      "random_except_last_assigned": "Casuale",
       "round_robin": "A rotazione",
       "no_assignee": "Nessun assegnatario"
     },
@@ -994,6 +994,7 @@
     "strategy": {
       "keep_last_assigned": "Mantieni lo stesso assegnatario",
       "random": "Casuale",
+      "random_except_last_assigned": "Casuale",
       "least_completed": "Meno completamenti",
       "round_robin": "A rotazione"
     },

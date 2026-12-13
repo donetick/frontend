@@ -323,8 +323,8 @@
     "searchPlaceholder": "Zoek in gearchiveerde taken",
     "switchToCompact": "Naar compacte weergave",
     "switchToCard": "Naar kaartweergave",
-    "exitMultiSelect": "Meervoudige selectie verlaten (Ctrl+S)",
-    "enableMultiSelect": "Meervoudige selectie inschakelen (Ctrl+S)",
+    "exitMultiSelect": "Meervoudige selectie verlaten ",
+    "enableMultiSelect": "Meervoudige selectie inschakelen ",
     "selected_one": "{{count}} taak geselecteerd",
     "selected_other": "{{count}} taken geselecteerd",
     "selectAllTitle": "Alle zichtbare taken selecteren (Ctrl+A)",
@@ -729,7 +729,7 @@
       "least_assigned": "Minst toegewezen",
       "least_completed": "Minst voltooid",
       "keep_last_assigned": "Laatst toegewezen houden",
-      "random_except_last_assigned": "Willekeurig behalve laatst toegewezen",
+      "random_except_last_assigned": "Willekeurig",
       "round_robin": "Om de beurt",
       "no_assignee": "Niemand toegewezen"
     },
@@ -981,6 +981,7 @@
     "strategy": {
       "keep_last_assigned": "Zelfde persoon houden",
       "random": "Willekeurig",
+      "random_except_last_assigned": "Willekeurig",
       "least_completed": "Minst voltooid",
       "round_robin": "Om de beurt"
     },

@@ -1,5 +1,7 @@
 {
   "shared": "Partagée",
+  "hidden": "Masquée",
+  "hiddenDescription": "Cette étiquette reste discrète : masquée des vues habituelles, elle sert aux automatisations et à l'organisation interne.",
   "delete": {
     "title": "Supprimer l'étiquette",
     "message": "Voulez-vous vraiment supprimer cette étiquette ? Elle sera retirée de toutes les tâches."
@@ -43,6 +45,7 @@
     "saveFailedTitle": "Échec de l'enregistrement de l'étiquette",
     "saveFailedMessage": "Impossible d'enregistrer l'étiquette. Veuillez réessayer.",
     "name": "Nom",
+    "systemLabelHelper": "Il s'agit d'une étiquette système, car son nom commence par _. Utilisez-la pour les intégrations et l'automatisation. Masquée sur les cartes et le détail des tâches, elle reste disponible dans les éditeurs, la recherche et les conditions de filtre.",
     "editTitle": "Modifier l'étiquette",
     "addTitle": "Ajouter une étiquette",
     "color": "Couleur",

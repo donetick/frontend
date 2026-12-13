@@ -149,6 +149,7 @@
       "keep_last_assigned": "Mantener a la misma persona",
       "least_completed": "Menos completadas",
       "random": "Aleatorio",
+      "random_except_last_assigned": "Aleatorio",
       "round_robin": "Rotativo por turnos"
     }
   },
@@ -181,8 +182,8 @@
     "deletedTitle": "Tarea eliminada",
     "emptyDescription": "Archivar oculta una tarea sin borrarla. Cualquier tarea archivada que quieras recuperar aparecerá aquí, lista para restaurar.",
     "emptyTitle": "Sin elementos archivados",
-    "enableMultiSelect": "Activar modo de selección múltiple (Ctrl+S)",
-    "exitMultiSelect": "Salir del modo de selección múltiple (Ctrl+S)",
+    "enableMultiSelect": "Activar modo de selección múltiple ",
+    "exitMultiSelect": "Salir del modo de selección múltiple ",
     "filtersTitle": "Filtros",
     "heading": "Tareas archivadas",
     "loadFailMsg": "Por favor, inténtalo de nuevo más tarde.",
@@ -363,7 +364,7 @@
       "least_completed": "Menos completada",
       "no_assignee": "Sin asignar",
       "random": "Aleatoria",
-      "random_except_last_assigned": "Aleatoria salvo la última asignada",
+      "random_except_last_assigned": "Aleatoria",
       "round_robin": "Turnos rotativos (Round Robin)"
     },
     "subTasks": "Subtareas",

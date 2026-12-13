@@ -12,7 +12,6 @@ import {
   RunningWithErrors,
   Schedule,
   Search,
-  Sort,
   Style,
   ThumbDown,
   Toll,
@@ -20,7 +19,6 @@ import {
 } from '@mui/icons-material'
 import {
   Avatar,
-  Badge,
   Box,
   Chip,
   Container,
@@ -43,7 +41,7 @@ import { Cell, Pie, PieChart, Tooltip } from 'recharts'
 
 import EmptyState from '../../components/common/EmptyState'
 import FilterBar from '../../components/common/FilterBar'
-import SortAndFilterMenu from '../../components/common/SortAndFilterMenu'
+import SortAndFilterPageActions from '../../components/common/SortAndFilterPageActions'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
 import { useFilter } from '../../hooks/useFilter'
@@ -1305,8 +1303,19 @@ const UserActivites = () => {
               )
             }
           />
-          <SortAndFilterMenu
-            icon={<Sort />}
+          <SortAndFilterPageActions
+            count={
+              filterActiveCount +
+              (sortBy !== 'date' || sortDirection !== 'desc' ? 1 : 0)
+            }
+            extraActions={[
+              {
+                key: 'filters',
+                label: t('common:filterBar.filtersButton'),
+                icon: <Tune />,
+                onClick: () => setFilterBarOpen(true),
+              },
+            ]}
             sortOptions={[
               { name: t('activities.sort.date'), value: 'date' },
               { name: t('activities.sort.name'), value: 'name' },
@@ -1319,23 +1328,6 @@ const UserActivites = () => {
             onSortDirectionChange={setSortDirection}
             isActive={sortBy !== 'date' || sortDirection !== 'desc'}
           />
-          <Badge
-            badgeContent={filterActiveCount || null}
-            color='primary'
-            size='sm'
-            anchorOrigin={{ vertical: 'top', horizontal: 'right' }}
-          >
-            <IconButton
-              onClick={() => setFilterBarOpen(true)}
-              variant='outlined'
-              color={filterActiveCount > 0 ? 'primary' : 'neutral'}
-              size='sm'
-              sx={{ height: 32, width: 32, borderRadius: '50%', flexShrink: 0 }}
-              aria-label={t('common:filterBar.filtersButton')}
-            >
-              <Tune />
-            </IconButton>
-          </Badge>
         </Box>
       </Box>
 

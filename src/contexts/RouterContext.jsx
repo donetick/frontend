@@ -46,15 +46,18 @@ import PrivacyPolicyView from '../views/PrivacyPolicy/PrivacyPolicyView'
 import ProjectView from '../views/Projects/ProjectView'
 import APITokenSettings from '../views/Settings/APITokenSettings'
 import CalendarSettings from '../views/Settings/CalendarSettings'
+import ConnectionSettings from '../views/Settings/ConnectionSettings'
 import HomeSectionsSettings from '../views/Settings/HomeSectionsSettings'
 import IntegrationsSettings from '../views/Settings/IntegrationsSettings'
 import LayoutSettings from '../views/Settings/LayoutSettings'
 import LocalizationSettings from '../views/Settings/LocalizationSettings'
+import MCPSettings from '../views/Settings/MCPSettings'
 import MFASettings from '../views/Settings/MFASettings'
 import NotificationIntegrationsSettings from '../views/Settings/NotificationIntegrationsSettings'
 import NotificationSetting from '../views/Settings/NotificationSetting'
 import PrivacyAnalyticsSettings from '../views/Settings/PrivacyAnalyticsSettings'
 import ProfileSettings from '../views/Settings/ProfileSettings'
+import QuickAddSettings from '../views/Settings/QuickAddSettings'
 import StorageSettings from '../views/Settings/StorageSettings'
 import WebhookSettings from '../views/Settings/WebhookSettings'
 import WidgetSettings from '../views/Settings/WidgetSettings'
@@ -133,6 +136,10 @@ const routes = [
             element: <APITokenSettings />,
           },
           {
+            path: 'mcp',
+            element: <MCPSettings />,
+          },
+          {
             path: 'bridge',
             element: <BridgeSettings />,
           },
@@ -145,8 +152,16 @@ const routes = [
             element: <StorageSettings />,
           },
           {
+            path: 'connection',
+            element: <ConnectionSettings />,
+          },
+          {
             path: 'home-sections',
             element: <HomeSectionsSettings />,
+          },
+          {
+            path: 'quick-add',
+            element: <QuickAddSettings />,
           },
           {
             path: 'layout',

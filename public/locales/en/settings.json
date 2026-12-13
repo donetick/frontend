@@ -44,6 +44,7 @@
     "title": "Settings",
     "subtitle": "Your account, your circle, and the way Donetick works for you.",
     "support": "Help and feedback",
+    "updateAvailable": "Update available",
     "groups": {
       "account": "Your account",
       "circle": "Your circle",
@@ -71,6 +72,10 @@
       "webhooks": {
         "title": "Circle webhooks",
         "description": "Send circle task and thing updates to an external service."
+      },
+      "mcp": {
+        "title": "AI Assistants (MCP)",
+        "description": "Let Claude, Cursor, and other AI assistants read and manage your tasks."
       },
       "notification-integrations": {
         "title": "Notification integrations",
@@ -156,9 +161,17 @@
         "title": "Overview customization",
         "description": "Show, hide, and reorder sections on your Home screen."
       },
+      "quick-add": {
+        "title": "Quick Add customization",
+        "description": "Choose which task fields stay visible in Quick Add and which go under More."
+      },
       "widgets": {
         "title": "Home Screen Widgets",
         "description": "Control how Donetick's home-screen widgets look on this device."
+      },
+      "connection": {
+        "title": "Connection & server",
+        "description": "Check whether Donetick can reach its server, and see which server this app uses."
       }
     }
   },
@@ -232,6 +245,8 @@
     "wantsToJoin": "{{name}} wants to join your circle.",
     "noPendingRequests": "No one is waiting to join right now.",
     "accept": "Accept",
+    "memberLimitReachedTitle": "Your circle is full",
+    "memberLimitReachedMessage": "Your current plan includes {{memberLimit}} active circle members. Upgrade to Plus to accept more.",
     "acceptRequestTitle": "Accept Member Request",
     "acceptRequestMessage": "Are you sure you want to accept {{name}} (username: {{username}}) to join your circle?",
     "requestAccepted": "Accepted request successfully",
@@ -265,6 +280,15 @@
     "cancel": "Cancel",
     "password": "Password :",
     "changePassword": "Change Password",
+    "resetPassword": "Reset Password",
+    "passwordLocalDescription": "Set a new password for this account.",
+    "passwordResetDescription": "We'll email you a secure link to set a new password.",
+    "passwordNoEmailDescription": "This account has no email address, so a reset link can't be sent. Ask whoever manages your account to set a new password for you.",
+    "passwordManagedBy": "Managed by {{provider}}",
+    "passwordProviderDescription": "You signed in with {{provider}}, so there's no Donetick password to change. Manage your password with {{provider}}.",
+    "providerGoogle": "Google",
+    "providerApple": "Apple",
+    "providerSso": "your single sign-on provider",
     "passwordChanged": "Password changed successfully",
     "passwordChangeFailed": "Password change failed",
     "dangerZone": "Danger Zone",
@@ -502,7 +526,158 @@
     "tokenCopied": "Token copied to clipboard",
     "generateNew": "Generate New Token",
     "nameModalTitle": "Give a name for your new token, something to remember it by.",
-    "generateToken": "Generate Token"
+    "generateToken": "Generate Token",
+    "name": "Token name",
+    "permissions": "Permissions",
+    "scopeHelp": "Choose only the permissions this integration needs. Each permission is independent. Scoped tokens support tasks, labels, filters, projects, circle information, and your profile. Things and rewards are not supported yet.",
+    "homeAssistantPreset": "Home Assistant: read + complete tasks",
+    "readOnlyPreset": "Read only: all supported resources",
+    "clearSelection": "Clear selection",
+    "permissionIntro": "What should this token be allowed to do? Select individual permissions below, or start with a preset.",
+    "presetHelp": "Presets replace your selection. You can then check or uncheck any permission. Nothing is selected automatically.",
+    "selectedCount_one": "{{count}} permission selected",
+    "selectedCount_other": "{{count}} permissions selected",
+    "loadingPermissions": "Loading available permissions…",
+    "selectPermissions": "No access selected. Choose at least one permission to continue.",
+    "otherScopeDescription": "Grants this specific permission. Existing account restrictions still apply.",
+    "scopeGroups": {
+      "tasks": "Tasks everyday actions",
+      "sensitive": "Sensitive actions",
+      "labels": "Labels",
+      "filters": "Saved filters",
+      "projects": "Projects and board organization",
+      "things": "Things and automations",
+      "rewards": "Rewards and redemptions",
+      "account": "Circle and profile",
+      "other": "Additional permissions"
+    },
+    "scopeDescriptions": {
+      "chores:read": "View task lists, task details, completion history, and timers. Cannot change anything.",
+      "chores:write": "Create tasks and change names, schedules, priority, assignments, and archive status. Does not grant permission to complete or delete tasks.",
+      "chores:execute": "Mark tasks complete, skip them, start or pause timers, reset timers, and complete subtasks. Cannot change task schedules or delete tasks.",
+      "chores:delete": "Permanently delete tasks the token owner is allowed to delete.",
+      "chores:history:write": "Change or delete past completion records and timer sessions, or undo a completion. Can affect activity history.",
+      "chores:approve": "Approve or reject task completions. The owner must already have the required role.",
+      "circle:read": "View circle information and its member directory. Cannot change membership or roles.",
+      "profile:read": "View the token owner's profile. Cannot change account or security settings.",
+      "labels:read": "View labels visible to you. Cannot create, edit, or delete labels.",
+      "labels:write": "Create labels and edit their names, colors, or sharing settings. Does not grant permission to delete labels or edit tasks.",
+      "labels:delete": "Delete labels you are allowed to delete. Does not delete the tasks using them.",
+      "filters:read": "View saved filters, pinned filters, and usage rankings. Cannot change filters.",
+      "filters:write": "Create and edit saved filters and pin or unpin them. Does not grant permission to delete filters.",
+      "filters:delete": "Delete saved filters you are allowed to delete. Does not delete matching tasks.",
+      "projects:read": "View projects and sections, and preview access changes. Existing project visibility restrictions still apply.",
+      "projects:write": "Create and edit projects, sharing settings, and sections; reorder sections and move tasks on project boards. Does not grant permission to delete projects or sections.",
+      "projects:delete": "Delete projects and sections you are allowed to delete. Tasks are kept, but their organization or inherited access may change.",
+      "things:read": "View your things (connected devices and sensors) and their state history. Cannot change their state or settings.",
+      "things:write": "Create, edit, and delete things, and change their current state. Includes the endpoints integrations use to report a new state.",
+      "rewards:read": "View rewards and redemption requests you're allowed to see. Cannot create, edit, or resolve anything.",
+      "rewards:write": "Create and edit rewards. Does not grant permission to delete rewards, redeem them, or approve/reject redemptions.",
+      "rewards:delete": "Delete rewards you are allowed to delete.",
+      "rewards:redeem": "Redeem a reward on behalf of the token owner, spending their points.",
+      "rewards:approve": "Approve or reject reward redemption requests. The owner must already have the required role."
+    },
+    "editPermissions": "Edit permissions",
+    "savePermissions": "Save permissions",
+    "expiresAt": "Expires at (local time)",
+    "currentCircleOnly": "Restrict to my current circle",
+    "mfaCode": "MFA or backup code",
+    "legacy": "Legacy access",
+    "legacyHelp": "This token still works with its previous permissions while your server allows legacy access. You can migrate it without replacing its secret.",
+    "scoped": "Scoped",
+    "needsPermissions": "Permissions required",
+    "revoked": "Revoked",
+    "expired": "Expired",
+    "expiration": "Expires: {{value}}",
+    "lastUsed": "Last used: {{value}}",
+    "noExpiration": "No expiration",
+    "never": "Never",
+    "circleBinding": "Restricted to circle {{id}}",
+    "circleChanged": "This token was restricted to another circle. Saving with this option selected binds it to your current circle.",
+    "loadFailed": "Unable to load API token settings. Please try again.",
+    "saveFailed": "Unable to save token changes. Please try again.",
+    "invalidPermissions": "Select at least one available permission and a future expiration.",
+    "loading": "Loading tokens…",
+    "empty": "No API tokens yet.",
+    "retry": "Retry",
+    "scopeLabels": {
+      "chores:read": "Read tasks, history, and timers",
+      "chores:write": "Create and edit tasks and schedules",
+      "chores:execute": "Complete, skip, and time tasks",
+      "chores:delete": "Delete tasks",
+      "chores:history:write": "Edit history and undo completions",
+      "chores:approve": "Approve or reject completions",
+      "circle:read": "Read circle information and members",
+      "profile:read": "Read my profile",
+      "labels:read": "Read labels",
+      "labels:write": "Create and edit labels",
+      "labels:delete": "Delete labels",
+      "filters:read": "Read saved filters",
+      "filters:write": "Create, edit, and pin filters",
+      "filters:delete": "Delete saved filters",
+      "projects:read": "Read projects and sections",
+      "projects:write": "Edit projects, sharing, sections, and boards",
+      "projects:delete": "Delete projects and sections",
+      "things:read": "Read things and their history",
+      "things:write": "Create, edit, and change state of things",
+      "rewards:read": "Read rewards and redemptions",
+      "rewards:write": "Create and edit rewards",
+      "rewards:delete": "Delete rewards",
+      "rewards:redeem": "Redeem rewards",
+      "rewards:approve": "Approve or reject redemptions"
+    }
+  },
+  "mcp": {
+    "copied": "Copied to clipboard",
+    "copyConfig": "Copy configuration",
+    "copySnippet": "Copy snippet",
+    "tokenFailed": "Could not create the token. Please try again.",
+    "about": {
+      "title": "What this does",
+      "description": "Donetick speaks the Model Context Protocol (MCP), an open standard for connecting AI assistants to apps. Once connected, an assistant can see your tasks and act on them for you: “what is due today?”, “add trash night every Tuesday”, “mark the dishes done”.",
+      "permissions": "The assistant works through your own account: it sees exactly what you see, and every change follows the same permissions, reminders, and webhooks as the app itself.",
+      "docs": "Read the MCP documentation",
+      "tools": {
+        "tasks": "Tasks & chores",
+        "labels": "Labels",
+        "projects": "Projects",
+        "filters": "Filters",
+        "things": "Things"
+      }
+    },
+    "enable": {
+      "title": "Enable it on your server",
+      "description": "On a self-hosted instance the MCP endpoint is off until you turn it on. Add this to your config file and restart Donetick.",
+      "envVar": "You can also set the DT_MCP_ENABLED=true environment variable instead.",
+      "publicTitle": "Check your server is reachable",
+      "public": "Assistants that run in the cloud connect to your server from the internet, not from your network, so a LAN or localhost address will not work for them. Those need Donetick published on an address they can reach, over HTTPS with a valid certificate. Clients that run on your own machine, like Claude Code, can use a local address.",
+      "publicUrl": "The server URL below comes from the address this app is using. If that is a local one, replace it with your public address in the examples."
+    },
+    "token": {
+      "title": "Step 1: Create an access token",
+      "description": "Your assistant signs in with a long-lived API token instead of your password. Create one just for it, so you can revoke it on its own later.",
+      "generate": "Generate token for AI assistant",
+      "manage": "Manage all API tokens",
+      "fillLabel": "Token",
+      "fillHint": "Paste a token here and the examples below fill themselves in. Nothing you type is saved or sent anywhere."
+    },
+    "connect": {
+      "title": "Step 2: Connect your assistant",
+      "description": "Point your MCP client at this server and send the token in a secretkey header.",
+      "serverUrl": "Server URL",
+      "copyUrl": "Copy server URL",
+      "transport": "Transport: Streamable HTTP. The secretkey header is the same one the rest of the API uses; an Authorization: Bearer header works too if your client only supports that."
+    },
+    "clients": {
+      "claudeCode": "Claude Code",
+      "claudeCodeHint": "Run this once in your terminal; Claude Code remembers the server.",
+      "claudeDesktop": "Claude Desktop",
+      "claudeDesktopHint": "Add this to claude_desktop_config.json (Settings → Developer → Edit Config), then restart Claude Desktop. It needs Node.js installed.",
+      "muse": "Muse",
+      "museHint": "Muse sets itself up from a request, so send it this message and it will build the connector for you. It will ask for your API token separately; give it there rather than in the chat.",
+      "other": "Other clients",
+      "otherHint": "Any MCP client that supports Streamable HTTP works: give it the server URL and a secretkey header. Run this to check the connection; it should answer with the list of available tools."
+    }
   },
   "calendar": {
     "title": "Calendar Sync",
@@ -643,6 +818,61 @@
     "clearPreferencesTitle": "Clear App Preferences",
     "clearPreferencesMessage": "Are you sure you want to clear all app preferences? This will reset your app settings and may require you to log in again."
   },
+  "connection": {
+    "title": "Connection & server",
+    "states": {
+      "healthy": {
+        "badge": "Connected",
+        "title": "Donetick is talking to the server",
+        "description": "Requests are going through normally. If something still looks stale, check again to force a fresh round trip."
+      },
+      "degraded": {
+        "badge": "Server errors",
+        "title": "The server is answering with errors",
+        "description": "The server is reachable but failing requests. Some actions may not save until it recovers."
+      },
+      "unreachable": {
+        "badge": "Server unreachable",
+        "title": "Donetick can't reach the server",
+        "description": "Nothing came back from the server. It may be down, restarting, or blocked by this network."
+      },
+      "deviceOffline": {
+        "badge": "No internet",
+        "title": "This device is offline",
+        "description": "There's no network connection on this device, so the server can't be reached from here."
+      },
+      "unknown": {
+        "badge": "Not checked",
+        "title": "No request has reached the server yet",
+        "description": "Nothing has been sent to the server in this session. Check now to confirm it answers."
+      }
+    },
+    "checkNow": "Check now",
+    "checking": "Checking...",
+    "checkReachable": "The server answered.",
+    "checkUnreachable": "The server did not answer.",
+    "serverTitle": "Server",
+    "unknownServer": "No server configured",
+    "officialServer": "Donetick Cloud",
+    "selfHostedServer": "Self-hosted",
+    "serverVersion": "Server version {{version}}",
+    "versionUnknown": "Server version not reported",
+    "lastContact": "Last successful response",
+    "lastFailure": "Last failed request",
+    "never": "Never",
+    "networkError": "No response",
+    "httpStatus": "HTTP {{status}}",
+    "statusPageAction": "Open status page",
+    "offlineSettings": "Offline settings",
+    "statusPageTitle": "Donetick status page",
+    "statusPageDescription": "Live health checks, planned maintenance windows, and incident updates for Donetick Cloud.",
+    "selfHostedTitle": "Checking a self-hosted server",
+    "selfHostedDescription": "The Donetick Cloud status page does not cover your server. Check that your Donetick instance is running and reachable from this device or network.",
+    "recentFailuresTitle": "Recent failed requests",
+    "recentFailuresDescription": "The last few requests the server refused or never answered.",
+    "noFailures": "No failed requests in this session.",
+    "sessionOnlyNote": "Collected in this session only. these details reset when the app restarts."
+  },
   "sidepanel": {
     "title": "Sidepanel Customization",
     "description": "Customize which cards appear in the sidepanel and their order. Drag and drop to reorder, or toggle visibility for each card.",
@@ -737,6 +967,34 @@
       "singlePage": "Keep everything on one page",
       "helper": "Show all task settings in one scrolling page instead of separate steps."
     },
+    "quickAddSettings": {
+      "title": "Quick Add customization",
+      "description": "Choose which task fields stay visible in Quick Add and which go under More. This preference is saved on this device.",
+      "fieldsTitle": "Quick Add fields",
+      "helper": "Turn on a field to keep it visible in Quick Add. Turn it off to move it under More.",
+      "inQuickAdd": "Visible in Quick Add",
+      "inMore": "Available under More",
+      "fields": {
+        "dueDate": "Due date",
+        "repeat": "Repeat",
+        "priority": "Priority",
+        "assignee": "Assignee",
+        "labels": "Labels",
+        "attachments": "Attachments",
+        "notifications": "Notifications",
+        "points": "Points"
+      },
+      "fieldDescriptions": {
+        "dueDate": "Set the task due date.",
+        "repeat": "Choose a recurrence schedule.",
+        "priority": "Set the task priority.",
+        "assignee": "Choose who is responsible.",
+        "labels": "Categorize the task.",
+        "attachments": "Add photos or files.",
+        "notifications": "Configure task reminders.",
+        "points": "Award points when the task is completed."
+      }
+    },
     "defaultView": {
       "title": "Default View",
       "description": "Choose which screen the app opens on.",
@@ -798,7 +1056,7 @@
       "description": "How solid your widgets' backgrounds are. Lower values let your wallpaper show through.",
       "preview": "Take out the bins",
       "perWidgetHint": "This is the default for every widget. To change a single widget, long-press it on your home screen and open its options (Android) or Edit Widget (iOS).",
-      "webHint": "Home-screen widgets are part of the iOS and Android apps — this setting only takes effect there."
+      "webHint": "Home-screen widgets are part of the iOS and Android apps   this setting only takes effect there."
     },
     "theme": {
       "title": "Colors",
@@ -916,6 +1174,7 @@
     "reasonThingTriggers": "Triggering tasks automatically from a thing changing state is a Plus feature.",
     "reasonProjectLimit": "Your current plan includes {{projectLimit}} projects. Upgrade to Plus to create as many as you need.",
     "reasonQuickFilterLimit": "Your current plan includes {{filterLimit}} saved quick filters. Upgrade to Plus for unlimited filters.",
+    "reasonCircleMemberLimit": "Your current plan includes {{memberLimit}} active circle members. Upgrade to Plus to add more.",
     "reasonFileUpload": "Attaching files and images is a Plus feature. Upgrade to Plus to add photos, scans and documents to your tasks.",
     "reasonCalendarSync": "Subscribing to your tasks from Apple Calendar, Google Calendar, Outlook, or another calendar app is a Plus feature."
   },
@@ -987,7 +1246,7 @@
     "creating": "Creating backup...",
     "restoring": "Restoring backup...",
     "encryptionKeyRequired": "Encryption Key *",
-    "keySafetyNotice": "Keep this key safe—you'll need it to restore your backup",
+    "keySafetyNotice": "Keep this key safe you'll need it to restore your backup",
     "nameOptional": "Backup Name (Optional)",
     "namePlaceholder": "e.g., weekly-backup",
     "fileRequired": "Backup File *",

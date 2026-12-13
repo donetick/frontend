@@ -161,12 +161,6 @@ const GetChoreByID = id => {
     headers: HEADERS(),
   })
 }
-const GetChoreDetailById = id => {
-  return Fetch(`/chores/${id}/details`, {
-    method: 'GET',
-    headers: HEADERS(),
-  })
-}
 const MarkChoreComplete = (id, body, completedDate, performer) => {
   var markChoreURL = `/chores/${id}/do`
 
@@ -491,13 +485,23 @@ const GetThingHistory = (id, offset) => {
   })
 }
 
-const CreateLongLiveToken = name => {
+const CreateLongLiveToken = payload => {
   return Fetch(`/users/tokens`, {
     method: 'POST',
     headers: HEADERS(),
-    body: JSON.stringify({ name }),
+    body: JSON.stringify(payload),
   })
 }
+const GetAPITokenScopes = () =>
+  Fetch('/users/tokens/scopes', { method: 'GET', headers: HEADERS() })
+
+const UpdateAPIToken = (id, payload) =>
+  Fetch(`/users/tokens/${id}`, {
+    method: 'PUT',
+    headers: HEADERS(),
+    body: JSON.stringify(payload),
+  })
+
 const DeleteLongLiveToken = id => {
   return Fetch(`/users/tokens/${id}`, {
     method: 'DELETE',
@@ -1273,13 +1277,13 @@ export {
   DisconnectBridge,
   GetAllCircleMembers,
   GetAllUsers,
+  GetAPITokenScopes,
   GetArchivedChores,
   GetBridgeStatus,
   GetCalendarURL,
   GetChildUsers,
   GetChoreAttachments,
   GetChoreByID,
-  GetChoreDetailById,
   GetChoreHistory,
   GetChores,
   GetChoresHistory,
@@ -1345,6 +1349,7 @@ export {
   UnArchiveChore,
   UndoChoreAction,
   UnregisterDeviceToken,
+  UpdateAPIToken,
   UpdateChildPassword,
   UpdateChoreAssignee,
   UpdateChoreHistory,

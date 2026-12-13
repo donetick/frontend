@@ -67,6 +67,63 @@
     "descriptionLabel": "Description",
     "iconLabel": "Icône du projet",
     "selectIcon": "Sélectionner une icône",
-    "colorLabel": "Couleur du projet"
+    "colorLabel": "Couleur du projet",
+    "displayLabel": "Vue par défaut",
+    "displayHint": "Affichage par défaut des tâches de ce projet. Vous pouvez le changer à tout moment depuis le menu d'affichage.",
+    "displayBoard": "Tableau",
+    "displayList": "Liste",
+    "editTitle": "Modifier le projet",
+    "createTitle": "Créer un projet",
+    "update": "Mettre à jour",
+    "create": "Créer"
+  },
+  "visibility": {
+    "label": "Qui peut voir ce projet ?",
+    "ownerOnly": "Seul le propriétaire de ce projet peut modifier qui peut le voir.",
+    "changeHint": "Modifier la visibilité de ce projet affecte aussi ses tâches. Vous verrez précisément ce qui change avant tout enregistrement.",
+    "private": {
+      "title": "Moi uniquement",
+      "description": "Masqué pour tous les autres membres du cercle, administrateurs compris. Les tâches qu'il contient sont également privées."
+    },
+    "members": {
+      "title": "Membres sélectionnés",
+      "description": "Le projet et toutes ses tâches ne sont visibles que par vous et les personnes choisies ci-dessous.",
+      "pickerTitle": "Partager avec",
+      "noCandidates": "Personne d'autre n'a encore rejoint votre cercle. Invitez d'abord des personnes dans le cercle.",
+      "emptyHint": "Personne n'est sélectionné : pour l'instant, le projet n'est visible que par vous. Vous pouvez ajouter des personnes à tout moment.",
+      "hint_one": "Partagé avec {{count}} personne. Si vous retirez quelqu'un plus tard, les tâches et l'historique sont conservés.",
+      "hint_other": "Partagé avec {{count}} personnes. Si vous retirez quelqu'un plus tard, les tâches et l'historique sont conservés."
+    },
+    "circle": {
+      "title": "Tout le cercle",
+      "description": "Tous les membres du cercle voient le projet : {{names}}"
+    },
+    "chip": {
+      "private": "Vous uniquement",
+      "members_one": "{{count}} membre",
+      "members_other": "{{count}} membres",
+      "everyone": "Tout le monde"
+    },
+    "review": {
+      "title": "Vérifier avant d'enregistrer",
+      "back": "Retour",
+      "confirm": "Enregistrer la modification",
+      "you": "vous",
+      "audienceMembers": "Membres sélectionnés : {{names}}",
+      "audienceMembersNone": "Membres sélectionnés : personne pour l'instant",
+      "loseAccess": "Perte d'accès",
+      "loseAccessHint_one": "Ces personnes ne verront plus le projet ni sa tâche ({{count}}). Les appareils déjà synchronisés le retireront à leur prochaine synchronisation.",
+      "loseAccessHint_other": "Ces personnes ne verront plus le projet ni ses tâches ({{count}}). Les appareils déjà synchronisés les retireront à leur prochaine synchronisation.",
+      "gainAccess": "Nouvel accès",
+      "opensToCircle": "Tous les membres du cercle, futurs membres compris, verront ce projet et toutes ses tâches.",
+      "assignmentChanges_one": "Assignation modifiée dans {{count}} tâche",
+      "assignmentChanges_other": "Assignations modifiées dans {{count}} tâches",
+      "removedAssignees": "Retrait : {{names}}.",
+      "addedAssignees": "Ajout : {{names}}.",
+      "nowAssigned": "Désormais responsable : {{name}}.",
+      "nowUnassigned": "Désormais non assignée.",
+      "keepsHistory": "Les tâches, leur historique et les points restent inchangés. Si vous partagez de nouveau le projet plus tard, les tâches et l'historique redeviendront visibles ; les assignations retirées devront être refaites.",
+      "previewFailed": "Impossible de vérifier l'effet de cette modification. Veuillez réessayer."
+    }
   }
 }

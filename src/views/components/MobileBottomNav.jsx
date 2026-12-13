@@ -15,16 +15,18 @@ import {
   Widgets,
 } from '@mui/icons-material'
 import { Box, Sheet, Typography } from '@mui/joy'
-import useMediaQuery from '@mui/material/useMediaQuery'
 import PropTypes from 'prop-types'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
+import { setMobileBottomNavVisible } from '../../hooks/useMobileBottomNavVisible'
+import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useScrollDirection } from '../../hooks/useScrollDirection'
 import {
   getBottomNavHideLabels,
   getEnabledBottomNavItems,
+  isMobileBottomNavEligible,
 } from '../../utils/BottomNavConfig'
 import { OPEN_NAVIGATION_DRAWER_EVENT } from './navigationEvents'
 
@@ -59,8 +61,10 @@ const HIDDEN_ROUTES = [
   '/search',
 ]
 
+// The editor owns the bottom edge with its own save/cancel footer. The timer
+// view does not, so it keeps the bar and stays a normal page.
 const isTaskDetailRoute = pathname =>
-  /^\/chores\/(create|[^/]+\/(?:edit|timer))$/.test(pathname)
+  /^\/chores\/(create|[^/]+\/edit)$/.test(pathname)
 
 const isItemActive = (item, pathname) => {
   if (item.id === 'tasks') {
@@ -70,13 +74,6 @@ const isItemActive = (item, pathname) => {
   return pathname === to
 }
 
-const MARKETING_HOSTNAMES = ['www.donetick.com', 'donetick.com']
-
-// Shared with the settings page so the "customize bottom nav" section only
-// shows when the bar itself is eligible to render.
-export const isMobileBottomNavEligible = isMobile =>
-  isMobile && !MARKETING_HOSTNAMES.includes(window.location.hostname)
-
 const NavItem = ({ active, hideLabel, icon, label, onClick, to }) => {
   const content = (
     <>
@@ -85,14 +82,14 @@ const NavItem = ({ active, hideLabel, icon, label, onClick, to }) => {
           alignItems: 'center',
           bgcolor: active ? 'primary.softBg' : 'transparent',
           borderRadius: 999,
-          color: active ? 'primary.softColor' : 'text.secondary',
+          color: active ? 'primary.plainColor' : 'text.secondary',
           display: 'flex',
           height: 30,
           justifyContent: 'center',
           transition:
             'background-color 180ms ease, color 180ms ease, transform 180ms ease',
           width: 48,
-          '& svg': { fontSize: 23 },
+          '& svg': { color: 'inherit', fontSize: 23 },
         }}
       >
         {icon}
@@ -153,7 +150,7 @@ NavItem.propTypes = {
 
 const MobileBottomNav = () => {
   const { t } = useTranslation('common')
-  const isMobile = useMediaQuery('(max-width:768px)')
+  const isMobile = useResponsiveQuery('mobile')
   const location = useLocation()
   const navigate = useNavigate()
 
@@ -177,6 +174,12 @@ const MobileBottomNav = () => {
     isTaskDetailRoute(location.pathname)
 
   const scrolledAway = useScrollDirection({ enabled: isMobile && !hidden })
+
+  // Toasts anchor to the top while this bar owns the bottom edge.
+  useEffect(() => {
+    setMobileBottomNavVisible(!hidden)
+    return () => setMobileBottomNavVisible(false)
+  }, [hidden])
 
   if (hidden) return null
 

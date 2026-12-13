@@ -1,3 +1,4 @@
+/* eslint max-lines: ["error", { "max": 2050, "skipBlankLines": true, "skipComments": true }] -- Keep the shared Quick Add draft and submission state together. */
 import {
   Add,
   AutoAwesome,
@@ -18,7 +19,6 @@ import {
   MenuItem,
   Typography,
 } from '@mui/joy'
-import { useMediaQuery } from '@mui/material'
 import { useQueryClient } from '@tanstack/react-query'
 import * as chrono from 'chrono-node'
 import moment from 'moment'
@@ -33,6 +33,7 @@ import { useQuickAddModalRegistration } from '../../contexts/QuickAddModalContex
 import { useDocumentScanner } from '../../hooks/useDocumentScanner'
 import { useFileUpload } from '../../hooks/useFileUpload'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
+import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useCreateChore } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { localAIService } from '../../service/LocalAIService'
@@ -41,6 +42,10 @@ import {
   sharedItemToFile,
 } from '../../service/ShareTargetService'
 import { voiceInputService } from '../../service/VoiceInputService'
+import {
+  buildAssignmentRotation,
+  canConfigureHandOff,
+} from '../../utils/AssignmentRotation'
 import LABEL_COLORS, { TASK_COLOR } from '../../utils/Colors'
 import { sanitizeRemindersForPlan } from '../../utils/entitlements'
 import { CreateLabel, DeleteDraftAttachment } from '../../utils/Fetcher'
@@ -51,6 +56,7 @@ import {
   getProjectAudienceIds,
 } from '../../utils/ProjectAccess'
 import { getIconComponent } from '../../utils/ProjectIcons'
+import { useQuickAddMoreFields } from '../../utils/QuickAddFieldsPreference'
 import { generateUUID } from '../../utils/UUID'
 import { useLabels } from '../Labels/LabelQueries'
 import { useProjects, useProjectSections } from '../Projects/ProjectQueries'
@@ -58,6 +64,7 @@ import AdvancedOptionsSection, {
   AdvancedOptionsTrigger,
 } from './AdvancedOptionsSection'
 import AssigneePickerField from './AssigneePickerField'
+import AssignmentRotationFields from './AssignmentRotationFields'
 import AttachmentPickerField from './AttachmentPickerField'
 import {
   parseAssignees,
@@ -76,10 +83,43 @@ import RepeatPickerField from './RepeatPickerField'
 import RichTextEditor from './RichTextEditor'
 import ScanPanel from './ScanToTask/ScanPanel'
 import { extractTaskFromImage } from './ScanToTask/useScanToTask'
+import ScrollableFieldRow from './ScrollableFieldRow'
 import SmartTaskTitleInput from './SmartTaskTitleInput'
 import SubTasks from './SubTask'
 import { buildChorePayload, parseVoiceTask } from './VoiceToTask/parseVoiceTask'
 import VoicePanel from './VoiceToTask/VoicePanel'
+
+const quickAddChipSx = {
+  borderRadius: '128px',
+  minHeight: 40,
+  px: 1.25,
+  gap: 1,
+  transition: 'all 0.25s ease-in-out',
+}
+
+const pickerRowSx = {
+  display: 'flex',
+  gap: 1.5,
+  // A selected chip's clear button is pinned at top -12px / right -16px, and
+  // this row scrolls, so anything outside the padding box gets clipped. Pad
+  // past that overhang on every side or the (x) loses its top edge. Kept
+  // vertically symmetric: the chips centre on the row, and so do the scroll
+  // chevrons that anchor to it.
+  py: '14px',
+  paddingInlineEnd: '18px',
+  // Enough for the focus ring on the first chip, which would otherwise be
+  // shaved off by the same clipping.
+  paddingInlineStart: '4px',
+  // The chips stay on one line and scroll sideways instead of wrapping, so the
+  // row keeps a fixed height no matter how many fields are shown.
+  flexWrap: 'nowrap',
+  overflowX: 'auto',
+  scrollbarWidth: 'none',
+  '&::-webkit-scrollbar': { display: 'none' },
+  // Without this the chips compress to fit instead of overflowing
+  '& > *': { flexShrink: 0 },
+}
+
 // Canonical reminder template shape, shared with NotificationTemplate and
 // LocalNotificationScheduler: a signed value plus 'm' | 'h' | 'd'. Negative is
 // before due, positive is after, zero is on due.
@@ -225,7 +265,9 @@ const TaskInput = ({
   const isShortcutScopeActive = useModalShortcutScope(isModalOpen)
   useQuickAddModalRegistration(isModalOpen)
   const { ResponsiveModal } = useResponsiveModal()
-  const isMobile = useMediaQuery(theme => theme.breakpoints.down('sm'))
+  const isMobile = useResponsiveQuery('small')
+  const quickAddMoreFields = useQuickAddMoreFields()
+  const [showQuickAddMore, setShowQuickAddMore] = useState(false)
   const pickerEmptyDisplay = isMobile ? 'icon' : 'icon-text'
   const { data: userLabels, isLoading: userLabelsLoading } = useLabels()
   const { data: circleMembers, isLoading: isCircleMembersLoading } =
@@ -321,6 +363,18 @@ const TaskInput = ({
   const [requireApproval, setRequireApproval] = useState(false)
   const [completionWindow, setCompletionWindow] = useState(-1)
   const [assignStrategy, setAssignStrategy] = useState('keep_last_assigned')
+  const [rotation, setRotation] = useState(null)
+  const showRotation =
+    !isAnyoneTask &&
+    canConfigureHandOff(assignStrategy, frequency?.frequencyType, assignees)
+  const assignmentRotation = showRotation
+    ? buildAssignmentRotation({
+        strategy: assignStrategy,
+        frequencyType: frequency.frequencyType,
+        assignees,
+        rotation,
+      })
+    : null
   const [isPrivate, setIsPrivate] = useState(false)
   const [showAdvanced, setShowAdvanced] = useState(false)
   const [dueDateOnly, setDueDateOnly] = useState(null)
@@ -1306,6 +1360,7 @@ const TaskInput = ({
     setRequireApproval(false)
     setCompletionWindow(-1)
     setAssignStrategy('keep_last_assigned')
+    setRotation(null)
     setIsPrivate(false)
     setShowAdvanced(false)
     setDueDateOnly(null)
@@ -1378,6 +1433,7 @@ const TaskInput = ({
           : null,
       assignedTo: finalAssignedTo,
       assignStrategy: finalAssignStrategy,
+      ...(assignmentRotation && { assignmentRotation }),
       isRolling: false,
       labelsV2: labelsV2,
       priority: priority ? Number(priority) : 0,
@@ -1488,6 +1544,119 @@ const TaskInput = ({
 
   if (isCircleMembersLoading || isProjectsLoading) {
     return <></>
+  }
+
+  const pickerFields = {
+    dueDate: (
+      <DueDatePickerField
+        key='dueDate'
+        emptyDisplay={pickerEmptyDisplay}
+        dueDateOnly={dueDateOnly}
+        dueTime={dueTime}
+        useCustomTime={useCustomTime}
+        onDueDateChange={handleDueDateChange}
+        onDueTimeChange={handleDueTimeChange}
+        onUseCustomTimeChange={handleUseCustomTimeChange}
+        onClear={() => {
+          setDueDateOnly(null)
+          setDueTime(null)
+          setUseCustomTime(false)
+        }}
+      />
+    ),
+    repeat: (
+      <RepeatPickerField
+        key='repeat'
+        emptyDisplay={pickerEmptyDisplay}
+        value={frequency}
+        onChange={newFrequency => {
+          setFrequency(newFrequency)
+          // "always" tasks never have a due date — clear whatever
+          // was picked so the chips don't show a contradictory state
+          if (newFrequency?.frequencyType === 'always') {
+            setDueDateOnly(null)
+            setDueTime(null)
+            setUseCustomTime(false)
+          }
+        }}
+        onClear={() => setFrequency(null)}
+      />
+    ),
+    priority: (
+      <PriorityPickerField
+        key='priority'
+        value={priority}
+        onChange={setPriority}
+        onClear={() => setPriority(0)}
+        emptyDisplay={pickerEmptyDisplay}
+        priorityColors={PRIORITY_COLORS}
+        priorityLabels={PRIORITY_LABELS}
+      />
+    ),
+    assignee: (
+      <AssigneePickerField
+        key='assignee'
+        emptyDisplay={pickerEmptyDisplay}
+        values={assignees.map(a => a.userId)}
+        isAnyone={isAnyoneTask}
+        onChange={userIds => {
+          if (userIds.includes('anyone')) {
+            setIsAnyoneTask(true)
+            setAssignees([])
+          } else {
+            setIsAnyoneTask(false)
+            setAssignees(userIds.map(userId => ({ userId })))
+          }
+        }}
+        onClear={() => {
+          setIsAnyoneTask(false)
+          setAssignees([])
+        }}
+        members={assignableMembers}
+      />
+    ),
+    labels: (
+      <LabelsPickerField
+        key='labels'
+        emptyDisplay={pickerEmptyDisplay}
+        values={(labelsV2 || []).map(label => label.id)}
+        onChange={ids =>
+          setLabelsV2(
+            (userLabels || []).filter(label => ids.includes(label.id)),
+          )
+        }
+        onClear={() => setLabelsV2([])}
+        labels={userLabels || []}
+      />
+    ),
+    attachments: (
+      <AttachmentPickerField
+        key='attachments'
+        attachments={attachments}
+        onChange={setAttachments}
+        onClear={() => setAttachments([])}
+        emptyDisplay={pickerEmptyDisplay}
+        entityType='chore_attachment_draft'
+        draftId={draftId}
+      />
+    ),
+    notifications: (
+      <NotificationPickerField
+        key='notifications'
+        value={notificationMetadata}
+        onChange={setNotificationMetadata}
+        onClear={() => setNotificationMetadata({ templates: [] })}
+        emptyDisplay={pickerEmptyDisplay}
+      />
+    ),
+  }
+  const quickAddPickers = []
+  const morePickers = []
+  for (const [fieldId, picker] of Object.entries(pickerFields)) {
+    const row = quickAddMoreFields.includes(fieldId)
+      ? morePickers
+      : quickAddPickers
+    row.push(picker)
   }
 
   return (
@@ -1981,100 +2150,11 @@ const TaskInput = ({
               />
             </Box>
 
-            <Box
-              sx={{
-                paddingTop: 2,
-                paddingBottom: 1,
-                display: 'flex',
-                flexDirection: 'row',
-                gap: 1.5,
-                overflowX: 'auto',
-                '&::-webkit-scrollbar': { display: 'none' },
-                flexWrap: isMobile ? 'nowrap' : 'wrap',
-              }}
-            >
-              <DueDatePickerField
-                emptyDisplay={pickerEmptyDisplay}
-                dueDateOnly={dueDateOnly}
-                dueTime={dueTime}
-                useCustomTime={useCustomTime}
-                onDueDateChange={handleDueDateChange}
-                onDueTimeChange={handleDueTimeChange}
-                onUseCustomTimeChange={handleUseCustomTimeChange}
-                onClear={() => {
-                  setDueDateOnly(null)
-                  setDueTime(null)
-                  setUseCustomTime(false)
-                }}
-              />
-              <RepeatPickerField
-                emptyDisplay={pickerEmptyDisplay}
-                value={frequency}
-                onChange={newFrequency => {
-                  setFrequency(newFrequency)
-                  // "always" tasks never have a due date — clear whatever
-                  // was picked so the chips don't show a contradictory state
-                  if (newFrequency?.frequencyType === 'always') {
-                    setDueDateOnly(null)
-                    setDueTime(null)
-                    setUseCustomTime(false)
-                  }
-                }}
-                onClear={() => setFrequency(null)}
-              />
-              <PriorityPickerField
-                value={priority}
-                onChange={setPriority}
-                onClear={() => setPriority(0)}
-                emptyDisplay={pickerEmptyDisplay}
-                priorityColors={PRIORITY_COLORS}
-                priorityLabels={PRIORITY_LABELS}
-              />
-              <AssigneePickerField
-                emptyDisplay={pickerEmptyDisplay}
-                values={assignees.map(a => a.userId)}
-                isAnyone={isAnyoneTask}
-                onChange={userIds => {
-                  if (userIds.includes('anyone')) {
-                    setIsAnyoneTask(true)
-                    setAssignees([])
-                  } else {
-                    setIsAnyoneTask(false)
-                    setAssignees(userIds.map(userId => ({ userId })))
-                  }
-                }}
-                onClear={() => {
-                  setIsAnyoneTask(false)
-                  setAssignees([])
-                }}
-                members={assignableMembers}
-              />
-              <LabelsPickerField
-                emptyDisplay={pickerEmptyDisplay}
-                values={(labelsV2 || []).map(label => label.id)}
-                onChange={ids =>
-                  setLabelsV2(
-                    (userLabels || []).filter(label => ids.includes(label.id)),
-                  )
-                }
-                onClear={() => setLabelsV2([])}
-                labels={userLabels || []}
-              />
-              <AttachmentPickerField
-                attachments={attachments}
-                onChange={setAttachments}
-                onClear={() => setAttachments([])}
-                emptyDisplay={pickerEmptyDisplay}
-                entityType='chore_attachment_draft'
-                draftId={draftId}
-              />
-              <NotificationPickerField
-                value={notificationMetadata}
-                onChange={setNotificationMetadata}
-                onClear={() => setNotificationMetadata({ templates: [] })}
-                emptyDisplay={pickerEmptyDisplay}
-              />
-            </Box>
+            {quickAddPickers.length > 0 && (
+              <ScrollableFieldRow rowSx={pickerRowSx} sx={{ mt: 0.5 }}>
+                {quickAddPickers}
+              </ScrollableFieldRow>
+            )}
 
             <Box
               sx={{
@@ -2097,13 +2177,7 @@ const TaskInput = ({
                       <KeyboardShortcutHint shortcut='E' />
                     )
                   }
-                  sx={{
-                    borderRadius: '128px',
-                    minHeight: 40,
-                    px: 1.25,
-                    gap: 1,
-                    transition: 'all 0.25s ease-in-out',
-                  }}
+                  sx={quickAddChipSx}
                 >
                   <Add sx={{ fontSize: 20 }} />
                   <Typography level='body-sm'>
@@ -2122,13 +2196,7 @@ const TaskInput = ({
                       <KeyboardShortcutHint shortcut='J' />
                     )
                   }
-                  sx={{
-                    borderRadius: '128px',
-                    minHeight: 40,
-                    px: 1.25,
-                    gap: 1,
-                    transition: 'all 0.25s ease-in-out',
-                  }}
+                  sx={quickAddChipSx}
                 >
                   <Add sx={{ fontSize: 20 }} />
                   <Typography level='body-sm'>
@@ -2136,6 +2204,32 @@ const TaskInput = ({
                   </Typography>
                 </Button>
               )}
+              {morePickers.length > 0 && (
+                <Button
+                  size='sm'
+                  variant='outlined'
+                  color='neutral'
+                  aria-expanded={showQuickAddMore}
+                  onClick={() => setShowQuickAddMore(value => !value)}
+                  sx={quickAddChipSx}
+                >
+                  <KeyboardArrowDown
+                    sx={{
+                      fontSize: 20,
+                      transform: showQuickAddMore
+                        ? 'rotate(180deg)'
+                        : undefined,
+                    }}
+                  />
+                  <Typography level='body-sm'>
+                    {showQuickAddMore
+                      ? t('advancedOptions.less')
+                      : t('advancedOptions.more')}
+                  </Typography>
+                </Button>
+              )}
+              {/* Advanced options stay reachable regardless of which fields the
+                  user pushed behind "More" */}
               <AdvancedOptionsTrigger
                 open={showAdvanced}
                 onToggle={() => setShowAdvanced(v => !v)}
@@ -2145,14 +2239,24 @@ const TaskInput = ({
                     requireApproval,
                     completionWindow > -1,
                     deadlineOffset > -1,
+                    assignmentRotation !== null,
                   ].filter(Boolean).length
                 }
                 emptyDisplay={pickerEmptyDisplay}
               />
             </Box>
 
+            {showQuickAddMore && morePickers.length > 0 && (
+              <ScrollableFieldRow rowSx={pickerRowSx} sx={{ mt: 0.5 }}>
+                {morePickers}
+              </ScrollableFieldRow>
+            )}
+
             <AdvancedOptionsSection
-              open={showAdvanced}
+              open={
+                showAdvanced ||
+                (showQuickAddMore && quickAddMoreFields.includes('points'))
+              }
               points={points}
               onPointsChange={setPoints}
               requireApproval={requireApproval}
@@ -2164,7 +2268,21 @@ const TaskInput = ({
               assignStrategy={assignStrategy}
               onAssignStrategyChange={setAssignStrategy}
               hasDueDate={!!dueDate}
-              hasMultipleAssignees={assignees.length > 1}
+              hasMultipleAssignees={!isAnyoneTask && assignees.length > 1}
+              assignmentRotationFields={
+                showRotation && (
+                  <AssignmentRotationFields
+                    strategy={assignStrategy}
+                    assignees={assignees}
+                    people={assignableMembers}
+                    size='sm'
+                    showOrder={false}
+                    assignedTo={assignees[0].userId}
+                    value={rotation}
+                    onChange={setRotation}
+                  />
+                )
+              }
               // Empty assignees still implicitly assigns the current user at
               // create time; only an "Anyone" task truly has no assignee
               hasAssignees={!isAnyoneTask}

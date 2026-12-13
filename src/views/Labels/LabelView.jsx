@@ -28,16 +28,19 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import EmptyState from '../../components/common/EmptyState'
 import ItemAudience from '../../components/common/ItemAudience'
-import SortAndFilterMenu from '../../components/common/SortAndFilterMenu'
+import SortAndFilterPageActions from '../../components/common/SortAndFilterPageActions'
 import SwipeActionButton from '../../components/common/SwipeActionButton'
 import { TrailingSwipeActions as TrailingActions } from '../../components/common/SwipeActionTray'
 import SwipeListItem, {
   SWIPE_COMMIT_THRESHOLD,
 } from '../../components/common/SwipeListItem'
+import { viewportMedia } from '../../constants/responsive'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { getTextColorFromBackgroundColor } from '../../utils/Colors'
 import { DeleteLabel } from '../../utils/Fetcher'
+import { isSystemLabel } from '../../utils/Labels'
 import { getSafeBottom, getSafeBottomStyles } from '../../utils/SafeAreaUtils'
+import HiddenLabelIndicator from '../components/HiddenLabelIndicator'
 import ScrollHideFab from '../components/ScrollHideFab'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import LabelModal from '../Modals/Inputs/LabelModal'
@@ -130,6 +133,7 @@ const LabelCardContent = ({
         >
           {label.name}
         </Typography>
+        {isSystemLabel(label) && <HiddenLabelIndicator />}
       </Box>
       <Box sx={{ display: 'flex', alignItems: 'center', flexShrink: 0 }}>
         <ItemAudience
@@ -363,7 +367,7 @@ const LabelView = () => {
               )
             }
           />
-          <SortAndFilterMenu
+          <SortAndFilterPageActions
             sortOptions={[
               { name: t('view.sortName'), value: 'name' },
               { name: t('view.sortColor'), value: 'color' },
@@ -487,7 +491,7 @@ const LabelView = () => {
       <ScrollHideFab
         sx={{
           ...getSafeBottomStyles({ bottom: 0, padding: 16 }),
-          '@media (max-width: 768px)': {
+          [viewportMedia.mobile]: {
             bottom: getSafeBottom(56, 16),
           },
         }}

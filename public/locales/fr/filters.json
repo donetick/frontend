@@ -8,7 +8,13 @@
     "save": "Enregistrer le filtre",
     "name": "Nom du filtre",
     "namePlaceholder": "p. ex. Tâches en retard assignées à Alice",
-    "color": "Couleur"
+    "color": "Couleur",
+    "sharing": "Partage",
+    "shared": "Partagé avec votre cercle",
+    "private": "Vous uniquement",
+    "conditions": "Conditions du filtre",
+    "conditionsHint": "Dépliez une section pour affiner votre filtre. Les tâches doivent satisfaire chaque section configurée ; dans une même section, il suffit de correspondre à l'un des choix.",
+    "anyValue": "Indifférent"
   },
   "nameExists": "Un filtre portant ce nom existe déjà",
   "tasks_one": "{{count}} tâche",
