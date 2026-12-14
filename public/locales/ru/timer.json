@@ -53,12 +53,12 @@
   "activityTimeline": "Лента активности",
   "liveSession": "Идёт сейчас",
   "live": "Идёт",
-  "title": "",
-  "sessionNumber": "",
-  "sessionNumberShort": "",
-  "ongoingArrow": "",
-  "durationAutoCalculated": "",
-  "pause": "",
-  "resume": "",
-  "clearAndReset": ""
+  "title": "Таймер",
+  "sessionNumber": "Сеанс №{{number}} · {{date}}",
+  "sessionNumberShort": "Сеанс №{{number}}",
+  "ongoingArrow": "→ продолжается",
+  "durationAutoCalculated": "Длительность (рассчитывается автоматически)",
+  "pause": "Приостановить",
+  "resume": "Возобновить",
+  "clearAndReset": "Очистить и сбросить"
 }

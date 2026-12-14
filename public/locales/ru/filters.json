@@ -8,48 +8,58 @@
     "save": "Сохранить фильтр",
     "name": "Название фильтра",
     "namePlaceholder": "напр. Просроченные дела Ани",
-    "color": "Цвет"
+    "color": "Цвет",
+    "sharing": "Доступ",
+    "shared": "Доступен участникам круга",
+    "private": "Только вам",
+    "conditions": "Условия фильтрации",
+    "conditionsHint": "Откройте раздел, чтобы уточнить фильтр. Задача должна соответствовать каждому настроенному разделу. Внутри раздела достаточно совпадения с одним из выбранных вариантов.",
+    "anyValue": "Любой"
   },
   "nameExists": "Фильтр с таким названием уже есть",
   "tasks_one": "{{count}} дело",
   "tasks_other": "{{count}} дела",
   "overdue": "просрочено: {{count}}",
-  "noConditions": "",
-  "condition_one": "",
-  "condition_other": "",
-  "usedCount": "",
+  "noConditions": "Нет условий",
+  "condition_one": "{{count}} условие",
+  "condition_other": "{{count}} условия",
+  "usedCount": "Использований: {{count}}",
   "delete": {
     "title": "Удалить фильтр",
-    "message": ""
+    "message": "Удалить фильтр «{{name}}»? Это действие нельзя отменить."
   },
   "empty": {
     "title": "Сохранённых фильтров пока нет",
-    "description": "",
-    "createFilter": "",
-    "noResultsTitle": "",
-    "noResultsWithSearch": "",
-    "noResultsDefault": "",
-    "clearSearch": "",
-    "showAllFilters": ""
+    "description": "Сохраните набор условий, например «просрочено и назначено мне», чтобы быстро возвращаться к нему из любого раздела.",
+    "createFilter": "Создать фильтр",
+    "noResultsTitle": "Фильтры не найдены",
+    "noResultsWithSearch": "Сохранённых фильтров по запросу «{{search}}» нет.",
+    "noResultsDefault": "Ни один сохранённый фильтр не соответствует выбранным условиям.",
+    "clearSearch": "Очистить поиск",
+    "showAllFilters": "Показать все фильтры"
   },
   "header": {
-    "title": "",
-    "subtitle": ""
+    "title": "Фильтры",
+    "subtitle": "Сохраняйте сочетания условий, чтобы быстро находить нужные задачи."
   },
-  "searchPlaceholder": "",
+  "searchPlaceholder": "Поиск по фильтрам",
   "sort": {
-    "smart": "",
-    "name": "",
-    "usage": "",
-    "lastUsed": "",
-    "created": ""
+    "smart": "По умолчанию",
+    "name": "Название",
+    "usage": "Частота использования",
+    "lastUsed": "Последнее использование",
+    "created": "Дата создания"
   },
   "show": {
-    "title": "",
-    "all": "",
-    "pinned": "",
-    "unpinned": ""
+    "title": "Показать",
+    "all": "Все фильтры",
+    "pinned": "Закреплённые",
+    "unpinned": "Незакреплённые"
   },
-  "pin": "",
-  "unpin": ""
+  "pin": "Закрепить",
+  "unpin": "Открепить",
+  "tasks_few": "{{count}} задачи",
+  "tasks_many": "{{count}} задач",
+  "condition_few": "{{count}} условия",
+  "condition_many": "{{count}} условий"
 }
