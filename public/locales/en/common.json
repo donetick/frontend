@@ -103,11 +103,12 @@
     "recent": "Recent",
     "empty": {
       "title": "No direct matches",
-      "subtitle": "You can still filter the task list with this search.",
+      "searchArchived": "Include archived tasks",
       "actionsSubtitle": "No view or action matches. Press backspace to search everything."
     },
     "groups": {
       "tasks": "Tasks",
+      "archivedTasks": "Archived tasks",
       "history": "Notes",
       "projects": "Projects",
       "labels": "Labels",
