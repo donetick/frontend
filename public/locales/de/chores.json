@@ -1017,7 +1017,7 @@
     "create": "Erstellen",
     "alwaysDueHint": "Diese Aufgabe hat kein Fälligkeitsdatum und ist jederzeit verfügbar",
     "notifyForTaskUnavailable": "Benachrichtigungen sind für auslöserbasierte oder immer verfügbare Aufgaben nicht möglich",
-    "notificationsFreePlanNote": "Ihr Tarif enthält eine Erinnerung am Fälligkeitsdatum. Plus fügt Erinnerungen vor dem Termin und Nachfass‑Erinnerungen danach hinzu.",
+    "notificationsFreePlanNote": "Dein Tarif enthält eine Erinnerung am Fälligkeitsdatum. Plus fügt Erinnerungen vor dem Termin und Nachfass‑Erinnerungen danach hinzu.",
     "errAssigneesRequired": "Wähle mindestens eine Person aus, der die Aufgabe zugewiesen werden kann.",
     "errAssignedToRequired": "Wähle aus, wem diese Aufgabe zugewiesen ist."
   },
