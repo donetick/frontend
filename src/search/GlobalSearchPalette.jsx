@@ -34,8 +34,15 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import AppModal from '../components/common/AppModal'
+import {
+  filterSearchDocuments,
+  getSearchGroup,
+  resolveSearchRecents,
+} from './searchProviders'
 
 const RECENTS_KEY = 'donetick.globalSearch.recents'
+const FILTER_TASKS_ACTION = 'action:filter-tasks'
+const INCLUDE_ARCHIVED_ACTION = 'action:include-archived'
 const GROUPS = [
   'tasks',
   'history',
@@ -43,11 +50,12 @@ const GROUPS = [
   'labels',
   'people',
   'settings',
-  'actions',
+  'archivedTasks',
 ]
 
 const ICONS = {
   tasks: <CheckCircleOutline />,
+  archivedTasks: <ArchiveOutlined />,
   history: <HistoryRounded />,
   projects: <FolderOutlined />,
   labels: <LabelOutlined />,
@@ -282,11 +290,14 @@ const GlobalSearchPalette = ({
 }) => {
   const navigate = useNavigate()
   const { t } = useTranslation()
+  const inputRef = useRef(null)
   const focusInputRef = useCallback(node => {
+    inputRef.current = node
     if (node) requestAnimationFrame(() => node.focus())
   }, [])
   const [query, setQuery] = useState(() => parseMode(initialQuery).term)
   const [mode, setMode] = useState(() => parseMode(initialQuery).mode)
+  const [showArchived, setShowArchived] = useState(false)
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [recents] = useState(readRecents)
   const selectedResultRef = useRef(null)
@@ -307,13 +318,18 @@ const GlobalSearchPalette = ({
     [quickActions],
   )
 
+  const visibleDocuments = useMemo(
+    () => filterSearchDocuments(documents, showArchived),
+    [documents, showArchived],
+  )
+
   const searchIndexes = useMemo(
     () =>
       new Map(
-        GROUPS.filter(group => group !== 'actions').map(group => [
+        GROUPS.map(group => [
           group,
           new Fuse(
-            documents.filter(item => item.provider === group),
+            visibleDocuments.filter(item => getSearchGroup(item) === group),
             {
               threshold: 0.38,
               distance: 120,
@@ -332,7 +348,7 @@ const GlobalSearchPalette = ({
           ),
         ]),
       ),
-    [documents],
+    [visibleDocuments],
   )
 
   const searchActions = useCallback(
@@ -364,14 +380,13 @@ const GlobalSearchPalette = ({
     }
 
     if (!normalized) {
-      const currentById = new Map(documents.map(item => [item.id, item]))
-      const recentResults = recents
-        .map(item => currentById.get(item.id) || item)
-        .filter(item => item.provider !== 'history' || currentById.has(item.id))
-      return [...recentResults, ...quickActions]
+      return [
+        ...resolveSearchRecents(recents, visibleDocuments),
+        ...quickActions,
+      ]
     }
 
-    const grouped = GROUPS.filter(group => group !== 'actions').flatMap(group =>
+    const grouped = GROUPS.flatMap(group =>
       (searchIndexes.get(group)?.search(normalized, { limit: 7 }) || [])
         .map(match => {
           const title = match.item.title?.toLocaleLowerCase() ?? ''
@@ -401,32 +416,48 @@ const GlobalSearchPalette = ({
       action => !leadingActions.includes(action),
     )
 
-    return [
+    const rows = [
       ...leadingActions,
       ...grouped,
       ...trailingActions,
       {
-        id: 'action:filter-tasks',
+        id: FILTER_TASKS_ACTION,
         provider: 'actions',
         title: t('search.actions.filterTasks', { query: query.trim() }),
         subtitle: t('search.actions.filterTasksSubtitle'),
         route: `/chores?search=${encodeURIComponent(query.trim())}`,
       },
     ]
+    if (!showArchived) {
+      const lastTaskIndex = rows.reduce(
+        (last, row, index) => (row.provider === 'tasks' ? index : last),
+        -1,
+      )
+      // If no task matched, keep the archive option below the task-list action.
+      rows.splice(lastTaskIndex < 0 ? rows.length : lastTaskIndex + 1, 0, {
+        id: INCLUDE_ARCHIVED_ACTION,
+        provider: 'actions',
+        title: t('search.empty.searchArchived'),
+        icon: <ArchiveOutlined />,
+      })
+    }
+    return rows
   }, [
-    documents,
     mode,
     query,
     quickActions,
     recents,
     searchActions,
     searchIndexes,
+    showArchived,
     t,
+    visibleDocuments,
   ])
 
-  // Everything except the always-present "filter the task list" fallback.
   const matchCount = results.filter(
-    result => result.id !== 'action:filter-tasks',
+    result =>
+      result.id !== FILTER_TASKS_ACTION &&
+      result.id !== INCLUDE_ARCHIVED_ACTION,
   ).length
 
   useEffect(() => {
@@ -437,6 +468,12 @@ const GlobalSearchPalette = ({
   }, [selectedIndex, results])
 
   const selectResult = result => {
+    if (result.id === INCLUDE_ARCHIVED_ACTION) {
+      setShowArchived(true)
+      setSelectedIndex(0)
+      inputRef.current?.focus()
+      return
+    }
     saveRecent(result)
     navigate(result.route)
     if (presentation === 'modal') onClose()
@@ -462,7 +499,9 @@ const GlobalSearchPalette = ({
       setSelectedIndex(0)
     } else if (event.key === 'ArrowDown') {
       event.preventDefault()
-      setSelectedIndex(index => Math.min(index + 1, results.length - 1))
+      if (results.length) {
+        setSelectedIndex(index => Math.min(index + 1, results.length - 1))
+      }
     } else if (event.key === 'ArrowUp') {
       event.preventDefault()
       setSelectedIndex(index => Math.max(index - 1, 0))
@@ -557,27 +596,34 @@ const GlobalSearchPalette = ({
         }}
       >
         {!isLoading && query.trim() && matchCount === 0 && (
-          <Box sx={{ px: 3, py: 6, textAlign: 'center' }}>
+          <Box aria-live='polite' sx={{ px: 3, py: 4, textAlign: 'center' }}>
             <InboxOutlined
               sx={{ fontSize: 36, color: 'text.tertiary', mb: 1 }}
             />
             <Typography level='title-md'>{t('search.empty.title')}</Typography>
-            <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
-              {mode
-                ? t('search.empty.actionsSubtitle')
-                : t('search.empty.subtitle')}
-            </Typography>
+            {mode && (
+              <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
+                {t('search.empty.actionsSubtitle')}
+              </Typography>
+            )}
           </Box>
         )}
 
         <List aria-live='polite' sx={{ px: 1, py: 1 }}>
           {results.map((result, index) => {
+            const group = getSearchGroup(result)
+            const isArchiveRetry = result.id === INCLUDE_ARCHIVED_ACTION
             const hasQuery = Boolean(query.trim())
-            const showHeading = hasQuery
-              ? index === 0 || result.provider !== results[index - 1].provider
-              : index === 0 ||
-                (result.provider === 'actions' &&
-                  results[index - 1].provider !== 'actions')
+            const previous =
+              results[index - 1]?.id === INCLUDE_ARCHIVED_ACTION
+                ? results[index - 2]
+                : results[index - 1]
+            const showHeading =
+              !isArchiveRetry &&
+              (!previous ||
+                (hasQuery
+                  ? group !== getSearchGroup(previous)
+                  : group === 'actions' && previous.provider !== 'actions'))
             return (
               <Box key={result.id}>
                 {showHeading && (
@@ -593,9 +639,9 @@ const GlobalSearchPalette = ({
                       letterSpacing: '0.08em',
                     }}
                   >
-                    {!query.trim() && result.provider !== 'actions'
+                    {!hasQuery && group !== 'actions'
                       ? t('search.recent')
-                      : t(`search.groups.${result.provider}`)}
+                      : t(`search.groups.${group}`)}
                   </Typography>
                 )}
                 <ListItemButton
@@ -605,31 +651,42 @@ const GlobalSearchPalette = ({
                   onClick={() => selectResult(result)}
                   sx={{
                     borderRadius: 'md',
-                    py: 1.1,
-                    alignItems: 'flex-start',
+                    py: isArchiveRetry ? 0 : 1.1,
+                    alignItems: isArchiveRetry ? 'center' : 'flex-start',
                   }}
                 >
                   <ListItemDecorator
-                    sx={{ mt: 0.25, color: result.color || 'text.secondary' }}
+                    sx={{
+                      mt: isArchiveRetry ? 0 : 0.25,
+                      color: result.color || 'text.secondary',
+                    }}
                   >
-                    {result.icon || ICONS[result.provider]}
+                    {result.icon ||
+                      (result.isArchived ? ICONS.archivedTasks : ICONS[group])}
                   </ListItemDecorator>
                   <ListItemContent>
                     <Typography
                       level='title-sm'
+                      noWrap={isArchiveRetry}
                       sx={{ overflowWrap: 'anywhere' }}
                     >
-                      <Highlight query={query} text={result.title} />
+                      {isArchiveRetry ? (
+                        result.title
+                      ) : (
+                        <Highlight query={query} text={result.title} />
+                      )}
                     </Typography>
-                    <Typography
-                      level='body-xs'
-                      sx={{ color: 'text.secondary' }}
-                      noWrap
-                    >
-                      {[result.subtitle, result.body]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </Typography>
+                    {(result.subtitle || result.body) && (
+                      <Typography
+                        level='body-xs'
+                        sx={{ color: 'text.secondary' }}
+                        noWrap
+                      >
+                        {[result.subtitle, result.body]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </Typography>
+                    )}
                   </ListItemContent>
                 </ListItemButton>
               </Box>

@@ -88,8 +88,9 @@ const TermsView = () => {
       </p>
       <p>
         How we handle personal information is covered in our{' '}
-        <RouterLink to='/privacy'>Privacy Policy</RouterLink>, including what our analytics and
-        error reporting do and don't collect, and how to turn them off.
+        <RouterLink to='/privacy'>Privacy Policy</RouterLink>, including what
+        our analytics and error reporting do and don't collect, and how to turn
+        them off.
       </p>
 
       <h2>7. Availability</h2>
