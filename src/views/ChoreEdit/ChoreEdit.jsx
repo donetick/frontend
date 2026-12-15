@@ -610,6 +610,20 @@ const ChoreEdit = () => {
     return true
   }
 
+  // Custom repeats carry a time-of-day in frequencyMetadata, and the Time
+  // field below is now the only control for it, so it can't stay optional:
+  // without this the schedule would silently keep the 18:00 default.
+  useEffect(() => {
+    if (!REPEAT_ON_TYPE.includes(frequencyType) || useCustomTime) return
+    setUseCustomTime(true)
+    setDueTime(
+      dueTime ||
+        (frequencyMetadata?.time
+          ? moment(frequencyMetadata.time).format('HH:mm')
+          : '18:00'),
+    )
+  }, [frequencyType, useCustomTime, dueTime, frequencyMetadata?.time])
+
   const handleDueDateChange = e => {
     const dateValue = e.target.value // YYYY-MM-DD format
     if (!dateValue) {
@@ -1746,17 +1760,20 @@ const ChoreEdit = () => {
                             {t('taskEditor.addATime')}
                           </Button>
                         )}
-                        {useCustomTime && (
-                          <Button
-                            size='sm'
-                            variant='plain'
-                            color='neutral'
-                            sx={{ alignSelf: 'flex-start', mt: 0.5 }}
-                            onClick={() => handleUseCustomTimeChange(false)}
-                          >
-                            {t('taskEditor.removeTime')}
-                          </Button>
-                        )}
+                        {/* A custom repeat needs its time-of-day, so the
+                            control can't be cleared for those. */}
+                        {useCustomTime &&
+                          !REPEAT_ON_TYPE.includes(frequencyType) && (
+                            <Button
+                              size='sm'
+                              variant='plain'
+                              color='neutral'
+                              sx={{ alignSelf: 'flex-start', mt: 0.5 }}
+                              onClick={() => handleUseCustomTimeChange(false)}
+                            >
+                              {t('taskEditor.removeTime')}
+                            </Button>
+                          )}
                       </FormControl>
                     </Box>
                   </Box>
