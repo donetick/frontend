@@ -33,7 +33,8 @@
     "Lime": "Лаймовый",
     "Blush": "Пудровый",
     "Ash": "Пепельный",
-    "Sand": "Песочный"
+    "Sand": "Песочный",
+    "Default": "По умолчанию"
   },
   "refresh": "Обновить",
   "copy": "Копировать",
@@ -49,11 +50,11 @@
     "search": "Поиск",
     "allTasks": "Дела",
     "home": "Обзор",
-    "tasks": "",
-    "more": "",
-    "mobileNavigation": "",
+    "tasks": "Задачи",
+    "more": "Ещё",
+    "mobileNavigation": "Основная навигация",
     "archived": "Архив",
-    "things": "Штуки",
+    "things": "Объекты",
     "labels": "Метки",
     "projects": "Проекты",
     "filters": "Фильтры",
@@ -65,7 +66,8 @@
     "collapseMenu": "Свернуть меню",
     "expandMenu": "Развернуть меню",
     "primaryNavigation": "Основная навигация",
-    "profile": "Профиль"
+    "profile": "Профиль",
+    "rewards": "Награды"
   },
   "search": {
     "title": "Поиск",
@@ -97,7 +99,7 @@
       "createFilter": "Создать фильтр",
       "viewAllTasks": "Все дела",
       "viewArchivedTasks": "Архив дел",
-      "viewThings": "Открыть штуки",
+      "viewThings": "Открыть объекты",
       "viewLabels": "Открыть метки",
       "viewProjects": "Открыть проекты",
       "viewFilters": "Открыть фильтры",
@@ -113,7 +115,9 @@
       "results_one": "{{count}} результат",
       "results_other": "{{count}} результата",
       "typeToSearch": "Начните вводить запрос",
-      "slashHint": "/ — перейти к разделу"
+      "slashHint": "/ — перейти к разделу",
+      "results_few": "{{count}} результата",
+      "results_many": "{{count}} результатов"
     },
     "modes": {
       "actions": {
@@ -213,9 +217,9 @@
     "showDetails": "Показать детали ошибки",
     "copyToClipboard": "Скопировать в буфер",
     "copied": "Детали ошибки скопированы",
-    "reportProblem": "",
-    "reportHint": "",
-    "collectingDetails": ""
+    "reportProblem": "Сообщить о сбое",
+    "reportHint": "Если ошибка повторится, отправьте отчёт, чтобы мы могли её проверить.",
+    "collectingDetails": "Собираем сведения об ошибке…"
   },
   "userMenu": {
     "actAsAnother": "Действовать от имени другого",
@@ -260,88 +264,116 @@
   "removeAll": "Удалить все",
   "apply": "Применить",
   "cancelAll": "Отменить всё",
-  "backFromSearch": "",
-  "newVersionAvailable": "",
+  "backFromSearch": "Вернуться к поиску",
+  "newVersionAvailable": "Доступна новая версия. Нажмите «Перезагрузить», чтобы обновиться.",
   "notFound": {
-    "title": "",
-    "description": "",
-    "goToMyTasks": "",
-    "logIn": ""
+    "title": "Страница не найдена",
+    "description": "Проверьте адрес страницы. Возможно, она была перемещена.",
+    "goToMyTasks": "Перейти к моим задачам",
+    "logIn": "Войти"
   },
   "pendingBadge": {
-    "completePending": "",
-    "skipPending": "",
-    "updatePending": "",
-    "createPending": "",
-    "deletePending": "",
-    "editHistoryPending": "",
-    "deleteHistoryPending": "",
-    "reschedulePending": "",
-    "archivePending": "",
-    "restorePending": "",
-    "startPending": "",
-    "pausePending": ""
+    "completePending": "Выполнение в очереди",
+    "skipPending": "Пропуск в очереди",
+    "updatePending": "Обновление в очереди",
+    "createPending": "Создание в очереди",
+    "deletePending": "Удаление в очереди",
+    "editHistoryPending": "Изменение истории в очереди",
+    "deleteHistoryPending": "Удаление из истории в очереди",
+    "reschedulePending": "Перенос в очереди",
+    "archivePending": "Архивация в очереди",
+    "restorePending": "Восстановление в очереди",
+    "startPending": "Запуск таймера в очереди",
+    "pausePending": "Пауза таймера в очереди"
   },
   "sortAndFilter": {
-    "sortBy": "",
-    "ariaLabel": "",
-    "title": "",
-    "ascending": "",
-    "descending": "",
-    "filter": ""
+    "sortBy": "Сортировать по",
+    "ariaLabel": "Сортировка и фильтрация",
+    "title": "Сортировка и фильтры",
+    "ascending": "По возрастанию",
+    "descending": "По убыванию",
+    "filter": "Фильтр"
   },
-  "versionInfo": "",
-  "apiVersionUnavailable": "",
+  "versionInfo": "Версия {{version}} (API: {{apiVersion}})",
+  "apiVersionUnavailable": "Недоступно",
   "sync": {
     "aria": "Открыть состояние синхронизации и сети",
     "allSynced": "Всё синхронизировано",
     "willSync": "Синхронизируем, когда появится сеть",
     "cancelAll": "Отменить всё",
     "commandLabels": {
-      "createChore": "",
-      "updateChore": "",
-      "updateChoreHistory": "",
-      "completeChore": "",
-      "skipChore": "",
-      "startChore": "",
-      "pauseChore": "",
-      "deleteChore": "",
-      "deleteChoreHistory": "",
-      "rescheduleChore": "",
-      "archiveChore": "",
-      "unarchiveChore": "",
-      "pendingAction": ""
+      "createChore": "Создать задачу",
+      "updateChore": "Обновить задачу",
+      "updateChoreHistory": "Изменить запись в истории",
+      "completeChore": "Выполнить задачу",
+      "skipChore": "Пропустить задачу",
+      "startChore": "Начать задачу",
+      "pauseChore": "Приостановить задачу",
+      "deleteChore": "Удалить задачу",
+      "deleteChoreHistory": "Удалить запись из истории",
+      "rescheduleChore": "Перенести задачу",
+      "archiveChore": "Архивировать задачу",
+      "unarchiveChore": "Восстановить задачу",
+      "pendingAction": "Действие в очереди"
     },
-    "never": "",
-    "justNow": "",
-    "secondsAgo": "",
-    "minutesAgo": "",
-    "hoursAgo": "",
+    "never": "Никогда",
+    "justNow": "Только что",
+    "secondsAgo": "{{count}} с назад",
+    "minutesAgo": "{{count}} мин назад",
+    "hoursAgo": "{{count}} ч назад",
     "online": "",
-    "offline": "",
-    "syncing": "",
+    "offline": "Нет сети",
+    "syncing": "Синхронизация…",
     "lastSync": "",
     "offlineSince": "",
-    "errorPrefix": "",
-    "pending": "",
-    "failed": "",
-    "dismiss": "",
+    "errorPrefix": "Ошибка: {{message}}",
+    "pending": "В очереди ({{count}})",
+    "failed": "Ошибки ({{count}})",
+    "dismiss": "Закрыть",
     "nextAutoSync": "",
     "checkingServer": "",
     "retryingIn": "",
-    "syncNow": "",
-    "pendingSyncLabel_one": "",
-    "pendingSyncLabel_other": "",
-    "pendingActionsTitle": "",
-    "actionsWaitingToSync_one": "",
-    "actionsWaitingToSync_other": "",
-    "cancelActionAria": ""
+    "syncNow": "Синхронизировать",
+    "pendingSyncLabel_one": "{{count}} действие ждёт синхронизации",
+    "pendingSyncLabel_other": "{{count}} действия ждут синхронизации",
+    "pendingActionsTitle": "Действия в очереди",
+    "actionsWaitingToSync_one": "{{count}} действие ждёт синхронизации.",
+    "actionsWaitingToSync_other": "{{count}} действия ждут синхронизации.",
+    "cancelActionAria": "Отменить действие «{{label}}»",
+    "serverUnreachable": "Нет связи с сервером",
+    "serverDegraded": "Сбой на сервере",
+    "lastSyncFailed": "Последняя синхронизация не удалась",
+    "changesWaiting_one": "{{count}} изменение ждёт синхронизации",
+    "changesWaiting_other": "{{count}} изменения ждут синхронизации",
+    "changesWaiting_few": "{{count}} изменения ждут синхронизации",
+    "changesWaiting_many": "{{count}} изменений ждут синхронизации",
+    "changesFailed_one": "Не удалось синхронизировать {{count}} изменение",
+    "changesFailed_other": "Не удалось синхронизировать {{count}} изменения",
+    "changesFailed_few": "Не удалось синхронизировать {{count}} изменения",
+    "changesFailed_many": "Не удалось синхронизировать {{count}} изменений",
+    "serverUnreachableHint": "Сервер не отвечает. Возможно, он выключен, перезапускается или недоступен из этой сети.",
+    "serverDegradedHint": "Сервер возвращает ошибки. Некоторые действия могут не сработать.",
+    "metaSynced": "Синхронизировано {{time}}",
+    "metaNeverSynced": "Синхронизации ещё не было",
+    "metaOfflineFor": "Без сети {{duration}}",
+    "metaChecking": "Проверяем подключение",
+    "metaRetrying": "Повтор через {{seconds}} с",
+    "metaNextTry": "Следующая попытка через {{seconds}} с",
+    "pendingSyncLabel_few": "{{count}} действия ждут синхронизации",
+    "pendingSyncLabel_many": "{{count}} действий ждут синхронизации",
+    "actionsWaitingToSync_few": "{{count}} действия ждут синхронизации.",
+    "actionsWaitingToSync_many": "{{count}} действий ждут синхронизации.",
+    "noQueueHint": "Текущие изменения могут остаться несохранёнными до восстановления связи.",
+    "checkConnection": "Проверить подключение",
+    "connectionDetails": "Подробности подключения",
+    "troubleshoot": "Диагностика подключения",
+    "donetickStatus": "Статус Donetick"
   },
   "attachments": "Вложения",
   "fileNumbered": "Файл {{index}}",
-  "noAttachmentsTitle": "",
-  "noAttachmentsDescription": "",
-  "kbSize": "",
+  "noAttachmentsTitle": "Нет вложений",
+  "noAttachmentsDescription": "Здесь появятся фотографии и файлы, добавленные к задаче.",
+  "kbSize": "{{size}} КБ",
   "logoAlt": "Логотип",
   "notification": {
     "error": "Ошибка",
@@ -463,12 +495,12 @@
       "next": "Дальше"
     },
     "getStarted": {
-      "subtitleSignupEnabled": "",
-      "subtitleSignupDisabled": "",
-      "createAccount": "",
-      "alreadyHaveAccount": "",
-      "signIn": "",
-      "connectSelfHosted": ""
+      "subtitleSignupEnabled": "Создайте аккаунт, чтобы синхронизировать задачи между устройствами, или войдите в существующий.",
+      "subtitleSignupDisabled": "Войдите в аккаунт, чтобы продолжить работу с задачами.",
+      "createAccount": "Создать аккаунт",
+      "alreadyHaveAccount": "У меня уже есть аккаунт",
+      "signIn": "Войти",
+      "connectSelfHosted": "Подключиться к своему серверу"
     },
     "heardAbout": {
       "title": "Откуда вы узнали о Donetick?",
@@ -566,141 +598,188 @@
     "joinFailed": "Не удалось вступить в группу",
     "requestError": "Не удалось отправить заявку. Попробуйте ещё раз."
   },
-  "selectUser": "",
-  "closeDialog": "",
+  "selectUser": "Выбрать пользователя",
+  "closeDialog": "Закрыть окно",
   "activeFilterChips": {
-    "removeFilterAria": "",
-    "addFilterCondition": "",
-    "moreCount": ""
+    "removeFilterAria": "Убрать фильтр «{{label}}»",
+    "addFilterCondition": "Добавить условие фильтра",
+    "moreCount": "Ещё {{count}}"
   },
   "filterBar": {
-    "filtersButton": "",
-    "clearAllButton": "",
-    "doneButton": "",
-    "showResults_one": "",
-    "showResults_other": "",
-    "selectedCount": "",
-    "dateRangeFallback": "",
-    "fromDate": "",
-    "untilDate": "",
-    "presetToday": "",
-    "presetYesterday": "",
-    "presetThisWeek": "",
-    "presetLast7Days": "",
-    "presetThisMonth": "",
-    "presetLast30Days": "",
-    "presetLast3Months": ""
+    "filtersButton": "Фильтры",
+    "clearAllButton": "Сбросить всё",
+    "doneButton": "Готово",
+    "showResults_one": "Показать {{count}} результат",
+    "showResults_other": "Показать {{count}} результата",
+    "selectedCount": "Выбрано: {{count}}",
+    "dateRangeFallback": "Диапазон дат",
+    "fromDate": "С {{date}}",
+    "untilDate": "По {{date}}",
+    "presetToday": "Сегодня",
+    "presetYesterday": "Вчера",
+    "presetThisWeek": "На этой неделе",
+    "presetLast7Days": "Последние 7 дней",
+    "presetThisMonth": "В этом месяце",
+    "presetLast30Days": "Последние 30 дней",
+    "presetLast3Months": "Последние 3 месяца",
+    "showResults_few": "Показать {{count}} результата",
+    "showResults_many": "Показать {{count}} результатов"
   },
   "workspaceReady": {
-    "allSetNamed": "",
-    "allSet": "",
-    "subtitle": "",
-    "continue": "",
-    "readyShared": "",
-    "readyRecurring": "",
-    "readyCapture": "",
-    "readyReminders": ""
+    "allSetNamed": "Всё готово, {{name}}.",
+    "allSet": "Всё готово.",
+    "subtitle": "Рабочее пространство готово.",
+    "continue": "Продолжить",
+    "readyShared": "Общие задачи для всей семьи",
+    "readyRecurring": "Повторяющиеся задачи по расписанию",
+    "readyCapture": "Создание задач голосом, по фото или текстом",
+    "readyReminders": "Напоминания и виджеты главного экрана"
   },
   "home": {
     "customize": {
-      "action": ""
+      "action": "Настроить главную"
     },
     "verdict": {
       "late": {
-        "title_one": "",
-        "title_other": ""
+        "title_one": "{{count}} задача требует внимания.",
+        "title_other": "Требуют внимания: {{count}}.",
+        "title_few": "{{count}} задачи требуют внимания.",
+        "title_many": "{{count}} задач требуют внимания."
       },
       "review": {
-        "title": "",
-        "body_one": "",
-        "body_other": ""
+        "title": "Есть задачи для проверки.",
+        "body_one": "{{count}} выполненная задача ждёт подтверждения.",
+        "body_other": "Выполнено и ждёт подтверждения: {{count}}.",
+        "body_few": "{{count}} выполненные задачи ждут подтверждения.",
+        "body_many": "{{count}} выполненных задач ждут подтверждения."
       },
       "today": {
-        "title_one": "",
-        "title_other": ""
+        "title_one": "На сегодня {{count}} задача.",
+        "title_other": "На сегодня запланировано: {{count}}.",
+        "title_few": "На сегодня {{count}} задачи.",
+        "title_many": "На сегодня {{count}} задач."
       },
       "clear": {
-        "title": "",
-        "body": ""
+        "title": "Всё сделано.",
+        "body": "На сегодня задач нет, просроченных тоже нет."
       },
       "firstRun": {
-        "title": "",
-        "body": ""
+        "title": "Добавьте первую задачу.",
+        "body": "Задачи будут появляться на главной по мере добавления."
       }
     },
     "triage": {
-      "overdue": "",
-      "dueToday": "",
-      "needsReview": "",
-      "comingUp": "",
-      "unplanned": "",
-      "allClear": ""
+      "overdue": "Просрочено",
+      "dueToday": "Сегодня",
+      "needsReview": "Ждут проверки",
+      "comingUp": "Скоро",
+      "unplanned": "Без срока",
+      "allClear": "Просроченных задач и задач на проверке нет"
     },
     "nextUp": {
-      "title": "",
-      "action": ""
+      "title": "Ближайшие задачи",
+      "action": "Показать все"
     },
     "nextUpFallback": {
-      "title": "",
-      "action": ""
+      "title": "Следующие задачи",
+      "action": "Показать все"
     },
     "overdue": {
-      "title": "",
-      "action": ""
+      "title": "Просроченные задачи",
+      "action": "Показать все"
     },
     "clear": {
-      "title": "",
-      "body": "",
-      "action": ""
+      "title": "Планируйте заранее",
+      "body": "Посмотрите ближайшие задачи, поменяйте планы или добавьте новую задачу.",
+      "action": "Все задачи"
     },
     "firstTask": {
-      "title": "",
-      "description": "",
-      "action": ""
+      "title": "Добавьте первую задачу",
+      "description": "Введите текст, продиктуйте задачу или добавьте её с фотографии. Задача появится здесь к сроку выполнения.",
+      "action": "Добавить задачу"
     },
     "review": {
-      "title": "",
-      "pendingTitle": "",
-      "myPendingTitle": "",
-      "action": ""
+      "title": "Требуется ваша проверка",
+      "pendingTitle": "Ждут проверки",
+      "myPendingTitle": "Мои задачи на проверке",
+      "action": "Все задачи на проверке"
     },
     "circle": {
-      "title": "",
-      "action": "",
-      "open_one": "",
-      "open_other": "",
-      "late_one": "",
-      "late_other": "",
-      "done_one": "",
-      "done_other": "",
-      "caughtUp": "",
-      "emptyTitle": "",
-      "emptyBody": "",
-      "emptyAction": ""
+      "title": "Ваш круг",
+      "action": "Управлять кругом",
+      "open_one": "Открыто: {{count}}",
+      "open_other": "Открыто: {{count}}",
+      "late_one": "Просрочено: {{count}}",
+      "late_other": "Просрочено: {{count}}",
+      "done_one": "Выполнено: {{count}}",
+      "done_other": "Выполнено: {{count}}",
+      "caughtUp": "Всё сделано.",
+      "emptyTitle": "В круге пока больше никого нет",
+      "emptyBody": "Пригласите близких, чтобы здесь было видно, кто за что отвечает.",
+      "emptyAction": "Пригласить в круг",
+      "open_few": "Открыто: {{count}}",
+      "open_many": "Открыто: {{count}}",
+      "late_few": "Просрочено: {{count}}",
+      "late_many": "Просрочено: {{count}}",
+      "done_few": "Выполнено: {{count}}",
+      "done_many": "Выполнено: {{count}}"
     },
     "projects": {
-      "title": "",
-      "action": "",
-      "tasks_one": "",
-      "tasks_other": "",
-      "tasksOverdue_one": "",
-      "tasksOverdue_other": "",
-      "tasksUnplanned_one": "",
-      "tasksUnplanned_other": "",
-      "clear": ""
+      "title": "Проекты",
+      "action": "Все проекты",
+      "tasks_one": "{{count}} задача",
+      "tasks_other": "{{count}} задачи",
+      "tasksOverdue_one": "{{count}} задача, просрочено: {{overdue}}",
+      "tasksOverdue_other": "{{count}} задачи, просрочено: {{overdue}}",
+      "tasksUnplanned_one": "{{count}} задача, без срока: {{unplanned}}",
+      "tasksUnplanned_other": "{{count}} задачи, без срока: {{unplanned}}",
+      "clear": "Нет предстоящих задач.",
+      "tasks_few": "{{count}} задачи",
+      "tasks_many": "{{count}} задач",
+      "tasksOverdue_few": "{{count}} задачи, просрочено: {{overdue}}",
+      "tasksOverdue_many": "{{count}} задач, просрочено: {{overdue}}",
+      "tasksUnplanned_few": "{{count}} задачи, без срока: {{unplanned}}",
+      "tasksUnplanned_many": "{{count}} задач, без срока: {{unplanned}}"
     },
     "filters": {
-      "title": "",
-      "action": "",
-      "tasks_one": "",
-      "tasks_other": "",
-      "clear": ""
+      "title": "Фильтры",
+      "action": "Все фильтры",
+      "tasks_one": "{{count}} совпадение",
+      "tasks_other": "{{count}} совпадения",
+      "clear": "Нет совпадений.",
+      "tasks_few": "{{count}} совпадения",
+      "tasks_many": "{{count}} совпадений"
     },
     "capture": {
-      "placeholder": "",
-      "add": "",
-      "voice": "",
-      "scan": ""
+      "placeholder": "Добавить задачу…",
+      "add": "Добавить задачу",
+      "voice": "Добавить голосом",
+      "scan": "Добавить по фото"
     }
-  }
+  },
+  "permissionDenied": {
+    "title": "Действие доступно создателю",
+    "itemDescription": "Вы можете просмотреть этот элемент. Изменить или удалить его может создатель.",
+    "labelDescription": "Вам открыли доступ к метке. Вы можете использовать её для своих задач. Изменить или удалить метку может создатель.",
+    "projectDescription": "Вам открыли доступ к проекту и его задачам. Изменить настройки проекта или удалить его может создатель.",
+    "historyManageTitle": "Запись доступна для просмотра",
+    "historyManageDescription": "Для изменения или удаления этой записи обратитесь к администратору круга.",
+    "historyDeleteTitle": "Удаление записи недоступно",
+    "historyDeleteDescription": "Для удаления этой записи обратитесь к создателю задачи или администратору круга.",
+    "historyTitle": "Изменение записи недоступно",
+    "historyDescription": "Изменить запись может тот, кто выполнил задачу, её исполнитель на тот момент, администратор или менеджер круга.",
+    "taskTitle": "Изменение задачи недоступно",
+    "taskDescription": "Изменить задачу может её создатель или администратор круга.",
+    "dismiss": "Понятно",
+    "moreActions": "Другие действия для «{{name}}»"
+  },
+  "itemPrivacy": {
+    "share": "Открыть доступ кругу",
+    "private": "Только вам",
+    "shared": "Доступно кругу",
+    "privateHint": "Этот элемент видите только вы.",
+    "sharedHint": "Этот элемент видят все участники круга. Изменять его можете только вы.",
+    "labelHint": "Доступ к метке не меняет доступ к задачам с этой меткой."
+  },
+  "actions": "Действия"
 }

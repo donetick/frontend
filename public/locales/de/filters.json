@@ -8,7 +8,13 @@
     "save": "Filter speichern",
     "name": "Filtername",
     "namePlaceholder": "z. B. Überfällige Aufgaben für Alice",
-    "color": "Farbe"
+    "color": "Farbe",
+    "sharing": "Freigabe",
+    "shared": "Mit deinem Kreis geteilt",
+    "private": "Nur du",
+    "conditions": "Filterbedingungen",
+    "conditionsHint": "Klappe einen Abschnitt auf, um deinen Filter zu verfeinern. Aufgaben müssen jedem konfigurierten Abschnitt entsprechen; bei mehreren Auswahlen innerhalb eines Abschnitts genügt eine davon.",
+    "anyValue": "Beliebig"
   },
   "nameExists": "Ein Filter mit diesem Namen ist bereits vorhanden",
   "tasks_one": "{{count}} Aufgabe",

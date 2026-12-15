@@ -1,10 +1,12 @@
 import { Capacitor } from '@capacitor/core'
 import { Button, Card, Chip, LinearProgress, Typography } from '@mui/joy'
-import { useEffect, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import { useUserProfile } from '../../queries/UserQueries'
+import { isOfficialDonetickInstance } from '../../utils/FeatureToggle'
 import { GetStorageUsage } from '../../utils/Fetcher'
 import { isPlusAccount } from '../../utils/Helpers'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
@@ -13,9 +15,36 @@ import SettingsLayout from './SettingsLayout'
 const StorageSettings = () => {
   const { t } = useTranslation('settings')
   const Navigate = useNavigate()
-  const { data: userProfile } = useUserProfile()
-  const [usage, setUsage] = useState({ used: 0, total: 0 })
-  const [loading, setLoading] = useState(true)
+  const {
+    data: userProfile,
+    error: profileError,
+    isLoading: profileLoading,
+  } = useUserProfile()
+  const { data: isCloud, isLoading: cloudLoading } = useQuery({
+    queryKey: ['settings', 'cloud-instance'],
+    queryFn: isOfficialDonetickInstance,
+    staleTime: 5 * 60 * 1000,
+  })
+  const token = localStorage.getItem('token')
+  const canViewUsage =
+    Boolean(token) && (isCloud === false || isPlusAccount(userProfile))
+  const {
+    data: usage,
+    isError,
+    isLoading: usageLoading,
+  } = useQuery({
+    queryKey: ['storageUsage', token, userProfile?.circleID],
+    enabled: canViewUsage,
+    queryFn: async () => {
+      const response = await GetStorageUsage()
+      if (!response.ok) throw new Error('Storage usage request failed')
+      const { res } = await response.json()
+      if (!Number.isFinite(res?.used) || !Number.isFinite(res?.total)) {
+        throw new Error('Invalid storage usage response')
+      }
+      return res
+    },
+  })
   const [confirmModalConfig, setConfirmModalConfig] = useState({})
 
   const showConfirmation = (
@@ -42,21 +71,10 @@ const StorageSettings = () => {
     })
   }
 
-  useEffect(() => {
-    if (isPlusAccount(userProfile)) {
-      GetStorageUsage().then(resp => {
-        resp.json().then(data => {
-          setUsage(data.res)
-          setLoading(false)
-        })
-      })
-    }
-  }, [userProfile])
-
-  const percent =
-    usage.total > 0 ? Math.round((usage.used / usage.total) * 100) : 0
-  const usedMB = (usage.used / (1024 * 1024)).toFixed(2)
-  const totalMB = (usage.total / (1024 * 1024)).toFixed(2)
+  const hasQuota = usage?.total > 0
+  const percent = hasQuota ? Math.round((usage.used / usage.total) * 100) : 0
+  const usedMB = ((usage?.used ?? 0) / (1024 * 1024)).toFixed(2)
+  const totalMB = ((usage?.total ?? 0) / (1024 * 1024)).toFixed(2)
 
   return (
     <SettingsLayout title={t('storage.title')}>
@@ -68,7 +86,16 @@ const StorageSettings = () => {
           <Typography level='body-sm' sx={{ mb: 1 }}>
             {t('storage.serverDescription')}
           </Typography>
-          {!isPlusAccount(userProfile) ? (
+          {cloudLoading || (isCloud && profileLoading) || usageLoading ? (
+            <>
+              <LinearProgress sx={{ mb: 1 }} />
+              <Typography level='body-xs'>{t('common.loading')}</Typography>
+            </>
+          ) : isError || (isCloud && profileError) ? (
+            <Typography level='body-xs' color='danger'>
+              {t('storage.loadFailed')}
+            </Typography>
+          ) : !canViewUsage ? (
             <>
               <LinearProgress
                 determinate
@@ -85,20 +112,23 @@ const StorageSettings = () => {
                 {t('storage.usagePlaceholder')}
               </Typography>
             </>
-          ) : loading ? (
-            <>
-              <LinearProgress sx={{ mb: 1 }} />
-              <Typography level='body-xs'>{t('common.loading')}</Typography>
-            </>
           ) : (
             <>
-              <LinearProgress determinate value={percent} sx={{ mb: 1 }} />
+              {hasQuota && (
+                <LinearProgress
+                  determinate
+                  value={Math.min(percent, 100)}
+                  sx={{ mb: 1 }}
+                />
+              )}
               <Typography level='body-xs'>
-                {t('storage.usage', {
-                  used: usedMB,
-                  total: totalMB,
-                  percent,
-                })}
+                {hasQuota
+                  ? t('storage.usage', {
+                      used: usedMB,
+                      total: totalMB,
+                      percent,
+                    })
+                  : t('storage.usageWithoutQuota', { used: usedMB })}
               </Typography>
             </>
           )}

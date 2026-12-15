@@ -60,6 +60,7 @@ import {
 } from '../../queries/TimeQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries.jsx'
 import { useNotification } from '../../service/NotificationProvider'
+import { absoluteAppUrl } from '../../utils/BasePath'
 import { ChoreStatus, notInCompletionWindow } from '../../utils/Chores.jsx'
 import {
   choreTimerFields,
@@ -127,7 +128,7 @@ const hasHtmlTags = value => /<\/?[a-z][\s\S]*>/i.test(value)
 const getNFCUrl = choreId =>
   Capacitor.getPlatform() === 'android' || Capacitor.getPlatform() === 'ios'
     ? `donetick://chores/${choreId}`
-    : `${window.location.origin}/chores/${choreId}`
+    : absoluteAppUrl(`/chores/${choreId}`)
 
 const ChoreView = () => {
   const { choreId } = useParams()
