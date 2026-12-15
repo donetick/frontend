@@ -22,7 +22,6 @@ import {
   NotificationsOutlined,
   Save,
   TimerOutlined,
-  TitleOutlined,
   UploadFile,
 } from '@mui/icons-material'
 import {
@@ -54,6 +53,7 @@ import {
   RadioGroup,
   Select,
   Sheet,
+  Tooltip,
   Typography,
 } from '@mui/joy'
 import moment from 'moment'
@@ -236,6 +236,18 @@ const ChoreEdit = () => {
   const [attachmentViewerConfig, setAttachmentViewerConfig] = useState({
     isOpen: false,
   })
+  // On narrow screens only one section stays open at a time, so the form
+  // never grows past roughly a screen no matter how much gets explored.
+  // Wider viewports have the room to keep several open at once.
+  const exclusiveSections = !isSmallUp && singlePageEditor
+  const [openSection, setOpenSection] = useState('schedule')
+  const sectionOpenProps = section =>
+    exclusiveSections
+      ? {
+          open: openSection === section,
+          onOpenChange: next => setOpenSection(next ? section : null),
+        }
+      : {}
   const [showSavePrivacyDefault, setShowSavePrivacyDefault] = useState(false)
   const [privacySaved, setPrivacySaved] = useState(false)
   const [showSaveAssigneeDefault, setShowSaveAssigneeDefault] = useState(false)
@@ -1191,6 +1203,7 @@ const ChoreEdit = () => {
     setWizardStep(next)
     wizardBodyRef.current?.scrollTo({ top: 0 })
     requestAnimationFrame(() => {
+      wizardBodyRef.current?.focus({ preventScroll: true })
       if (isSmallUp) window.scrollTo({ top: 0, behavior: 'instant' })
     })
   }
@@ -1382,19 +1395,47 @@ const ChoreEdit = () => {
               flexShrink: 0,
             }}
           >
-            <Typography
-              level='body-sm'
+            <Box
               sx={{
-                display: { xs: 'block', sm: 'none' },
-                mb: name && wizardStep > 0 ? 1 : 0,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1,
+                mb: { xs: name && wizardStep > 0 ? 1 : 0, sm: 0 },
               }}
             >
-              {t('taskEditor.stepProgress', {
-                step: wizardStep + 1,
-                total: wizardSteps.length,
-                label: wizardSteps[wizardStep],
-              })}
-            </Typography>
+              {wizardStep > 0 && (
+                <IconButton
+                  aria-label={t('taskEditor.back')}
+                  size='sm'
+                  variant='outlined'
+                  onClick={() => changeWizardStep(wizardStep - 1)}
+                >
+                  <ArrowBack />
+                </IconButton>
+              )}
+              <Typography
+                level='body-sm'
+                sx={{ display: { xs: 'block', sm: 'none' }, flex: 1 }}
+              >
+                {t('taskEditor.stepProgress', {
+                  step: wizardStep + 1,
+                  total: wizardSteps.length,
+                  label: wizardSteps[wizardStep],
+                })}
+              </Typography>
+              {wizardStep < wizardSteps.length - 1 && (
+                <Button
+                  size='sm'
+                  color='neutral'
+                  variant='outlined'
+                  endDecorator={<ArrowForward />}
+                  onClick={() => changeWizardStep(wizardStep + 1)}
+                  sx={{ ml: 'auto' }}
+                >
+                  {t('taskEditor.next')}
+                </Button>
+              )}
+            </Box>
             <WizardStepper
               steps={wizardSteps}
               activeStep={wizardStep}
@@ -1541,32 +1582,39 @@ const ChoreEdit = () => {
             </Box>
           )}
           <Box className='task-editor-grid'>
+            {/* The name is always filled in and the placeholder labels it, so
+                it gets no section header and nothing to collapse. */}
             <EditorSection
               title={t('taskEditor.name')}
-              icon={TitleOutlined}
               section='task'
-              hideHeading={!singlePageEditor}
-              collapsible={singlePageEditor}
-              defaultOpen
-              error={
-                errors.name ||
-                errors.assignees ||
-                errors.assignedTo ||
-                errors.frequency ||
-                errors.dueDate ||
-                errors.thingTrigger
-              }
-              summary={name}
+              hideHeading
+              error={errors.name}
             >
               <Box data-wizard-name>
                 <FormControl error={errors.name}>
-                  {!singlePageEditor && (
-                    <Typography level='h4'>
-                      {t('taskEditor.taskName')}
-                    </Typography>
-                  )}
                   <Input
-                    aria-label={t('taskEditor.taskName2')}
+                    slotProps={{
+                      input: {
+                        'aria-label': t('taskEditor.taskName2'),
+                        enterKeyHint: 'done',
+                        onKeyDown: event => {
+                          if (
+                            event.key !== 'Enter' ||
+                            event.nativeEvent.isComposing ||
+                            event.repeat ||
+                            event.altKey ||
+                            event.ctrlKey ||
+                            event.metaKey ||
+                            event.shiftKey
+                          ) {
+                            return
+                          }
+
+                          event.preventDefault()
+                          HandleSaveChore()
+                        },
+                      },
+                    }}
                     placeholder={t('taskEditor.whatNeedsToBeDone')}
                     sx={{ minHeight: 48, fontSize: 'lg' }}
                     value={name}
@@ -1585,15 +1633,8 @@ const ChoreEdit = () => {
               defaultOpen
               error={errors.frequency || errors.dueDate || errors.thingTrigger}
               summary={scheduleSummary}
+              {...sectionOpenProps('schedule')}
             >
-              <Typography
-                level='body-sm'
-                textColor='text.tertiary'
-                sx={{ mb: 2 }}
-              >
-                {t('taskEditor.chooseWhenThisTaskIsDueAnd')}
-              </Typography>
-
               <RepeatSection
                 frequency={frequency}
                 onFrequencyUpdate={setFrequency}
@@ -1627,18 +1668,12 @@ const ChoreEdit = () => {
                 selectedThing={thingTrigger}
               />
 
+              {/* The Date and Time labels below already name this group. */}
               {frequencyType !== 'always' &&
                 (frequencyType !== 'trigger' || dueDate) && (
-                  <Box mt={3} mb={2}>
-                    <Typography level='h4'>
-                      {t(
-                        choreId
-                          ? 'taskEditor.nextDueDate'
-                          : 'taskEditor.firstDueDate',
-                      )}
-                    </Typography>
+                  <Box mt={2} mb={1}>
                     {frequencyType === 'trigger' && !dueDate && (
-                      <Typography level='body-sm'>
+                      <Typography level='body-sm' sx={{ mb: 1 }}>
                         {t('taskEditor.theTaskBecomesDueWhenItsThing')}
                       </Typography>
                     )}
@@ -1651,7 +1686,6 @@ const ChoreEdit = () => {
                           sm: 'repeat(2, minmax(0, 1fr))',
                         },
                         gap: 2,
-                        mt: 2,
                         alignItems: 'start',
                       }}
                     >
@@ -1735,17 +1769,38 @@ const ChoreEdit = () => {
                   <Typography level='h4'>
                     {t('choreEdit.schedulingPrefs')}
                   </Typography>
-                  <RadioGroup name='tiers' sx={{ gap: 1, '& > div': { p: 1 } }}>
+                  {/* The two labels carry the distinction; the longer
+                      explanations live in tooltips to keep the row compact. */}
+                  <RadioGroup
+                    name='tiers'
+                    sx={{ gap: 0.5, '& > div': { p: 0.5 } }}
+                  >
                     <FormControl>
                       <Radio
                         overlay
                         checked={!isRolling}
                         onClick={() => setIsRolling(false)}
-                        label={t('choreEdit.rescheduleFromDue')}
+                        label={
+                          <Box
+                            sx={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 0.75,
+                            }}
+                          >
+                            {t('choreEdit.rescheduleFromDue')}
+                            <Tooltip
+                              title={t(
+                                'taskEditor.theNextOccurrenceIsScheduledFromThe',
+                              )}
+                            >
+                              <InfoOutlined
+                                sx={{ fontSize: 16, color: 'text.tertiary' }}
+                              />
+                            </Tooltip>
+                          </Box>
+                        }
                       />
-                      <FormHelperText>
-                        {t('taskEditor.theNextOccurrenceIsScheduledFromThe')}
-                      </FormHelperText>
                     </FormControl>
                     <FormControl>
                       <Radio
@@ -1755,11 +1810,27 @@ const ChoreEdit = () => {
                           setIsRolling(true)
                           setDeadlineOffset(-1)
                         }}
-                        label={t('choreEdit.rescheduleFromCompletion')}
+                        label={
+                          <Box
+                            sx={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 0.75,
+                            }}
+                          >
+                            {t('choreEdit.rescheduleFromCompletion')}
+                            <Tooltip
+                              title={t(
+                                'taskEditor.theNextOccurrenceIsScheduledFromThe2',
+                              )}
+                            >
+                              <InfoOutlined
+                                sx={{ fontSize: 16, color: 'text.tertiary' }}
+                              />
+                            </Tooltip>
+                          </Box>
+                        }
                       />
-                      <FormHelperText>
-                        {t('taskEditor.theNextOccurrenceIsScheduledFromThe2')}
-                      </FormHelperText>
                     </FormControl>
                   </RadioGroup>
                 </Box>
@@ -1771,32 +1842,13 @@ const ChoreEdit = () => {
               icon={GroupOutlined}
               section='assignment'
               collapsible
-              defaultOpen
+              // In wizard mode this section *is* the step, so it must be open.
+              defaultOpen={!singlePageEditor}
               error={errors.assignees || errors.assignedTo}
               summary={assignmentSummary}
+              {...sectionOpenProps('assignment')}
             >
               <Box mb={2}>
-                <Box
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: 1,
-                    mb: 1,
-                  }}
-                >
-                  <Typography level='h4' sx={{ mb: '0 !important' }}>
-                    {t('taskEditor.assignTo')}
-                  </Typography>
-                </Box>
-                <Typography
-                  level='body-sm'
-                  textColor='text.tertiary'
-                  sx={{ mb: 1.5 }}
-                >
-                  {t('taskEditor.chooseWhoCanBeAssignedThisTask')}
-                </Typography>
-
                 <List
                   orientation='horizontal'
                   wrap
@@ -1968,15 +2020,8 @@ const ChoreEdit = () => {
                     })}
                   </Typography>
                 )}
-                <Typography
-                  level='body-xs'
-                  textColor='text.tertiary'
-                  sx={{ mt: 1 }}
-                >
-                  {!showSaveAssigneeDefault
-                    ? t('taskEditor.assignmentMatchesDefault')
-                    : t('taskEditor.assignmentUseAsDefaultHint')}
-                </Typography>
+                {/* "Matches your default" tells the user nothing to act on,
+                    so only the offer to save a new default renders. */}
                 {showSaveAssigneeDefault && (
                   <Box sx={{ mt: 1, display: 'flex', justifyContent: 'start' }}>
                     <Button
@@ -2023,8 +2068,15 @@ const ChoreEdit = () => {
               icon={DescriptionOutlined}
               section='description'
               collapsible
-              defaultOpen
+              defaultOpen={
+                !singlePageEditor ||
+                Boolean(
+                  description.replace(/<[^>]*>/g, '').trim() ||
+                  attachments.length,
+                )
+              }
               error={errors.description}
+              {...sectionOpenProps('description')}
               summary={
                 [
                   description.replace(/<[^>]*>/g, '').trim()
@@ -2284,6 +2336,8 @@ const ChoreEdit = () => {
               icon={LabelOutlined}
               section='organization'
               collapsible
+              defaultOpen={!singlePageEditor}
+              {...sectionOpenProps('organization')}
               summary={[
                 priority
                   ? Priorities.find(
@@ -2512,7 +2566,8 @@ const ChoreEdit = () => {
                 icon={Checklist}
                 section='subtasks'
                 collapsible
-                defaultOpen={Boolean(subTasks?.length)}
+                defaultOpen={!singlePageEditor || Boolean(subTasks?.length)}
+                {...sectionOpenProps('subtasks')}
                 summary={
                   subTasks?.length
                     ? `${subTasks.length} subtask${subTasks.length === 1 ? '' : 's'}`
@@ -2560,6 +2615,7 @@ const ChoreEdit = () => {
               defaultOpen={
                 points >= 0 || completionActions.length > 0 || requireApproval
               }
+              {...sectionOpenProps('actions')}
               error={errors.completionActions}
               summary={
                 [
@@ -2594,6 +2650,7 @@ const ChoreEdit = () => {
               section='notifications'
               collapsible
               defaultOpen={isNotificable}
+              {...sectionOpenProps('notifications')}
               summary={t(
                 isNotificable
                   ? 'taskEditor.remindersOn'
@@ -2719,6 +2776,7 @@ const ChoreEdit = () => {
                 section='window'
                 collapsible
                 defaultOpen={completionWindow !== -1}
+                {...sectionOpenProps('window')}
                 summary={
                   completionWindow !== -1
                     ? `Completable ${completionWindow}h before due`
@@ -2820,6 +2878,7 @@ const ChoreEdit = () => {
               section='privacy'
               collapsible
               defaultOpen={isPrivate}
+              {...sectionOpenProps('privacy')}
               summary={
                 selectedProjectIsPrivate
                   ? t('taskEditor.followsProjectName', {
@@ -2919,6 +2978,7 @@ const ChoreEdit = () => {
               section='metadata'
               summary={t('taskEditor.whoCreatedAndLastEditedThisTask')}
               collapsible
+              {...sectionOpenProps('metadata')}
             >
               <Sheet
                 sx={{
@@ -2981,7 +3041,7 @@ const ChoreEdit = () => {
               width: '100%',
               maxWidth: singlePageEditor ? 'none' : 880,
               // Everything stays on a single row, including mobile: the
-              // management, back, cancel and save controls shrink rather than
+              // management and cancel controls shrink rather than
               // wrap, and the save label already has a short xs variant.
               display: 'flex',
               flexWrap: 'nowrap',
@@ -2990,15 +3050,11 @@ const ChoreEdit = () => {
               // The secondary controls absorb the squeeze on narrow screens;
               // save keeps its full padding so the primary action stays the
               // visually dominant target.
-              '& [data-footer-management], & [data-footer-back], & [data-footer-cancel]':
-                {
-                  minWidth: 0,
-                  flexShrink: 1,
-                },
-              '& [data-footer-back], & [data-footer-cancel]': {
-                px: { xs: 1, sm: 1.5 },
+              '& [data-footer-management], & [data-footer-cancel]': {
+                minWidth: 0,
+                flexShrink: 1,
               },
-              '& [data-footer-management] button': {
+              '& [data-footer-management] button, & [data-footer-cancel]': {
                 px: { xs: 1, sm: 1.5 },
                 whiteSpace: 'nowrap',
               },
@@ -3047,17 +3103,6 @@ const ChoreEdit = () => {
                 </Dropdown>
               </Box>
             )}
-            {!singlePageEditor && wizardStep > 0 && (
-              <Button
-                data-footer-back
-                variant='outlined'
-                color='neutral'
-                startDecorator={<ArrowBack />}
-                onClick={() => changeWizardStep(wizardStep - 1)}
-              >
-                {t('taskEditor.back')}
-              </Button>
-            )}
             <Box sx={{ flex: 1, minWidth: 0 }} />
             <Button
               data-footer-cancel
@@ -3072,110 +3117,101 @@ const ChoreEdit = () => {
                 <KeyboardShortcutHint shortcut='Esc' sx={{ ml: 1 }} />
               )}
             </Button>
-            {!singlePageEditor && wizardStep < 3 ? (
-              <Button
-                endDecorator={<ArrowForward />}
-                onClick={() => changeWizardStep(wizardStep + 1)}
-              >
-                {t('taskEditor.next')}
-              </Button>
-            ) : (
-              <Box data-footer-save>
-                <Dropdown>
-                  <ButtonGroup variant='solid' color='primary'>
-                    <Button
-                      loading={
-                        updateChoreMutation.isPending ||
-                        createChoreMutation.isPending
-                      }
-                      onClick={() => HandleSaveChore()}
-                      sx={{ minWidth: 96 }}
-                    >
-                      {createAnother ? (
-                        <>
-                          <Box
-                            component='span'
-                            sx={{ display: { xs: 'none', sm: 'inline' } }}
-                          >
-                            {choreId > 0
-                              ? t('taskEditor.saveAndNew')
-                              : t('taskEditor.addAnother')}
-                          </Box>
-                          <Box
-                            component='span'
-                            sx={{ display: { xs: 'inline', sm: 'none' } }}
-                          >
-                            {t(
-                              choreId > 0
-                                ? 'taskEditor.saveAndNewShort'
-                                : 'taskEditor.addAnotherShort',
-                            )}
-                          </Box>
-                        </>
-                      ) : choreId > 0 ? (
-                        t('common:save')
-                      ) : (
-                        t('choreEdit.create')
-                      )}
-                      {showKeyboardShortcuts && (
-                        <KeyboardShortcutHint shortcut='Enter' sx={{ ml: 1 }} />
-                      )}
-                    </Button>
-                    <MenuButton
-                      aria-label={t('taskEditor.moreSaveOptions')}
-                      slots={{ root: IconButton }}
-                      slotProps={{
-                        root: {
-                          variant: 'solid',
-                          color: 'primary',
-                          disabled:
-                            updateChoreMutation.isPending ||
-                            createChoreMutation.isPending,
-                        },
-                      }}
-                    >
-                      <ArrowDropDown />
-                    </MenuButton>
-                  </ButtonGroup>
-                  <Menu disablePortal placement='top-end'>
-                    <MenuItem
-                      selected={!createAnother}
-                      disabled={
-                        updateChoreMutation.isPending ||
-                        createChoreMutation.isPending
-                      }
-                      onClick={() => {
-                        setCreateAnother(false)
-                        HandleSaveChore(false)
-                      }}
-                    >
-                      <Box sx={{ width: 20 }}>
-                        {!createAnother && <Check fontSize='small' />}
-                      </Box>
-                      {t(choreId > 0 ? 'common:save' : 'choreEdit.create')}
-                    </MenuItem>
-                    <MenuItem
-                      selected={createAnother}
-                      disabled={
-                        updateChoreMutation.isPending ||
-                        createChoreMutation.isPending
-                      }
-                      onClick={() => {
-                        setCreateAnother(true)
-                        HandleSaveChore(true)
-                      }}
-                    >
-                      <Box sx={{ width: 20 }}>
-                        {createAnother && <Check fontSize='small' />}
-                      </Box>
-                      {choreId > 0
-                        ? t('taskEditor.saveAndNew')
-                        : t('taskEditor.addAnother')}
-                    </MenuItem>
-                  </Menu>
-                </Dropdown>
-              </Box>
-            )}
+            <Box data-footer-save>
+              <Dropdown>
+                <ButtonGroup variant='solid' color='primary'>
+                  <Button
+                    loading={
+                      updateChoreMutation.isPending ||
+                      createChoreMutation.isPending
+                    }
+                    onClick={() => HandleSaveChore()}
+                    sx={{ minWidth: 96 }}
+                  >
+                    {createAnother ? (
+                      <>
+                        <Box
+                          component='span'
+                          sx={{ display: { xs: 'none', sm: 'inline' } }}
+                        >
+                          {choreId > 0
+                            ? t('taskEditor.saveAndNew')
+                            : t('taskEditor.addAnother')}
+                        </Box>
+                        <Box
+                          component='span'
+                          sx={{ display: { xs: 'inline', sm: 'none' } }}
+                        >
+                          {t(
+                            choreId > 0
+                              ? 'taskEditor.saveAndNewShort'
+                              : 'taskEditor.addAnotherShort',
+                          )}
+                        </Box>
+                      </>
+                    ) : choreId > 0 ? (
+                      t('common:save')
+                    ) : (
+                      t('choreEdit.create')
+                    )}
+                    {showKeyboardShortcuts && (
+                      <KeyboardShortcutHint shortcut='Enter' sx={{ ml: 1 }} />
+                    )}
+                  </Button>
+                  <MenuButton
+                    aria-label={t('taskEditor.moreSaveOptions')}
+                    slots={{ root: IconButton }}
+                    slotProps={{
+                      root: {
+                        variant: 'solid',
+                        color: 'primary',
+                        disabled:
+                          updateChoreMutation.isPending ||
+                          createChoreMutation.isPending,
+                      },
+                    }}
+                  >
+                    <ArrowDropDown />
+                  </MenuButton>
+                </ButtonGroup>
+                <Menu disablePortal placement='top-end'>
+                  <MenuItem
+                    selected={!createAnother}
+                    disabled={
+                      updateChoreMutation.isPending ||
+                      createChoreMutation.isPending
+                    }
+                    onClick={() => {
+                      setCreateAnother(false)
+                      HandleSaveChore(false)
+                    }}
+                  >
+                    <Box sx={{ width: 20 }}>
+                      {!createAnother && <Check fontSize='small' />}
+                    </Box>
+                    {t(choreId > 0 ? 'common:save' : 'choreEdit.create')}
+                  </MenuItem>
+                  <MenuItem
+                    selected={createAnother}
+                    disabled={
+                      updateChoreMutation.isPending ||
+                      createChoreMutation.isPending
+                    }
+                    onClick={() => {
+                      setCreateAnother(true)
+                      HandleSaveChore(true)
+                    }}
+                  >
+                    <Box sx={{ width: 20 }}>
+                      {createAnother && <Check fontSize='small' />}
+                    </Box>
+                    {choreId > 0
+                      ? t('taskEditor.saveAndNew')
+                      : t('taskEditor.addAnother')}
+                  </MenuItem>
+                </Menu>
+              </Dropdown>
+            </Box>
           </Box>
         </Sheet>
       </Sheet>
