@@ -85,19 +85,19 @@ function NFCIcon({ status }) {
               ? 'danger.softBg'
               : isWaiting
                 ? 'primary.softBg'
-                : 'neutral.100',
+                : 'neutral.softBg',
           transition: 'background-color 0.25s ease',
         }}
       >
         {isSuccess ? (
-          <CheckCircle sx={{ fontSize: 40, color: 'success.500' }} />
+          <CheckCircle sx={{ fontSize: 40, color: 'success.softColor' }} />
         ) : isError ? (
-          <ErrorOutline sx={{ fontSize: 40, color: 'danger.500' }} />
+          <ErrorOutline sx={{ fontSize: 40, color: 'danger.softColor' }} />
         ) : (
           <Nfc
             sx={{
               fontSize: 40,
-              color: isWaiting ? 'primary.500' : 'neutral.500',
+              color: isWaiting ? 'primary.softColor' : 'neutral.softColor',
               transition: 'color 0.25s ease',
             }}
           />
@@ -273,7 +273,7 @@ function WriteNFCModal({ config }) {
                     fontFamily: 'monospace',
                     fontSize: '0.75rem',
                     '--Input-focusedHighlight': 'transparent',
-                    bgcolor: 'neutral.50',
+                    bgcolor: 'background.level1',
                   }}
                   endDecorator={
                     <IconButton
@@ -306,7 +306,7 @@ function WriteNFCModal({ config }) {
                   py: 1.5,
                   px: 2,
                   borderRadius: 'md',
-                  bgcolor: 'neutral.50',
+                  bgcolor: 'background.level1',
                   mb: 3,
                 }}
               >

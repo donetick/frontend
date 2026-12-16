@@ -95,6 +95,45 @@ test('menus and reused select listboxes retain positioning and keyboard behavior
   }
 })
 
+test('editor section animates in both directions unless motion is reduced', async ({
+  page,
+}, testInfo) => {
+  const trigger = page.getByRole('button', { name: /^Schedule/ })
+  const region = page.locator('#editor-schedule')
+  const body = region.locator(':scope > div')
+  const input = page.getByRole('textbox', { name: 'Due date' })
+  const reduced = testInfo.project.name === 'reduced'
+  await region.evaluate(el => {
+    el.dataset.transitions = '0'
+    el.addEventListener('transitionrun', event => {
+      if (
+        event.propertyName === 'grid-template-rows' &&
+        event.target.parentNode === el
+      ) {
+        el.dataset.transitions = String(Number(el.dataset.transitions) + 1)
+      }
+    })
+  })
+
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(region).toHaveAttribute('inert', '')
+  await expect(body).toHaveCount(0)
+  await trigger.focus()
+  await trigger.press('Enter')
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true')
+  await expect(body.locator(':scope > div')).toHaveCSS('overflow', 'visible')
+  await expect(region).toHaveAttribute('data-transitions', reduced ? '0' : '1')
+  await page.keyboard.press('Tab')
+  await expect(input).toBeFocused()
+
+  await trigger.focus()
+  await trigger.press('Space')
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false')
+  await expect(region).toHaveAttribute('inert', '')
+  await expect(body).toHaveCount(0)
+  await expect(region).toHaveAttribute('data-transitions', reduced ? '0' : '2')
+})
+
 test('toast fades out before its built-in delayed unmount', async ({
   page,
 }, testInfo) => {
