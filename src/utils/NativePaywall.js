@@ -89,14 +89,32 @@ export const prepareNativePaywall = async appUserID => {
   await Purchases.getOfferings()
 }
 
-/** Present RevenueCat on iOS/Android and report the outcome with its source. */
-export const presentNativePaywall = async ({ appUserID, invoker }) => {
+/**
+ * Present RevenueCat on iOS/Android and report the outcome with its source.
+ *
+ * `household` ('shared' | 'solo' | 'unknown') is forwarded as a custom
+ * variable so the paywall template can lead with the benefit that matches the
+ * user's setup — shared households care about taking turns and real-time
+ * sync, solo users about reminders and history. The native paywall's layout
+ * and copy live in the RevenueCat dashboard, not in this repo, so this only
+ * supplies the signal; the template has to reference it to use it.
+ */
+export const presentNativePaywall = async ({
+  appUserID,
+  household,
+  invoker,
+}) => {
   if (!isNativePurchasePlatform()) return null
 
   const paywallInvoker = invoker ?? 'unknown'
+  const householdShape = household ?? 'unknown'
   track('paywall_shown', {
     provider: 'revenuecat',
     invoker: paywallInvoker,
+  })
+  track('paywall_viewed', {
+    provider: 'revenuecat',
+    source: paywallInvoker,
   })
 
   try {
@@ -112,7 +130,10 @@ export const presentNativePaywall = async ({ appUserID, invoker }) => {
     try {
       ;({ result } = await RevenueCatUI.presentPaywall({
         ...(offering ? { offering } : {}),
-        customVariables: { paywall_invoker: paywallInvoker },
+        customVariables: {
+          paywall_invoker: paywallInvoker,
+          paywall_household: householdShape,
+        },
       }))
     } finally {
       // The paywall is a full-screen native view controller on iOS, so
@@ -122,6 +143,17 @@ export const presentNativePaywall = async ({ appUserID, invoker }) => {
       void statusBarManager.restoreAfterNativeOverlayDismissal()
     }
     track('paywall_result', { invoker: paywallInvoker, result })
+    // PURCHASED covers a trial start too — the store reports an introductory
+    // offer as a purchase, and the configured offering is trial-first. `plan`
+    // is unknown here by design: which package was bought is the paywall's
+    // internal choice and RevenueCat's result doesn't report it.
+    if (result === 'PURCHASED') {
+      track('trial_started', {
+        provider: 'revenuecat',
+        source: paywallInvoker,
+        plan: 'unknown',
+      })
+    }
     return result
   } catch (error) {
     track('paywall_result', { invoker: paywallInvoker, result: 'ERROR' })

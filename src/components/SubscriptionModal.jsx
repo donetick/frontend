@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { track } from '../analytics'
+import useHouseholdShape from '../hooks/useHouseholdShape'
 import { useNotification } from '../service/NotificationProvider'
 import {
   FREE_CIRCLE_MEMBER_LIMIT,
@@ -29,45 +30,67 @@ const REASON_KEYS = {
   circle_member_limit: 'subscription.reasonCircleMemberLimit',
 }
 
+// Benefits ordered to match how the user actually lives: a shared household
+// buys "nobody argues about whose turn it was", a solo user buys "I stop
+// forgetting". Everything after the first two is the same generic list — only
+// the lead changes, because only the lead gets read.
+const HOUSEHOLD_LEAD_FEATURES = {
+  shared: [
+    'subscription.benefitTakingTurns',
+    'subscription.benefitRealtimeSync',
+  ],
+  solo: ['subscription.benefitReminders', 'subscription.benefitHistory'],
+}
+
 const SubscriptionModal = ({ invoker, onClose, open, reason }) => {
   const { t } = useTranslation('settings')
   const [selectedPlan, setSelectedPlan] = useState('yearly')
   const [isLoading, setIsLoading] = useState(false)
   const { showError } = useNotification()
+  const household = useHouseholdShape()
 
   useEffect(() => {
     if (!open) return
-    track('paywall_shown', {
-      provider: 'stripe',
-      invoker: invoker ?? reason ?? 'unknown',
-    })
+    const source = invoker ?? reason ?? 'unknown'
+    track('paywall_shown', { provider: 'stripe', invoker: source })
+    track('paywall_viewed', { provider: 'stripe', source })
   }, [invoker, open, reason])
+
+  // PRICES ARE PLACEHOLDERS — monthly is not yet confirmed and no Stripe
+  // price/product has been created for it. The backend currently mints a
+  // Checkout session for the annual plan regardless of what is selected here
+  // (see GetSubscriptionSession), so monthly must stay disabled until both the
+  // price and a plan-aware endpoint exist.
+  const MONTHLY_PLACEHOLDER_PRICE = '$4.99'
+  const MONTHLY_ENABLED = false
 
   const plans = {
     yearly: {
       price: '$39.00',
-      period: 'year',
-      total: '$39.00/year',
-      // savings: 'Save $20.88',
-      // popular: true,
+      period: t('subscription.perYear'),
+      // Shown against the monthly price so annual reads as the better value.
+      savings: MONTHLY_ENABLED ? t('subscription.bestValue') : null,
+      popular: true,
     },
-    // monthly: {
-    //   price: '$4.99',
-    //   period: 'month',
-    //   total: '$4.99/month',
-    //   savings: null,
-    // },
+    ...(MONTHLY_ENABLED
+      ? {
+          monthly: {
+            price: MONTHLY_PLACEHOLDER_PRICE,
+            period: t('subscription.perMonth'),
+            savings: null,
+          },
+        }
+      : {}),
   }
 
   const features = [
+    ...(HOUSEHOLD_LEAD_FEATURES[household] ?? []).map(key => t(key)),
     t('subscription.featureNotifications'),
     t('subscription.featureRichText'),
     t('subscription.featureThingTriggers'),
     t('subscription.featureApiTokens'),
     t('subscription.featureImageUploads'),
     t('subscription.featureAutomation'),
-    // 'Unlimited task history',
-    // 'Unlimited things history',
   ]
 
   const handleSubscribe = async () => {
@@ -84,6 +107,15 @@ const SubscriptionModal = ({ invoker, onClose, open, reason }) => {
 
       // Redirect to Stripe
       if (data.sessionURL) {
+        // Fired on intent, not on completion: this navigates away to Stripe
+        // and the success return is handled by PaymentSuccessView, so this is
+        // the last moment the modal's own context (which plan was selected,
+        // which gate opened it) still exists.
+        track('trial_started', {
+          provider: 'stripe',
+          source: invoker ?? reason ?? 'unknown',
+          plan: selectedPlan === 'monthly' ? 'monthly' : 'yearly',
+        })
         window.location.href = data.sessionURL
       } else {
         throw new Error('No session URL received')
@@ -254,11 +286,20 @@ const SubscriptionModal = ({ invoker, onClose, open, reason }) => {
         ))}
       </Box>
 
-      {/* Footer */}
+      {/* Footer. The trial-reminder promise is the single highest-value line
+          on a paywall: "I'll forget to cancel" is the objection, and saying
+          we'll warn them removes it. */}
       <Typography
         level='body-xs'
         color='neutral'
         sx={{ textAlign: 'center', mt: 3 }}
+      >
+        {t('subscription.trialReminderNotice')}
+      </Typography>
+      <Typography
+        level='body-xs'
+        color='neutral'
+        sx={{ textAlign: 'center', mt: 0.5 }}
       >
         {t('subscription.cancelAnytime')}
       </Typography>

@@ -36,6 +36,7 @@ import LabelDetailView from '../views/Labels/LabelDetailView'
 import LabelView from '../views/Labels/LabelView'
 import Landing from '../views/Landing/Landing'
 import CircleSetupView from '../views/Onboarding/CircleSetupView'
+import FirstChoreView from '../views/Onboarding/FirstChoreView'
 import GetStartedView from '../views/Onboarding/GetStartedView'
 import HeardAboutView from '../views/Onboarding/HeardAboutView'
 import OnboardingView from '../views/Onboarding/OnboardingView'
@@ -268,6 +269,10 @@ const routes = [
       {
         path: '/circle-setup',
         element: <CircleSetupView />,
+      },
+      {
+        path: '/first-chore',
+        element: <FirstChoreView />,
       },
       {
         path: '/heard-about',

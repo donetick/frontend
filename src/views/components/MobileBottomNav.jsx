@@ -54,6 +54,7 @@ const HIDDEN_ROUTES = [
   '/onboarding',
   '/get-started',
   '/ready',
+  '/first-chore',
   '/circle/join',
   '/landing',
   '/privacy',

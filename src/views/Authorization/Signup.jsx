@@ -4,9 +4,16 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
+import { track } from '../../analytics'
 import { useAuth } from '../../hooks/useAuth.jsx'
 import { useNotification } from '../../service/NotificationProvider'
 import { signUp } from '../../utils/Fetcher'
+import {
+  getOnboardingFlow,
+  resetOnboardingFunnel,
+  resolveOnboardingFlow,
+  setOnboardingFlow,
+} from '../../utils/OnboardingFunnel'
 import { getPendingInvite, joinCirclePath } from '../../utils/PendingInvite'
 import {
   AuthPasswordField,
@@ -31,6 +38,18 @@ const SignupView = () => {
   const [isSubmitting, setIsSubmitting] = React.useState(false)
   const { showError } = useNotification()
   const { login: authLogin } = useAuth()
+
+  // Web signups never see the native intro carousel, so this is where their
+  // funnel begins. Recording the flow here pins every later event in this
+  // user's journey to the same value.
+  React.useEffect(() => {
+    // A new account starts a new funnel: clear whatever a previous signup on
+    // this device left behind, or `added_first_chore` would be inherited.
+    resetOnboardingFunnel()
+    const flow = resolveOnboardingFlow()
+    setOnboardingFlow(flow)
+    if (flow === 'web') track('onboarding_started', { flow })
+  }, [])
   // Sign-in goes through the auth context, not a bare fetch: it stores the
   // refresh token and updates the provider's own state, so the rest of the app
   // sees the new session without a reload.
@@ -57,9 +76,11 @@ const SignupView = () => {
       return
     }
 
-    // "How did you hear about us" (cloud) / privacy preferences (self-hosted)
-    // that view forwards to '/circle-setup' once the user answers.
-    Navigate('/heard-about', { replace: true })
+    // Straight into setting the household up. The attribution survey used to
+    // sit here, but a marketing question asked before the user has seen
+    // anything work is both the least likely to be answered and the easiest
+    // place to lose them — it now runs after the first chore exists.
+    Navigate('/circle-setup', { replace: true })
   }
   const handleSignUpValidation = () => {
     // Reset errors before validation
@@ -121,6 +142,10 @@ const SignupView = () => {
     signUp(username, password, displayName, email)
       .then(response => {
         if (response.status === 201) {
+          track('account_created', {
+            flow: getOnboardingFlow(),
+            method: 'password',
+          })
           handleLogin(username, password)
         } else if (response.status === 403) {
           showError({

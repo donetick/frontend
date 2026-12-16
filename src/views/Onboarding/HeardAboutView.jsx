@@ -71,15 +71,18 @@ const AcquisitionSurvey = ({ onDone }) => {
   const [selected, setSelected] = useState(null)
   const [detail, setDetail] = useState('')
 
-  const select = source => {
-    haptic()
-    setSelected(current => (current === source ? null : source))
-  }
-
-  const finish = () => {
-    const answer = selected === OTHER ? detail.trim() || null : selected
+  /**
+   * Records the answer and leaves. One tap is the whole interaction: a
+   * select-then-confirm survey asks for two taps to answer a question the user
+   * gets nothing for answering, and the second tap is where they're lost.
+   * "Other" is the one case that still needs a Continue, because the free-text
+   * box is the answer.
+   */
+  const submit = answer => {
     if (answer) {
       recordAcquisitionSource(answer)
+      // `option` is one of the stable SOURCES keys (or free text the user
+      // typed under "other"), never a translated label.
       track('onboarding_option_selected', {
         step: 'heard_about',
         option: answer,
@@ -87,6 +90,18 @@ const AcquisitionSurvey = ({ onDone }) => {
     }
     onDone()
   }
+
+  const select = source => {
+    haptic()
+    if (source === OTHER) {
+      setSelected(current => (current === OTHER ? null : OTHER))
+      return
+    }
+    setSelected(source)
+    submit(source)
+  }
+
+  const finish = () => submit(selected === OTHER ? detail.trim() || null : null)
 
   return (
     <>
@@ -179,20 +194,24 @@ const AcquisitionSurvey = ({ onDone }) => {
         )}
       </Box>
 
-      <Box sx={{ mt: 3, ...enter(120) }}>
-        <Button size='lg' fullWidth onClick={finish} sx={authButtonSx}>
-          {t('onboarding.heardAbout.continue')}
-        </Button>
-      </Box>
+      {/* Only the free-text path needs a confirm — the six fixed answers
+          submit on tap. */}
+      {selected === OTHER && (
+        <Box sx={{ mt: 3 }}>
+          <Button size='lg' fullWidth onClick={finish} sx={authButtonSx}>
+            {t('onboarding.heardAbout.continue')}
+          </Button>
+        </Box>
+      )}
 
-      <Box sx={{ textAlign: 'center', mt: 1.5, ...enter(150) }}>
+      <Box sx={{ textAlign: 'center', mt: 3, ...enter(150) }}>
         <Link
           component='button'
           type='button'
           level='body-sm'
           color='neutral'
           underline='hover'
-          onClick={finish}
+          onClick={() => submit(null)}
         >
           {t('onboarding.heardAbout.skip')}
         </Link>
@@ -317,7 +336,9 @@ const HeardAboutView = () => {
     }
   }, [])
 
-  const onDone = () => navigate('/circle-setup', { replace: true })
+  // Last step before the "you're all set" screen and its upgrade offer. The
+  // household and the first chore are already in place by the time we get here.
+  const onDone = () => navigate('/ready', { replace: true })
 
   // Nothing to render mid-check: the read is a local preferences lookup, so
   // this resolves before the entrance animation would even be noticed.

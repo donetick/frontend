@@ -1178,7 +1178,16 @@
     "reasonQuickFilterLimit": "Your current plan includes {{filterLimit}} saved quick filters. Upgrade to Plus for unlimited filters.",
     "reasonCircleMemberLimit": "Your current plan includes {{memberLimit}} active circle members. Upgrade to Plus to add more.",
     "reasonFileUpload": "Attaching files and images is a Plus feature. Upgrade to Plus to add photos, scans and documents to your tasks.",
-    "reasonCalendarSync": "Subscribing to your tasks from Apple Calendar, Google Calendar, Outlook, or another calendar app is a Plus feature."
+    "reasonCalendarSync": "Subscribing to your tasks from Apple Calendar, Google Calendar, Outlook, or another calendar app is a Plus feature.",
+    "trialReminderNotice": "We'll remind you before your trial ends.",
+    "benefitTakingTurns": "Everyone takes turns automatically",
+    "benefitRealtimeSync": "Your household sees the same list, instantly",
+    "benefitReminders": "Reminders that actually reach you",
+    "benefitHistory": "Full history of everything you've done",
+    "planMonthly": "Monthly",
+    "perMonth": "month",
+    "perYear": "year",
+    "bestValue": "Best value"
   },
   "childUsers": {
     "errNameRequired": "Sub account name is required",

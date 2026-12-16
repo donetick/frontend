@@ -13,6 +13,7 @@ const BLOCKED_ROUTES = [
   '/onboarding',
   '/get-started',
   '/ready',
+  '/first-chore',
 ]
 const onChoreUpdate = () => {} // useCreateChore invalidates the shared task cache.
 

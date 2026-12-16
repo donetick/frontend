@@ -490,7 +490,7 @@
       "captureBody": "Type it, say it out loud, or snap a photo. Donetick fills in the due date, priority, labels, and who's on it.",
       "scheduleTitle": "It comes back exactly when it should",
       "scheduleBody": "Every week, every 3 months, or a month after you actually did it. Finishing late doesn't throw the rest of the year off.",
-      "circleTitle": "Everyone gets a turn, No more arguing",
+      "circleTitle": "Everyone gets a turn. No more arguing",
       "circleBody": "Rotate in the order you pick, or at random. Donetick remembers who went last, so turns stay fair.",
       "remindersTitle": "A nudge right when it matters & Widgets!",
       "remindersBody": "Get a reminder before something's due, or send a heads-up when someone forgets theirs. Today's list sits on your home screen too."
@@ -534,6 +534,24 @@
       "crashReportsDescription": "When Donetick crashes, send us the error and what led to it (device, app version, the screen you were on) no task content. It's how we catch bugs that never show up in our own testing and ship fixes faster.",
       "analyticsLabel": "Share anonymous usage analytics",
       "analyticsDescription": "Send anonymous usage events which features get used, which get ignored so we know what to build next instead of guessing. No task content, no personal data, nothing tied back to you."
+    },
+    "firstChore": {
+      "title": "Add your first chore",
+      "subtitle": "Pick one you keep forgetting. You can change it any time.",
+      "addOwn": "Add my own instead",
+      "customPlaceholder": "e.g. Change the bedsheets",
+      "addButton": "Add this chore",
+      "skip": "Skip for now",
+      "errorTitle": "Couldn't add that chore",
+      "errorMessage": "You can add it from your task list in a moment.",
+      "starters": {
+        "trash_dayLabel": "🗑️ Take out the trash",
+        "trash_daySchedule": "Every Monday",
+        "ac_filterLabel": "💨 Change the AC filter",
+        "ac_filterSchedule": "Every 3 months",
+        "water_plantsLabel": "🪴 Water the plants",
+        "water_plantsSchedule": "Every 3 days"
+      }
     }
   },
   "errorReport": {

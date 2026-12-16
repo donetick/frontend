@@ -17,19 +17,64 @@ const PAYWALL_INVOKER_SCHEMA =
   'enum:onboarding,account_settings,settings,advanced_reminders,' +
   'reminder_channels,history_window,thing_triggers,project_limit,' +
   'quick_filter_limit,file_upload,calendar_sync,realtime_sync,webhooks,' +
-  'api_tokens,child_accounts,unknown'
+  'api_tokens,child_accounts,circle_member_limit,unknown'
+
+// Which onboarding flow produced the event. The native flow and the shorter
+// web flow convert very differently, so every funnel event carries it rather
+// than relying on `platform` alone — a native build can run the web flow if
+// purchases are unavailable, and the two must stay distinguishable.
+const ONBOARDING_FLOW_SCHEMA = 'enum:native,web'
 
 // Keep synchronized with TEMPLATE_ENTRY_POINT in src/data/taskTemplates.js.
 const TEMPLATE_ENTRY_POINT_SCHEMA =
   'enum:empty_state,project_empty_state,settings,direct_link,developer,unknown'
 
 export const EVENT_SCHEMAS = {
-  onboarding_started: withCommon({}),
-  onboarding_completed: withCommon({}),
-  onboarding_skipped: withCommon({}),
+  // The acquisition funnel. `platform` (web/ios/android) is registered as a
+  // PostHog super-property in analytics/index.js, so it rides on all of these
+  // without being declared here — declaring it would be harmless but it would
+  // also imply call sites are expected to pass it, and they are not.
+  onboarding_started: withCommon({ flow: ONBOARDING_FLOW_SCHEMA }),
+  onboarding_completed: withCommon({
+    flow: ONBOARDING_FLOW_SCHEMA,
+    // Whether the user actually created a chore on the way through, so
+    // completion can be read against the step that was meant to drive it.
+    added_first_chore: 'boolean',
+  }),
+  onboarding_skipped: withCommon({
+    flow: ONBOARDING_FLOW_SCHEMA,
+    // The step the user bailed from — the whole point of the event.
+    step: 'enum:intro,heard_about,circle_setup,first_chore,ready,paywall',
+  }),
   onboarding_option_selected: withCommon({
     option: 'string',
     step: 'string',
+  }),
+  account_created: withCommon({
+    flow: ONBOARDING_FLOW_SCHEMA,
+    method: 'enum:password,google,apple,unknown',
+  }),
+  // Fired once per account, from the onboarding first-chore step only.
+  // `chore_created` still fires alongside it for the task itself; this one
+  // marks the funnel milestone and says whether a starter or a typed-in name
+  // got them there.
+  first_chore_added: withCommon({
+    flow: ONBOARDING_FLOW_SCHEMA,
+    // Catalog identifiers from FIRST_CHORE_STARTERS, never user-entered text.
+    starter_id: 'enum:trash_day,ac_filter,water_plants,custom',
+  }),
+  // The requested funnel name for a paywall impression. `source` is either
+  // 'onboarding' or the PAYWALL_REASON that gated the action. This is
+  // deliberately separate from the older `paywall_shown`, which is keyed by
+  // provider/invoker and is still emitted by the RevenueCat + Stripe paths.
+  paywall_viewed: withCommon({
+    source: PAYWALL_INVOKER_SCHEMA,
+    provider: 'enum:stripe,revenuecat,none',
+  }),
+  trial_started: withCommon({
+    source: PAYWALL_INVOKER_SCHEMA,
+    provider: 'enum:stripe,revenuecat',
+    plan: 'enum:monthly,yearly,unknown',
   }),
   paywall_result: withCommon({
     invoker: PAYWALL_INVOKER_SCHEMA,

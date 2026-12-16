@@ -14,6 +14,7 @@ import {
   markOnboardingSeen,
   requestNotificationPermission,
 } from '../../utils/Onboarding'
+import { setOnboardingFlow } from '../../utils/OnboardingFunnel'
 import { authButtonSx } from '../Authorization/authStyles'
 import {
   CaptureVignette,
@@ -94,13 +95,22 @@ const OnboardingView = () => {
   const asksPermission = Boolean(SLIDES[activeIndex].permission)
 
   useEffect(() => {
-    track('onboarding_started')
+    setOnboardingFlow('native')
+    track('onboarding_started', { flow: 'native' })
   }, [])
 
   const finish = useCallback(() => {
     markOnboardingSeen()
     navigate('/get-started', { replace: true })
   }, [navigate])
+
+  // Leaving the carousel early still goes to /get-started — the account is the
+  // point, not the slides — but it is a different intent from finishing it, so
+  // the funnel records it separately.
+  const skipIntro = useCallback(() => {
+    track('onboarding_skipped', { flow: 'native', step: 'intro' })
+    finish()
+  }, [finish])
 
   const goTo = useCallback(index => {
     setActiveIndex(current => {
@@ -207,7 +217,7 @@ const OnboardingView = () => {
           variant='plain'
           color='neutral'
           size='sm'
-          onClick={finish}
+          onClick={skipIntro}
           sx={{ fontWeight: 600, borderRadius: '999px' }}
         >
           {t('onboarding.carousel.skip')}

@@ -100,7 +100,9 @@ const CircleSetupView = () => {
       .catch(() => setInviteCode(null))
   }, [])
 
-  const finish = () => navigate('/ready', { replace: true })
+  // The first real chore comes next: the upgrade offer on /ready argues from
+  // the user's own task, so there has to be one.
+  const finish = () => navigate('/first-chore', { replace: true })
 
   const copyCode = async () => {
     if (!(await copyText(inviteCode))) return

@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import { track } from '../../analytics'
+import SubscriptionModal from '../../components/SubscriptionModal'
+import useHouseholdShape from '../../hooks/useHouseholdShape'
 import Logo from '../../Logo'
 import { useUserProfile } from '../../queries/UserQueries'
 import { isOfficialDonetickInstance } from '../../utils/FeatureToggle'
@@ -15,6 +17,10 @@ import {
   presentNativePaywall,
 } from '../../utils/NativePaywall'
 import { haptic } from '../../utils/Onboarding'
+import {
+  getOnboardingFlow,
+  hasAddedFirstChore,
+} from '../../utils/OnboardingFunnel'
 import { authButtonSx } from '../Authorization/authStyles'
 
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
@@ -37,8 +43,20 @@ const WorkspaceReadyView = () => {
   const queryClient = useQueryClient()
   const { data: userProfile } = useUserProfile()
   const [busy, setBusy] = useState(false)
+  // Opens the Stripe modal on the web, where there is no native paywall to
+  // present. Rendered by this view rather than through usePaywall() so the
+  // offer is part of the flow and dismissing it lands in the app.
+  const [showWebOffer, setShowWebOffer] = useState(false)
+  const household = useHouseholdShape()
 
   const enterApp = () => navigate('/', { replace: true })
+
+  const completeOnboarding = () => {
+    track('onboarding_completed', {
+      flow: getOnboardingFlow(),
+      added_first_chore: hasAddedFirstChore(),
+    })
+  }
 
   /**
    * Shows the configured RevenueCat offering, then continues into the app
@@ -47,11 +65,22 @@ const WorkspaceReadyView = () => {
    */
   const showOnboardingPaywall = async () => {
     const isDonetickDotCom = await isOfficialDonetickInstance()
-    if (!isDonetickDotCom || !isNativePurchasePlatform() || !userProfile?.id)
-      return
+    // Self-hosted has neither store products nor a Stripe account: there is
+    // nothing to sell, so go straight in.
+    if (!isDonetickDotCom) return
+
+    if (!isNativePurchasePlatform()) {
+      // Browser: the annual plan is sold through Stripe Checkout. Showing the
+      // modal hands control to it — `onClose` is what continues into the app.
+      setShowWebOffer(true)
+      return 'deferred'
+    }
+
+    if (!userProfile?.id) return
 
     const result = await presentNativePaywall({
       appUserID: userProfile.id,
+      household,
       invoker: NATIVE_PAYWALL_INVOKER.ONBOARDING,
     })
     if (!result) return
@@ -67,14 +96,24 @@ const WorkspaceReadyView = () => {
     setBusy(true)
     haptic('medium')
     try {
-      await showOnboardingPaywall()
+      // The web offer stays on this screen with the modal open; everything
+      // else is done by the time the paywall closes.
+      if ((await showOnboardingPaywall()) === 'deferred') {
+        setBusy(false)
+        return
+      }
     } catch (error) {
       console.log('Paywall skipped:', error)
-    } finally {
-      setBusy(false)
-      track('onboarding_completed')
-      enterApp()
     }
+    setBusy(false)
+    completeOnboarding()
+    enterApp()
+  }
+
+  const dismissWebOffer = () => {
+    setShowWebOffer(false)
+    completeOnboarding()
+    enterApp()
   }
 
   return (
@@ -218,6 +257,14 @@ const WorkspaceReadyView = () => {
           {t('workspaceReady.continue')}
         </Button>
       </Box>
+
+      {/* Web-only. Closing it is the "continue free" path, same as dismissing
+          the native paywall. */}
+      <SubscriptionModal
+        open={showWebOffer}
+        invoker={NATIVE_PAYWALL_INVOKER.ONBOARDING}
+        onClose={dismissWebOffer}
+      />
     </Box>
   )
 }
