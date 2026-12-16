@@ -67,6 +67,63 @@
     "descriptionLabel": "Beschreibung",
     "iconLabel": "Projektsymbol",
     "selectIcon": "Symbol auswählen",
-    "colorLabel": "Projektfarbe"
+    "colorLabel": "Projektfarbe",
+    "displayLabel": "Standardansicht",
+    "displayHint": "So siehst du die Aufgaben dieses Projekts standardmäßig. Du kannst das jederzeit über das Ansichtsmenü ändern.",
+    "displayBoard": "Board",
+    "displayList": "Liste",
+    "editTitle": "Projekt bearbeiten",
+    "createTitle": "Neues Projekt erstellen",
+    "update": "Aktualisieren",
+    "create": "Erstellen"
+  },
+  "visibility": {
+    "label": "Wer kann dieses Projekt sehen?",
+    "ownerOnly": "Nur der Besitzer dieses Projekts kann ändern, wer es sehen kann.",
+    "changeHint": "Wenn du änderst, wer dieses Projekt sehen kann, betrifft das auch seine Aufgaben. Bevor etwas gespeichert wird, siehst du genau, was sich ändert.",
+    "private": {
+      "title": "Nur ich",
+      "description": "Für alle anderen im Kreis ausgeblendet, auch für Administratoren. Die Aufgaben darin sind ebenfalls privat."
+    },
+    "members": {
+      "title": "Ausgewählte Mitglieder",
+      "description": "Nur du und die Personen, die du unten auswählst, sehen das Projekt und alle seine Aufgaben.",
+      "pickerTitle": "Teilen mit",
+      "noCandidates": "Außer dir ist noch niemand in deinem Kreis. Lade zuerst Personen in den Kreis ein.",
+      "emptyHint": "Niemand ausgewählt: Vorerst kannst nur du das Projekt sehen. Du kannst jederzeit Personen hinzufügen.",
+      "hint_one": "Mit {{count}} Person geteilt. Wenn du später jemanden entfernst, bleiben alle Aufgaben und der Verlauf erhalten.",
+      "hint_other": "Mit {{count}} Personen geteilt. Wenn du später jemanden entfernst, bleiben alle Aufgaben und der Verlauf erhalten."
+    },
+    "circle": {
+      "title": "Ganzer Kreis",
+      "description": "Alle im Kreis sehen das Projekt: {{names}}"
+    },
+    "chip": {
+      "private": "Nur du",
+      "members_one": "{{count}} Mitglied",
+      "members_other": "{{count}} Mitglieder",
+      "everyone": "Alle"
+    },
+    "review": {
+      "title": "Vor dem Speichern prüfen",
+      "back": "Zurück",
+      "confirm": "Änderung speichern",
+      "you": "du",
+      "audienceMembers": "Ausgewählte Mitglieder: {{names}}",
+      "audienceMembersNone": "Ausgewählte Mitglieder: noch niemand",
+      "loseAccess": "Verlieren den Zugriff",
+      "loseAccessHint_one": "Diese Personen sehen das Projekt und seine {{count}} Aufgabe nicht mehr. Geräte, die bereits synchronisiert haben, entfernen es bei der nächsten Synchronisierung.",
+      "loseAccessHint_other": "Diese Personen sehen das Projekt und seine {{count}} Aufgaben nicht mehr. Geräte, die bereits synchronisiert haben, entfernen sie bei der nächsten Synchronisierung.",
+      "gainAccess": "Erhalten Zugriff",
+      "opensToCircle": "Alle im Kreis, auch Personen, die später beitreten, sehen dieses Projekt und alle seine Aufgaben.",
+      "assignmentChanges_one": "Zuweisung ändert sich bei {{count}} Aufgabe",
+      "assignmentChanges_other": "Zuweisungen ändern sich bei {{count}} Aufgaben",
+      "removedAssignees": "Nicht mehr zugewiesen: {{names}}.",
+      "addedAssignees": "Hinzugefügt: {{names}}.",
+      "nowAssigned": "Jetzt verantwortlich: {{name}}.",
+      "nowUnassigned": "Jetzt niemandem zugewiesen.",
+      "keepsHistory": "Aufgaben, Abschlussverlauf und Punkte bleiben unverändert. Wenn du das Projekt später wieder teilst, werden Aufgaben und Verlauf wieder sichtbar; entfernte Zuweisungen musst du neu festlegen.",
+      "previewFailed": "Die Auswirkung dieser Änderung konnte nicht geprüft werden. Bitte versuche es erneut."
+    }
   }
 }

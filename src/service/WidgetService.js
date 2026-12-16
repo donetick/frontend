@@ -16,7 +16,9 @@ const OPACITY_STORAGE_KEY = 'widgetOpacity'
 export const DEFAULT_WIDGET_OPACITY = 100
 
 export const getWidgetOpacity = () => {
-  const stored = Number(localStorage.getItem(OPACITY_STORAGE_KEY))
+  const raw = localStorage.getItem(OPACITY_STORAGE_KEY)
+  if (raw === null || raw.trim() === '') return DEFAULT_WIDGET_OPACITY
+  const stored = Number(raw)
   if (!Number.isFinite(stored)) return DEFAULT_WIDGET_OPACITY
   return Math.min(100, Math.max(0, Math.round(stored)))
 }
