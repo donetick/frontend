@@ -70,9 +70,8 @@ export function PageActionsSlot({ children }) {
 
 /**
  * A page's overflow menu. Pass the same declarative item list ActionMenu takes
- * — including `panel` items for drill-downs — and it lands in the header slot
- * for the current viewport, presented as a menu on desktop and a sheet on a
- * phone.
+ * — including `panel` items for drill-downs. Set `inline` to place the trigger
+ * where PageActions is rendered. By default it uses the page's header slot.
  *
  * Actions stay defined by the page that owns them, however deep in the tree
  * that is, so their callbacks and modal state stay local.
@@ -80,22 +79,23 @@ export function PageActionsSlot({ children }) {
 export default function PageActions({
   actions,
   count = 0,
+  inline = false,
   panels,
   title,
   ...menuProps
 }) {
   const { t } = useTranslation('common')
 
-  return (
-    <PageActionsSlot>
-      <ActionMenu
-        aria-label={t('actions')}
-        items={actions}
-        panels={panels}
-        title={title || t('actions')}
-        trigger={<PageActionsButton count={count} />}
-        {...menuProps}
-      />
-    </PageActionsSlot>
+  const menu = (
+    <ActionMenu
+      aria-label={t('actions')}
+      items={actions}
+      panels={panels}
+      title={title || t('actions')}
+      trigger={<PageActionsButton count={count} />}
+      {...menuProps}
+    />
   )
+
+  return inline ? menu : <PageActionsSlot>{menu}</PageActionsSlot>
 }

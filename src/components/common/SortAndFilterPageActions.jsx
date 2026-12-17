@@ -7,6 +7,7 @@ import {
 } from '@mui/icons-material'
 import { useTranslation } from 'react-i18next'
 
+import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import PageActions from '../PageActions'
 
 /** Shared header actions for searchable resource lists. */
@@ -25,6 +26,7 @@ export default function SortAndFilterPageActions({
   sortOptions = [],
 }) {
   const { t } = useTranslation('common')
+  const isDesktop = useResponsiveQuery('desktopNav')
   const sortTitle = t('sortAndFilter.sortBy')
   const orderTitle = t('chores:sort.orderBy')
   const showTitle = filterTitle || t('sortAndFilter.filter')
@@ -43,6 +45,7 @@ export default function SortAndFilterPageActions({
 
   return (
     <PageActions
+      inline={isDesktop}
       count={count ?? (isActive ? 1 : 0)}
       actions={[
         ...extraActions,
