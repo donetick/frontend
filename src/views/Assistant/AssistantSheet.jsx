@@ -345,9 +345,17 @@ const AssistantSheet = ({ onClose, open, request, status }) => {
     patchActions(messageId, action =>
       batchIds.has(action.id) ? { busy: true } : null,
     )
+    // Ids created by actions of this message applied earlier, so a later
+    // action can still use what they made ("$p1").
+    const refs = Object.fromEntries(
+      message.actions
+        .filter(action => action.status === 'applied' && action.createdId)
+        .map(action => [action.id, action.createdId]),
+    )
     try {
       const data = await assistantApply({
         actions: batch.map(({ args, id, tool }) => ({ id, tool, args })),
+        refs,
       })
       const results = new Map(
         (data?.res?.results ?? []).map(result => [result.id, result]),
@@ -360,6 +368,7 @@ const AssistantSheet = ({ onClose, open, request, status }) => {
             busy: false,
             status: 'applied',
             error: '',
+            createdId: result.createdId,
             undo: result.undo ?? [],
           }
         }

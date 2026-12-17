@@ -144,6 +144,10 @@ const GetArchivedChores = () => {
 }
 // Ask Donetick. Unlike most helpers these always throw on an HTTP error,
 // carrying `status` so the sheet can tell a paywall from a daily limit.
+// A turn can take a minute or more while the model reads and plans, far past
+// the client's usual 10 second timeout, so these carry their own.
+const ASSISTANT_CHAT_TIMEOUT_MS = 200_000
+const ASSISTANT_APPLY_TIMEOUT_MS = 60_000
 const getAssistantStatus = async () => {
   const response = await ActionFetch(`/assistant/status`, {
     method: 'GET',
@@ -169,15 +173,17 @@ const assistantChat = async ({
     method: 'POST',
     headers: HEADERS(),
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(ASSISTANT_CHAT_TIMEOUT_MS),
   })
   return response.json()
 }
 
-const assistantApply = async ({ actions, undo = false }) => {
+const assistantApply = async ({ actions, refs, undo = false }) => {
   const response = await ActionFetch(`/assistant/apply`, {
     method: 'POST',
     headers: HEADERS(),
-    body: JSON.stringify({ actions, undo }),
+    body: JSON.stringify({ actions, refs, undo }),
+    signal: AbortSignal.timeout(ASSISTANT_APPLY_TIMEOUT_MS),
   })
   return response.json()
 }
