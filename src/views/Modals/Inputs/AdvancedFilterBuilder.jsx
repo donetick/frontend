@@ -18,6 +18,7 @@ import ModalActions from '../../../components/common/ModalActions'
 import { FILTER_COLORS } from '../../../utils/Colors'
 import { customDueDateBounds } from '../../../utils/CustomDueDate'
 import { applyFilter } from '../../../utils/FilterEngine'
+import { countOverdue } from '../../../utils/TaskDates'
 import EditorSection from '../../ChoreEdit/EditorSection'
 import FilterBuilderContent, {
   conditionsToSelections,
@@ -85,9 +86,7 @@ const AdvancedFilterBuilder = ({
   }, [conditions, allChores, userProfile, members, labels, projects])
 
   const previewCount = previewChores.length
-  const previewOverdueCount = previewChores.filter(
-    c => c.nextDueDate && new Date(c.nextDueDate) < new Date(),
-  ).length
+  const previewOverdueCount = countOverdue(previewChores)
 
   const activeConditionCount = conditions.length
 

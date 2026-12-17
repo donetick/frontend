@@ -253,10 +253,13 @@ const MyChores = () => {
     tempFilterMeta,
     updateFilter,
   } = useCustomFilters(
-    nonProjectFilteredChores,
+    searchParams.get('filterId')?.startsWith('home-overdue-')
+      ? chores
+      : nonProjectFilteredChores,
     membersData?.res,
     userLabels,
     projectsWithDefault,
+    impersonatedUser?.userId,
   )
 
   // Filters can retain the last selected project underneath, but their
