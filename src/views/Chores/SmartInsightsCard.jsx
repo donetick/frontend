@@ -148,9 +148,7 @@ const SmartInsightsCard = ({
     const detectedInsights = []
 
     // 1. Overdue tasks (Highest Priority)
-    const overdueTasks = chores.filter(
-      chore => isOverdue(chore, now),
-    )
+    const overdueTasks = chores.filter(chore => isOverdue(chore, now))
     if (overdueTasks.length > 0) {
       detectedInsights.push({
         id: 'overdue',
