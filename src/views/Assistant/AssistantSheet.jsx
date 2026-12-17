@@ -196,7 +196,6 @@ const AssistantSheet = ({ onClose, open, request, status }) => {
           : 'placeholder',
     )
     focusInput()
-  }, [open, request, focusInput])
     // Runs once per request (nonce-guarded); loading/runChat/t are read fresh.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, request, focusInput])
