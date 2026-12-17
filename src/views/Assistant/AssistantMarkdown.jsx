@@ -12,7 +12,17 @@ const renderInline = text =>
     }
     if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
       return (
-        <Box component='code' key={index} sx={{ fontFamily: 'monospace' }}>
+        <Box
+          component='code'
+          key={index}
+          sx={{
+            bgcolor: 'background.level1',
+            borderRadius: 'xs',
+            fontFamily: 'code',
+            fontSize: '0.875em',
+            px: 0.5,
+          }}
+        >
           {part.slice(1, -1)}
         </Box>
       )
@@ -23,7 +33,7 @@ const renderInline = text =>
     return part
   })
 
-const BULLET = /^\s*(?:[-*•]|\d+[.)])\s+(.*)$/
+const BULLET = /^\s*([-*•]|\d+[.)])\s+(.*)$/
 const HEADING = /^#{1,6}\s+(.*)$/
 
 /** Small markdown subset: paragraphs, headings, bullet/numbered lists. */
@@ -31,14 +41,17 @@ const AssistantMarkdown = ({ text }) => {
   const blocks = []
   let list = null
   const flush = () => {
-    if (list) blocks.push({ type: 'list', items: list })
+    if (list) blocks.push(list)
     list = null
   }
   for (const line of String(text ?? '').split('\n')) {
     const bullet = line.match(BULLET)
     const heading = line.match(HEADING)
     if (bullet) {
-      list = [...(list ?? []), bullet[1]]
+      const ordered = /\d/.test(bullet[1])
+      if (list && list.ordered !== ordered) flush()
+      list ??= { type: 'list', ordered, items: [] }
+      list.items.push(bullet[2])
     } else if (heading) {
       flush()
       blocks.push({ type: 'heading', text: heading[1] })
@@ -52,16 +65,29 @@ const AssistantMarkdown = ({ text }) => {
   flush()
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.75 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
       {blocks.map((block, index) =>
         block.type === 'list' ? (
           <Box
-            component='ul'
+            component={block.ordered ? 'ol' : 'ul'}
             key={index}
-            sx={{ m: 0, pl: 2.5, '& li': { mb: 0.25 } }}
+            sx={{
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 0.5,
+              listStyleType: block.ordered ? 'decimal' : 'disc',
+              m: 0,
+              pl: 2.75,
+              '& li::marker': { color: 'text.tertiary' },
+            }}
           >
             {block.items.map((item, i) => (
-              <Typography component='li' level='body-md' key={i}>
+              <Typography
+                component='li'
+                level='body-md'
+                key={i}
+                sx={{ display: 'list-item', overflowWrap: 'anywhere' }}
+              >
                 {renderInline(item)}
               </Typography>
             ))}
@@ -69,8 +95,12 @@ const AssistantMarkdown = ({ text }) => {
         ) : (
           <Typography
             key={index}
-            level={block.type === 'heading' ? 'title-sm' : 'body-md'}
-            sx={{ overflowWrap: 'anywhere' }}
+            level={block.type === 'heading' ? 'title-md' : 'body-md'}
+            sx={{
+              overflowWrap: 'anywhere',
+              textWrap: 'pretty',
+              ...(block.type === 'heading' && index > 0 ? { mt: 0.75 } : {}),
+            }}
           >
             {renderInline(block.text)}
           </Typography>

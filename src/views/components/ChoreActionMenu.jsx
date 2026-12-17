@@ -384,7 +384,8 @@ const ChoreActionMenu = ({
       key: 'askAssistant',
       icon: <AutoAwesome />,
       label: tCommon('assistant.askAboutTask'),
-      onClick: () => openAssistant({ focusChoreIds: [chore.id] }),
+      onClick: () =>
+        openAssistant({ focusChoreIds: [chore.id], focusLabel: chore.name }),
     },
     {
       key: 'history',

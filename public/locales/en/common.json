@@ -760,24 +760,47 @@
     "send": "Send",
     "voice": "Voice input",
     "stopVoice": "Stop voice input",
-    "placeholder": "Ask Donetick…",
+    "placeholder": "Ask anything about your tasks…",
     "capturePlaceholder": "Paste or type everything on your mind…",
     "awayPlaceholder": "Where are you going and when? e.g. Away Dec 20–27",
-    "thinking": "Thinking…",
+    "progress": {
+      "working": "Working on your request",
+      "stillWorking": "Still working…",
+      "longWait": "This is taking a little longer",
+      "reviewChanges": "Suggested changes will show up here for you to approve.",
+      "autoChanges": "Suggested changes will be applied automatically.",
+      "keepWorking": "You can close this panel and come back. Your request will keep running.",
+      "elapsed": "Elapsed time"
+    },
     "emptyTitle": "What can I help with?",
-    "emptyBody": "Ask me to add, organize or plan your tasks. I'll propose changes and you decide what to apply.",
-    "trusted": {
-      "label": "Trusted mode",
-      "help": "Apply small changes (labels, priority, new tasks) without asking. Bigger changes always ask first."
+    "emptyBody": "Tell me what’s going on. I’ll suggest changes to your tasks, and you decide what gets applied.",
+    "approval": {
+      "label": "Approval",
+      "review": {
+        "short": "Ask first",
+        "label": "Ask before every change",
+        "help": "Review every suggested change before it’s applied."
+      },
+      "trusted": {
+        "short": "Trusted",
+        "label": "Apply small changes automatically",
+        "help": "Apply small changes (labels, priority, new tasks) without asking. Bigger changes always ask first."
+      },
+      "auto": {
+        "short": "Auto-apply",
+        "label": "Apply all changes automatically",
+        "help": "Apply all new suggestions without asking, including big changes. Some changes can’t be undone.",
+        "notice": "Auto-apply is on: changes happen without asking."
+      }
     },
     "chips": {
       "capture": "Add tasks from text",
-      "catchup": "Catch up on overdue",
-      "organize": "Organize my tasks",
-      "balance": "Balance the workload",
       "plan": "Plan my week",
+      "catchup": "Catch up on overdue",
+      "balance": "Balance the workload",
+      "organize": "Organize my tasks",
       "review": "Weekly review",
-      "away": "I'm going away…"
+      "away": "I'm going away"
     },
     "nudge": {
       "overdue_one": "You have {{count}} overdue task. Want a realistic plan to catch up?",
@@ -797,17 +820,31 @@
     },
     "actions": {
       "apply": "Apply",
-      "applyAll": "Apply all",
-      "dismiss": "Dismiss",
+      "applying": "Applying changes…",
+      "blocked": "Can't apply: a change it needs was skipped.",
       "applied": "Applied",
       "undo": "Undo",
       "undone": "Undone",
-      "dismissed": "Dismissed",
-      "highRisk": "Needs review",
+      "dismissed": "Skipped",
+      "highRisk": "Big change",
       "failed": "Failed: {{error}}",
-      "needsOthers": "Applies together with the tasks it depends on",
       "appliedContext": "[Applied: {{summary}}]",
-      "dismissedContext": "[Dismissed: {{summary}}]"
+      "dismissedContext": "[Dismissed: {{summary}}]",
+      "undoneContext": "[Undone: {{summary}}]",
+      "suggested_one": "{{count}} suggested change",
+      "suggested_other": "{{count}} suggested changes",
+      "applyCount_one": "Apply change",
+      "applyCount_other": "Apply {{count}} changes",
+      "skipAll": "Skip all",
+      "skipHint_one": "{{count}} unchecked change will be skipped",
+      "skipHint_other": "{{count}} unchecked changes will be skipped",
+      "appliedCount_one": "{{count}} change applied",
+      "appliedCount_other": "{{count}} changes applied",
+      "skippedCount_one": "{{count}} skipped",
+      "skippedCount_other": "{{count}} skipped",
+      "requires": "Needs: {{summary}}",
+      "jumpToReview_one": "{{count}} change to review",
+      "jumpToReview_other": "{{count}} changes to review"
     },
     "errors": {
       "limit": "You've reached today's Ask Donetick limit. Try again tomorrow.",
@@ -818,6 +855,23 @@
       "upgrade": "Upgrade to Plus",
       "retry": "Retry"
     },
-    "usage": "{{used}} of {{limit}} used today"
+    "inputLabel": "Message Ask Donetick",
+    "suggestions": "Suggestions",
+    "usageLeft_one": "{{count}} request left today",
+    "usageLeft_other": "{{count}} requests left today",
+    "chipHints": {
+      "capture": "Paste a list or a message; I'll turn it into tasks",
+      "plan": "Spread this week's tasks into days that fit",
+      "catchup": "A realistic plan for what's overdue",
+      "balance": "Even out who does what",
+      "organize": "Labels, priorities and duplicates",
+      "review": "What got done, what slipped",
+      "away": "Pause or hand over tasks while you're gone"
+    },
+    "context": {
+      "about": "About: {{name}}",
+      "aboutTask": "About this task",
+      "remove": "Remove “{{name}}”"
+    }
   }
 }
