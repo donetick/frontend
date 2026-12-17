@@ -1,10 +1,11 @@
-import { Add, DocumentScanner, MicNone } from '@mui/icons-material'
+import { Add, AutoAwesome, DocumentScanner, MicNone } from '@mui/icons-material'
 import { Box, IconButton, Sheet, Typography } from '@mui/joy'
 import Portal from '@mui/material/Portal'
 import PropTypes from 'prop-types'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useAssistant } from '../../../contexts/AssistantContext'
 import { viewportMedia } from '../../../constants/responsive'
 import { useResponsiveQuery } from '../../../hooks/useResponsiveQuery'
 import { useScrollDirection } from '../../../hooks/useScrollDirection'
@@ -20,6 +21,7 @@ import { getSafeBottom } from '../../../utils/SafeAreaUtils'
  */
 const CaptureBar = ({ onCapture }) => {
   const { t } = useTranslation('common')
+  const { enabled: assistantEnabled, openAssistant } = useAssistant()
   const [voiceReady, setVoiceReady] = useState(false)
   const [scanReady, setScanReady] = useState(false)
   const isMobile = useResponsiveQuery('mobile')
@@ -123,6 +125,19 @@ const CaptureBar = ({ onCapture }) => {
               sx={{ borderRadius: '50%' }}
             >
               <DocumentScanner sx={{ fontSize: 18 }} />
+            </IconButton>
+          )}
+          {assistantEnabled && (
+            <IconButton
+              variant='soft'
+              color='primary'
+              size='sm'
+              onClick={() => openAssistant({ mode: 'capture', prefill: '' })}
+              aria-label={t('assistant.open')}
+              title={t('assistant.open')}
+              sx={{ borderRadius: '50%' }}
+            >
+              <AutoAwesome sx={{ fontSize: 18 }} />
             </IconButton>
           )}
           <IconButton

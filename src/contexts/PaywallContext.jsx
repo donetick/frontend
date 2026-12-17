@@ -33,6 +33,7 @@ export const PAYWALL_REASON = {
   API_TOKENS: 'api_tokens',
   CHILD_ACCOUNTS: 'child_accounts',
   CIRCLE_MEMBER_LIMIT: 'circle_member_limit',
+  ASSISTANT: 'assistant',
 }
 
 const PaywallContext = createContext(null)

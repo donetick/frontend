@@ -27,6 +27,7 @@ const REASON_KEYS = {
   file_upload: 'subscription.reasonFileUpload',
   calendar_sync: 'subscription.reasonCalendarSync',
   circle_member_limit: 'subscription.reasonCircleMemberLimit',
+  assistant: 'subscription.reasonAssistant',
 }
 
 const SubscriptionModal = ({ invoker, onClose, open, reason }) => {

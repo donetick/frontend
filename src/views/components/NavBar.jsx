@@ -1,6 +1,7 @@
 import { Capacitor } from '@capacitor/core'
 import {
   Archive,
+  AutoAwesome,
   ArrowBack,
   Checklist,
   FilterAlt,
@@ -40,6 +41,7 @@ import { useNavBarTitleContext } from '../../contexts/NavBarTitleContext'
 import { usePageHeaderConfig } from '../../hooks/usePageHeaderConfig'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useScrollDirection } from '../../hooks/useScrollDirection'
+import { useAssistant } from '../../contexts/AssistantContext'
 import { useGlobalSearch } from '../../search/GlobalSearchContext'
 import { apiClient } from '../../utils/ApiClient'
 import ErrorReportModal from '../Modals/ErrorReportModal'
@@ -81,6 +83,7 @@ const NavBar = () => {
   const { t } = useTranslation('common')
   const { selector: navBarSelector, title: navbarTitle } = usePageHeaderConfig()
   const { openSearch } = useGlobalSearch()
+  const { enabled: assistantEnabled, openAssistant } = useAssistant()
   const navigate = useNavigate()
   const location = useLocation()
   const [searchParams] = useSearchParams()
@@ -143,6 +146,15 @@ const NavBar = () => {
       icon: <SearchRounded />,
       onClick: () => openSearch(),
     },
+    ...(assistantEnabled
+      ? [
+          {
+            label: t('assistant.open'),
+            icon: <AutoAwesome />,
+            onClick: () => openAssistant(),
+          },
+        ]
+      : []),
     {
       to: '/home',
       label: t('navigation.home'),
@@ -267,7 +279,7 @@ const NavBar = () => {
     >
       {links.map((link, index) => (
         <Box key={link.to || link.label} sx={{ width: '100%' }}>
-          {index === 3 && <Divider sx={{ my: 1 }} />}
+          {index === (assistantEnabled ? 4 : 3) && <Divider sx={{ my: 1 }} />}
           <NavBarLink compact={compact} link={link} />
         </Box>
       ))}
@@ -614,6 +626,18 @@ const NavBar = () => {
               </Typography>
             ) : (
               <Box sx={{ flex: 1 }} />
+            )}
+            {assistantEnabled && (
+              <IconButton
+                size='md'
+                variant='plain'
+                onClick={() => openAssistant()}
+                aria-label={t('assistant.open')}
+                title={t('assistant.open')}
+                sx={{ borderRadius: 'md', minHeight: 44, minWidth: 44 }}
+              >
+                <AutoAwesome />
+              </IconButton>
             )}
             <SyncStatusIndicator />
             <UserProfileAvatar />

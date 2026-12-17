@@ -142,6 +142,46 @@ const GetArchivedChores = () => {
     headers: HEADERS(),
   })
 }
+// Ask Donetick. Unlike most helpers these always throw on an HTTP error,
+// carrying `status` so the sheet can tell a paywall from a daily limit.
+const getAssistantStatus = async () => {
+  const response = await ActionFetch(`/assistant/status`, {
+    method: 'GET',
+    headers: HEADERS(),
+  })
+  return response.json()
+}
+
+const assistantChat = async ({
+  focusChoreIds,
+  messages,
+  mode = 'chat',
+  trusted = false,
+}) => {
+  const body = {
+    messages,
+    mode,
+    trusted,
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+  }
+  if (focusChoreIds?.length) body.focusChoreIds = focusChoreIds
+  const response = await ActionFetch(`/assistant/chat`, {
+    method: 'POST',
+    headers: HEADERS(),
+    body: JSON.stringify(body),
+  })
+  return response.json()
+}
+
+const assistantApply = async ({ actions, undo = false }) => {
+  const response = await ActionFetch(`/assistant/apply`, {
+    method: 'POST',
+    headers: HEADERS(),
+    body: JSON.stringify({ actions, undo }),
+  })
+  return response.json()
+}
+
 const ArchiveChore = id => {
   return ActionFetch(`/chores/${id}/archive`, {
     method: 'PUT',
@@ -1238,6 +1278,8 @@ export {
   ApproveChore,
   ApproveRedemption,
   ArchiveChore,
+  assistantApply,
+  assistantChat,
   CancelSubscription,
   ChangePassword,
   CheckUserDeletion,
@@ -1279,6 +1321,7 @@ export {
   GetAllUsers,
   GetAPITokenScopes,
   GetArchivedChores,
+  getAssistantStatus,
   GetBridgeStatus,
   GetCalendarURL,
   GetChildUsers,

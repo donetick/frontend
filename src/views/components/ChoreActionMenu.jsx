@@ -1,5 +1,6 @@
 import {
   Archive,
+  AutoAwesome,
   Cancel,
   Check,
   ChevronRight,
@@ -35,6 +36,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import ActionMenu from '../../components/common/ActionMenu'
+import { useAssistant } from '../../contexts/AssistantContext'
 import { useChorePermissions } from '../../hooks/useChorePermissions'
 import { notInCompletionWindow } from '../../utils/Chores'
 import LABEL_COLORS, {
@@ -76,6 +78,8 @@ const ChoreActionMenu = ({
   variant = 'soft',
 }) => {
   const { t } = useTranslation('chores')
+  const { t: tCommon } = useTranslation('common')
+  const { enabled: assistantEnabled, openAssistant } = useAssistant()
   const permissions = useChorePermissions(chore)
   const completionUnavailable =
     !permissions.complete ||
@@ -375,6 +379,12 @@ const ChoreActionMenu = ({
       icon: <Notifications />,
       label: t('actionMenu.sendNudge'),
       onClick: () => onNudge?.(),
+    },
+    assistantEnabled && {
+      key: 'askAssistant',
+      icon: <AutoAwesome />,
+      label: tCommon('assistant.askAboutTask'),
+      onClick: () => openAssistant({ focusChoreIds: [chore.id] }),
     },
     {
       key: 'history',

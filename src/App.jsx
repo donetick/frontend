@@ -22,6 +22,7 @@ import TaskRouteLayout from './components/TaskRouteLayout'
 import TimezonePrompt from './components/TimezonePrompt'
 import { viewportMedia } from './constants/responsive'
 import { AppUpdateContext } from './contexts/AppUpdateContext'
+import { AssistantProvider } from './contexts/AssistantContext'
 import { ImpersonateUserProvider } from './contexts/ImpersonateUserContext'
 import { KeyboardShortcutScopeProvider } from './contexts/KeyboardShortcutScopeContext'
 import { NavBarTitleProvider } from './contexts/NavBarTitleContext'
@@ -198,30 +199,32 @@ const AppContent = () => {
         <ImpersonateUserProvider>
           <TimezonePrompt />
           <NavBarTitleProvider>
-            <GlobalQuickAdd>
-              <Box
-                sx={{
-                  alignItems: 'stretch',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  width: '100%',
-                  // Only force full viewport height on desktop, where the
-                  // sidebar NavBar needs to span the full column height. On
-                  // mobile the NavBar isn't a sidebar, so forcing 100dvh here
-                  // just leaves blank space below short pages once you scroll.
-                  [viewportMedia.desktopNav]: {
-                    flexDirection: 'row',
-                    minHeight: '100dvh',
-                  },
-                }}
-              >
-                <NavBar />
-                <Box sx={{ flex: 1, minWidth: 0, width: '100%' }}>
-                  <TaskRouteLayout />
-                  <MobileBottomNav />
+            <AssistantProvider>
+              <GlobalQuickAdd>
+                <Box
+                  sx={{
+                    alignItems: 'stretch',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    width: '100%',
+                    // Only force full viewport height on desktop, where the
+                    // sidebar NavBar needs to span the full column height. On
+                    // mobile the NavBar isn't a sidebar, so forcing 100dvh here
+                    // just leaves blank space below short pages once you scroll.
+                    [viewportMedia.desktopNav]: {
+                      flexDirection: 'row',
+                      minHeight: '100dvh',
+                    },
+                  }}
+                >
+                  <NavBar />
+                  <Box sx={{ flex: 1, minWidth: 0, width: '100%' }}>
+                    <TaskRouteLayout />
+                    <MobileBottomNav />
+                  </Box>
                 </Box>
-              </Box>
-            </GlobalQuickAdd>
+              </GlobalQuickAdd>
+            </AssistantProvider>
           </NavBarTitleProvider>
         </ImpersonateUserProvider>
       </div>

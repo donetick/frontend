@@ -750,5 +750,66 @@
     "tomorrow": "Tomorrow",
     "yesterday": "Yesterday",
     "lastWeekday": "Last {{day}}"
+  },
+  "assistant": {
+    "title": "Ask Donetick",
+    "open": "Ask Donetick",
+    "askAboutTask": "Ask Donetick about this task",
+    "newChat": "New chat",
+    "close": "Close",
+    "send": "Send",
+    "voice": "Voice input",
+    "stopVoice": "Stop voice input",
+    "placeholder": "Ask Donetick…",
+    "capturePlaceholder": "Paste or type everything on your mind…",
+    "awayPlaceholder": "Where are you going and when? e.g. Away Dec 20–27",
+    "thinking": "Thinking…",
+    "emptyTitle": "What can I help with?",
+    "emptyBody": "Ask me to add, organize or plan your tasks. I'll propose changes and you decide what to apply.",
+    "trusted": {
+      "label": "Trusted mode",
+      "help": "Apply small changes (labels, priority, new tasks) without asking. Bigger changes always ask first."
+    },
+    "chips": {
+      "capture": "Add tasks from text",
+      "catchup": "Catch up on overdue",
+      "organize": "Organize my tasks",
+      "balance": "Balance the workload",
+      "plan": "Plan my week",
+      "review": "Weekly review",
+      "away": "I'm going away…"
+    },
+    "presets": {
+      "catchup": "Help me catch up on my overdue tasks.",
+      "organize": "Help me organize my tasks.",
+      "balance": "Help me balance the workload across everyone.",
+      "plan": "Help me plan my week.",
+      "review": "Give me a weekly review.",
+      "away": "I'm going away"
+    },
+    "actions": {
+      "apply": "Apply",
+      "applyAll": "Apply all",
+      "dismiss": "Dismiss",
+      "applied": "Applied",
+      "undo": "Undo",
+      "undone": "Undone",
+      "dismissed": "Dismissed",
+      "highRisk": "Needs review",
+      "failed": "Failed: {{error}}",
+      "needsOthers": "Applies together with the tasks it depends on",
+      "appliedContext": "[Applied: {{summary}}]",
+      "dismissedContext": "[Dismissed: {{summary}}]"
+    },
+    "errors": {
+      "limit": "You've reached today's Ask Donetick limit. Try again tomorrow.",
+      "unavailable": "Ask Donetick is unavailable right now. Please try again later.",
+      "generic": "Something went wrong. Please try again.",
+      "upsellTitle": "Ask Donetick is a Plus feature",
+      "upsellBody": "Upgrade to Plus to organize, plan and capture tasks with an assistant.",
+      "upgrade": "Upgrade to Plus",
+      "retry": "Retry"
+    },
+    "usage": "{{used}} of {{limit}} used today"
   }
 }
