@@ -923,7 +923,7 @@
     "sections": {
       "greeting": {
         "name": "Greeting",
-        "description": "The headline at the top that sums up your day"
+        "description": "The headline that sums up your day"
       },
       "glance": {
         "name": "At a Glance",
@@ -963,6 +963,16 @@
     "preview": "Preview",
     "reorderItem": "Reorder {{name}}",
     "reorderHint": "Drag the handles to reorder. With a keyboard, focus a handle, press Space, then use the arrow keys.",
+    "inline": {
+      "done": "Done",
+      "add": "Add item",
+      "remove": "Remove {{name}} from layout",
+      "show": "Show {{name}}",
+      "hide": "Hide {{name}}",
+      "noPreview": "Nothing to show here right now.",
+      "reset": "Reset to defaults",
+      "editSidepanel": "Edit sidebar"
+    },
     "taskEditor": {
       "title": "Task editor",
       "description": "Choose how you move through task settings.",

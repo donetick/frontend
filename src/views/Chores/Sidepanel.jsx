@@ -1,12 +1,19 @@
-import { Box, Sheet } from '@mui/joy'
+import { Tune } from '@mui/icons-material'
+import { Box, Button, Sheet } from '@mui/joy'
 import { useContext, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { TaskSidePaneContext } from '../../contexts/TaskSidePaneContext'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useChoresHistory } from '../../queries/ChoreQueries'
-import { ChoresGrouper } from '../../utils/Chores'
-import { getSidepanelConfig } from '../../utils/SidepanelConfig'
+import {
+  DEFAULT_SIDEPANEL_CONFIG,
+  getSidepanelConfig,
+  resetSidepanelConfig,
+  saveSidepanelConfig,
+} from '../../utils/SidepanelConfig'
 import CalendarCard from '../components/CalendarCard'
+import InlineLayoutEditor from '../components/InlineLayoutEditor'
 import ActivitiesCard from './ActivitesCard'
 import SmartInsightsCard from './SmartInsightsCard'
 import TasksByAssigneeCard from './TasksByAssigneeCard'
@@ -21,18 +28,10 @@ const Sidepanel = ({
 }) => {
   const isLargeScreen = useResponsiveQuery('largeUp')
   const taskPaneOpen = useContext(TaskSidePaneContext)
-  const [dueDatePieChartData, setDueDatePieChartData] = useState([])
-  const [sidepanelConfig, setSidepanelConfig] = useState([])
-  const {
-    data: choresHistory,
-    handleLimitChange: refetchHistory,
-    isChoresHistoryLoading,
-  } = useChoresHistory(7, true)
-
-  useEffect(() => {
-    setDueDatePieChartData(generateChoreDuePieChartData(chores))
-    setSidepanelConfig(getSidepanelConfig())
-  }, [])
+  const { t } = useTranslation('settings')
+  const [editingLayout, setEditingLayout] = useState(false)
+  const [sidepanelConfig, setSidepanelConfig] = useState(getSidepanelConfig)
+  const { data: choresHistory } = useChoresHistory(7, true)
 
   useEffect(() => {
     const handleConfigChange = () => {
@@ -45,23 +44,7 @@ const Sidepanel = ({
     }
   }, [])
 
-  const generateChoreDuePieChartData = chores => {
-    const groups = ChoresGrouper('due_date', chores, null)
-    return groups
-      .map(group => {
-        return {
-          label: group.name,
-          value: group.content.length,
-          color: group.color,
-          id: group.name,
-        }
-      })
-      .filter(item => item.value > 0)
-  }
-
   const renderCard = cardConfig => {
-    if (!cardConfig.enabled) return null
-
     switch (cardConfig.id) {
       case 'welcome':
         return <UserSwitcher key='welcome' chores={chores} />
@@ -120,9 +103,46 @@ const Sidepanel = ({
     return null
   }
 
-  const sortedCards = [...sidepanelConfig].sort((a, b) => a.order - b.order)
+  const cards = sidepanelConfig
+    .filter(item => DEFAULT_SIDEPANEL_CONFIG.some(card => card.id === item.id))
+    .sort((a, b) => a.order - b.order)
 
-  return <Box>{sortedCards.map(cardConfig => renderCard(cardConfig))}</Box>
+  return (
+    <Box sx={{ width: 315, flexShrink: 0, mr: 10 }}>
+      {editingLayout ? (
+        <InlineLayoutEditor
+          title={t('layout.inline.editSidepanel')}
+          items={cards}
+          getName={item => t(`sidepanel.cards.${item.id}.name`, item.name)}
+          renderPreview={renderCard}
+          onDone={() => setEditingLayout(false)}
+          onReset={resetSidepanelConfig}
+          onSave={items =>
+            saveSidepanelConfig([
+              ...items,
+              ...sidepanelConfig.filter(
+                item => !cards.some(card => card.id === item.id),
+              ),
+            ])
+          }
+        />
+      ) : (
+        <>
+          <Button
+            size='sm'
+            variant='plain'
+            color='neutral'
+            startDecorator={<Tune />}
+            onClick={() => setEditingLayout(true)}
+            sx={{ mb: 0.5 }}
+          >
+            {t('layout.inline.editSidepanel')}
+          </Button>
+          {cards.filter(item => item.enabled && !item.removed).map(renderCard)}
+        </>
+      )}
+    </Box>
+  )
 }
 
 export default Sidepanel

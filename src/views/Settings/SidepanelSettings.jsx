@@ -1,6 +1,5 @@
 import {
   CalendarMonth,
-  EmojiEvents,
   History,
   Person,
   SupervisorAccount,
@@ -25,7 +24,6 @@ const ICONS = {
   Person: <Person />,
   CalendarMonth: <CalendarMonth />,
   History: <History />,
-  EmojiEvents: <EmojiEvents />,
 }
 
 // Composed into LayoutSettings, which supplies the desktop-only section.
@@ -57,7 +55,11 @@ const SidepanelSettings = () => {
         }))}
         onToggle={(id, enabled) =>
           saveConfig(
-            config.map(item => (item.id === id ? { ...item, enabled } : item)),
+            config.map(item =>
+              item.id === id
+                ? { ...item, enabled, ...(item.removed && { removed: false }) }
+                : item,
+            ),
           )
         }
         onReorder={ids =>

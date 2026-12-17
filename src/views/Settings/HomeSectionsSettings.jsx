@@ -107,7 +107,13 @@ const HomeSectionsSettings = () => {
             onToggle={(id, enabled) =>
               saveConfig(
                 config.map(item =>
-                  item.id === id ? { ...item, enabled } : item,
+                  item.id === id
+                    ? {
+                        ...item,
+                        enabled,
+                        ...(item.removed && { removed: false }),
+                      }
+                    : item,
                 ),
               )
             }
