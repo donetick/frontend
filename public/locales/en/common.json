@@ -779,6 +779,14 @@
       "review": "Weekly review",
       "away": "I'm going away…"
     },
+    "nudge": {
+      "overdue_one": "You have {{count}} overdue task. Want a realistic plan to catch up?",
+      "overdue_other": "You have {{count}} overdue tasks. Want a realistic plan to catch up?",
+      "overdueAction": "Make a plan",
+      "review": "Your weekly review is ready.",
+      "reviewAction": "See review",
+      "dismiss": "Dismiss"
+    },
     "presets": {
       "catchup": "Help me catch up on my overdue tasks.",
       "organize": "Help me organize my tasks.",

@@ -164,7 +164,22 @@ const AssistantSheet = ({ onClose, open, request, status }) => {
   useEffect(() => {
     if (!open || !request || handledRequest.current === request.nonce) return
     handledRequest.current = request.nonce
-    const { focusChoreIds: focus, mode: nextMode, prefill } = request
+    const { autoSend, focusChoreIds: focus, mode: nextMode, prefill } = request
+    if (autoSend && nextMode && !loading) {
+      // Start from a clean conversation so the preset is not tacked onto
+      // an unrelated chat.
+      setFocusChoreIds([])
+      setError(null)
+      sessionStorage.removeItem(CONVERSATION_KEY)
+      const text = t(`assistant.presets.${nextMode}`)
+      setInput('')
+      setMode(nextMode)
+      setPlaceholderKey('placeholder')
+      const history = [{ id: nextId(), role: 'user', text }]
+      setMessages(history)
+      runChat(history, nextMode)
+      return
+    }
     if (focus?.length) {
       setMessages([])
       setFocusChoreIds(focus)
@@ -182,7 +197,9 @@ const AssistantSheet = ({ onClose, open, request, status }) => {
     )
     focusInput()
   }, [open, request, focusInput])
-
+    // Runs once per request (nonce-guarded); loading/runChat/t are read fresh.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, request, focusInput])
   useEffect(() => {
     if (!open) voiceInputService.stop().catch(() => {})
   }, [open])

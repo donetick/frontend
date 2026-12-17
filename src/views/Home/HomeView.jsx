@@ -25,6 +25,7 @@ import { useChoreModals } from '../Chores/hooks/useChoreModals'
 import TaskInput from '../components/AddTaskModal'
 import LoadingComponent from '../components/Loading'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
+import AssistantNudge from './components/AssistantNudge'
 import CaptureBar from './components/CaptureBar'
 import CircleStrip from './components/CircleStrip'
 import FilterStrip from './components/FilterStrip'
@@ -497,6 +498,7 @@ const HomeView = () => {
         </>
       ) : (
         <>
+          <AssistantNudge overdueCount={overdue.length} />
           {sectionOrder
             .filter(id => id !== 'greeting')
             .map(id => (
