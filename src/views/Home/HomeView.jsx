@@ -13,9 +13,9 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
-import ActionMenu from '../../components/common/ActionMenu'
 import EmptyState from '../../components/common/EmptyState'
-import { PageActionsButton } from '../../components/PageActions'
+import PageActions from '../../components/PageActions'
+import PageHeader from '../../components/PageHeader'
 import { viewportMedia } from '../../constants/responsive'
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext'
 import { useChores } from '../../queries/ChoreQueries'
@@ -99,52 +99,46 @@ const HomeActions = ({ onCustomizeLayout, taskScope }) => {
   const { t } = useTranslation(['common', 'settings'])
 
   return (
-    <Box sx={{ display: 'flex', justifyContent: 'flex-end' }}>
-      <ActionMenu
-        aria-label={t('actions')}
-        title={t('actions')}
-        trigger={<PageActionsButton />}
-        panels={{
-          taskScope: {
-            title: t('settings:homeSections.taskScope.title'),
-            items: [
-              {
-                key: 'mine',
-                label: t('settings:homeSections.taskScope.myTasks'),
-                selected: taskScope === 'mine',
-                endDecorator: taskScope === 'mine' && (
-                  <Check fontSize='small' />
-                ),
-                onClick: () => saveHomeTaskScope('mine'),
-              },
-              {
-                key: 'everyone',
-                label: t('settings:homeSections.taskScope.allCircleTasks'),
-                selected: taskScope === 'everyone',
-                endDecorator: taskScope === 'everyone' && (
-                  <Check fontSize='small' />
-                ),
-                onClick: () => saveHomeTaskScope('everyone'),
-              },
-            ],
-          },
-        }}
-        items={[
-          {
-            key: 'customize',
-            icon: <Tune />,
-            label: t('home.customize.action'),
-            onClick: onCustomizeLayout,
-          },
-          {
-            key: 'taskScope',
-            icon: <PeopleOutline />,
-            label: t('settings:homeSections.taskScope.title'),
-            panel: 'taskScope',
-          },
-        ]}
-      />
-    </Box>
+    <PageActions
+      title={t('actions')}
+      panels={{
+        taskScope: {
+          title: t('settings:homeSections.taskScope.title'),
+          items: [
+            {
+              key: 'mine',
+              label: t('settings:homeSections.taskScope.myTasks'),
+              selected: taskScope === 'mine',
+              endDecorator: taskScope === 'mine' && <Check fontSize='small' />,
+              onClick: () => saveHomeTaskScope('mine'),
+            },
+            {
+              key: 'everyone',
+              label: t('settings:homeSections.taskScope.allCircleTasks'),
+              selected: taskScope === 'everyone',
+              endDecorator: taskScope === 'everyone' && (
+                <Check fontSize='small' />
+              ),
+              onClick: () => saveHomeTaskScope('everyone'),
+            },
+          ],
+        },
+      }}
+      actions={[
+        {
+          key: 'customize',
+          icon: <Tune />,
+          label: t('home.customize.action'),
+          onClick: onCustomizeLayout,
+        },
+        {
+          key: 'taskScope',
+          icon: <PeopleOutline />,
+          label: t('settings:homeSections.taskScope.title'),
+          panel: 'taskScope',
+        },
+      ]}
+    />
   )
 }
 
@@ -574,6 +568,10 @@ const HomeView = () => {
         },
       }}
     >
+      {/* The desktop actions slot. On mobile the nav bar owns it, so this
+          renders nothing there and the menu portals into the header instead. */}
+      <PageHeader title={t('navigation.home')} />
+
       {editingLayout ? (
         <InlineLayoutEditor
           title={t('home.customize.action')}
