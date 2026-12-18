@@ -57,5 +57,8 @@
     "unpinned": "Not pinned"
   },
   "pin": "Pin",
-  "unpin": "Unpin"
+  "unpin": "Unpin",
+  "selector": {
+    "createNew": "Create New Filter"
+  }
 }
