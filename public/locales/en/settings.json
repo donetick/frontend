@@ -880,6 +880,10 @@
     "description": "Customize which cards appear in the sidepanel and their order. Drag and drop to reorder, or toggle visibility for each card.",
     "resetToDefaults": "Reset to Defaults",
     "resetHelper": "This will restore all cards to their default visibility and order.",
+    "hidden": {
+      "title": "Show side panel",
+      "description": "Turn off to hide the side panel entirely on desktop."
+    },
     "cards": {
       "welcome": {
         "name": "User Switcher",
@@ -971,7 +975,9 @@
       "hide": "Hide {{name}}",
       "noPreview": "Nothing to show here right now.",
       "reset": "Reset to defaults",
-      "editSidepanel": "Edit sidebar"
+      "editSidepanel": "Edit layout",
+      "hideSidepanel": "Hide sidebar",
+      "sidepanelMenu": "Sidebar options"
     },
     "taskEditor": {
       "title": "Task editor",

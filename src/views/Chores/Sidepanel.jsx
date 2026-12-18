@@ -1,5 +1,13 @@
-import { Tune } from '@mui/icons-material'
-import { Box, Button, Sheet } from '@mui/joy'
+import { MoreVert, VisibilityOff } from '@mui/icons-material'
+import {
+  Box,
+  Dropdown,
+  IconButton,
+  Menu,
+  MenuButton,
+  MenuItem,
+  Sheet,
+} from '@mui/joy'
 import { useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -9,8 +17,10 @@ import { useChoresHistory } from '../../queries/ChoreQueries'
 import {
   DEFAULT_SIDEPANEL_CONFIG,
   getSidepanelConfig,
+  getSidepanelHidden,
   resetSidepanelConfig,
   saveSidepanelConfig,
+  saveSidepanelHidden,
 } from '../../utils/SidepanelConfig'
 import CalendarCard from '../components/CalendarCard'
 import InlineLayoutEditor from '../components/InlineLayoutEditor'
@@ -31,11 +41,13 @@ const Sidepanel = ({
   const { t } = useTranslation('settings')
   const [editingLayout, setEditingLayout] = useState(false)
   const [sidepanelConfig, setSidepanelConfig] = useState(getSidepanelConfig)
+  const [sidepanelHidden, setSidepanelHidden] = useState(getSidepanelHidden)
   const { data: choresHistory } = useChoresHistory(7, true)
 
   useEffect(() => {
     const handleConfigChange = () => {
       setSidepanelConfig(getSidepanelConfig())
+      setSidepanelHidden(getSidepanelHidden())
     }
 
     window.addEventListener('sidepanelConfigChanged', handleConfigChange)
@@ -99,7 +111,7 @@ const Sidepanel = ({
     }
   }
 
-  if (!isLargeScreen || taskPaneOpen) {
+  if (!isLargeScreen || taskPaneOpen || sidepanelHidden) {
     return null
   }
 
@@ -128,16 +140,37 @@ const Sidepanel = ({
         />
       ) : (
         <>
-          <Button
-            size='sm'
-            variant='plain'
-            color='neutral'
-            startDecorator={<Tune />}
-            onClick={() => setEditingLayout(true)}
-            sx={{ mb: 0.5 }}
-          >
-            {t('layout.inline.editSidepanel')}
-          </Button>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 0.5 }}>
+            <Dropdown>
+              <MenuButton
+                slots={{ root: IconButton }}
+                slotProps={{
+                  root: {
+                    size: 'sm',
+                    variant: 'plain',
+                    color: 'neutral',
+                    'aria-label': t('layout.inline.sidepanelMenu'),
+                  },
+                }}
+              >
+                <MoreVert />
+              </MenuButton>
+              <Menu placement='bottom-end'>
+                <MenuItem onClick={() => setEditingLayout(true)}>
+                  {t('layout.inline.editSidepanel')}
+                </MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    setSidepanelHidden(true)
+                    saveSidepanelHidden(true)
+                  }}
+                >
+                  <VisibilityOff />
+                  {t('layout.inline.hideSidepanel')}
+                </MenuItem>
+              </Menu>
+            </Dropdown>
+          </Box>
           {cards.filter(item => item.enabled && !item.removed).map(renderCard)}
         </>
       )}

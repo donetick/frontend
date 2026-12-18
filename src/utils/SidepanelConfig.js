@@ -80,3 +80,12 @@ export const resetSidepanelConfig = () => {
   saveSidepanelConfig(DEFAULT_SIDEPANEL_CONFIG)
   return DEFAULT_SIDEPANEL_CONFIG
 }
+
+export const getSidepanelHidden = () => {
+  return localStorage.getItem('sidepanelHidden') === 'true'
+}
+
+export const saveSidepanelHidden = hidden => {
+  localStorage.setItem('sidepanelHidden', hidden ? 'true' : 'false')
+  window.dispatchEvent(new Event('sidepanelConfigChanged'))
+}
