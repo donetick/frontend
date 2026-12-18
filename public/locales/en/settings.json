@@ -880,6 +880,10 @@
     "description": "Customize which cards appear in the sidepanel and their order. Drag and drop to reorder, or toggle visibility for each card.",
     "resetToDefaults": "Reset to Defaults",
     "resetHelper": "This will restore all cards to their default visibility and order.",
+    "hidden": {
+      "title": "Show side panel",
+      "description": "Turn off to hide the side panel entirely on desktop."
+    },
     "cards": {
       "welcome": {
         "name": "User Switcher",
@@ -923,7 +927,7 @@
     "sections": {
       "greeting": {
         "name": "Greeting",
-        "description": "The headline at the top that sums up your day"
+        "description": "The headline that sums up your day"
       },
       "glance": {
         "name": "At a Glance",
@@ -963,6 +967,18 @@
     "preview": "Preview",
     "reorderItem": "Reorder {{name}}",
     "reorderHint": "Drag the handles to reorder. With a keyboard, focus a handle, press Space, then use the arrow keys.",
+    "inline": {
+      "done": "Done",
+      "add": "Add item",
+      "remove": "Remove {{name}} from layout",
+      "show": "Show {{name}}",
+      "hide": "Hide {{name}}",
+      "noPreview": "Nothing to show here right now.",
+      "reset": "Reset to defaults",
+      "editSidepanel": "Edit layout",
+      "hideSidepanel": "Hide sidebar",
+      "sidepanelMenu": "Sidebar options"
+    },
     "taskEditor": {
       "title": "Task editor",
       "description": "Choose how you move through task settings.",

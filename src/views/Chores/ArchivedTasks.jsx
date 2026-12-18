@@ -7,6 +7,7 @@ import {
   Label,
   Person,
   PriorityHigh,
+  Schedule,
   SearchOff,
   SelectAll,
   Sort,
@@ -227,10 +228,22 @@ const ArchivedTasks = () => {
     onChange: setSortBy,
     onDirectionChange: setSortDirection,
     options: [
-      { name: t('archived.sortArchivedDate'), value: 'archivedAt' },
-      { name: t('archived.sortName'), value: 'name' },
-      { name: t('archived.sortPriority'), value: 'priority' },
-      { name: t('archived.sortDueDate'), value: 'dueDate' },
+      {
+        name: t('archived.sortArchivedDate'),
+        value: 'archivedAt',
+        icon: <Archive />,
+      },
+      { name: t('archived.sortName'), value: 'name', icon: <Sort /> },
+      {
+        name: t('archived.sortPriority'),
+        value: 'priority',
+        icon: <PriorityHigh />,
+      },
+      {
+        name: t('archived.sortDueDate'),
+        value: 'dueDate',
+        icon: <Schedule />,
+      },
     ],
     value: sortBy,
   })

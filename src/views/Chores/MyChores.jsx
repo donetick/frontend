@@ -34,7 +34,10 @@ import PageHeader from '../../components/PageHeader'
 import { viewportMedia } from '../../constants/responsive'
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext.jsx'
 import { useNavBarTitle } from '../../contexts/NavBarTitleContext'
-import { TEMPLATE_ENTRY_POINT } from '../../data/taskTemplates'
+import {
+  filterTaskTemplates,
+  TEMPLATE_ENTRY_POINT,
+} from '../../data/taskTemplates'
 import { useFilter } from '../../hooks/useFilter'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useChores } from '../../queries/ChoreQueries'
@@ -1065,6 +1068,15 @@ const MyChores = () => {
     !activeFilterId,
   )
 
+  // Seeding the template search with the project name only helps when the
+  // library has something to show for it; otherwise the link would open
+  // straight onto an empty result, so it falls back to the unfiltered library.
+  const projectTemplateQuery = useMemo(() => {
+    const name = isCustomProjectSelected ? selectedProject?.name?.trim() : ''
+    if (!name) return ''
+    return filterTaskTemplates(name).length > 0 ? name : ''
+  }, [isCustomProjectSelected, selectedProject?.name])
+
   // What the list actually renders. Sections are the source of truth outside
   // of search, since they are the only place the assignee filter is applied.
   const visibleChoreCount = useMemo(
@@ -1375,14 +1387,18 @@ const MyChores = () => {
               }}
               // Someone who just made a project called "Car" and found it
               // empty is the strongest intent signal the app gets, so the
-              // project name seeds the search. This takes the slot that led
+              // project name seeds the search — but only when it actually
+              // matches something, since landing on "no results" is a worse
+              // start than the full library. This takes the slot that led
               // back out to unfiled tasks — the project switcher already does
               // that, and leaving is the weaker thing to offer here.
               secondaryAction={{
                 label: t('chores:empty.browseTemplates'),
                 to:
                   `/templates?from=${TEMPLATE_ENTRY_POINT.PROJECT_EMPTY_STATE}` +
-                  `&q=${encodeURIComponent(selectedProject.name)}`,
+                  (projectTemplateQuery
+                    ? `&q=${encodeURIComponent(projectTemplateQuery)}`
+                    : ''),
               }}
             />
           ) : (

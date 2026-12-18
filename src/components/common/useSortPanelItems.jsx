@@ -1,22 +1,20 @@
-import { Check } from '@mui/icons-material'
+import { RadioButtonChecked, RadioButtonUnchecked } from '@mui/icons-material'
 import { useTranslation } from 'react-i18next'
 
-import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
-
 /**
- * The check an ActionMenu row carries when it is the chosen one in a set.
- *
- * On desktop the unselected rows get an empty placeholder instead of nothing:
- * a menu row that grows an icon only once selected shifts its label sideways
- * as you move down the list. The sheet's own rows already reserve the column.
+ * The selection indicator an ActionMenu row carries: a filled circle for the
+ * chosen option in a set, an outlined circle for the rest.
  */
 export const useSelectionMark = () => {
-  const isSmallScreen = useResponsiveQuery('small')
-  // Named, not an arrow: an anonymous function returning JSX reads to
-  // react/display-name as an undeclared component.
   function selectionMark(isSelected) {
-    if (isSelected) return <Check fontSize='small' />
-    return isSmallScreen ? null : <span />
+    return isSelected ? (
+      <RadioButtonChecked
+        fontSize='small'
+        sx={{ color: 'var(--joy-palette-primary-500)' }}
+      />
+    ) : (
+      <RadioButtonUnchecked fontSize='small' sx={{ color: 'text.tertiary' }} />
+    )
   }
   return selectionMark
 }
@@ -27,6 +25,10 @@ export const useSelectionMark = () => {
  * inside the actions surface instead of stacking a second modal on it.
  *
  * `keepOpen` so picking a field and then its direction takes one visit.
+ *
+ * `options` may carry their own identifying `icon` (a calendar for a due-date
+ * sort, say); when present it stays on the left and the selection radio
+ * moves to the row's end instead of displacing it.
  */
 export const useSortPanelItems = ({
   direction,
@@ -42,7 +44,8 @@ export const useSortPanelItems = ({
     ...options.map(option => ({
       key: `sort-${option.value}`,
       label: option.name,
-      icon: mark(value === option.value),
+      icon: option.icon ?? mark(value === option.value),
+      endDecorator: option.icon ? mark(value === option.value) : null,
       keepOpen: true,
       onClick: () => onChange(option.value),
       selected: value === option.value,

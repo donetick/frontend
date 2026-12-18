@@ -3,10 +3,15 @@ import '@meauxt/react-swipeable-list/dist/styles.css'
 import { SwipeableList, Type as ListType } from '@meauxt/react-swipeable-list'
 import {
   Add,
+  AllInclusive,
   Close,
+  Group,
   MoreVert,
+  Person,
+  Schedule,
   Search,
   SearchOff,
+  Sort,
   Task,
 } from '@mui/icons-material'
 import DeleteIcon from '@mui/icons-material/Delete'
@@ -535,9 +540,13 @@ const ProjectView = () => {
         />
         <SortAndFilterPageActions
           sortOptions={[
-            { name: 'Name', value: 'name' },
-            { name: 'Task count', value: 'tasks' },
-            { name: 'Recently created', value: 'created' },
+            { name: 'Name', value: 'name', icon: <Sort /> },
+            { name: 'Task count', value: 'tasks', icon: <Task /> },
+            {
+              name: 'Recently created',
+              value: 'created',
+              icon: <Schedule />,
+            },
           ]}
           selectedSort={sortBy}
           onSortChange={setSortBy}
@@ -545,9 +554,9 @@ const ProjectView = () => {
           onSortDirectionChange={setSortDirection}
           filterTitle='Show'
           filterOptions={[
-            { name: 'All projects', value: 'all' },
-            { name: 'Created by me', value: 'mine' },
-            { name: 'Shared with me', value: 'shared' },
+            { name: 'All projects', value: 'all', icon: <AllInclusive /> },
+            { name: 'Created by me', value: 'mine', icon: <Person /> },
+            { name: 'Shared with me', value: 'shared', icon: <Group /> },
           ]}
           selectedFilter={ownershipFilter}
           onFilterChange={value => {

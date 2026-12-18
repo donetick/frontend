@@ -1,4 +1,8 @@
-import { Add, Check } from '@mui/icons-material'
+import {
+  Add,
+  RadioButtonChecked,
+  RadioButtonUnchecked,
+} from '@mui/icons-material'
 import {
   Box,
   Button,
@@ -396,11 +400,18 @@ const SortAndGrouping = ({
                 >
                   {item.name}
                 </Typography>
-                {selectedItem === item.value && (
-                  <Check
+                {selectedItem === item.value ? (
+                  <RadioButtonChecked
                     sx={{
                       fontSize: '16px',
                       color: 'var(--joy-palette-primary-500)',
+                    }}
+                  />
+                ) : (
+                  <RadioButtonUnchecked
+                    sx={{
+                      fontSize: '16px',
+                      color: 'var(--joy-palette-neutral-400)',
                     }}
                   />
                 )}

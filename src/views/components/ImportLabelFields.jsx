@@ -1,4 +1,9 @@
-import { Add, Check, LabelOutlined } from '@mui/icons-material'
+import {
+  Add,
+  LabelOutlined,
+  RadioButtonChecked,
+  RadioButtonUnchecked,
+} from '@mui/icons-material'
 import {
   Autocomplete,
   AutocompleteOption,
@@ -78,7 +83,15 @@ export default function ImportLabelFields({
                 }}
               />
               {label.name}
-              {isSelected && <Check sx={{ ml: 'auto', fontSize: 18 }} />}
+              {isSelected ? (
+                <RadioButtonChecked
+                  sx={{ ml: 'auto', fontSize: 18, color: 'primary.500' }}
+                />
+              ) : (
+                <RadioButtonUnchecked
+                  sx={{ ml: 'auto', fontSize: 18, color: 'text.tertiary' }}
+                />
+              )}
             </AutocompleteOption>
           )}
           renderTags={(value, getTagProps) =>
