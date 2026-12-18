@@ -1,7 +1,8 @@
 import {
   ArrowDownward,
   ArrowUpward,
-  Check,
+  RadioButtonChecked,
+  RadioButtonUnchecked,
   Sort,
   Tune,
 } from '@mui/icons-material'
@@ -42,6 +43,14 @@ export default function SortAndFilterPageActions({
       icon: <ArrowDownward />,
     },
   ]
+  // Keeps an option's own identifying icon (when it has one) on the left;
+  // the radio mark carries selection state without displacing it.
+  const selectionMark = isSelected =>
+    isSelected ? (
+      <RadioButtonChecked sx={{ color: 'primary.500' }} />
+    ) : (
+      <RadioButtonUnchecked sx={{ color: 'text.tertiary' }} />
+    )
 
   return (
     <PageActions
@@ -70,7 +79,10 @@ export default function SortAndFilterPageActions({
             key: option.value,
             label: option.name,
             selected: selectedSort === option.value,
-            icon: selectedSort === option.value ? <Check /> : null,
+            icon: option.icon ?? selectionMark(selectedSort === option.value),
+            endDecorator: option.icon
+              ? selectionMark(selectedSort === option.value)
+              : null,
             onClick: () => onSortChange(option.value),
           })),
         },
@@ -80,6 +92,7 @@ export default function SortAndFilterPageActions({
             key: option.value,
             label: option.label,
             icon: option.icon,
+            endDecorator: selectionMark(sortDirection === option.value),
             selected: sortDirection === option.value,
             onClick: () => onSortDirectionChange(option.value),
           })),
@@ -90,7 +103,10 @@ export default function SortAndFilterPageActions({
             key: option.value,
             label: option.name,
             selected: selectedFilter === option.value,
-            icon: selectedFilter === option.value ? <Check /> : null,
+            icon: option.icon ?? selectionMark(selectedFilter === option.value),
+            endDecorator: option.icon
+              ? selectionMark(selectedFilter === option.value)
+              : null,
             onClick: () => onFilterChange(option.value),
           })),
         },

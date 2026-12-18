@@ -37,6 +37,8 @@ import {
   Label,
   People,
   Person,
+  RadioButtonChecked,
+  RadioButtonUnchecked,
   Save,
   Schedule,
   Settings,
@@ -662,14 +664,21 @@ const ChoreToolbar = ({
   // staying open for a second pick the way a combined sort+direction panel
   // would need to.
 
-  // Each option here carries its own identifying icon (a calendar for due
-  // date, a flag for priority, …), so selection is shown via the row's
-  // `selected` highlight rather than displacing that icon with a check mark —
-  // same convention as viewOptions below.
+  // Each option keeps its own identifying icon on the left (a calendar for
+  // due date, a flag for priority, …); the radio mark on the right carries
+  // selection state instead of displacing that icon.
+  const selectionMark = isSelected =>
+    isSelected ? (
+      <RadioButtonChecked sx={{ fontSize: 18, color: 'primary.500' }} />
+    ) : (
+      <RadioButtonUnchecked sx={{ fontSize: 18, color: 'text.tertiary' }} />
+    )
+
   const sortByPanelItems = sortOptions.map(option => ({
     key: `sort-${option.value}`,
     label: option.name,
     icon: option.icon,
+    endDecorator: selectionMark(selectedSort === option.value),
     onClick: () => onSortChange(option.value),
     selected: selectedSort === option.value,
   }))
@@ -678,6 +687,7 @@ const ChoreToolbar = ({
     key: `order-${option.value}`,
     label: option.label,
     icon: option.icon,
+    endDecorator: selectionMark(sortDirection === option.value),
     onClick: () => onSortDirectionChange(option.value),
     selected: sortDirection === option.value,
   }))
@@ -686,6 +696,7 @@ const ChoreToolbar = ({
     key: `group-${option.value}`,
     label: option.name,
     icon: option.icon,
+    endDecorator: selectionMark(selectedGroupBy === option.value),
     onClick: () => onGroupBySelect(option.value),
     selected: selectedGroupBy === option.value,
   }))
@@ -697,9 +708,9 @@ const ChoreToolbar = ({
       label: option.label,
       keepOpen: true,
       onClick: () => onToggleViewMode?.(option.value),
-      // The view's own icon is what identifies it; a check would displace it.
       selected: viewMode === option.value,
       icon: option.icon,
+      endDecorator: selectionMark(viewMode === option.value),
     })),
     { key: 'assignee-divider', type: 'divider' },
     { key: 'assignee', type: 'header', label: t('toolbar.showTasksFor') },
@@ -710,6 +721,7 @@ const ChoreToolbar = ({
       keepOpen: true,
       onClick: () => onAssigneeFilterChange?.(option.value),
       selected: selectedAssigneeFilter === option.value,
+      endDecorator: selectionMark(selectedAssigneeFilter === option.value),
     })),
   ]
 

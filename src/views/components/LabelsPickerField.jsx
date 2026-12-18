@@ -1,4 +1,9 @@
-import { Add, Check, Label } from '@mui/icons-material'
+import {
+  Add,
+  Label,
+  RadioButtonChecked,
+  RadioButtonUnchecked,
+} from '@mui/icons-material'
 import { Box, Button } from '@mui/joy'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -54,7 +59,13 @@ const LabelsPickerField = ({
             sx={{ display: 'flex', alignItems: 'center', gap: 1, ml: 'auto' }}
           >
             {isSystemLabel(item) && <HiddenLabelIndicator />}
-            {selected && <Check sx={{ fontSize: 18 }} />}
+            {selected ? (
+              <RadioButtonChecked sx={{ fontSize: 18, color: 'primary.500' }} />
+            ) : (
+              <RadioButtonUnchecked
+                sx={{ fontSize: 18, color: 'text.tertiary' }}
+              />
+            )}
           </Box>
         )}
         getTriggerText={({ isEmpty, selectedItems }) => {

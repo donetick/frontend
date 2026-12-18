@@ -12,6 +12,7 @@ import {
   RunningWithErrors,
   Schedule,
   Search,
+  Sort,
   Style,
   ThumbDown,
   Toll,
@@ -1317,10 +1318,26 @@ const UserActivites = () => {
               },
             ]}
             sortOptions={[
-              { name: t('activities.sort.date'), value: 'date' },
-              { name: t('activities.sort.name'), value: 'name' },
-              { name: t('activities.sort.status'), value: 'status' },
-              { name: t('activities.sort.points'), value: 'points' },
+              {
+                name: t('activities.sort.date'),
+                value: 'date',
+                icon: <CalendarMonth />,
+              },
+              {
+                name: t('activities.sort.name'),
+                value: 'name',
+                icon: <Sort />,
+              },
+              {
+                name: t('activities.sort.status'),
+                value: 'status',
+                icon: <Checklist />,
+              },
+              {
+                name: t('activities.sort.points'),
+                value: 'points',
+                icon: <Toll />,
+              },
             ]}
             selectedSort={sortBy}
             onSortChange={setSortBy}

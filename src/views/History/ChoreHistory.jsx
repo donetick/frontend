@@ -125,11 +125,15 @@ const ChoreHistory = () => {
     onChange: setSortBy,
     onDirectionChange: setSortDirection,
     options: [
-      { name: t('sort.date'), value: 'date' },
-      { name: t('sort.updatedDate'), value: 'updatedDate' },
-      { name: t('sort.performer'), value: 'name' },
-      { name: t('sort.status'), value: 'status' },
-      { name: t('sort.points'), value: 'points' },
+      { name: t('sort.date'), value: 'date', icon: <CalendarMonth /> },
+      {
+        name: t('sort.updatedDate'),
+        value: 'updatedDate',
+        icon: <Schedule />,
+      },
+      { name: t('sort.performer'), value: 'name', icon: <Person /> },
+      { name: t('sort.status'), value: 'status', icon: <Checklist /> },
+      { name: t('sort.points'), value: 'points', icon: <TrendingUp /> },
     ],
     value: sortBy,
   })

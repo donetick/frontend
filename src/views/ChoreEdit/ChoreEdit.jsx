@@ -7,7 +7,6 @@ import {
   AttachFile,
   BoltOutlined,
   CalendarMonthOutlined,
-  Check,
   Checklist,
   Close,
   Delete,
@@ -20,6 +19,8 @@ import {
   LabelOutlined,
   LockOutlined,
   NotificationsOutlined,
+  RadioButtonChecked,
+  RadioButtonUnchecked,
   Save,
   TimerOutlined,
   UploadFile,
@@ -2534,8 +2535,22 @@ const ChoreEdit = () => {
                         />
                         {label.name}
                         {isSystemLabel(label) && <HiddenLabelIndicator />}
-                        {selected && (
-                          <Check sx={{ ml: 'auto', fontSize: 18 }} />
+                        {selected ? (
+                          <RadioButtonChecked
+                            sx={{
+                              ml: 'auto',
+                              fontSize: 18,
+                              color: 'primary.500',
+                            }}
+                          />
+                        ) : (
+                          <RadioButtonUnchecked
+                            sx={{
+                              ml: 'auto',
+                              fontSize: 18,
+                              color: 'text.tertiary',
+                            }}
+                          />
                         )}
                       </AutocompleteOption>
                     )}
@@ -3204,7 +3219,17 @@ const ChoreEdit = () => {
                     }}
                   >
                     <Box sx={{ width: 20 }}>
-                      {!createAnother && <Check fontSize='small' />}
+                      {!createAnother ? (
+                        <RadioButtonChecked
+                          fontSize='small'
+                          sx={{ color: 'primary.500' }}
+                        />
+                      ) : (
+                        <RadioButtonUnchecked
+                          fontSize='small'
+                          sx={{ color: 'text.tertiary' }}
+                        />
+                      )}
                     </Box>
                     {t(choreId > 0 ? 'common:save' : 'choreEdit.create')}
                   </MenuItem>
@@ -3220,7 +3245,17 @@ const ChoreEdit = () => {
                     }}
                   >
                     <Box sx={{ width: 20 }}>
-                      {createAnother && <Check fontSize='small' />}
+                      {createAnother ? (
+                        <RadioButtonChecked
+                          fontSize='small'
+                          sx={{ color: 'primary.500' }}
+                        />
+                      ) : (
+                        <RadioButtonUnchecked
+                          fontSize='small'
+                          sx={{ color: 'text.tertiary' }}
+                        />
+                      )}
                     </Box>
                     {choreId > 0
                       ? t('taskEditor.saveAndNew')

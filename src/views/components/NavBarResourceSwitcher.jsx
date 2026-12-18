@@ -1,8 +1,9 @@
 import {
-  Check,
   FilterAlt,
   FolderOpen,
   KeyboardArrowDown,
+  RadioButtonChecked,
+  RadioButtonUnchecked,
   Settings,
   Style,
 } from '@mui/icons-material'
@@ -216,8 +217,15 @@ const NavBarResourceSwitcher = ({ selector, title }) => {
                   </Typography>
                 )}
               </ListItemContent>
-              {isSelected && (
-                <Check color='primary' sx={{ flexShrink: 0, fontSize: 18 }} />
+              {isSelected ? (
+                <RadioButtonChecked
+                  color='primary'
+                  sx={{ flexShrink: 0, fontSize: 18 }}
+                />
+              ) : (
+                <RadioButtonUnchecked
+                  sx={{ flexShrink: 0, fontSize: 18, color: 'text.tertiary' }}
+                />
               )}
             </MenuItem>
           )

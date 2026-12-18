@@ -8,14 +8,17 @@ import {
 } from '@meauxt/react-swipeable-list'
 import {
   Add,
+  AllInclusive,
   Close,
   Delete,
   Edit,
   Flip,
   MoreVert,
   PlusOne,
+  Schedule,
   Search,
   SearchOff,
+  Sort,
   ToggleOff,
   ToggleOn,
   Widgets,
@@ -522,10 +525,18 @@ const ThingsView = () => {
           />
           <SortAndFilterPageActions
             sortOptions={[
-              { name: t('view.sortName'), value: 'name' },
-              { name: t('view.sortType'), value: 'type' },
-              { name: t('view.sortState'), value: 'state' },
-              { name: t('view.sortUpdated'), value: 'updated' },
+              { name: t('view.sortName'), value: 'name', icon: <Sort /> },
+              { name: t('view.sortType'), value: 'type', icon: <Widgets /> },
+              {
+                name: t('view.sortState'),
+                value: 'state',
+                icon: <ToggleOn />,
+              },
+              {
+                name: t('view.sortUpdated'),
+                value: 'updated',
+                icon: <Schedule />,
+              },
             ]}
             selectedSort={sortBy}
             onSortChange={setSortBy}
@@ -533,10 +544,18 @@ const ThingsView = () => {
             onSortDirectionChange={setSortDirection}
             filterTitle={t('view.filterTitle')}
             filterOptions={[
-              { name: t('view.filterAll'), value: 'all' },
-              { name: t('types.text'), value: 'text' },
-              { name: t('types.number'), value: 'number' },
-              { name: t('types.boolean'), value: 'boolean' },
+              {
+                name: t('view.filterAll'),
+                value: 'all',
+                icon: <AllInclusive />,
+              },
+              { name: t('types.text'), value: 'text', icon: <Flip /> },
+              { name: t('types.number'), value: 'number', icon: <PlusOne /> },
+              {
+                name: t('types.boolean'),
+                value: 'boolean',
+                icon: <ToggleOn />,
+              },
             ]}
             selectedFilter={typeFilter}
             onFilterChange={value => {
