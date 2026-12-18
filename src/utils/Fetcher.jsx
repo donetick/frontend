@@ -727,11 +727,11 @@ const DeleteReward = id => {
   })
 }
 
-const RedeemReward = (id, note) => {
+const RedeemReward = (id, note, userId) => {
   return Fetch(`/rewards/${id}/redeem`, {
     method: 'POST',
     headers: HEADERS(),
-    body: JSON.stringify({ note: note || null }),
+    body: JSON.stringify({ note: note || null, userId }),
   }).then(response => response.json())
 }
 
