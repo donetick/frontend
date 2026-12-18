@@ -45,7 +45,6 @@ const LayoutItem = ({ item, name, onRemove, onToggle, preview }) => {
     attributes,
     isDragging,
     listeners,
-    setActivatorNodeRef,
     setNodeRef,
     transform,
     transition,
@@ -62,12 +61,17 @@ const LayoutItem = ({ item, name, onRemove, onToggle, preview }) => {
       component='li'
       variant='outlined'
       ref={setNodeRef}
+      {...attributes}
+      {...listeners}
+      aria-label={dragLabel}
       style={{ transform: CSS.Translate.toString(transform), transition }}
       sx={{
         borderRadius: 'lg',
         position: 'relative',
         zIndex: isDragging ? 1 : 'auto',
         boxShadow: isDragging ? 'lg' : 'none',
+        touchAction: 'none',
+        cursor: isDragging ? 'grabbing' : 'grab',
       }}
     >
       <Box
@@ -78,31 +82,27 @@ const LayoutItem = ({ item, name, onRemove, onToggle, preview }) => {
           borderRadius: 'inherit',
         }}
       >
-        <Tooltip title={dragLabel}>
-          <Button
-            ref={setActivatorNodeRef}
-            {...attributes}
-            {...listeners}
-            aria-label={dragLabel}
-            variant='plain'
-            color='neutral'
-            startDecorator={<DragIndicator />}
-            sx={{
-              flex: 1,
-              minWidth: 0,
-              justifyContent: 'flex-start',
-              textAlign: 'start',
-              touchAction: 'none',
-              userSelect: 'none',
-              cursor: isDragging ? 'grabbing' : 'grab',
-            }}
-          >
-            <Typography component='span' level='title-sm'>
-              {name}
-            </Typography>
-          </Button>
-        </Tooltip>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, p: 0.5 }}>
+        <Box
+          sx={{
+            flex: 1,
+            minWidth: 0,
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1,
+            px: 'var(--Button-paddingInline, 1rem)',
+            py: 1,
+            userSelect: 'none',
+          }}
+        >
+          <DragIndicator sx={{ color: 'neutral.500' }} />
+          <Typography component='span' level='title-sm'>
+            {name}
+          </Typography>
+        </Box>
+        <Box
+          sx={{ display: 'flex', alignItems: 'center', gap: 0.5, p: 0.5 }}
+          onPointerDown={event => event.stopPropagation()}
+        >
           <Tooltip title={visibilityLabel}>
             <IconButton
               aria-label={visibilityLabel}
