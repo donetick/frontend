@@ -32,8 +32,11 @@ const TemplatesView = () => {
   // Closing should return where you came from, but a cold open — a shared
   // link, a refresh — has nothing behind it, and `navigate(-1)` would leave
   // the app. React Router marks that first entry with the key 'default'.
+  // Screens that replace themselves on the way here name a `closeTo` instead.
   const close = () => {
-    if (location.key === 'default') navigate('/chores', { replace: true })
+    if (location.state?.closeTo)
+      navigate(location.state.closeTo, { replace: true })
+    else if (location.key === 'default') navigate('/chores', { replace: true })
     else navigate(-1)
   }
 

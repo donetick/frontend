@@ -79,8 +79,9 @@
     "schedules": "Adjust schedules",
     "scheduleHint": "These intervals apply to every item. Follow your manufacturer’s care instructions.",
     "scheduleLabel": "Schedule for {{name}}",
-    "intro": "Ready-made routines for the things you care for. Pick a template, personalize it, and review before adding tasks.",
+    "intro": "Ready-made routines. You can adjust everything before adding it.",
     "browse": "Browse templates",
+    "starters": "Good places to start",
     "search": "Search templates and tasks",
     "category": "Category",
     "categories": {
@@ -1032,6 +1033,7 @@
     "taskPlaceholder": "Type your task...",
     "descriptionChip": "Description",
     "subtasksChip": "Subtasks",
+    "templatesChip": "Templates",
     "creating": "Creating…",
     "createCount": "Create {{count}} Tasks",
     "useTask": "Use Task",

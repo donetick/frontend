@@ -31,6 +31,7 @@ export default function BulkTaskImportModal({
   initialTemplate,
   onBack,
   onClose,
+  onImportComplete,
   templateTitle,
 }) {
   const { t } = useTranslation('chores')
@@ -214,6 +215,7 @@ export default function BulkTaskImportModal({
               project,
             )}
             onConfigurationLock={setConfigurationLocked}
+            onImportComplete={onImportComplete}
             labels={labelsQuery.data ?? []}
             userProfile={profileQuery.data}
             projectId={projectId}
@@ -247,5 +249,6 @@ BulkTaskImportModal.propTypes = {
   initialTemplate: PropTypes.string,
   onBack: PropTypes.func,
   onClose: PropTypes.func.isRequired,
+  onImportComplete: PropTypes.func,
   templateTitle: PropTypes.string,
 }

@@ -1,20 +1,4 @@
-import {
-  Add,
-  ArrowBack,
-  ArrowForward,
-  BadgeOutlined,
-  CategoryOutlined,
-  Check,
-  CleaningServicesOutlined,
-  Clear,
-  DevicesOutlined,
-  DirectionsCarOutlined,
-  HomeOutlined,
-  KitchenOutlined,
-  LocalLaundryServiceOutlined,
-  ParkOutlined,
-  Search,
-} from '@mui/icons-material'
+import { Add, ArrowBack, ArrowForward, Check, Clear } from '@mui/icons-material'
 import {
   Box,
   Button,
@@ -36,31 +20,17 @@ import { track } from '../../analytics'
 import NumberInput from '../../components/common/NumberInput'
 import {
   capabilityTaskIndexes,
-  filterTaskTemplates,
   isTemplateCategory,
   templateCapabilities,
-  templateCategories as categories,
   templateImportText,
   visibleTaskIndexes,
 } from '../../data/taskTemplates'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
 import BulkTaskImportModal from './BulkTaskImportModal'
+import TemplateBrowser from './TemplateBrowser'
 import TemplateFlowSteps from './TemplateFlowSteps'
 
 const repeatUnits = ['day', 'week', 'month', 'year']
-
-const categoryIcons = {
-  cleaning: CleaningServicesOutlined,
-  kitchen: KitchenOutlined,
-  homeAppliances: LocalLaundryServiceOutlined,
-  homeSystems: HomeOutlined,
-  vehicles: DirectionsCarOutlined,
-  technology: DevicesOutlined,
-  outdoors: ParkOutlined,
-  personal: BadgeOutlined,
-}
-// A template whose category has no icon still has to render.
-const categoryIcon = category => categoryIcons[category] ?? CategoryOutlined
 
 // Collapsed to a single button by default; opening it reveals and focuses the
 // title field. Custom tasks are this-session-only: they ride along to the
@@ -204,24 +174,28 @@ export default function TemplateLibraryModal({
   const [enabled, setEnabled] = useState([])
   const [customTasks, setCustomTasks] = useState([])
   const [importText, setImportText] = useState(null)
+  // The row to put people back on when they return from a preview.
+  const [openedFrom, setOpenedFrom] = useState(null)
   const contentRef = useRef(null)
   const selectionId = selected?.id
   useEffect(() => {
+    // TemplateBrowser restores its own position when coming back to it.
+    if (!selectionId && openedFrom) return
     contentRef.current?.focus({ preventScroll: true })
     contentRef.current?.scrollIntoView({ block: 'start' })
-  }, [selectionId, importText])
+  }, [selectionId, importText, openedFrom])
   // Which surface sent people here is the whole question behind the library's
   // placement, so it is recorded once per opening and carried onto the
   // selection and hand-off events for a per-entry-point funnel.
   useEffect(() => {
     track('template_library_opened', { entry_point: entryPoint })
   }, [entryPoint])
-  const templates = filterTaskTemplates(query, category)
   const capabilities = selected ? templateCapabilities(selected) : []
   const visible = selected ? visibleTaskIndexes(selected, enabled) : []
   const allSelected =
     visible.length > 0 && visible.every(index => selectedTasks.includes(index))
-  const openTemplate = template => {
+  const openTemplate = (template, rowKey) => {
+    setOpenedFrom(rowKey)
     setSelected(template)
     setEnabled([])
     setSelectedTasks(visibleTaskIndexes(template))
@@ -252,11 +226,6 @@ export default function TemplateLibraryModal({
         : previous.filter(index => !indexes.includes(index)),
     )
   }
-  const clearFilters = () => {
-    setQuery('')
-    setCategory('all')
-  }
-
   if (importText) {
     return (
       <BulkTaskImportModal
@@ -264,6 +233,13 @@ export default function TemplateLibraryModal({
         templateTitle={selected.name}
         onBack={() => setImportText(null)}
         onClose={onClose}
+        onImportComplete={count =>
+          track('template_import_completed', {
+            entry_point: entryPoint,
+            template_id: selected.id,
+            task_count: count,
+          })
+        }
       />
     )
   }
@@ -288,38 +264,30 @@ export default function TemplateLibraryModal({
               variant='outlined'
               color='neutral'
               startDecorator={<ArrowBack />}
+              aria-label={t('templateLibrary.back')}
               onClick={() => setSelected(null)}
+              sx={{ minHeight: 44 }}
             >
-              {t('templateLibrary.back')}
+              {t('common:back')}
             </Button>
-            <Stack
-              direction='row'
-              spacing={1.5}
-              sx={{ alignItems: 'center', minWidth: 0 }}
+            <Button
+              disabled={!selectedTasks.length && !customTasks.length}
+              sx={{ minHeight: 44 }}
+              endDecorator={<ArrowForward />}
+              onClick={() => {
+                track('template_import_started', {
+                  entry_point: entryPoint,
+                  template_id: selected.id,
+                  task_count: selectedTasks.length + customTasks.length,
+                  custom_task_count: customTasks.length,
+                })
+                setImportText(
+                  templateImportText(selected, selectedTasks, customTasks),
+                )
+              }}
             >
-              <Typography level='body-sm' aria-live='polite' noWrap>
-                {t('templateLibrary.selectedCount', {
-                  count: selectedTasks.length + customTasks.length,
-                })}
-              </Typography>
-              <Button
-                disabled={!selectedTasks.length && !customTasks.length}
-                endDecorator={<ArrowForward />}
-                onClick={() => {
-                  track('template_import_started', {
-                    entry_point: entryPoint,
-                    template_id: selected.id,
-                    task_count: selectedTasks.length + customTasks.length,
-                    custom_task_count: customTasks.length,
-                  })
-                  setImportText(
-                    templateImportText(selected, selectedTasks, customTasks),
-                  )
-                }}
-              >
-                {t('templateLibrary.continue')}
-              </Button>
-            </Stack>
+              {t('templateLibrary.continue')}
+            </Button>
           </Stack>
         ) : undefined
       }
@@ -392,8 +360,10 @@ export default function TemplateLibraryModal({
               direction='row'
               sx={{ justifyContent: 'space-between', alignItems: 'center' }}
             >
-              <Typography level='body-sm'>
-                {t('templateLibrary.taskCount', { count: visible.length })}
+              <Typography level='body-sm' aria-live='polite'>
+                {t('templateLibrary.selectedCount', {
+                  count: selectedTasks.length + customTasks.length,
+                })}
               </Typography>
               <Button
                 size='sm'
@@ -528,167 +498,15 @@ export default function TemplateLibraryModal({
             </Typography>
           </>
         ) : (
-          <>
-            <Input
-              value={query}
-              onChange={event => setQuery(event.target.value)}
-              placeholder={t('templateLibrary.search')}
-              startDecorator={<Search />}
-              size='lg'
-              slotProps={{
-                input: { 'aria-label': t('templateLibrary.search') },
-              }}
-              endDecorator={
-                query ? (
-                  <IconButton
-                    size='sm'
-                    variant='plain'
-                    aria-label={t('templateLibrary.clearSearch')}
-                    onClick={() => setQuery('')}
-                  >
-                    <Clear />
-                  </IconButton>
-                ) : null
-              }
-            />
-            <Box
-              role='group'
-              aria-label={t('templateLibrary.category')}
-              sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}
-            >
-              {categories.map(value => (
-                <Button
-                  key={value}
-                  size='sm'
-                  variant={category === value ? 'soft' : 'plain'}
-                  color={category === value ? 'primary' : 'neutral'}
-                  aria-pressed={category === value}
-                  onClick={() => setCategory(value)}
-                  sx={{ borderRadius: 'xl' }}
-                >
-                  {t(`templateLibrary.categories.${value}`)}
-                </Button>
-              ))}
-            </Box>
-            <Typography
-              level='body-sm'
-              textColor='text.tertiary'
-              aria-live='polite'
-            >
-              {t('templateLibrary.results', { count: templates.length })}
-            </Typography>
-            {!templates.length && (
-              <Stack
-                spacing={2}
-                sx={{ alignItems: 'center', py: 5, textAlign: 'center' }}
-              >
-                <Search sx={{ fontSize: 40, color: 'text.tertiary' }} />
-                <Typography level='title-md'>
-                  {t('templateLibrary.empty')}
-                </Typography>
-                <Button
-                  variant='outlined'
-                  color='neutral'
-                  onClick={clearFilters}
-                >
-                  {t('templateLibrary.clear')}
-                </Button>
-              </Stack>
-            )}
-            <Box
-              sx={{
-                display: 'grid',
-                gridTemplateColumns: {
-                  xs: '1fr',
-                  sm: 'repeat(2, minmax(0, 1fr))',
-                },
-                gap: 2,
-              }}
-            >
-              {templates.map(template => {
-                const Icon = categoryIcon(template.category)
-                return (
-                  <Card
-                    key={template.id}
-                    component='button'
-                    type='button'
-                    onClick={() => openTemplate(template)}
-                    variant='outlined'
-                    aria-label={t('templateLibrary.previewName', {
-                      name: template.name,
-                    })}
-                    sx={{
-                      textAlign: 'left',
-                      cursor: 'pointer',
-                      p: 2.5,
-                      gap: 1.5,
-                      transition: 'border-color 150ms, box-shadow 150ms',
-                      '&:hover': {
-                        borderColor: 'primary.outlinedBorder',
-                        boxShadow: 'sm',
-                      },
-                      '&:focus-visible': {
-                        outline: '2px solid',
-                        outlineColor: 'primary.500',
-                        outlineOffset: 2,
-                      },
-                    }}
-                  >
-                    <Stack
-                      direction='row'
-                      sx={{
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                      }}
-                    >
-                      <Box
-                        sx={{
-                          display: 'grid',
-                          placeItems: 'center',
-                          width: 40,
-                          height: 40,
-                          borderRadius: 'md',
-                          bgcolor: 'background.level1',
-                          color: 'primary.500',
-                        }}
-                      >
-                        <Icon />
-                      </Box>
-                      <Chip size='sm' variant='plain'>
-                        {t(`templateLibrary.categories.${template.category}`)}
-                      </Chip>
-                    </Stack>
-                    <Typography level='title-md'>{template.name}</Typography>
-                    <Typography
-                      level='body-sm'
-                      textColor='text.tertiary'
-                      sx={{ flex: 1 }}
-                    >
-                      {template.description}
-                    </Typography>
-                    <Stack
-                      direction='row'
-                      sx={{
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        width: '100%',
-                        mt: 0.5,
-                      }}
-                    >
-                      <Typography level='body-xs'>
-                        {t('templateLibrary.taskCount', {
-                          count: template.document.tasks.length,
-                        })}
-                      </Typography>
-                      <ArrowForward
-                        sx={{ fontSize: 18, color: 'primary.500' }}
-                      />
-                    </Stack>
-                  </Card>
-                )
-              })}
-            </Box>
-          </>
+          <TemplateBrowser
+            category={category}
+            entryPoint={entryPoint}
+            query={query}
+            returnTo={openedFrom}
+            onCategoryChange={setCategory}
+            onQueryChange={setQuery}
+            onSelect={openTemplate}
+          />
         )}
       </Stack>
     </ResponsiveModal>
