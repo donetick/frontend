@@ -40,6 +40,7 @@ import PageHeader from '../../components/PageHeader'
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext.jsx'
 import { usePageShortcutScope } from '../../contexts/KeyboardShortcutScopeContext'
 import { useFilter } from '../../hooks/useFilter'
+import { useManualRefresh } from '../../hooks/useManualRefresh'
 import { useUnArchiveChore } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
@@ -276,42 +277,51 @@ const ArchivedTasks = () => {
     })
   }, [filteredByBar, sortBy, sortDirection])
 
-  useEffect(() => {
-    const loadArchivedChores = async () => {
-      if (!membersLoading && userProfile) {
-        setPerformers(membersData.res)
-        try {
-          const response = await GetArchivedChores()
-          const data = await response.json()
-          if (data?.res?.length) {
-            await offlineDB.saveChores(data.res)
-          }
-          const archivedWithPending = await applyPendingArchivedState(
-            data?.res || [],
-          )
-          const sortedChores = sortByUpdatedAtDesc(archivedWithPending)
-          setArchivedChores(sortedChores)
-          setFilteredChores(sortedChores)
-        } catch (error) {
-          try {
-            const cached = await offlineDB.getChores(true)
-            const archivedWithPending = await applyPendingArchivedState(cached)
-            const sortedChores = sortByUpdatedAtDesc(archivedWithPending)
-            setArchivedChores(sortedChores)
-            setFilteredChores(sortedChores)
-          } catch {
-            showError({
-              title: t('archived.loadFailTitle'),
-              message: t('archived.loadFailMsg'),
-            })
-          }
-        } finally {
-          setIsLoading(false)
+  const showArchived = chores => {
+    setArchivedChores(chores)
+    // A refresh can land mid-search, so keep showing that search's matches.
+    const byId = new Map(chores.map(chore => [chore.id, chore]))
+    setFilteredChores(current =>
+      searchTerm ? current.flatMap(chore => byId.get(chore.id) ?? []) : chores,
+    )
+  }
+
+  const loadArchivedChores = async () => {
+    if (!membersLoading && userProfile) {
+      setPerformers(membersData.res)
+      try {
+        const response = await GetArchivedChores()
+        const data = await response.json()
+        if (data?.res?.length) {
+          await offlineDB.saveChores(data.res)
         }
+        const archivedWithPending = await applyPendingArchivedState(
+          data?.res || [],
+        )
+        const sortedChores = sortByUpdatedAtDesc(archivedWithPending)
+        showArchived(sortedChores)
+      } catch (error) {
+        try {
+          const cached = await offlineDB.getChores(true)
+          const archivedWithPending = await applyPendingArchivedState(cached)
+          const sortedChores = sortByUpdatedAtDesc(archivedWithPending)
+          showArchived(sortedChores)
+        } catch {
+          showError({
+            title: t('archived.loadFailTitle'),
+            message: t('archived.loadFailMsg'),
+          })
+        }
+      } finally {
+        setIsLoading(false)
       }
     }
+  }
+
+  useEffect(() => {
     loadArchivedChores()
   }, [membersLoading, userProfile, membersData])
+  useManualRefresh(loadArchivedChores)
 
   // Keyboard shortcuts
   useEffect(() => {

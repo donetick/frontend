@@ -18,6 +18,7 @@ import {
 import useAnalyticsIdentity from './analytics/useAnalyticsIdentity'
 import { registerCapacitorListeners } from './CapacitorListener'
 import GlobalQuickAdd from './components/GlobalQuickAdd'
+import PullToRefresh from './components/PullToRefresh'
 import TaskRouteLayout from './components/TaskRouteLayout'
 import TimezonePrompt from './components/TimezonePrompt'
 import { viewportMedia } from './constants/responsive'
@@ -199,28 +200,30 @@ const AppContent = () => {
           <TimezonePrompt />
           <NavBarTitleProvider>
             <GlobalQuickAdd>
-              <Box
-                sx={{
-                  alignItems: 'stretch',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  width: '100%',
-                  // Only force full viewport height on desktop, where the
-                  // sidebar NavBar needs to span the full column height. On
-                  // mobile the NavBar isn't a sidebar, so forcing 100dvh here
-                  // just leaves blank space below short pages once you scroll.
-                  [viewportMedia.desktopNav]: {
-                    flexDirection: 'row',
-                    minHeight: '100dvh',
-                  },
-                }}
-              >
-                <NavBar />
-                <Box sx={{ flex: 1, minWidth: 0, width: '100%' }}>
-                  <TaskRouteLayout />
-                  <MobileBottomNav />
+              <PullToRefresh>
+                <Box
+                  sx={{
+                    alignItems: 'stretch',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    width: '100%',
+                    // Only force full viewport height on desktop, where the
+                    // sidebar NavBar needs to span the full column height. On
+                    // mobile the NavBar isn't a sidebar, so forcing 100dvh here
+                    // just leaves blank space below short pages once you scroll.
+                    [viewportMedia.desktopNav]: {
+                      flexDirection: 'row',
+                      minHeight: '100dvh',
+                    },
+                  }}
+                >
+                  <NavBar />
+                  <Box sx={{ flex: 1, minWidth: 0, width: '100%' }}>
+                    <TaskRouteLayout />
+                    <MobileBottomNav />
+                  </Box>
                 </Box>
-              </Box>
+              </PullToRefresh>
             </GlobalQuickAdd>
           </NavBarTitleProvider>
         </ImpersonateUserProvider>

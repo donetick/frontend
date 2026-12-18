@@ -44,6 +44,7 @@ import SwipeListItem, {
   SWIPE_COMMIT_THRESHOLD,
 } from '../../components/common/SwipeListItem'
 import { viewportMedia } from '../../constants/responsive'
+import { useManualRefresh } from '../../hooks/useManualRefresh'
 import { useNotification } from '../../service/NotificationProvider'
 import {
   CreateThing,
@@ -302,14 +303,16 @@ const ThingsView = () => {
     searchInputRef.current?.blur()
   }
 
+  const loadThings = async () => {
+    const result = await GetThings()
+    const data = await result.json()
+    if (data?.res) setThings(data.res)
+  }
+
   useEffect(() => {
-    // fetch things
-    GetThings().then(result => {
-      result.json().then(data => {
-        setThings(data.res)
-      })
-    })
+    loadThings()
   }, [])
+  useManualRefresh(loadThings)
 
   const handleSaveThing = thing => {
     let saveFunc = CreateThing
