@@ -18,6 +18,7 @@ import PageActions from '../../components/PageActions'
 import PageHeader from '../../components/PageHeader'
 import { viewportMedia } from '../../constants/responsive'
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext'
+import { TEMPLATE_ENTRY_POINT } from '../../data/taskTemplates'
 import { useChores } from '../../queries/ChoreQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { ChoreSorter } from '../../utils/Chores'
@@ -551,6 +552,10 @@ const HomeView = () => {
         primaryAction={{
           label: t('home.firstTask.action'),
           onClick: () => openCapture(null),
+        }}
+        secondaryAction={{
+          label: t('chores:empty.browseTemplates'),
+          to: `/templates?from=${TEMPLATE_ENTRY_POINT.HOME_EMPTY_STATE}`,
         }}
       />,
     )
