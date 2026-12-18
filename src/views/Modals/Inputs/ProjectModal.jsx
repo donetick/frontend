@@ -316,14 +316,7 @@ const ProjectModal = ({ isOpen, onClose, onSave, project }) => {
             />
           </FormControl>
 
-          <Box
-            sx={{
-              border: '1px solid',
-              borderColor: 'divider',
-              borderRadius: 'lg',
-              overflow: 'hidden',
-            }}
-          >
+          <Box>
             <EditorSection
               title={t('modal.descriptionLabel')}
               icon={DescriptionOutlined}
