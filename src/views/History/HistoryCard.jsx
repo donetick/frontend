@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { TASK_COLOR } from '../../utils/Colors.jsx'
+import { resolvePhotoURL } from '../../utils/Helpers'
 import PendingBadge from '../components/PendingBadge'
 
 const formatTime = seconds => {
@@ -219,7 +220,7 @@ const HistoryCard = ({
               color='neutral'
               startDecorator={
                 <Avatar
-                  src={performer.image}
+                  src={resolvePhotoURL(performer.image)}
                   alt={performer.displayName}
                   sx={{ width: 14, height: 14 }}
                 />

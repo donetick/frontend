@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { getPriorityColor, TASK_COLOR } from '../../utils/Colors'
+import { resolvePhotoURL } from '../../utils/Helpers'
 import CalendarMonthly from './CalendarMonthly'
 
 const getAssigneeColor = (assignee, userProfile) => {
@@ -311,11 +312,11 @@ const CalendarCard = ({ chores }) => {
                       size='sm'
                       startDecorator={
                         <Avatar
-                          src={
+                          src={resolvePhotoURL(
                             circleMembers.find(
                               member => member.userId === chore.assignedTo,
-                            )?.image
-                          }
+                            )?.image,
+                          )}
                         />
                       }
                       sx={{

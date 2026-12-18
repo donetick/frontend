@@ -9,6 +9,7 @@ import {
 } from '@mui/joy'
 
 import AppModal from '../../../components/common/AppModal'
+import { resolvePhotoURL } from '../../../utils/Helpers'
 
 /**
  * Assignee picker used by the "delegate" action. Lists every circle member —
@@ -51,7 +52,7 @@ function AssigneeModal({
                 onClick={() => handleSelect(member)}
               >
                 <ListItemDecorator>
-                  <Avatar size='sm' src={member.image}>
+                  <Avatar size='sm' src={resolvePhotoURL(member.image)}>
                     {member.displayName?.[0]}
                   </Avatar>
                 </ListItemDecorator>

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 
 import ModalActions from '../../../components/common/ModalActions'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
+import { resolvePhotoURL } from '../../../utils/Helpers'
 
 const UserModal = ({ isOpen, onClose, onSelect, performers = [] }) => {
   const { t } = useTranslation('common')
@@ -37,7 +38,7 @@ const UserModal = ({ isOpen, onClose, onSelect, performers = [] }) => {
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
               <Avatar
                 size='lg'
-                src={user.image || user.avatar}
+                src={resolvePhotoURL(user.image || user.avatar)}
                 alt={user.displayName || user.name}
               />
               <Typography>{user.displayName || user.name}</Typography>
