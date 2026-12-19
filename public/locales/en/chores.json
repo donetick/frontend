@@ -1578,5 +1578,7 @@
       "years_one": "Every {{count}} year",
       "years_other": "Every {{count}} years"
     }
-  }
+  },
+  "selectTaskNamed": "Select {{name}}",
+  "filterByLabel": "Filter by label {{name}}"
 }
