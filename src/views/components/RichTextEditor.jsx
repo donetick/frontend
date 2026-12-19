@@ -1,40 +1,9 @@
 import 'quill/dist/quill.snow.css'
+import './RichTextEditor.css'
+import './richText/quillImage'
 
-import imageCompression from 'browser-image-compression'
 import Quill from 'quill'
 import QuillMarkdown from 'quilljs-markdown'
-
-// Extend the built-in Image blot to preserve dt-data-path
-const ImageBlot = Quill.import('formats/image')
-class DtImageBlot extends ImageBlot {
-  static create(value) {
-    const node = super.create(typeof value === 'string' ? value : value.src)
-    if (value?.path) node.setAttribute('dt-data-path', value.path)
-    return node
-  }
-  static value(node) {
-    return {
-      src: node.getAttribute('src'),
-      path: node.getAttribute('dt-data-path'),
-    }
-  }
-  static formats(node) {
-    return { 'dt-data-path': node.getAttribute('dt-data-path') }
-  }
-  format(name, value) {
-    if (name === 'dt-data-path') {
-      if (value) this.domNode.setAttribute('dt-data-path', value)
-      else this.domNode.removeAttribute('dt-data-path')
-    } else {
-      super.format(name, value)
-    }
-  }
-}
-DtImageBlot.blotName = 'image'
-DtImageBlot.tagName = 'img'
-Quill.register(DtImageBlot, true)
-import './RichTextEditor.css'
-
 import {
   forwardRef,
   useCallback,
@@ -44,13 +13,9 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
 import { useDescriptionHtml } from '../../hooks/useDescriptionHtml'
-import { useUserProfile } from '../../queries/UserQueries'
-import { useNotification } from '../../service/NotificationProvider'
-import { apiClient } from '../../utils/ApiClient'
-import { isPlusAccount, resolvePhotoURL } from '../../utils/Helpers'
 import { patchDescriptionHtml } from '../../utils/ImageCache'
+import { useImageUpload } from './richText/useImageUpload'
 
 const RichTextEditor = forwardRef(
   (
@@ -67,9 +32,6 @@ const RichTextEditor = forwardRef(
     ref,
   ) => {
     const { t } = useTranslation('chores')
-    const { showError } = useNotification()
-    const { data: userProfile } = useUserProfile()
-    const { showPaywall } = usePaywall()
     // Display-only HTML with expired image srcs swapped for cached/re-signed ones
     const displayHtml = useDescriptionHtml(value)
     const quillRef = useRef(null)
@@ -94,117 +56,23 @@ const RichTextEditor = forwardRef(
       [],
     )
 
-    // Image upload handler - wrapped in useCallback to avoid recreating on every render
-    const handleImageUpload = useCallback(() => {
-      // Image uploads are a Plus feature — meet the paywall on the attempt,
-      // before the file picker opens.
-      if (!isPlusAccount(userProfile)) {
-        showPaywall(PAYWALL_REASON.FILE_UPLOAD)
-        return
-      }
-
-      const input = document.createElement('input')
-      input.setAttribute('type', 'file')
-      input.setAttribute('accept', 'image/*')
-      input.click()
-      input.onchange = async () => {
-        const file = input.files[0]
-        if (!file) return
-
-        try {
-          // Define compression options based on entity type ( this need a revist later)
-          const compressionOptions = {
-            maxSizeMB: entityType === 'profile' ? 0.5 : 1, // Smaller size for profile images
-            maxWidthOrHeight: entityType === 'profile' ? 320 : 1200, // Smaller dimensions for profile images
-            useWebWorker: true,
-            fileType: 'image/jpeg',
-          }
-
-          // Compress the image
-          const compressedFile = await imageCompression(
-            file,
-            compressionOptions,
-          )
-
-          // Create new file with .jpg extension to ensure it's treated as JPEG
-          const compressedJpegFile = new File(
-            [compressedFile],
-            `${file.name.split('.')[0]}.jpg`,
-            { type: 'image/jpeg' },
-          )
-
-          console.log(
-            `Original size: ${(file.size / 1024 / 1024).toFixed(2)} MB`,
-          )
-          console.log(
-            `Compressed size: ${(compressedJpegFile.size / 1024 / 1024).toFixed(2)} MB`,
-          )
-
-          // Upload compressed image to backend. Without a saved entity yet,
-          // upload as a draft tied to draftId — the backend promotes drafts
-          // to the real entity when the chore is created.
-          const formData = new FormData()
-          formData.append('file', compressedJpegFile)
-          if (entityId) {
-            formData.append('entityId', String(entityId))
-            formData.append('entityType', entityType)
-          } else if (draftId) {
-            formData.append('entityType', `${entityType}_draft`)
-            formData.append('draftId', draftId)
-          } else {
-            formData.append('entityType', entityType)
-          }
-
-          const response = await apiClient.upload('/assets/chore', formData)
-
-          if (response.status === 507) {
-            showError({
-              title: t('common:upload.quotaTitle'),
-              message: t('common:upload.quotaMessage'),
-            })
-            return
-          } else if (response.status === 413) {
-            showError({
-              title: t('common:upload.tooLargeTitle'),
-              message: t('common:upload.tooLargeMessage'),
-            })
-            return
-          } else if (response.status === 403 && !isPlusAccount(userProfile)) {
-            showPaywall(PAYWALL_REASON.FILE_UPLOAD)
-            return
-          } else if (response.status === 403) {
-            showError({
-              title: t('common:upload.deniedTitle'),
-              message: t('common:upload.deniedMessage'),
-            })
-            return
-          } else if (!response.ok) {
-            showError({
-              title: t('common:upload.failedTitle'),
-              message: t('common:upload.failedMessage'),
-            })
-            return
-          }
-          const data = await response.json()
-          // data.sign is a fetchable signed URL; data.path is the stable
-          // storage key kept in dt-data-path so the src can be re-signed
-          // after the URL expires.
-          const path = data.path
-          const url = resolvePhotoURL(data.sign || data.url)
-          // Insert image into Quill with dt-data-path tracked by the custom blot
-          const quill = editorRef.current
-          const range = quill.getSelection()
-          const insertIndex = range ? range.index : 0
-          quill.insertEmbed(insertIndex, 'image', { src: url, path })
-        } catch (error) {
-          console.error('Error during image processing or upload:', error)
-          showError({
-            title: t('common:upload.failedTitle'),
-            message: t('common:upload.processingMessage'),
-          })
-        }
-      }
-    }, [entityId, entityType, draftId, showError, showPaywall, userProfile]) // Dependencies for useCallback
+    const insertImage = useCallback(image => {
+      const quill = editorRef.current
+      if (!quill) return
+      const range = quill.getSelection()
+      quill.insertEmbed(range ? range.index : 0, 'image', image)
+    }, [])
+    const { pickImage } = useImageUpload({
+      draftId,
+      entityId,
+      entityType,
+      onUploaded: insertImage,
+    })
+    // Quill binds its toolbar once, so it reaches the current handler by ref.
+    const pickImageRef = useRef(pickImage)
+    useEffect(() => {
+      pickImageRef.current = pickImage
+    }, [pickImage])
 
     useEffect(() => {
       if (!quillRef.current) return
@@ -222,7 +90,7 @@ const RichTextEditor = forwardRef(
                 ['clean'],
               ],
               handlers: {
-                image: handleImageUpload,
+                image: () => pickImageRef.current(),
               },
             },
           },
@@ -240,7 +108,7 @@ const RichTextEditor = forwardRef(
       if (editorRef.current) {
         editorRef.current.enable(isEditable)
       }
-    }, [onChange, value, isEditable, variant, handleImageUpload, userProfile]) // Added handleImageUpload and userProfile to dependency array
+    }, [onChange, value, isEditable, variant])
 
     useEffect(() => {
       if (editorRef.current && isEditable) {

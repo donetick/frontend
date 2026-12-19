@@ -312,6 +312,8 @@
     "titlePlaceholder": "Task name",
     "titleRequired": "A task needs a name.",
     "saveFailed": "Couldn't save your changes",
+    "editDescription": "Edit description",
+    "addDescription": "Add description…",
     "seeAll": "See all",
     "subtaskProgress": "{{done}} of {{total}}",
     "completeWithDetails": "Add a note or change the time",
@@ -899,6 +901,17 @@
     "continueWithoutTask": "Continue without a task"
   },
   "descriptionPlaceholder": "Enter description...",
+  "richText": {
+    "formatting": "Formatting",
+    "bold": "Bold",
+    "italic": "Italic",
+    "bulletList": "Bulleted list",
+    "numberedList": "Numbered list",
+    "link": "Link",
+    "linkPlaceholder": "Paste or type a link",
+    "removeLink": "Remove link",
+    "image": "Add image"
+  },
   "notificationTemplate": {
     "onDueDate": "On due date",
     "timing": {

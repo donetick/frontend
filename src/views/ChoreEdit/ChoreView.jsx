@@ -27,6 +27,7 @@ import { useLocalization } from '../../contexts/LocalizationContext'
 import { usePaywall } from '../../contexts/PaywallContext'
 import { useChorePermissions } from '../../hooks/useChorePermissions'
 import { usePendingCommands } from '../../hooks/usePendingCommands'
+import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useChore, useChoreHistory } from '../../queries/ChoreQueries.jsx'
 import {
   useChoreTimer,
@@ -92,13 +93,13 @@ import NoteViewerModal from '../Modals/Inputs/NoteViewerModal'
 import NudgeModal from '../Modals/Inputs/NudgeModal'
 import WriteNFCModal from '../Modals/Inputs/WriteNFCModal'
 import CompleteWithDetailsModal from './detail/CompleteWithDetailsModal'
+import EditableDescription from './detail/EditableDescription'
 import EditableTitle from './detail/EditableTitle'
 import Section from './detail/Section'
 import StatusBanner from './detail/StatusBanner'
 import TaskActionBar, { ACTION_BAR_CLEARANCE } from './detail/TaskActionBar'
 import TaskActivity from './detail/TaskActivity'
 import TaskAttachments from './detail/TaskAttachments'
-import TaskDescription from './detail/TaskDescription'
 import TaskFacts from './detail/TaskFacts'
 import TimePassedCard from './TimePassedCard.jsx'
 
@@ -137,6 +138,8 @@ const ChoreView = () => {
     isOpen: false,
   })
   const [activeModal, setActiveModal] = useState(null)
+  const [isEditingDescription, setIsEditingDescription] = useState(false)
+  const isMobile = useResponsiveQuery('mobile')
   const [noteViewerConfig, setNoteViewerConfig] = useState({ isOpen: false })
   const [timerActionConfig, setTimerActionConfig] = useState({ isOpen: false })
   const { data: circleMembersData, isLoading: isCircleMembersLoading } =
@@ -951,11 +954,18 @@ const ChoreView = () => {
         onShowHistory={showHistory}
       />
 
-      {chore.description && (
-        <Box component='section' sx={{ mt: 2 }}>
-          <TaskDescription choreId={chore.id} value={chore.description} />
-        </Box>
-      )}
+      <EditableDescription
+        // A draft belongs to one task; never carry it over to the next.
+        key={chore.id}
+        choreId={chore.id}
+        value={chore.description || ''}
+        onEditingChange={setIsEditingDescription}
+        onSave={
+          permissions.edit && !isArchived
+            ? description => handleSaveFields({ description })
+            : undefined
+        }
+      />
 
       {chore.attachments?.length > 0 && (
         <Section title={t('common:attachments')}>
@@ -1030,22 +1040,25 @@ const ChoreView = () => {
         </Typography>
       )}
 
-      <TaskActionBar
-        availableFrom={availableFrom}
-        // Skipping means "move to the next date", which only a repeating task
-        // has. It stays in the overflow menu for the others.
-        canSkip={kind === TASK_KIND.REPEATING}
-        chore={chore}
-        isCompleting={isCompleting}
-        permissions={permissions}
-        onApprove={handleApproveChore}
-        onComplete={() => handleTaskCompletion()}
-        onCompleteWithDetails={() => setActiveModal('completeWithDetails')}
-        onReject={handleRejectChore}
-        onRestore={handleUnarchiveChore}
-        onSkip={confirmSkipTask}
-        onStart={handleChoreStart}
-      />
+      {/* On phones the keyboard and formatting bar need this space. */}
+      {!(isMobile && isEditingDescription) && (
+        <TaskActionBar
+          availableFrom={availableFrom}
+          // Skipping means "move to the next date", which only a repeating task
+          // has. It stays in the overflow menu for the others.
+          canSkip={kind === TASK_KIND.REPEATING}
+          chore={chore}
+          isCompleting={isCompleting}
+          permissions={permissions}
+          onApprove={handleApproveChore}
+          onComplete={() => handleTaskCompletion()}
+          onCompleteWithDetails={() => setActiveModal('completeWithDetails')}
+          onReject={handleRejectChore}
+          onRestore={handleUnarchiveChore}
+          onSkip={confirmSkipTask}
+          onStart={handleChoreStart}
+        />
+      )}
 
       <ConfirmationModal config={confirmModelConfig} />
       <ConfirmationModal config={timerActionConfig} />

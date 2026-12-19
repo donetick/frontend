@@ -127,7 +127,7 @@ import AssigneeRoster from '../components/AssigneeRoster'
 import AssignmentRotationFields from '../components/AssignmentRotationFields'
 import HiddenLabelIndicator from '../components/HiddenLabelIndicator'
 import LoadingComponent from '../components/Loading.jsx'
-import RichTextEditor from '../components/RichTextEditor.jsx'
+import RichTextField from '../components/richText/RichTextField'
 import SubTasks from '../components/SubTask.jsx'
 import { useLabels } from '../Labels/LabelQueries'
 import AttachmentViewerModal from '../Modals/Inputs/AttachmentViewerModal'
@@ -2110,7 +2110,7 @@ const ChoreEdit = () => {
             >
               <Box mb={2}>
                 <FormControl error={errors.description}>
-                  <RichTextEditor
+                  <RichTextField
                     value={description}
                     onChange={setDescription}
                     entityId={choreId}

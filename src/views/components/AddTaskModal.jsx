@@ -81,7 +81,7 @@ import LabelsPickerField from './LabelsPickerField'
 import NotificationPickerField from './NotificationPickerField'
 import PriorityPickerField from './PriorityPickerField'
 import RepeatPickerField from './RepeatPickerField'
-import RichTextEditor from './RichTextEditor'
+import RichTextField from './richText/RichTextField'
 import ScanPanel from './ScanToTask/ScanPanel'
 import { extractTaskFromImage } from './ScanToTask/useScanToTask'
 import ScrollableFieldRow from './ScrollableFieldRow'
@@ -2310,10 +2310,10 @@ const TaskInput = ({
                   {t('addTask.descriptionLabel')}
                 </Typography>
                 <div>
-                  <RichTextEditor
+                  <RichTextField
                     ref={richTextEditorRef}
                     onChange={setDescription}
-                    value={description || ''}
+                    value={description}
                     entityType={'chore_description'}
                     draftId={draftId}
                   />
