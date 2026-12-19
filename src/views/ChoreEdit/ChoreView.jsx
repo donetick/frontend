@@ -777,6 +777,7 @@ const ChoreView = () => {
       <Box component='header' sx={{ mb: 1, mt: 1 }}>
         <Box sx={{ alignItems: 'flex-start', display: 'flex', gap: 1 }}>
           <EditableTitle
+            key={chore.id}
             level={titleLevel}
             value={chore.name || ''}
             onSave={canEdit ? name => save({ name }) : undefined}

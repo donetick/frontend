@@ -110,8 +110,9 @@ test.describe('ChoreEdit', () => {
     await expect(page.getByText('First step')).toBeVisible()
 
     // ── Each change saves on its own ───────────────────────────────────────
-    await page.getByRole('button', { name: 'Edit title' }).click()
-    await page.getByRole('textbox', { name: 'Edit title' }).fill(updatedName)
+    const title = page.getByRole('textbox', { name: 'Edit title' })
+    await title.click()
+    await title.fill(updatedName)
     await page.keyboard.press('Enter')
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       updatedName,
@@ -143,5 +144,71 @@ test.describe('ChoreEdit', () => {
     await expect
       .poll(async () => (await get(created.id)).assignedTo)
       .toBe(created.assignedTo)
+  })
+
+  test('the title is edited in place', async ({ page }) => {
+    const words = `Water the plants ${Date.now()}`
+    const link = ' https://example.com/guide'
+    await page.goto('/chores/create')
+    await page.getByRole('textbox', { name: 'Task name' }).fill(words)
+    await page.getByRole('button', { name: 'Create', exact: true }).click()
+    await page.waitForURL('**/chores', { timeout: 15_000 })
+    const token = await page.evaluate(() => localStorage.getItem('token'))
+    const response = await fetch(`${API_URL}/api/v1/chores/`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+    const { id } = (await response.json()).res.find(c => c.name === words)
+    await page.goto(`/chores/${id}`)
+
+    const title = page.getByRole('textbox', { name: 'Edit title' })
+    const looks = () =>
+      title.evaluate(node => {
+        const { fontSize, fontWeight, lineHeight } = getComputedStyle(node)
+        const { height, width, x, y } = node.getBoundingClientRect()
+        return { fontSize, fontWeight, height, lineHeight, width, x, y }
+      })
+    await expect(title).toHaveText(words)
+    const before = await looks()
+
+    // Clicking puts the caret where the click was and moves nothing.
+    await title.click({ position: { x: 60, y: before.height / 2 } })
+    await expect(title).toBeFocused()
+    expect(await looks()).toEqual(before)
+    const selection = await page.evaluate(() => ({
+      collapsed: getSelection().isCollapsed,
+      offset: getSelection().anchorOffset,
+    }))
+    expect(selection.collapsed).toBe(true)
+    expect(selection.offset).toBeGreaterThan(0)
+    expect(selection.offset).toBeLessThan(words.length)
+
+    // Esc leaves the name alone.
+    await page.keyboard.type('nope')
+    await page.keyboard.press('Escape')
+    await expect(title).toHaveText(words)
+
+    // An empty name is refused.
+    await title.fill('')
+    await page.keyboard.press('Enter')
+    await expect(page.getByText('A task needs a name.')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(title).toHaveText(words)
+
+    // A link is listed below the heading, which only shows it while editing.
+    await title.click()
+    await page.keyboard.press('End')
+    await page.keyboard.type(link)
+    await page.keyboard.press('Enter')
+    await expect(title).toHaveText(words)
+    await title.click()
+    await expect(title).toHaveText(`${words}${link}`)
+    await page.keyboard.press('Home')
+    await page.keyboard.type('Re: ')
+    await page.keyboard.press('Enter')
+    await expect(title).toHaveText(`Re: ${words}`)
+    await page.reload()
+    await expect(title).toHaveText(`Re: ${words}`)
+    await title.focus()
+    await expect(title).toHaveText(`Re: ${words}${link}`)
   })
 })
