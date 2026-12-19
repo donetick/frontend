@@ -84,7 +84,6 @@ test.describe('ChoreEdit', () => {
     // ── Create a simple one-off chore, with a subtask left unconfirmed ─────
     await page.goto('/chores/create')
     await page.getByRole('textbox', { name: 'Task name' }).fill(originalName)
-    await page.getByRole('button', { name: 'Subtasks' }).click()
     await page.getByPlaceholder('Add subtask').fill('First step')
     await page.getByRole('button', { name: 'Create', exact: true }).click()
     await page.waitForURL('**/chores', { timeout: 15_000 })
@@ -210,5 +209,97 @@ test.describe('ChoreEdit', () => {
     await expect(title).toHaveText(`Re: ${words}`)
     await title.focus()
     await expect(title).toHaveText(`Re: ${words}${link}`)
+  })
+
+  test('subtasks are worked on where they are read', async ({ page }) => {
+    const name = `Clean the kitchen ${Date.now()}`
+    await page.goto('/chores/create')
+    await page.getByRole('textbox', { name: 'Task name' }).fill(name)
+    await page.getByRole('button', { name: 'Create', exact: true }).click()
+    await page.waitForURL('**/chores', { timeout: 15_000 })
+    const token = await page.evaluate(() => localStorage.getItem('token'))
+    const get = async path => {
+      const response = await fetch(`${API_URL}/api/v1/chores/${path}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      return (await response.json()).res
+    }
+    const { id } = (await get('')).find(c => c.name === name)
+    // [name, parent's name, ticked], in the order they are shown.
+    const stored = async () => {
+      const steps = (await get(id)).subTasks || []
+      const nameOf = stepId => steps.find(s => s.id === stepId)?.name ?? null
+      return steps
+        .map(s => [s.name, nameOf(s.parentId), Boolean(s.completedAt)])
+        .sort(([a], [b]) => a.localeCompare(b))
+    }
+    await page.goto(`/chores/${id}`)
+
+    // Adding: type, Enter, keep going.
+    const add = page.getByRole('textbox', { name: 'Add subtask' })
+    const steps = page.getByRole('textbox', { name: 'Edit subtask' })
+    await add.click()
+    for (const step of ['Counter', 'Dishes', 'Floor']) {
+      await page.keyboard.type(step)
+      await page.keyboard.press('Enter')
+    }
+    await expect(steps).toHaveText(['Counter', 'Dishes', 'Floor'])
+    await expect(add).toBeFocused()
+    await expect.poll(async () => (await stored()).length).toBe(3)
+
+    // Renaming: in place, and an empty name is never kept.
+    await steps.nth(0).fill('Counters')
+    await page.keyboard.press('Enter')
+    await steps.nth(1).fill('')
+    await add.focus()
+    await expect(steps).toHaveText(['Counters', 'Dishes', 'Floor'])
+
+    // Nesting takes a rename that is still under way along with it.
+    await steps.nth(2).fill('Floors')
+    await page.getByRole('button', { name: 'Nest under' }).click()
+    await expect(steps.nth(2)).toBeFocused()
+    await expect.poll(stored).toEqual([
+      ['Counters', null, false],
+      ['Dishes', null, false],
+      ['Floors', 'Dishes', false],
+    ])
+
+    // Ticking a step ticks what is nested under it.
+    await page.getByRole('checkbox', { name: 'Dishes' }).click()
+    await expect(page.getByText('2 of 3')).toBeVisible()
+    await expect.poll(stored).toEqual([
+      ['Counters', null, false],
+      ['Dishes', null, true],
+      ['Floors', 'Dishes', true],
+    ])
+
+    // Deleting can be undone, nested steps included.
+    await steps.nth(1).click()
+    await page.getByRole('button', { name: 'Delete', exact: true }).click()
+    await expect(steps).toHaveText(['Counters'])
+    await expect.poll(async () => (await stored()).length).toBe(1)
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await expect(steps).toHaveText(['Counters', 'Dishes', 'Floors'])
+    await expect
+      .poll(async () =>
+        (await stored()).map(([step, parent]) => [step, parent]),
+      )
+      .toEqual([
+        ['Counters', null],
+        ['Dishes', null],
+        ['Floors', 'Dishes'],
+      ])
+
+    // Press and hold, then drag.
+    const from = await steps.nth(0).boundingBox()
+    const to = await steps.nth(1).boundingBox()
+    await page.mouse.move(from.x + 20, from.y + from.height / 2)
+    await page.mouse.down()
+    await page.waitForTimeout(350)
+    await page.mouse.move(to.x + 20, to.y + to.height / 2 + 4, { steps: 8 })
+    await page.mouse.up()
+    await expect(steps).toHaveText(['Dishes', 'Floors', 'Counters'])
+    await page.reload()
+    await expect(steps).toHaveText(['Dishes', 'Floors', 'Counters'])
   })
 })

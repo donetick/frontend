@@ -47,6 +47,18 @@ export const getUsualPaceDays = entries => {
   return days >= 0.75 ? Math.round(days) : null
 }
 
+// The newest actual completion; skips and rejections don't count.
+export const getLastCompletion = entries =>
+  (entries || []).reduce(
+    (latest, entry) =>
+      Number(entry.status) === 1 &&
+      entry.performedAt &&
+      (!latest || new Date(entry.performedAt) > new Date(latest.performedAt))
+        ? entry
+        : latest,
+    null,
+  )
+
 export const getNextAssigneeId = chore => {
   if (
     getTaskKind(chore) === TASK_KIND.ONCE ||

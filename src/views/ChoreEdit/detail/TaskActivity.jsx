@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useLocalization } from '../../../contexts/LocalizationContext'
 import { ChoreHistoryStatus } from '../../../utils/Chores'
-import { stripHtml } from '../../../utils/Helpers'
+import { resolvePhotoURL, stripHtml } from '../../../utils/Helpers'
 
 // Same colors and icons as the history screen's cards.
 const STATUS = {
@@ -89,15 +89,48 @@ const TaskActivity = ({ entries, onViewNote, performers }) => {
                   justifyContent: 'space-between',
                 }}
               >
-                <Typography level='body-sm' sx={{ color: 'text.primary' }}>
-                  {person?.displayName && `${person.displayName} · `}
+                <Box
+                  sx={{
+                    alignItems: 'center',
+                    columnGap: 1,
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    minWidth: 0,
+                  }}
+                >
                   <Typography
-                    component='span'
+                    level='body-sm'
                     sx={{ color: `${color}.plainColor`, fontWeight: 'lg' }}
                   >
                     {t(`status.${label}`)}
                   </Typography>
-                </Typography>
+                  {person?.displayName && (
+                    <Box
+                      sx={{
+                        alignItems: 'center',
+                        display: 'flex',
+                        gap: 0.625,
+                        minWidth: 0,
+                      }}
+                    >
+                      <Avatar
+                        alt=''
+                        aria-hidden
+                        src={resolvePhotoURL(person.image) || undefined}
+                        sx={{ fontSize: 10, height: 18, width: 18 }}
+                      >
+                        {person.displayName[0].toUpperCase()}
+                      </Avatar>
+                      <Typography
+                        level='body-sm'
+                        noWrap
+                        sx={{ color: 'text.primary' }}
+                      >
+                        {person.displayName}
+                      </Typography>
+                    </Box>
+                  )}
+                </Box>
                 <Typography
                   component='time'
                   dateTime={at}

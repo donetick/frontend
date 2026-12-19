@@ -2326,7 +2326,6 @@ const TaskInput = ({
                   {t('addTask.subtasksLabel')}
                 </Typography>
                 <SubTasks
-                  editMode={true}
                   tasks={subTasks ? subTasks : []}
                   setTasks={setSubTasks}
                   shouldFocus={true}

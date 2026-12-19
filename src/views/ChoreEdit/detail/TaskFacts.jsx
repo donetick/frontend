@@ -26,6 +26,7 @@ import { openExternalLink } from '../../../utils/ExternalLinks'
 import { resolvePhotoURL } from '../../../utils/Helpers'
 import { isOverdue } from '../../../utils/TaskDates'
 import {
+  getLastCompletion,
   getNextAssigneeId,
   getTaskKind,
   getUsualPaceDays,
@@ -118,18 +119,14 @@ const TaskFacts = ({
     return id === currentUserId ? t('choreView.you', { name }) : name
   }
 
+  const last = getLastCompletion(history)
+  // The other kinds get a row of their own for this, see renderLastDone.
+  const lastScheduled =
+    kind === TASK_KIND.REPEATING || kind === TASK_KIND.ONCE ? last : null
+
   const renderLastDone = () => {
     if (!onShowHistory) return null
     if (kind !== TASK_KIND.ALWAYS && kind !== TASK_KIND.TRIGGER) return null
-    const last = history.reduce(
-      (latest, entry) =>
-        Number(entry.status) === 1 &&
-        entry.performedAt &&
-        (!latest || new Date(entry.performedAt) > new Date(latest.performedAt))
-          ? entry
-          : latest,
-      null,
-    )
     if (!last) {
       return (
         <DetailRow
@@ -180,19 +177,22 @@ const TaskFacts = ({
               ? t('choreView.overdueSince', { date: due })
               : due
         }
-        secondary={
-          chore.deadlineOffset > 0 && chore.nextDueDate
-            ? t('choreView.deadline', {
-                date: formatDueDate(
-                  moment(chore.nextDueDate).add(
-                    chore.deadlineOffset,
-                    'seconds',
-                  ),
-                  timeFormat,
-                ),
-              })
-            : null
-        }
+        secondary={[
+          chore.deadlineOffset > 0 &&
+            chore.nextDueDate &&
+            t('choreView.deadline', {
+              date: formatDueDate(
+                moment(chore.nextDueDate).add(chore.deadlineOffset, 'seconds'),
+                timeFormat,
+              ),
+            }),
+          lastScheduled &&
+            t('choreView.lastDoneOn', {
+              date: formatDueDate(lastScheduled.performedAt, timeFormat),
+            }),
+        ]
+          .filter(Boolean)
+          .join(' · ')}
         actionLabel={t('choreView.changeDueDate')}
         onClick={edit(SHEET.WHEN)}
       />
@@ -242,6 +242,12 @@ const TaskFacts = ({
       .map(a => findPerson(a.userId)?.displayName)
       .filter(Boolean)
     const next = nameOf(getNextAssigneeId(chore))
+    // Repeating the only person who ever does it would say nothing new.
+    const lastBy =
+      lastScheduled &&
+      (others.length > 0 || lastScheduled.completedBy !== chore.assignedTo)
+        ? nameOf(lastScheduled.completedBy)
+        : null
 
     return (
       <DetailRow
@@ -263,13 +269,15 @@ const TaskFacts = ({
           nameOf(chore.assignedTo) ||
           t(anyone ? 'choreCard.anyone' : 'taskEditor.assignMode.unassigned')
         }
-        secondary={
+        secondary={[
+          lastBy && t('choreView.lastBy', { name: lastBy }),
           next
             ? t('choreView.nextUp', { name: next })
-            : others.length > 0
-              ? t('choreView.alsoEligible', { names: others.join(', ') })
-              : null
-        }
+            : others.length > 0 &&
+              t('choreView.alsoEligible', { names: others.join(', ') }),
+        ]
+          .filter(Boolean)
+          .join(' · ')}
         actionLabel={t('taskPage.who.change')}
         onClick={canEdit || canDelegate ? () => onOpen(SHEET.WHO) : undefined}
       />

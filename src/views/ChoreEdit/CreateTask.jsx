@@ -95,7 +95,6 @@ const TaskDraftForm = ({
   const [task, setTask] = useState(initial)
   const [attachments, setAttachments] = useState([])
   const [sheet, setSheet] = useState(null)
-  const [addingSubTasks, setAddingSubTasks] = useState(false)
   const [showDescription, setShowDescription] = useState(
     !isBlankRichText(initial.description),
   )
@@ -216,9 +215,6 @@ const TaskDraftForm = ({
     }
   }, [isShortcutActive])
 
-  const subTasks = task.subTasks || []
-  const hasSubTasks = subTasks.length > 0 || addingSubTasks
-
   // Offered only once this task differs from what new tasks start with.
   const assignment = task.assignees.map(person => ({ userId: person.userId }))
   const standard = newTask({ defaults, userId })
@@ -326,26 +322,19 @@ const TaskDraftForm = ({
         )}
       </Box>
 
-      <TaskFiles attachments={attachments} canEdit onRemove={files.remove} />
+      <TaskSubTasks
+        canEdit
+        flushRef={flushSubTask}
+        subTasks={task.subTasks || []}
+        onSave={save}
+      />
 
-      {hasSubTasks && (
-        <TaskSubTasks
-          autoFocus={addingSubTasks}
-          canEdit
-          isDraft
-          flushRef={flushSubTask}
-          performers={performers}
-          subTasks={subTasks}
-          onSave={save}
-        />
-      )}
+      <TaskFiles attachments={attachments} canEdit onRemove={files.remove} />
 
       <TaskAddOptions
         files={files}
         hasProjects={projects.length > 0}
-        hasSubTasks={hasSubTasks}
         task={task}
-        onAddSubTasks={() => setAddingSubTasks(true)}
         onOpen={setSheet}
       />
 

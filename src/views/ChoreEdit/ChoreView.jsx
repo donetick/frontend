@@ -134,7 +134,6 @@ const ChoreView = () => {
   })
   const [activeModal, setActiveModal] = useState(null)
   const [sheet, setSheet] = useState(null)
-  const [addingSubTasks, setAddingSubTasks] = useState(false)
   const [isEditingDescription, setIsEditingDescription] = useState(false)
   const isMobile = useResponsiveQuery('mobile')
   const [noteViewerConfig, setNoteViewerConfig] = useState({ isOpen: false })
@@ -712,7 +711,6 @@ const ChoreView = () => {
     history.find(
       entry => Number(entry.status) === ChoreHistoryStatus.PENDING_APPROVAL,
     )
-  const subTasks = chore.subTasks || []
   const creator = performers.find(p => p.userId === chore.createdBy)
   const createdOn = moment(chore.createdAt).isValid()
     ? fmt.date(chore.createdAt)
@@ -847,6 +845,19 @@ const ChoreView = () => {
         onSave={canEdit ? description => save({ description }) : undefined}
       />
 
+      <TaskSubTasks
+        canEdit={canEdit}
+        canTick={permissions.complete && !isArchived}
+        choreId={choreId}
+        currentUserId={currentUserId}
+        performers={performers}
+        subTasks={chore.subTasks || []}
+        onSave={save}
+        onTicked={change =>
+          setChore(prev => ({ ...prev, subTasks: change(prev.subTasks || []) }))
+        }
+      />
+
       <TaskFiles
         attachments={chore.attachments}
         canEdit={canEdit}
@@ -854,26 +865,11 @@ const ChoreView = () => {
         onRemove={files.remove}
       />
 
-      {(subTasks.length > 0 || addingSubTasks) && (
-        <TaskSubTasks
-          autoFocus={addingSubTasks}
-          canEdit={canEdit}
-          choreId={choreId}
-          performers={performers}
-          readOnly={!permissions.complete || isArchived}
-          subTasks={subTasks}
-          onSave={save}
-          onToggled={tasks => setChore(prev => ({ ...prev, subTasks: tasks }))}
-        />
-      )}
-
       {canEdit && (
         <TaskAddOptions
           files={files}
           hasProjects={projects.length > 0}
-          hasSubTasks={subTasks.length > 0 || addingSubTasks}
           task={chore}
-          onAddSubTasks={() => setAddingSubTasks(true)}
           onOpen={openSheet}
         />
       )}

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { usePaywall } from '../../../contexts/PaywallContext'
 import { useUpdateChore } from '../../../queries/ChoreQueries'
 import { useNotification } from '../../../service/NotificationProvider'
+import { restoreSubTasks } from '../../../utils/SubTaskTree'
 import {
   applyTaskRules,
   changedFields,
@@ -73,7 +74,13 @@ export const useTaskSave = ({ refetch, setTask, task }) => {
         dismissUndo()
         undoToast.current = showSuccess({
           message: t('taskPage.updated'),
-          undoAction: () => save(previous),
+          undoAction: () =>
+            save(current => ({
+              ...previous,
+              ...(previous.subTasks && {
+                subTasks: restoreSubTasks(current.subTasks, previous.subTasks),
+              }),
+            })),
         })
       }
     } catch (error) {

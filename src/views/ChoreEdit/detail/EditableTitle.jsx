@@ -2,7 +2,7 @@ import { Box, FormHelperText, Typography } from '@mui/joy'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-const toName = text => text.replace(/\s+/g, ' ').trim()
+import { pasteAsSingleLine, toSingleLine } from './plainText'
 
 /**
  * The heading is the editor: the same element is read and typed in, so tapping
@@ -35,9 +35,9 @@ const EditableTitle = ({ children, level, onSave, value }) => {
 
   const handleBlur = async () => {
     const node = ref.current
-    const draft = toName(node.textContent)
+    const draft = toSingleLine(node.textContent)
     setNameMissing(false)
-    if (draft === '' || draft === toName(value)) {
+    if (draft === '' || draft === toSingleLine(value)) {
       node.textContent = children
       return
     }
@@ -60,7 +60,7 @@ const EditableTitle = ({ children, level, onSave, value }) => {
     if (event.nativeEvent.isComposing) return
     if (event.key === 'Enter') {
       event.preventDefault()
-      if (toName(ref.current.textContent) === '') setNameMissing(true)
+      if (toSingleLine(ref.current.textContent) === '') setNameMissing(true)
       else ref.current.blur()
     } else if (event.key === 'Escape') {
       event.preventDefault()
@@ -75,13 +75,6 @@ const EditableTitle = ({ children, level, onSave, value }) => {
     // Some browsers leave a <br> behind, which would hide the placeholder.
     if (node.textContent === '') node.replaceChildren()
     else setNameMissing(false)
-  }
-
-  const handlePaste = event => {
-    event.preventDefault()
-    const text = event.clipboardData.getData('text/plain').replace(/\s+/g, ' ')
-    // Deprecated, but the only way to insert text that Undo can take back.
-    document.execCommand('insertText', false, text)
   }
 
   if (!editable) {
@@ -114,7 +107,7 @@ const EditableTitle = ({ children, level, onSave, value }) => {
           onFocus={handleFocus}
           onInput={handleInput}
           onKeyDown={handleKeyDown}
-          onPaste={handlePaste}
+          onPaste={pasteAsSingleLine}
           sx={{
             // Bleeds into the gutter so the text stays aligned with the page.
             borderRadius: 'sm',

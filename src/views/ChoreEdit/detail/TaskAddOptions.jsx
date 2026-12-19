@@ -1,6 +1,5 @@
 import {
   AttachFile,
-  Checklist,
   DocumentScanner,
   Flag,
   FolderOpen,
@@ -11,42 +10,76 @@ import {
   NotificationsNone,
   Toll,
 } from '@mui/icons-material'
-import { Box, Button, Typography } from '@mui/joy'
-import { useState } from 'react'
+import { Box, Button, CircularProgress } from '@mui/joy'
+import { forwardRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import ActionMenu from '../../../components/common/ActionMenu'
 import { useDocumentScanner } from '../../../hooks/useDocumentScanner'
 import { visibleLabels } from '../../../utils/Labels'
 import { getTaskKind, TASK_KIND } from '../../../utils/TaskDetail'
 import { SHEET } from './TaskSheets'
 
+// Enough for every common option and More to share one line.
+const COLUMNS = 5
+
+const AddButton = forwardRef(function AddButton(
+  { children, icon, loading = false, ...props },
+  ref,
+) {
+  return (
+    <Button
+      ref={ref}
+      variant='plain'
+      color='neutral'
+      aria-busy={loading || undefined}
+      disabled={loading}
+      {...props}
+      sx={{
+        color: 'text.secondary',
+        flexDirection: 'column',
+        fontSize: 13,
+        fontWeight: 'normal',
+        gap: 0.5,
+        hyphens: 'auto',
+        justifyContent: 'flex-start',
+        lineHeight: 1.25,
+        minHeight: 56,
+        minWidth: 0,
+        overflowWrap: 'anywhere',
+        px: 0.25,
+        py: 1,
+        '& svg': { fontSize: 22 },
+      }}
+    >
+      {loading ? (
+        <CircularProgress
+          color='neutral'
+          size='sm'
+          sx={{ '--CircularProgress-size': '22px' }}
+        />
+      ) : (
+        icon
+      )}
+      {children}
+    </Button>
+  )
+})
+
 /**
- * Everything a task could have and doesn't yet. Setting one moves it up to
- * where it is shown, so this row only ever shrinks. The rarer ones wait
+ * The settings a task could have and doesn't yet. Choosing one moves it up to
+ * where it is shown, so this line only ever shrinks. The rarer ones wait
  * behind More.
  */
-const TaskAddOptions = ({
-  files,
-  hasProjects,
-  hasSubTasks,
-  onAddSubTasks,
-  onOpen,
-  task,
-}) => {
+const TaskAddOptions = ({ files, hasProjects, onOpen, task }) => {
   const { t } = useTranslation('chores')
-  const [showAll, setShowAll] = useState(false)
   const { isNativeScanner } = useDocumentScanner()
   const kind = getTaskKind(task)
   const canRemind =
     (kind === TASK_KIND.ONCE || kind === TASK_KIND.REPEATING) &&
     Boolean(task.nextDueDate)
 
-  const options = [
-    !hasSubTasks && {
-      icon: <Checklist />,
-      key: 'subtasks',
-      onClick: onAddSubTasks,
-    },
+  const common = [
     canRemind &&
       !task.notificationMetadata?.templates?.length && {
         icon: <NotificationsNone />,
@@ -63,6 +96,8 @@ const TaskAddOptions = ({
       loading: files.uploading,
       onClick: files.pick,
     },
+  ].filter(Boolean)
+  const rare = [
     isNativeScanner && {
       disabled: files.uploading,
       icon: <DocumentScanner />,
@@ -70,68 +105,56 @@ const TaskAddOptions = ({
       onClick: files.scan,
     },
     hasProjects &&
-      !task.projectId && {
-        icon: <FolderOpen />,
-        key: SHEET.PROJECT,
-        rare: true,
-      },
+      !task.projectId && { icon: <FolderOpen />, key: SHEET.PROJECT },
     !(task.points > 0) &&
       !task.requireApproval &&
       !task.completionActions?.length && {
         icon: <Toll />,
         key: SHEET.COMPLETION,
-        rare: true,
       },
     task.nextDueDate &&
       !(task.completionWindow > 0) && {
         icon: <HourglassEmpty />,
         key: SHEET.AVAILABILITY,
-        rare: true,
       },
-    !task.isPrivate && {
-      icon: <LockOutlined />,
-      key: SHEET.VISIBILITY,
-      rare: true,
-    },
+    !task.isPrivate && { icon: <LockOutlined />, key: SHEET.VISIBILITY },
   ].filter(Boolean)
-  const rare = options.filter(option => option.rare)
-  const visible = showAll ? options : options.filter(option => !option.rare)
-
-  const chip = {
-    color: 'neutral',
-    size: 'sm',
-    sx: { borderRadius: 'xl', fontWeight: 'md', minHeight: 44, px: 1.5 },
-    variant: 'outlined',
-  }
 
   return (
-    <Box component='section' sx={{ mb: 3, mt: 3 }}>
-      <Typography component='h2' level='title-sm' sx={{ mb: 1 }}>
-        {t('taskPage.add.title')}
-      </Typography>
-      <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
-        {visible.map(({ icon, key, onClick, rare: _rare, ...props }) => (
-          <Button
-            key={key}
-            {...chip}
-            {...props}
-            startDecorator={icon}
-            onClick={onClick || (() => onOpen(key))}
-          >
-            {t(`taskPage.add.${key}`)}
-          </Button>
-        ))}
-        {!showAll && rare.length > 0 && (
-          <Button
-            {...chip}
-            variant='plain'
-            startDecorator={<MoreHoriz />}
-            onClick={() => setShowAll(true)}
-          >
-            {t('advancedOptions.more')}
-          </Button>
-        )}
-      </Box>
+    <Box
+      role='group'
+      aria-label={t('taskPage.add.title')}
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: `repeat(${COLUMNS}, minmax(0, 80px))`,
+        mt: 1.5,
+        mx: -1,
+      }}
+    >
+      {common.map(({ key, onClick, ...props }) => (
+        <AddButton
+          key={key}
+          {...props}
+          onClick={onClick || (() => onOpen(key))}
+        >
+          {t(`taskPage.add.${key}`)}
+        </AddButton>
+      ))}
+      {rare.length > 0 && (
+        <ActionMenu
+          title={t('taskPage.add.title')}
+          items={rare.map(item => ({
+            ...item,
+            label: t(`taskPage.add.${item.key}`),
+            onClick: item.onClick || (() => onOpen(item.key)),
+          }))}
+          trigger={
+            <AddButton icon={<MoreHoriz />}>
+              {t('advancedOptions.more')}
+            </AddButton>
+          }
+        />
+      )}
     </Box>
   )
 }
