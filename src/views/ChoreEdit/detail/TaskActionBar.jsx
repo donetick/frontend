@@ -7,15 +7,11 @@ import {
   Unarchive,
 } from '@mui/icons-material'
 import { Box, Button, ButtonGroup, IconButton, Typography } from '@mui/joy'
-import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { viewportMedia } from '../../../constants/responsive'
 import { useThemeSkin } from '../../../contexts/ThemeSkinContext'
 import { ChoreStatus } from '../../../utils/Chores'
-import { getSafeBottom } from '../../../utils/SafeAreaUtils'
-
-export const ACTION_BAR_CLEARANCE = 136
+import ActionBar from './ActionBar'
 
 /**
  * Pinned to the bottom so settling the task never needs a scroll. Shows only
@@ -39,25 +35,6 @@ const TaskActionBar = ({
   const { t } = useTranslation('chores')
   const { skin } = useThemeSkin()
   const completionColor = skin === 'default' ? 'success' : 'primary'
-
-  const barRef = useRef(null)
-
-  // Lets toasts stack above the bar; see NotificationProvider.
-  useEffect(() => {
-    const node = barRef.current
-    const root = document.documentElement
-    const observer = new ResizeObserver(() =>
-      root.style.setProperty(
-        '--bottom-action-bar-height',
-        `${node.offsetHeight}px`,
-      ),
-    )
-    observer.observe(node)
-    return () => {
-      observer.disconnect()
-      root.style.removeProperty('--bottom-action-bar-height')
-    }
-  }, [])
 
   let message = null
   let actions = null
@@ -169,28 +146,7 @@ const TaskActionBar = ({
   }
 
   return (
-    <Box
-      component='footer'
-      ref={barRef}
-      sx={{
-        bgcolor: 'background.body',
-        borderTop: '1px solid',
-        borderColor: 'divider',
-        bottom: 0,
-        mt: 'auto',
-        position: 'sticky',
-        py: 1.5,
-        zIndex: 'var(--joy-zIndex-badge)',
-        // Phones get a thumb-reach bar at the screen edge even when the task
-        // is too short to fill the page.
-        [viewportMedia.mobile]: {
-          insetInline: 0,
-          pb: getSafeBottom(12),
-          position: 'fixed',
-          px: 2,
-        },
-      }}
-    >
+    <ActionBar>
       {message && (
         <Typography
           level='body-sm'
@@ -202,7 +158,7 @@ const TaskActionBar = ({
       {actions && (
         <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>{actions}</Box>
       )}
-    </Box>
+    </ActionBar>
   )
 }
 

@@ -5,12 +5,14 @@ import {
   EventBusy,
   Group,
   History,
+  HourglassEmpty,
+  LockOutlined,
+  NotificationsNone,
   Repeat,
   Toll,
   Webhook,
 } from '@mui/icons-material'
 import { Avatar, Box } from '@mui/joy'
-import { useQuery } from '@tanstack/react-query'
 import moment from 'moment'
 import { useTranslation } from 'react-i18next'
 
@@ -21,7 +23,6 @@ import {
   getRecurrentChipText,
 } from '../../../utils/ChoreCardHelpers'
 import { openExternalLink } from '../../../utils/ExternalLinks'
-import { GetThings } from '../../../utils/Fetcher'
 import { resolvePhotoURL } from '../../../utils/Helpers'
 import { isOverdue } from '../../../utils/TaskDates'
 import {
@@ -30,20 +31,15 @@ import {
   getUsualPaceDays,
   TASK_KIND,
 } from '../../../utils/TaskDetail'
+import { sortWeekdays } from '../../../utils/WeekdayUtils'
 import DetailRow from './DetailRow'
+import { SHEET } from './TaskSheets'
+import { useThings } from './useThings'
 
 const useTriggerText = chore => {
   const { t } = useTranslation('chores')
   const trigger = chore.thingChore
-  const { data: things } = useQuery({
-    queryKey: ['things', 'triggerNames'],
-    enabled: Boolean(trigger?.thingId),
-    queryFn: async () => {
-      const response = await GetThings()
-      if (!response?.ok) throw new Error('Failed to fetch things')
-      return (await response.json()).res || []
-    },
-  })
+  const { data: things } = useThings({ enabled: Boolean(trigger?.thingId) })
   const thing = things?.find(item => item.id === trigger?.thingId)
   if (!thing) return null
   // Text and boolean Things save no condition; they simply match the state.
@@ -53,18 +49,58 @@ const useTriggerText = chore => {
   })
 }
 
+// Reads as a sentence next to the due date, where the cards' "Tue" would not.
+const describeRepeat = (chore, t) => {
+  const { frequencyMetadata: metadata, frequencyType: type } = chore
+  if (['daily', 'weekly', 'monthly', 'yearly', 'adaptive'].includes(type)) {
+    return t(`taskPage.repeat.options.${type}`)
+  }
+  if (type === 'days_of_the_week' && metadata?.days?.length) {
+    const days = sortWeekdays(metadata.days)
+      .map(day => t(`repeat.daysShort.${day}`))
+      .join(', ')
+    if (metadata.weekPattern === 'week_of_month') {
+      return t('taskPage.repeat.onMonthDays', {
+        days,
+        occurrences: (metadata.occurrences || [])
+          .map(value =>
+            t(
+              `repeat.occurrence.${Number(value) === -1 ? 'last' : Number(value)}`,
+            ),
+          )
+          .join(', '),
+      })
+    }
+    if (metadata.days.length === 7) return t('taskPage.repeat.options.daily')
+    if (metadata.days.length < 5) return t('taskPage.repeat.onDays', { days })
+  }
+  return getRecurrentChipText(chore)
+}
+
+const describeReminder = ({ unit, value }, t) => {
+  const offset = Number(value)
+  if (offset === 0) return t('taskPage.reminders.onDue')
+  return t(`taskPage.reminders.${offset < 0 ? 'before' : 'after'}.${unit}`, {
+    count: Math.abs(offset),
+  })
+}
+
 /**
- * The answers to "when, who, and when last". Which rows appear, and which one
- * leads, depends on the kind of task: an always-available task has no due date
- * to show, and a one-time task has no repeat or past to talk about.
+ * The task as a list of plain facts, one row each: when, how it repeats, who,
+ * and anything else that was set. Which rows appear, and which one leads,
+ * depends on the kind of task.
+ *
+ * With `onOpen` every row is also the way to change that fact. `canDelegate`
+ * alone opens only "who".
  */
 const TaskFacts = ({
+  canDelegate = false,
+  canEdit = false,
   chore,
   currentUserId,
-  history,
-  links,
-  onChangeAssignee,
-  onChangeDueDate,
+  history = [],
+  links = [],
+  onOpen,
   onShowHistory,
   performers,
 }) => {
@@ -74,6 +110,8 @@ const TaskFacts = ({
   const kind = getTaskKind(chore)
   const findPerson = id => performers.find(p => p.userId === id)
 
+  const edit = sheet => (canEdit ? () => onOpen(sheet) : undefined)
+
   const nameOf = id => {
     const name = findPerson(id)?.displayName
     if (!name) return null
@@ -81,6 +119,7 @@ const TaskFacts = ({
   }
 
   const renderLastDone = () => {
+    if (!onShowHistory) return null
     if (kind !== TASK_KIND.ALWAYS && kind !== TASK_KIND.TRIGGER) return null
     const last = history.reduce(
       (latest, entry) =>
@@ -121,28 +160,11 @@ const TaskFacts = ({
   }
 
   const renderWhen = () => {
-    if (kind === TASK_KIND.ALWAYS) {
-      return (
-        <DetailRow
-          key='when'
-          icon={<AllInclusive />}
-          primary={t('taskEditor.alwaysAvailable')}
-          secondary={t('choreView.alwaysHint')}
-        />
-      )
-    }
-
     const overdue = chore.isActive !== false && isOverdue(chore)
     const due = formatDueDate(chore.nextDueDate, timeFormat)
-    if (kind === TASK_KIND.TRIGGER && !due) {
-      return (
-        <DetailRow
-          key='when'
-          icon={<Webhook />}
-          primary={triggerText || t('taskEditor.triggeredByAThing')}
-          secondary={triggerText ? t('taskEditor.triggeredByAThing') : null}
-        />
-      )
+    // Neither kind is scheduled by hand, so their repeat row says it all.
+    if (kind === TASK_KIND.ALWAYS || (kind === TASK_KIND.TRIGGER && !due)) {
+      return null
     }
 
     return (
@@ -150,6 +172,7 @@ const TaskFacts = ({
         key='when'
         color={overdue ? 'danger' : undefined}
         icon={overdue ? <EventBusy /> : <CalendarMonth />}
+        muted={!due}
         primary={
           !due
             ? t('choreView.noDueDate')
@@ -158,35 +181,55 @@ const TaskFacts = ({
               : due
         }
         secondary={
-          <>
-            {kind === TASK_KIND.REPEATING && (
-              <Box sx={{ alignItems: 'center', display: 'flex', gap: 0.5 }}>
-                <Repeat
-                  titleAccess={t('taskEditor.repeats')}
-                  sx={{ fontSize: 16 }}
-                />
-                {getRecurrentChipText(chore)}
-              </Box>
-            )}
-            {kind === TASK_KIND.ONCE && t('taskEditor.oneTimeTask')}
-            {kind === TASK_KIND.TRIGGER && triggerText}
-            {chore.deadlineOffset > 0 && chore.nextDueDate && (
-              <Box>
-                {t('choreView.deadline', {
-                  date: formatDueDate(
-                    moment(chore.nextDueDate).add(
-                      chore.deadlineOffset,
-                      'seconds',
-                    ),
-                    timeFormat,
+          chore.deadlineOffset > 0 && chore.nextDueDate
+            ? t('choreView.deadline', {
+                date: formatDueDate(
+                  moment(chore.nextDueDate).add(
+                    chore.deadlineOffset,
+                    'seconds',
                   ),
-                })}
-              </Box>
-            )}
-          </>
+                  timeFormat,
+                ),
+              })
+            : null
         }
         actionLabel={t('choreView.changeDueDate')}
-        onClick={onChangeDueDate}
+        onClick={edit(SHEET.WHEN)}
+      />
+    )
+  }
+
+  const renderRepeat = () => {
+    const row = {
+      [TASK_KIND.ALWAYS]: {
+        icon: <AllInclusive />,
+        primary: t('taskEditor.alwaysAvailable'),
+        secondary: t('choreView.alwaysHint'),
+      },
+      [TASK_KIND.ONCE]: {
+        icon: <Repeat />,
+        muted: true,
+        primary: t('taskPage.repeat.never'),
+      },
+      [TASK_KIND.REPEATING]: {
+        icon: <Repeat />,
+        primary: describeRepeat(chore, t),
+        secondary: chore.isRolling ? t('taskPage.repeat.afterDone') : null,
+      },
+      [TASK_KIND.TRIGGER]: {
+        icon: <Webhook />,
+        primary: triggerText || t('taskEditor.triggeredByAThing'),
+        secondary: triggerText ? t('taskEditor.triggeredByAThing') : null,
+      },
+    }[kind]
+    // "Doesn't repeat" is only worth a line to someone who can change it.
+    if (kind === TASK_KIND.ONCE && !canEdit) return null
+    return (
+      <DetailRow
+        key='repeat'
+        {...row}
+        actionLabel={t('taskPage.repeat.change')}
+        onClick={edit(SHEET.REPEAT)}
       />
     )
   }
@@ -227,27 +270,70 @@ const TaskFacts = ({
               ? t('choreView.alsoEligible', { names: others.join(', ') })
               : null
         }
-        actionLabel={t('modals.delegate')}
-        onClick={onChangeAssignee}
+        actionLabel={t('taskPage.who.change')}
+        onClick={canEdit || canDelegate ? () => onOpen(SHEET.WHO) : undefined}
       />
     )
   }
 
+  const templates = chore.notificationMetadata?.templates || []
+  const reminderText =
+    chore.notification && templates.length > 0
+      ? templates.length === 1
+        ? describeReminder(templates[0], t)
+        : t('remind.reminder', { count: templates.length })
+      : null
+
   const onCompletion = [
     chore.points > 0 && t('history:detail.points', { count: chore.points }),
     chore.requireApproval && t('taskEditor.approvalRequired'),
+    chore.completionActions?.length > 0 &&
+      t('taskEditor.thingActions', { count: chore.completionActions.length }),
   ].filter(Boolean)
 
   return (
     <Box component='ul' sx={{ m: 0, p: 0 }}>
       {kind === TASK_KIND.ALWAYS
-        ? [renderLastDone(), renderWhen(), renderWho()]
-        : [renderWhen(), renderWho(), renderLastDone()]}
+        ? [renderLastDone(), renderRepeat(), renderWho()]
+        : [renderWhen(), renderRepeat(), renderWho(), renderLastDone()]}
+      {reminderText && (
+        <DetailRow
+          icon={<NotificationsNone />}
+          primary={reminderText}
+          actionLabel={t('remind.title')}
+          onClick={edit(SHEET.REMINDERS)}
+        />
+      )}
+      {chore.completionWindow > 0 && chore.nextDueDate && (
+        <DetailRow
+          icon={<HourglassEmpty />}
+          primary={t('taskPage.availability.summary', {
+            count: chore.completionWindow,
+          })}
+          actionLabel={t('taskPage.availability.title')}
+          onClick={edit(SHEET.AVAILABILITY)}
+        />
+      )}
       {onCompletion.length > 0 && (
         <DetailRow
           icon={chore.points > 0 ? <Toll /> : <CheckCircleOutline />}
           primary={onCompletion.join(' · ')}
-          secondary={t('taskEditor.onCompletion')}
+          secondary={t('taskPage.completion.title')}
+          actionLabel={t('taskPage.completion.title')}
+          onClick={edit(SHEET.COMPLETION)}
+        />
+      )}
+      {chore.isPrivate && (
+        <DetailRow
+          icon={<LockOutlined />}
+          primary={t('taskPage.visibility.limited')}
+          secondary={
+            chore.project?.isPrivate ? t('taskPage.visibility.inherited') : null
+          }
+          actionLabel={t('taskPage.visibility.title')}
+          onClick={
+            chore.project?.isPrivate ? undefined : edit(SHEET.VISIBILITY)
+          }
         />
       )}
       {links.map(link => (

@@ -482,7 +482,8 @@ const SubTasks = ({
   )
 
   const handleToggle = async taskId => {
-    if (readOnly || isUpdating) return
+    // A negative id is a step the server hasn't saved yet.
+    if (readOnly || isUpdating || taskId < 0) return
     const updatedTask = tasks.find(task => task.id === taskId)
     const newCompletedAt = updatedTask.completedAt
       ? null

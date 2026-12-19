@@ -3,12 +3,9 @@ import {
   Archive,
   Checklist,
   DeleteSweep,
-  Edit,
-  Flag,
-  FolderOpen,
   HourglassEmpty,
 } from '@mui/icons-material'
-import { Box, Button, Chip, Container, IconButton, Typography } from '@mui/joy'
+import { Box, Button, Container, Typography } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import moment from 'moment'
 import { useEffect, useMemo, useState } from 'react'
@@ -61,46 +58,44 @@ import {
   MarkChoreComplete,
   NudgeChore,
   RejectChore,
-  SaveChore,
   SkipChore,
   UnArchiveChore,
   UndoChoreAction,
   UpdateChoreAssignee,
-  UpdateChorePriority,
-  UpdateDueDate,
 } from '../../utils/Fetcher'
-import { visibleLabels } from '../../utils/Labels'
 import { offlineDB } from '../../utils/OfflineDB'
-import Priorities from '../../utils/Priorities'
 import { getSafeBottom } from '../../utils/SafeAreaUtils.js'
 import {
-  countSubTasks,
   getRecentActivity,
   getTaskKind,
   TASK_KIND,
 } from '../../utils/TaskDetail'
+import { dueDateFields } from '../../utils/TaskDraft'
 import ChoreActionMenu from '../components/ChoreActionMenu'
-import DueDatePickerModal, {
-  combineDueDate,
-  splitDueDate,
-} from '../components/DueDatePickerModal'
 import LoadingComponent from '../components/Loading.jsx'
 import PendingBadge from '../components/PendingBadge'
-import SubTasks from '../components/SubTask.jsx'
 import AssigneeModal from '../Modals/Inputs/AssigneeModal'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import NoteViewerModal from '../Modals/Inputs/NoteViewerModal'
 import NudgeModal from '../Modals/Inputs/NudgeModal'
 import WriteNFCModal from '../Modals/Inputs/WriteNFCModal'
+import { useProjects } from '../Projects/ProjectQueries'
+import { ACTION_BAR_CLEARANCE } from './detail/ActionBar'
 import CompleteWithDetailsModal from './detail/CompleteWithDetailsModal'
 import EditableDescription from './detail/EditableDescription'
 import EditableTitle from './detail/EditableTitle'
 import Section from './detail/Section'
 import StatusBanner from './detail/StatusBanner'
-import TaskActionBar, { ACTION_BAR_CLEARANCE } from './detail/TaskActionBar'
+import TaskActionBar from './detail/TaskActionBar'
 import TaskActivity from './detail/TaskActivity'
-import TaskAttachments from './detail/TaskAttachments'
+import TaskAddOptions from './detail/TaskAddOptions'
+import TaskChips from './detail/TaskChips'
 import TaskFacts from './detail/TaskFacts'
+import TaskFiles from './detail/TaskFiles'
+import TaskSheets, { projectFields, SHEET } from './detail/TaskSheets'
+import TaskSubTasks from './detail/TaskSubTasks'
+import { useTaskFiles } from './detail/useTaskFiles'
+import { useTaskSave } from './detail/useTaskSave'
 import TimePassedCard from './TimePassedCard.jsx'
 
 const isNetworkError = err =>
@@ -138,6 +133,8 @@ const ChoreView = () => {
     isOpen: false,
   })
   const [activeModal, setActiveModal] = useState(null)
+  const [sheet, setSheet] = useState(null)
+  const [addingSubTasks, setAddingSubTasks] = useState(false)
   const [isEditingDescription, setIsEditingDescription] = useState(false)
   const isMobile = useResponsiveQuery('mobile')
   const [noteViewerConfig, setNoteViewerConfig] = useState({ isOpen: false })
@@ -161,7 +158,33 @@ const ChoreView = () => {
     data: choreData,
     isError: isChoreError,
     isLoading: isChoreLoading,
+    refetch: refetchChore,
   } = useChore(choreId)
+  const { data: projects = [] } = useProjects()
+  const { dismissUndo, isSaving, save } = useTaskSave({
+    refetch: refetchChore,
+    setTask: setChore,
+    task: choreRecord,
+  })
+  const files = useTaskFiles({
+    choreId,
+    onAdded: file => {
+      setChore(prev => ({
+        ...prev,
+        attachments: [...(prev.attachments || []), file],
+      }))
+      queryClient.invalidateQueries({ queryKey: ['chore', choreId] })
+    },
+    onRemoved: file => {
+      setChore(prev => ({
+        ...prev,
+        attachments: prev.attachments.filter(
+          item => item.file_path !== file.file_path,
+        ),
+      }))
+      queryClient.invalidateQueries({ queryKey: ['chore', choreId] })
+    },
+  })
 
   const { data: pendingCmds } = usePendingCommands(choreId)
 
@@ -174,7 +197,8 @@ const ChoreView = () => {
     if (!choreData || !choreData.res || !circleMembersData) {
       return
     }
-    setChore(choreData.res)
+    // What is on screen is newer until the running save has landed.
+    if (!isSaving()) setChore(choreData.res)
     document.title = 'Donetick: ' + choreData.res.name
 
     setPerformers(circleMembersData.res)
@@ -184,19 +208,6 @@ const ChoreView = () => {
     }
   }, [choreData, circleMembersData])
 
-  const handleUpdatePriority = priority => {
-    UpdateChorePriority(choreId, priority.value)
-      .then(response => {
-        if (!response.ok) throw new Error(t('permissions.failed'))
-        if (response.ok) {
-          response.json().then(() => {
-            setChore(prev => ({ ...prev, priority: priority.value }))
-            queryClient.invalidateQueries({ queryKey: ['chores'] })
-          })
-        }
-      })
-      .catch(error => showError({ message: error.message }))
-  }
   const refreshTask = () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: ['chores'] }),
@@ -562,64 +573,6 @@ const ChoreView = () => {
     })
   }
 
-  const handleDueDateChange = async newDate => {
-    try {
-      const response = await UpdateDueDate(choreId, newDate)
-      if (!response.ok) throw new Error(t('permissions.failed'))
-      if (response.ok) {
-        setChore(prev => ({ ...prev, nextDueDate: newDate }))
-        queryClient.invalidateQueries({ queryKey: ['chores'] })
-      }
-    } catch (error) {
-      showError({
-        title: t('choreView.failedReschedule'),
-        message: error?.message || t('choreView.unableChangeDueDate'),
-      })
-    }
-  }
-
-  const handleMoveToProject = async project => {
-    const projectId = project?.id ?? null
-    try {
-      const response = await SaveChore({ ...chore, projectId })
-      if (!response.ok) throw new Error(t('permissions.failed'))
-      if (response.ok) {
-        setChore(prev => ({ ...prev, projectId }))
-        queryClient.invalidateQueries({ queryKey: ['chores'] })
-        showSuccess({
-          title: t('choreView.taskMovedTitle'),
-          message: t('choreView.taskMovedMessage', {
-            project: project?.name || t('actionMenu.defaultProject'),
-          }),
-        })
-      }
-    } catch (error) {
-      showError({
-        title: t('choreView.failedMoveTask'),
-        message: error?.message || t('choreView.unableMoveTaskToProject'),
-      })
-    }
-  }
-
-  // Inline edits send the stored task (not the history-merged view of it) with
-  // just the changed fields. Resolves true when saved so the editor can close.
-  const handleSaveFields = async fields => {
-    try {
-      const response = await SaveChore({ ...choreRecord, ...fields })
-      if (!response.ok) throw new Error(t('permissions.failed'))
-      setChore(prev => ({ ...prev, ...fields }))
-      queryClient.invalidateQueries({ queryKey: ['chores'] })
-      queryClient.invalidateQueries({ queryKey: ['chore', choreId] })
-      return true
-    } catch (error) {
-      showError({
-        title: t('choreView.saveFailed'),
-        message: error?.message,
-      })
-      return false
-    }
-  }
-
   const handleNudge = async ({ message, notifyAllAssignees }) => {
     try {
       const response = await NudgeChore(choreId, {
@@ -642,24 +595,10 @@ const ChoreView = () => {
     }
   }
 
-  // Picking a circle member who isn't yet in the chore's assignee pool must
-  // not surface the backend's "assignee not in assignees list" rejection —
-  // assigning someone should always just work, so this adds them to the pool
-  // first (existing per-chore state, no dedicated endpoint for it) and only
-  // then assigns.
-  const handleAssigneeChange = async assigneeId => {
+  // For people who may hand a task over but not edit it. Editors get the full
+  // choice of who does it instead.
+  const handleDelegate = async assigneeId => {
     try {
-      const isInPool = (chore.assignees || []).some(
-        a => a.userId === assigneeId,
-      )
-      if (!isInPool) {
-        const saveResponse = await SaveChore({
-          ...chore,
-          assignees: [...(chore.assignees || []), { userId: assigneeId }],
-        })
-        if (!saveResponse.ok)
-          throw new Error(t('choreView.unableChangeAssignee'))
-      }
       const response = await UpdateChoreAssignee(chore.id, assigneeId)
       if (!response.ok) throw new Error(t('choreView.unableChangeAssignee'))
       const data = await response.json()
@@ -705,10 +644,10 @@ const ChoreView = () => {
         confirmDeleteChore()
         break
       case 'changeDueDate':
-        handleDueDateChange(extraData?.date?.toISOString() ?? null)
+        save(task => dueDateFields(task, extraData?.date), { undo: true })
         break
       case 'moveToProject':
-        handleMoveToProject(extraData?.project)
+        save(task => projectFields(task, extraData?.project), { undo: true })
         break
       default:
         break
@@ -742,6 +681,8 @@ const ChoreView = () => {
         ? 'title-lg'
         : 'h3'
   const isArchived = chore.isActive === false
+  const canEdit = permissions.edit && !isArchived
+  const currentUserId = impersonatedUser?.userId || userProfile?.id
   const kind = getTaskKind(chore)
   const hasTimer = [ChoreStatus.ACTIVE, ChoreStatus.PAUSED].includes(
     chore.status,
@@ -752,8 +693,6 @@ const ChoreView = () => {
         timeFormat,
       )
     : null
-  const priority = Priorities.find(item => item.value === chore.priority)
-  const labels = visibleLabels(chore.labelsV2)
   const history = choreHistoryData?.res || []
   // Same window the full history screen applies to free accounts.
   const { visible: readableHistory } = partitionHistoryByPlan(
@@ -774,11 +713,18 @@ const ChoreView = () => {
       entry => Number(entry.status) === ChoreHistoryStatus.PENDING_APPROVAL,
     )
   const subTasks = chore.subTasks || []
-  const subTaskCount = countSubTasks(subTasks)
   const creator = performers.find(p => p.userId === chore.createdBy)
   const createdOn = moment(chore.createdAt).isValid()
     ? fmt.date(chore.createdAt)
     : null
+  const openSheet = name => {
+    dismissUndo()
+    if (name === SHEET.WHO && !permissions.edit) {
+      setActiveModal('changeAssignee')
+    } else {
+      setSheet(name)
+    }
+  }
   const showHistory = () => navigate(`/chores/${choreId}/history`)
 
   return (
@@ -799,17 +745,6 @@ const ChoreView = () => {
       <PageHeader />
 
       <PageActionsSlot>
-        {permissions.edit && (
-          <IconButton
-            variant='plain'
-            color='neutral'
-            aria-label={t('choreView.edit')}
-            title={t('choreView.edit')}
-            onClick={() => navigate(`/chores/${choreId}/edit`)}
-          >
-            <Edit />
-          </IconButton>
-        )}
         <ChoreActionMenu
           chore={chore}
           hiddenActions={['view']}
@@ -831,9 +766,9 @@ const ChoreView = () => {
           onWriteNFC={() => setActiveModal('writeNFC')}
           onCompleteWithNote={() => setActiveModal('completeWithDetails')}
           onCompleteWithPastDate={() => setActiveModal('completeWithDetails')}
-          onChangeAssignee={() => setActiveModal('changeAssignee')}
-          onChangeDueDate={() => setActiveModal('changeDueDate')}
-          onChangePriority={handleUpdatePriority}
+          onChangeAssignee={() => openSheet(SHEET.WHO)}
+          onChangeDueDate={() => openSheet(SHEET.WHEN)}
+          onChangePriority={priority => save({ priority: priority.value })}
           onDelete={confirmDeleteChore}
           trigger={<PageActionsButton />}
         />
@@ -844,59 +779,14 @@ const ChoreView = () => {
           <EditableTitle
             level={titleLevel}
             value={chore.name || ''}
-            onSave={
-              permissions.edit && !isArchived
-                ? name => handleSaveFields({ name })
-                : undefined
-            }
+            onSave={canEdit ? name => save({ name }) : undefined}
           >
             {titleText}
           </EditableTitle>
           <PendingBadge commands={pendingCmds} />
         </Box>
 
-        {(chore.project || priority || labels.length > 0) && (
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 1 }}>
-            {priority && (
-              <Chip
-                variant='soft'
-                color={priority.color || 'neutral'}
-                startDecorator={<Flag />}
-                sx={{ '& .MuiChip-label': { color: 'text.primary' } }}
-              >
-                {priority.name.trim()}
-              </Chip>
-            )}
-            {chore.project && chore.projectId === chore.project.id && (
-              <Chip
-                variant='soft'
-                color='neutral'
-                startDecorator={<FolderOpen />}
-              >
-                {chore.project.name}
-              </Chip>
-            )}
-            {labels.map(label => (
-              <Chip
-                key={label.id ?? label.name}
-                variant='soft'
-                color='neutral'
-                startDecorator={
-                  <Box
-                    sx={{
-                      bgcolor: label.color,
-                      borderRadius: '50%',
-                      height: 10,
-                      width: 10,
-                    }}
-                  />
-                }
-              >
-                {label.name}
-              </Chip>
-            ))}
-          </Box>
-        )}
+        <TaskChips canEdit={canEdit} task={chore} onOpen={openSheet} />
       </Box>
 
       {isArchived && (
@@ -936,21 +826,14 @@ const ChoreView = () => {
       )}
 
       <TaskFacts
+        canDelegate={permissions.delegate && !isArchived}
+        canEdit={canEdit}
         chore={chore}
-        currentUserId={impersonatedUser?.userId || userProfile?.id}
+        currentUserId={currentUserId}
         history={history}
         links={externalLinks}
         performers={performers}
-        onChangeAssignee={
-          permissions.delegate && !isArchived
-            ? () => setActiveModal('changeAssignee')
-            : undefined
-        }
-        onChangeDueDate={
-          permissions.edit && !isArchived
-            ? () => setActiveModal('changeDueDate')
-            : undefined
-        }
+        onOpen={openSheet}
         onShowHistory={showHistory}
       />
 
@@ -960,37 +843,38 @@ const ChoreView = () => {
         choreId={chore.id}
         value={chore.description || ''}
         onEditingChange={setIsEditingDescription}
-        onSave={
-          permissions.edit && !isArchived
-            ? description => handleSaveFields({ description })
-            : undefined
-        }
+        onSave={canEdit ? description => save({ description }) : undefined}
       />
 
-      {chore.attachments?.length > 0 && (
-        <Section title={t('common:attachments')}>
-          <TaskAttachments attachments={chore.attachments} choreId={choreId} />
-        </Section>
+      <TaskFiles
+        attachments={chore.attachments}
+        canEdit={canEdit}
+        choreId={choreId}
+        onRemove={files.remove}
+      />
+
+      {(subTasks.length > 0 || addingSubTasks) && (
+        <TaskSubTasks
+          autoFocus={addingSubTasks}
+          canEdit={canEdit}
+          choreId={choreId}
+          performers={performers}
+          readOnly={!permissions.complete || isArchived}
+          subTasks={subTasks}
+          onSave={save}
+          onToggled={tasks => setChore(prev => ({ ...prev, subTasks: tasks }))}
+        />
       )}
 
-      {subTasks.length > 0 && (
-        <Section
-          title={t('choreView.subtasks')}
-          aside={
-            <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
-              {t('choreView.subtaskProgress', subTaskCount)}
-            </Typography>
-          }
-        >
-          <SubTasks
-            readOnly={!permissions.complete || isArchived}
-            editMode={false}
-            performers={performers}
-            tasks={subTasks}
-            setTasks={tasks => setChore(prev => ({ ...prev, subTasks: tasks }))}
-            choreId={choreId}
-          />
-        </Section>
+      {canEdit && (
+        <TaskAddOptions
+          files={files}
+          hasProjects={projects.length > 0}
+          hasSubTasks={subTasks.length > 0 || addingSubTasks}
+          task={chore}
+          onAddSubTasks={() => setAddingSubTasks(true)}
+          onOpen={openSheet}
+        />
       )}
 
       {history.length > 0 && !historyAddsNothing && (
@@ -1024,19 +908,16 @@ const ChoreView = () => {
       )}
 
       {createdOn && (
-        <Typography level='body-xs' sx={{ color: 'text.secondary', mt: 3 }}>
-          {[
-            creator
-              ? t('choreView.createdOn', {
-                  date: createdOn,
-                  name: creator.displayName,
-                })
-              : t('choreView.createdOnDate', { date: createdOn }),
-            chore.notification && t('taskEditor.remindersOn'),
-            chore.isPrivate && t('advancedOptions.limitedVisibility'),
-          ]
-            .filter(Boolean)
-            .join(' · ')}
+        <Typography
+          level='body-xs'
+          sx={{ color: 'text.secondary', mb: 2, mt: 3 }}
+        >
+          {creator
+            ? t('choreView.createdOn', {
+                date: createdOn,
+                name: creator.displayName,
+              })
+            : t('choreView.createdOnDate', { date: createdOn })}
         </Typography>
       )}
 
@@ -1073,34 +954,25 @@ const ChoreView = () => {
           }}
         />
       )}
-      {activeModal === 'changeDueDate' && (
-        <DueDatePickerModal
-          open={true}
-          title={t('choreView.changeDueDate', 'Change due date')}
-          {...splitDueDate(chore.nextDueDate)}
-          onClose={() => setActiveModal(null)}
-          onApply={parts => {
-            handleDueDateChange(combineDueDate(parts)?.toISOString() ?? null)
-            setActiveModal(null)
-          }}
-          onRemove={() => {
-            handleDueDateChange(null)
-            setActiveModal(null)
-          }}
-        />
-      )}
+      <TaskSheets
+        currentUserId={currentUserId}
+        performers={performers}
+        projects={projects}
+        sheet={sheet}
+        task={chore}
+        onClose={() => setSheet(null)}
+        onSave={save}
+      />
       {activeModal === 'changeAssignee' && (
         <AssigneeModal
           isOpen={true}
-          members={performers.filter(
-            member =>
-              permissions.edit ||
-              chore.assignees?.some(a => a.userId === member.userId),
+          members={performers.filter(member =>
+            chore.assignees?.some(a => a.userId === member.userId),
           )}
           assignedTo={chore.assignedTo}
           title={t('choreView.delegateToSomeoneElse')}
           onClose={() => setActiveModal(null)}
-          onSave={handleAssigneeChange}
+          onSave={handleDelegate}
         />
       )}
       {activeModal === 'nudge' && (
@@ -1126,4 +998,10 @@ const ChoreView = () => {
   )
 }
 
-export default ChoreView
+// Each task gets its own page state, so nothing half-done moves to the next.
+const ChoreViewRoute = () => {
+  const { choreId } = useParams()
+  return <ChoreView key={choreId} />
+}
+
+export default ChoreViewRoute

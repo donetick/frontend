@@ -41,10 +41,6 @@ import {
   getDefaultView,
   saveDefaultView,
 } from '../../utils/DefaultViewConfig'
-import {
-  setSinglePageTaskEditor,
-  useSinglePageTaskEditor,
-} from '../../utils/TaskEditorPreferences'
 import SettingsLayout from './SettingsLayout'
 import SettingsReorderList from './SettingsReorderList'
 import SettingsSection from './SettingsSection'
@@ -66,7 +62,6 @@ const ICONS = {
 
 const LayoutSettings = () => {
   const { t } = useTranslation(['settings', 'common'])
-  const singlePageTaskEditor = useSinglePageTaskEditor()
   const isMobile = useResponsiveQuery('mobile')
   const bottomNavEligible = isMobileBottomNavEligible(isMobile)
   const hasSidepanel = useResponsiveQuery('largeUp')
@@ -185,41 +180,6 @@ const LayoutSettings = () => {
                 </Sheet>
               ))}
             </RadioGroup>
-          </SettingsSection>
-
-          <SettingsSection
-            title={t('layout.taskEditor.title')}
-            description={t('layout.taskEditor.description')}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography level='title-sm' id='single-page-editor-label'>
-                  {t('layout.taskEditor.singlePage')}
-                </Typography>
-                <Typography
-                  level='body-sm'
-                  textColor='text.secondary'
-                  id='single-page-editor-description'
-                  sx={{ mt: 0.5 }}
-                >
-                  {t('layout.taskEditor.helper')}
-                </Typography>
-              </Box>
-              <Switch
-                checked={singlePageTaskEditor}
-                onChange={event =>
-                  setSinglePageTaskEditor(event.target.checked)
-                }
-                color={singlePageTaskEditor ? 'primary' : 'neutral'}
-                slotProps={{
-                  input: {
-                    'aria-labelledby': 'single-page-editor-label',
-                    'aria-describedby': 'single-page-editor-description',
-                  },
-                }}
-                sx={{ flexShrink: 0 }}
-              />
-            </Box>
           </SettingsSection>
 
           {bottomNavEligible && (

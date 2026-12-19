@@ -14,10 +14,10 @@ test.describe('ChoreEdit', () => {
     await page.goto('/chores/create')
 
     // ── Attempt to save without a name ──────────────────────────────────────
-    await page.getByRole('button', { name: 'Create' }).click()
+    await page.getByRole('button', { name: 'Create', exact: true }).click()
 
     // ── The validation error is shown and we never leave the create page ───
-    await expect(page.getByText('Name is required').first()).toBeVisible({
+    await expect(page.getByText('A task needs a name.').first()).toBeVisible({
       timeout: 5_000,
     })
     await expect(page).toHaveURL(/\/chores\/create/)
@@ -32,24 +32,27 @@ test.describe('ChoreEdit', () => {
     await page.goto('/chores/create')
 
     // ── Fill in the chore name ────────────────────────────────────────────
-    await page.locator('input').first().fill(choreName)
+    await page.getByRole('textbox', { name: 'Task name' }).fill(choreName)
 
-    // ── Enable recurrence and switch to a custom "days of the week" schedule
-    await page.getByLabel('Repeat this task').click()
+    // ── Switch to a custom "days of the week" schedule ───────────────────
+    await page.getByTitle('Change repeat').click()
     await page.getByLabel('Custom').click()
     await page.getByLabel('Days of the Week').click()
 
-    // ── Attempt to save with zero days selected ─────────────────────────────
-    await page.getByRole('button', { name: 'Create' }).click()
+    // ── It cannot be applied without a day ───────────────────────────────
+    await page.getByRole('button', { name: 'Done' }).click()
     await expect(
       page.getByText('Please select at least one day of the week').first(),
     ).toBeVisible({ timeout: 5_000 })
-    await expect(page).toHaveURL(/\/chores\/create/)
 
-    // ── Select Monday and Wednesday, then save successfully ────────────────
-    await page.getByLabel('Monday').click()
-    await page.getByLabel('Wednesday').click()
-    await page.getByRole('button', { name: 'Create' }).click()
+    // ── Select Monday and Wednesday, then create ─────────────────────────
+    await page.getByLabel('Mon', { exact: true }).click()
+    await page.getByLabel('Wed', { exact: true }).click()
+    await page.getByRole('button', { name: 'Done' }).click()
+    await expect(page.getByTitle('Change repeat')).toContainText(
+      'Every Mon, Wed',
+    )
+    await page.getByRole('button', { name: 'Create', exact: true }).click()
 
     await page.waitForURL('**/chores', { timeout: 15_000 })
     await expect(page.getByText(choreName)).toBeVisible({ timeout: 10_000 })
@@ -71,80 +74,74 @@ test.describe('ChoreEdit', () => {
     ])
   })
 
-  test('creates a chore, edits it after reload, and toggles Anyone assignment', async ({
+  test('creates a chore, then edits it in place on its own page', async ({
     page,
   }) => {
     const originalName = `E2E Edit Chore ${Date.now()}`
     const updatedName = `${originalName} Updated`
     const updatedDescription = `Updated by e2e ${Date.now()}`
-    // One week out, formatted as YYYY-MM-DD for the native date input
-    const updatedDueDate = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
-      .toISOString()
-      .slice(0, 10)
 
-    // ── Create a simple one-off chore with a due date ───────────────────────
+    // ── Create a simple one-off chore, with a subtask left unconfirmed ─────
     await page.goto('/chores/create')
-    await page.locator('input').first().fill(originalName)
-
-    // Toggle "Anyone" on then off again — confirm it snaps back to the
-    // default self-assignment before we submit.
-    await page.getByLabel('Anyone').click()
-    await expect(page.getByLabel('Anyone')).toBeChecked()
-    await page.getByLabel('Anyone').click()
-    await expect(page.getByLabel('Anyone')).not.toBeChecked()
-
-    // Give it a due date so it's a simple one-off chore
-    await page.getByLabel('Give this task a due date').click()
-
-    await page.getByRole('button', { name: 'Create' }).click()
+    await page.getByRole('textbox', { name: 'Task name' }).fill(originalName)
+    await page.getByRole('button', { name: 'Subtasks' }).click()
+    await page.getByPlaceholder('Add subtask').fill('First step')
+    await page.getByRole('button', { name: 'Create', exact: true }).click()
     await page.waitForURL('**/chores', { timeout: 15_000 })
-    await expect(page.getByText(originalName)).toBeVisible({ timeout: 10_000 })
 
-    // ── Look up the created chore via the API (id + self-assignment state) ─
+    // ── Look it up via the API ──────────────────────────────────────────────
     const token = await page.evaluate(() => localStorage.getItem('token'))
-    const listRes = await fetch(`${API_URL}/api/v1/chores/`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-    expect(listRes.ok).toBe(true)
-    const { res: chores } = await listRes.json()
-    const created = chores.find(c => c.name === originalName)
+    const get = async path => {
+      const response = await fetch(`${API_URL}/api/v1/chores/${path}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      expect(response.ok).toBe(true)
+      return (await response.json()).res
+    }
+    const created = (await get('')).find(c => c.name === originalName)
     expect(created).toBeDefined()
     // Default self-assignment: exactly one assignee, matching assignedTo.
     expect(created.assignees?.length).toBe(1)
     expect(created.assignedTo).toBe(created.assignees[0].userId)
 
-    // ── Edit: change name, description, due date, and switch to Anyone ─────
+    // ── The old editor address leads to the task itself ────────────────────
     await page.goto(`/chores/${created.id}/edit`)
+    await expect(page).toHaveURL(new RegExp(`/chores/${created.id}$`))
+    await expect(page.getByText('First step')).toBeVisible()
 
-    await page.locator('input').first().fill(updatedName)
+    // ── Each change saves on its own ───────────────────────────────────────
+    await page.getByRole('button', { name: 'Edit title' }).click()
+    await page.getByRole('textbox', { name: 'Edit title' }).fill(updatedName)
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      updatedName,
+    )
+
+    await page.getByRole('button', { name: /Add description/ }).click()
     await page.locator('.ql-editor').fill(updatedDescription)
-    await page.locator('input[type="date"]').fill(updatedDueDate)
-    await page.getByLabel('Anyone').click()
-
     await page.getByRole('button', { name: 'Save' }).click()
-    await page.waitForURL('**/chores', { timeout: 15_000 })
+    await expect(
+      page.getByRole('textbox', { name: 'Edit description' }),
+    ).toHaveCount(0)
 
-    // ── Reload the edit page and confirm the new values persisted in the UI
-    await page.goto(`/chores/${created.id}/edit`)
-    await expect(page.locator('input').first()).toHaveValue(updatedName)
-    await expect(page.locator('.ql-editor')).toContainText(updatedDescription)
-    await expect(page.locator('input[type="date"]')).toHaveValue(updatedDueDate)
-    await expect(page.getByLabel('Anyone')).toBeChecked()
+    await page.getByTitle('Change who does it').click()
+    await page.getByRole('button', { name: /^Anyone/ }).click()
+    await expect(page.getByText('Task updated')).toBeVisible()
+    await expect(page.getByTitle('Change who does it')).toContainText('Anyone')
 
-    // ── Confirm persisted via the API too ───────────────────────────────────
-    const detailRes = await fetch(`${API_URL}/api/v1/chores/${created.id}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-    expect(detailRes.ok).toBe(true)
-    const { res: updated } = await detailRes.json()
+    const updated = await get(created.id)
     expect(updated.name).toBe(updatedName)
     expect(updated.description).toContain(updatedDescription)
-    // Due-date persistence is already confirmed via the reloaded date input
-    // above; comparing the raw UTC `nextDueDate` string here would be
-    // timezone-fragile since the app stores it as an end-of-local-day UTC
-    // instant.
-    // "Anyone" assignment: no specific assignees, no fixed assignedTo.
     expect(updated.assignees ?? []).toHaveLength(0)
     expect(updated.assignedTo).toBeFalsy()
+
+    // ── Undo puts the person back ──────────────────────────────────────────
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await expect(page.getByTitle('Change who does it')).not.toContainText(
+      'Anyone',
+    )
+    await expect
+      .poll(async () => (await get(created.id)).assignedTo)
+      .toBe(created.assignedTo)
   })
 })

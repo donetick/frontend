@@ -4,12 +4,13 @@ import { Box, Typography } from '@mui/joy'
 /**
  * One fact about a task: an icon, the fact, and an optional quieter line.
  * Passing onClick turns the row into a button and adds the chevron that says
- * so; rows without one are plain text.
+ * so; rows without one are plain text. `muted` is for a fact that is not set.
  */
 const DetailRow = ({
   actionLabel,
   color,
   icon,
+  muted = false,
   onClick,
   primary,
   secondary,
@@ -62,8 +63,12 @@ const DetailRow = ({
         <Typography
           level='body-md'
           sx={{
-            color: color ? `${color}.softColor` : 'text.primary',
-            fontWeight: 'md',
+            color: color
+              ? `${color}.softColor`
+              : muted
+                ? 'text.secondary'
+                : 'text.primary',
+            fontWeight: muted ? 'normal' : 'md',
             overflowWrap: 'anywhere',
           }}
         >
