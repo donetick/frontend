@@ -604,18 +604,19 @@ const RepeatSection = ({
                   orientation='horizontal'
                   name='repeat-on-type'
                   sx={{
-                    // The track hugs its options; left as a block element it
-                    // stretches edge to edge and trails dead grey space.
-                    display: 'inline-flex',
-                    width: 'fit-content',
-                    maxWidth: '100%',
+                    // Equal-width segments that share the row, so narrow
+                    // widths shrink and wrap labels inside their segment
+                    // instead of spilling onto an uneven second line.
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+                    width: '100%',
+                    maxWidth: 480,
                     minHeight: 40,
                     padding: '4px',
                     borderRadius: '12px',
                     bgcolor: 'neutral.softBg',
                     '--RadioGroup-gap': '4px',
                     '--Radio-actionRadius': '8px',
-                    flexWrap: 'wrap',
                   }}
                 >
                   {REPEAT_ON_TYPE.map(item => (
@@ -654,7 +655,15 @@ const RepeatSection = ({
                       disableIcon
                       label={t(`repeat.repeatOnType.${item}`)}
                       variant='plain'
-                      sx={{ px: 1.5, alignItems: 'center' }}
+                      sx={{
+                        px: 1,
+                        py: 0.5,
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        textAlign: 'center',
+                        lineHeight: 1.25,
+                        minWidth: 0,
+                      }}
                       slotProps={{
                         action: ({ checked }) => ({
                           sx: {
