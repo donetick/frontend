@@ -9,6 +9,7 @@ import {
   useOutlet,
 } from 'react-router-dom'
 
+import { useNavBarTitleContext } from '../contexts/NavBarTitleContext'
 import { PageActionsRegion } from '../contexts/PageActionsRegionContext'
 import { TaskSidePaneContext } from '../contexts/TaskSidePaneContext'
 import { useResponsiveQuery } from '../hooks/useResponsiveQuery'
@@ -32,6 +33,7 @@ export default function TaskRouteLayout() {
   const navigate = useNavigate()
   const { t } = useTranslation()
   const large = useResponsiveQuery('largeUp')
+  const { getPageActionsTargetRef } = useNavBarTitleContext()
   const [snapshot, setSnapshot] = useState(null)
   const [previousLocation, setPreviousLocation] = useState(null)
 
@@ -60,7 +62,21 @@ export default function TaskRouteLayout() {
         </Box>
         {split && (
           <ResizableTaskPane>
-            <Box sx={{ display: 'flex', justifyContent: 'flex-end', p: 1 }}>
+            <Box
+              sx={{
+                alignItems: 'center',
+                display: 'flex',
+                gap: 0.5,
+                justifyContent: 'flex-end',
+                p: 1,
+              }}
+            >
+              {/* The task's own actions (edit, more) sit beside the close
+                  button; PageHeader steps aside in the pane. */}
+              <Box
+                ref={getPageActionsTargetRef('desktop', 'task-pane')}
+                sx={{ alignItems: 'center', display: 'flex', gap: 0.5 }}
+              />
               <IconButton
                 aria-label={t('common:close', { defaultValue: 'Close' })}
                 onClick={() => navigate(snapshot.location)}

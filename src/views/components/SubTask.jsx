@@ -27,7 +27,6 @@ import {
   Box,
   Button,
   Checkbox,
-  Chip,
   Dropdown,
   IconButton,
   Input,
@@ -282,15 +281,13 @@ function SortableItem({
               </Typography>
               {task.completedAt && (
                 <Typography sx={{ color: 'text.secondary', fontSize: 'sm' }}>
-                  {fmt.dateTime(task.completedAt)}
-                  {performers?.find(p => p.userId === task.completedBy) && (
-                    <Chip>
-                      {
-                        performers.find(p => p.userId === task.completedBy)
-                          .displayName
-                      }
-                    </Chip>
-                  )}
+                  {[
+                    fmt.dateTime(task.completedAt),
+                    performers?.find(p => p.userId === task.completedBy)
+                      ?.displayName,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </Typography>
               )}
             </Box>
@@ -442,7 +439,10 @@ const SubTasks = ({
   const { showError } = useNotification()
   const [isUpdating, setIsUpdating] = useState(false)
   const [newTask, setNewTask] = useState('')
-  const [expandedIds, setExpandedIds] = useState(new Set())
+  const [expandedIds, setExpandedIds] = useState(
+    // Reading a task should show every step; only the editor starts folded.
+    () => new Set(editMode ? [] : tasks.map(task => task.id)),
+  )
   const [editor, setEditor] = useState(null)
   const [editorText, setEditorText] = useState('')
   const isSmallScreen = useResponsiveQuery('small')

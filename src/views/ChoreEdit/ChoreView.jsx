@@ -1,36 +1,14 @@
 import { Capacitor } from '@capacitor/core'
 import {
   Archive,
-  AttachFile,
-  CalendarMonth,
-  Check,
   Checklist,
+  DeleteSweep,
   Edit,
-  History,
-  OpenInFull,
-  PeopleAlt,
-  Person,
-  PlayArrow,
-  SwitchAccessShortcut,
-  ThumbDown,
-  ThumbUp,
-  Unarchive,
+  Flag,
+  FolderOpen,
+  HourglassEmpty,
 } from '@mui/icons-material'
-import {
-  Box,
-  Button,
-  Card,
-  CardContent,
-  Checkbox,
-  Chip,
-  Container,
-  FormControl,
-  Grid,
-  IconButton,
-  Input,
-  Sheet,
-  Typography,
-} from '@mui/joy'
+import { Box, Button, Chip, Container, IconButton, Typography } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import moment from 'moment'
 import { useEffect, useMemo, useState } from 'react'
@@ -38,36 +16,39 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 
 import EmptyState from '../../components/common/EmptyState'
-import ExternalLinkChip from '../../components/common/ExternalLinkChip'
 import {
   PageActionsButton,
   PageActionsSlot,
 } from '../../components/PageActions'
 import PageHeader from '../../components/PageHeader'
+import { viewportMedia } from '../../constants/responsive'
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext.jsx'
 import { useLocalization } from '../../contexts/LocalizationContext'
-import { useThemeSkin } from '../../contexts/ThemeSkinContext'
+import { usePaywall } from '../../contexts/PaywallContext'
 import { useChorePermissions } from '../../hooks/useChorePermissions'
-import { useDescriptionHtml } from '../../hooks/useDescriptionHtml'
 import { usePendingCommands } from '../../hooks/usePendingCommands'
 import { useChore, useChoreHistory } from '../../queries/ChoreQueries.jsx'
 import {
   useChoreTimer,
   useDeleteTimeSession,
   usePauseChore,
-  useResetChoreTimer,
   useStartChore,
 } from '../../queries/TimeQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries.jsx'
 import { useNotification } from '../../service/NotificationProvider'
 import { absoluteAppUrl } from '../../utils/BasePath'
-import { ChoreStatus, notInCompletionWindow } from '../../utils/Chores.jsx'
+import { formatDueDate } from '../../utils/ChoreCardHelpers'
+import {
+  ChoreHistoryStatus,
+  ChoreStatus,
+  notInCompletionWindow,
+} from '../../utils/Chores.jsx'
 import {
   choreTimerFields,
   summarizeChoreHistory,
 } from '../../utils/ChoreSummary'
-import { getTextColorFromBackgroundColor } from '../../utils/Colors.jsx'
 import { commandQueue, CommandType } from '../../utils/CommandQueue'
+import { partitionHistoryByPlan } from '../../utils/entitlements'
 import {
   getFirstLink,
   splitTextAtFirstLink,
@@ -89,41 +70,39 @@ import {
 } from '../../utils/Fetcher'
 import { visibleLabels } from '../../utils/Labels'
 import { offlineDB } from '../../utils/OfflineDB'
-import { getSafeBottomPadding } from '../../utils/SafeAreaUtils.js'
+import Priorities from '../../utils/Priorities'
+import { getSafeBottom } from '../../utils/SafeAreaUtils.js'
+import {
+  countSubTasks,
+  getRecentActivity,
+  getTaskKind,
+  TASK_KIND,
+} from '../../utils/TaskDetail'
 import ChoreActionMenu from '../components/ChoreActionMenu'
-import ChoreStatusChip from '../components/ChoreStatusChip'
 import DueDatePickerModal, {
   combineDueDate,
   splitDueDate,
 } from '../components/DueDatePickerModal'
 import LoadingComponent from '../components/Loading.jsx'
 import PendingBadge from '../components/PendingBadge'
-import RichTextEditor from '../components/RichTextEditor.jsx'
 import SubTasks from '../components/SubTask.jsx'
 import AssigneeModal from '../Modals/Inputs/AssigneeModal'
-import AttachmentBrowserModal from '../Modals/Inputs/AttachmentBrowserModal'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import NoteViewerModal from '../Modals/Inputs/NoteViewerModal'
 import NudgeModal from '../Modals/Inputs/NudgeModal'
 import WriteNFCModal from '../Modals/Inputs/WriteNFCModal'
+import CompleteWithDetailsModal from './detail/CompleteWithDetailsModal'
+import Section from './detail/Section'
+import StatusBanner from './detail/StatusBanner'
+import TaskActionBar, { ACTION_BAR_CLEARANCE } from './detail/TaskActionBar'
+import TaskActivity from './detail/TaskActivity'
+import TaskAttachments from './detail/TaskAttachments'
+import TaskDescription from './detail/TaskDescription'
+import TaskFacts from './detail/TaskFacts'
 import TimePassedCard from './TimePassedCard.jsx'
-import TimerSplitButton from './TimerSplitButton.jsx'
 
 const isNetworkError = err =>
   err instanceof TypeError && err.message === 'Failed to fetch'
-
-const decodeHtmlEntities = value => {
-  if (typeof value !== 'string') return ''
-
-  return value
-    .replaceAll('&lt;', '<')
-    .replaceAll('&gt;', '>')
-    .replaceAll('&quot;', '"')
-    .replaceAll('&#39;', "'")
-    .replaceAll('&amp;', '&')
-}
-
-const hasHtmlTags = value => /<\/?[a-z][\s\S]*>/i.test(value)
 
 const getNFCUrl = choreId =>
   Capacitor.getPlatform() === 'android' || Capacitor.getPlatform() === 'ios'
@@ -132,10 +111,9 @@ const getNFCUrl = choreId =>
 
 const ChoreView = () => {
   const { choreId } = useParams()
-  const { t } = useTranslation('chores')
-  const { fmt } = useLocalization()
-  const { skin } = useThemeSkin()
-  const completionColor = skin === 'default' ? 'success' : 'primary'
+  const { t } = useTranslation(['chores', 'common', 'history'])
+  const { fmt, timeFormat } = useLocalization()
+  const { isPlanKnown, isPlus } = usePaywall()
   const [choreRecord, setChore] = useState({})
   const { data: choreHistoryData } = useChoreHistory(choreId)
   const chore = useMemo(
@@ -148,28 +126,22 @@ const ChoreView = () => {
   const permissions = useChorePermissions(chore)
   const navigate = useNavigate()
   const [performers, setPerformers] = useState([])
-  const [infoCards, setInfoCards] = useState([])
-  const [note, setNote] = useState(null)
   const queryClient = useQueryClient()
   const { showError, showSuccess, showUndo } = useNotification()
 
   const [searchParams] = useSearchParams()
 
-  const [completedDate, setCompletedDate] = useState(null)
+  const [isCompleting, setIsCompleting] = useState(false)
   const [confirmModelConfig, setConfirmModelConfig] = useState({
     isOpen: false,
   })
   const [activeModal, setActiveModal] = useState(null)
   const [noteViewerConfig, setNoteViewerConfig] = useState({ isOpen: false })
   const [timerActionConfig, setTimerActionConfig] = useState({ isOpen: false })
-  const [attachmentBrowserOpen, setAttachmentBrowserOpen] = useState(false)
   const { data: circleMembersData, isLoading: isCircleMembersLoading } =
     useCircleMembers()
   const { data: userProfile } = useUserProfile()
   const { impersonatedUser } = useImpersonateUser()
-  const descriptionHtml = useDescriptionHtml(chore?.description || '', {
-    choreId: chore?.id,
-  })
   const { after: titleAfterLink, before: titleBeforeLink } =
     splitTextAtFirstLink(chore.name)
   const displayName = `${titleBeforeLink}${titleAfterLink}`.trim()
@@ -180,9 +152,6 @@ const ChoreView = () => {
         .map(item => [item.href, item]),
     ).values(),
   ]
-  const notesHtml = useDescriptionHtml(chore?.notes || '', {
-    choreId: chore?.id,
-  })
 
   const {
     data: choreData,
@@ -192,12 +161,9 @@ const ChoreView = () => {
 
   const { data: pendingCmds } = usePendingCommands(choreId)
 
-  const completionCount = chore.totalCompletedCount || 0
-
   const startChore = useStartChore()
   const pauseChore = usePauseChore()
   const deleteTimeSession = useDeleteTimeSession()
-  const resetChoreTimer = useResetChoreTimer()
   const { data: choreTimer } = useChoreTimer(choreId)
 
   useEffect(() => {
@@ -214,67 +180,6 @@ const ChoreView = () => {
     }
   }, [choreData, circleMembersData])
 
-  useEffect(() => {
-    if (chore && performers?.length > 0) {
-      const cards = [
-        {
-          size: 6,
-          icon: <PeopleAlt />,
-          title: t('choreView.assignment'),
-          text: `${t('choreView.assigned')}: ${
-            performers.find(p => p.userId === chore.assignedTo)?.displayName ||
-            t('choreView.na')
-          }`,
-          subtext: ` ${t('choreView.last')}: ${
-            chore.lastCompletedDate
-              ? performers.find(p => p.userId === chore.lastCompletedBy)
-                  ?.displayName
-              : t('choreView.na')
-          }`,
-        },
-        {
-          size: 6,
-          icon: <CalendarMonth />,
-          title: t('choreView.schedule'),
-          text: `${t('choreView.due')}: ${
-            chore.nextDueDate
-              ? moment(chore.nextDueDate).fromNow()
-              : t('choreView.na')
-          }`,
-          subtext: `${t('choreView.last')}: ${
-            chore.lastCompletedDate
-              ? moment(chore.lastCompletedDate).fromNow()
-              : t('choreView.na')
-          }`,
-
-          subtext2:
-            chore.deadlineOffset > 0 && chore.nextDueDate
-              ? t('choreView.deadline', {
-                  date: moment(chore.nextDueDate)
-                    .add(chore.deadlineOffset, 'seconds')
-                    .fromNow(),
-                })
-              : null,
-        },
-        {
-          size: 6,
-          icon: <Checklist />,
-          title: t('choreView.statistics'),
-          text: `${t('choreView.completed')}: ${completionCount} ${t('choreView.times')}`,
-        },
-        {
-          size: 6,
-          icon: <Person />,
-          title: t('choreView.details'),
-          subtext: `${t('choreView.createdBy')}: ${
-            performers.find(p => p.userId === chore.createdBy)?.displayName ||
-            t('choreView.na')
-          }`,
-        },
-      ]
-      setInfoCards(cards)
-    }
-  }, [chore, performers, completionCount, t])
   const handleUpdatePriority = priority => {
     UpdateChorePriority(choreId, priority.value)
       .then(response => {
@@ -296,7 +201,11 @@ const ChoreView = () => {
       queryClient.invalidateQueries({ queryKey: ['choreTimer', choreId] }),
     ])
 
-  const handleTaskCompletion = async () => {
+  const handleTaskCompletion = async ({
+    completedDate = null,
+    note = null,
+  } = {}) => {
+    setIsCompleting(true)
     try {
       const resp = await MarkChoreComplete(
         choreId,
@@ -308,7 +217,6 @@ const ChoreView = () => {
       )
       if (resp.ok) {
         const data = await resp.json()
-        setNote(null)
         setChore(data.res)
         await refreshTask()
         showSuccess({
@@ -334,6 +242,8 @@ const ChoreView = () => {
             }
           },
         })
+      } else {
+        throw new Error(t('permissions.failed'))
       }
     } catch (error) {
       if (isNetworkError(error)) {
@@ -371,10 +281,12 @@ const ChoreView = () => {
         })
       } else {
         showError({
-          title: t('choreView.undoFailed'),
-          message: error?.message || t('choreView.unableComplete'),
+          title: t('choreView.unableComplete'),
+          message: error?.message,
         })
       }
+    } finally {
+      setIsCompleting(false)
     }
   }
   const handleSkippingTask = async () => {
@@ -424,8 +336,8 @@ const ChoreView = () => {
         })
       } else {
         showError({
-          title: t('choreView.undoFailed'),
-          message: error?.message || t('choreView.unableSkip'),
+          title: t('choreView.unableSkip'),
+          message: error?.message,
         })
       }
     }
@@ -458,8 +370,8 @@ const ChoreView = () => {
         }
 
         showError({
-          title: t('choreView.undoFailed'),
-          message: error?.message || t('choreView.unableStart'),
+          title: t('choreView.unableStart'),
+          message: error?.message,
         })
       },
     })
@@ -493,34 +405,9 @@ const ChoreView = () => {
         }
 
         showError({
-          title: t('choreView.undoFailed'),
-          message: error?.message || t('choreView.unablePause'),
+          title: t('choreView.unablePause'),
+          message: error?.message,
         })
-      },
-    })
-  }
-
-  const handleResetTimer = () => {
-    setTimerActionConfig({
-      isOpen: true,
-      title: t('choreView.resetTimer'),
-      message: t('choreView.resetTimerConfirmation'),
-      confirmText: t('choreView.resetTimer'),
-      cancelText: t('common:cancel'),
-      onClose: confirmed => {
-        if (confirmed) {
-          resetChoreTimer.mutate(choreId, {
-            onError: error => showError({ message: error.message }),
-            onSuccess: data => {
-              const newChore = {
-                ...chore,
-                ...data.res,
-              }
-              setChore(newChore)
-            },
-          })
-        }
-        setTimerActionConfig({})
       },
     })
   }
@@ -805,8 +692,6 @@ const ChoreView = () => {
     }
   }
 
-  const canApproveReject = () => permissions.approve
-
   if (isChoreLoading || isCircleMembersLoading) {
     // while loading the chore or circle members, return a loading state
     return <LoadingComponent />
@@ -825,31 +710,104 @@ const ChoreView = () => {
       </Container>
     )
   }
+  const titleText = displayName || chore.name || ''
+  // Short titles keep the headline; long ones step down so they stay a few lines.
+  const titleLevel =
+    titleText.length > 90
+      ? 'title-md'
+      : titleText.length > 45
+        ? 'title-lg'
+        : 'h3'
+  const isArchived = chore.isActive === false
+  const kind = getTaskKind(chore)
+  const hasTimer = [ChoreStatus.ACTIVE, ChoreStatus.PAUSED].includes(
+    chore.status,
+  )
+  const availableFrom = notInCompletionWindow(chore)
+    ? formatDueDate(
+        moment(chore.nextDueDate).subtract(chore.completionWindow, 'hours'),
+        timeFormat,
+      )
+    : null
+  const priority = Priorities.find(item => item.value === chore.priority)
+  const labels = visibleLabels(chore.labelsV2)
+  const history = choreHistoryData?.res || []
+  // Same window the full history screen applies to free accounts.
+  const { visible: readableHistory } = partitionHistoryByPlan(
+    history,
+    !isPlanKnown || isPlus,
+    entry => entry.performedAt || entry.updatedAt,
+  )
+  const recentActivity = getRecentActivity(readableHistory)
+  // Unscheduled tasks already lead with who did it last and when.
+  const historyAddsNothing =
+    (kind === TASK_KIND.ALWAYS || kind === TASK_KIND.TRIGGER) &&
+    history.length === 1 &&
+    Number(history[0].status) === ChoreHistoryStatus.COMPLETED &&
+    !history[0].notes
+  const submission =
+    chore.status === ChoreStatus.PENDING_APPROVAL &&
+    history.find(
+      entry => Number(entry.status) === ChoreHistoryStatus.PENDING_APPROVAL,
+    )
+  const subTasks = chore.subTasks || []
+  const subTaskCount = countSubTasks(subTasks)
+  const creator = performers.find(p => p.userId === chore.createdBy)
+  const createdOn = moment(chore.createdAt).isValid()
+    ? fmt.date(chore.createdAt)
+    : null
+  const showHistory = () => navigate(`/chores/${choreId}/history`)
+
   return (
     <Container
       maxWidth='sm'
       sx={{
         display: 'flex',
         flexDirection: 'column',
-        width: '100%',
         minWidth: 0,
-        overflowX: 'hidden',
+        // `clip`, not `hidden`: hidden would make this the scroll container
+        // and unstick the action bar.
+        overflowX: 'clip',
+        width: '100%',
+        [viewportMedia.mobile]: { pb: getSafeBottom(ACTION_BAR_CLEARANCE) },
       }}
     >
-      {/* No title: the task's name already headlines the card below. */}
+      {/* No title: the task's name headlines the page below. */}
       <PageHeader />
 
       <PageActionsSlot>
+        {permissions.edit && (
+          <IconButton
+            variant='plain'
+            color='neutral'
+            aria-label={t('choreView.edit')}
+            title={t('choreView.edit')}
+            onClick={() => navigate(`/chores/${choreId}/edit`)}
+          >
+            <Edit />
+          </IconButton>
+        )}
         <ChoreActionMenu
           chore={chore}
           hiddenActions={['view']}
+          additionalActions={
+            hasTimer && permissions.editTime && choreTimer?.res?.id
+              ? [
+                  {
+                    key: 'clearTimer',
+                    icon: <DeleteSweep />,
+                    label: t('choreView.clearAllTimeRecords'),
+                    color: 'danger',
+                    onClick: handleClearAllTime,
+                  },
+                ]
+              : []
+          }
           onAction={handleMenuAction}
           onNudge={() => setActiveModal('nudge')}
           onWriteNFC={() => setActiveModal('writeNFC')}
-          onCompleteWithNote={() => setNote('')}
-          onCompleteWithPastDate={() =>
-            setCompletedDate(moment(new Date()).format('YYYY-MM-DDTHH:00:00'))
-          }
+          onCompleteWithNote={() => setActiveModal('completeWithDetails')}
+          onCompleteWithPastDate={() => setActiveModal('completeWithDetails')}
           onChangeAssignee={() => setActiveModal('changeAssignee')}
           onChangeDueDate={() => setActiveModal('changeDueDate')}
           onChangePriority={handleUpdatePriority}
@@ -858,806 +816,275 @@ const ChoreView = () => {
         />
       </PageActionsSlot>
 
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'center',
-          alignItems: 'center',
-          textAlign: 'center',
-          mb: 1,
-        }}
-      >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: 1,
-            mt: 1,
-            mb: 0.5,
-          }}
-        >
-          {displayName && <Typography level='h3'>{displayName}</Typography>}
+      <Box component='header' sx={{ mb: 1, mt: 1 }}>
+        <Box sx={{ alignItems: 'flex-start', display: 'flex', gap: 1 }}>
+          <Typography
+            level={titleLevel}
+            component='h1'
+            sx={{ minWidth: 0, overflowWrap: 'anywhere', textWrap: 'balance' }}
+          >
+            {titleText}
+          </Typography>
           <PendingBadge commands={pendingCmds} />
         </Box>
-        {chore.isActive === false && (
-          <Chip
-            startDecorator={<Archive />}
-            size='md'
-            color='warning'
-            sx={{ mb: 1 }}
-          >
-            {t('choreView.archive')}
-          </Chip>
-        )}
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'center',
-            flexWrap: 'wrap',
-            gap: 0.5,
-            maxWidth: '100%',
-            mb: 1,
-          }}
-        >
-          <Chip startDecorator={<CalendarMonth />} size='md'>
-            {chore.nextDueDate
-              ? `${t('choreView.due')} ${fmt.dateTime(chore.nextDueDate)}`
-              : t('choreView.na')}
-          </Chip>
-          {externalLinks.map(item => (
-            <ExternalLinkChip
-              key={item.href}
-              link={item}
-              size='md'
-              iconSize='inherit'
-              sx={{
-                maxWidth: '100%',
-                '& .MuiChip-label': { whiteSpace: 'nowrap' },
-              }}
-            />
-          ))}
-        </Box>
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'row',
-            justifyContent: 'center',
-            alignItems: 'center',
-            mb: 1,
-            flexWrap: 'wrap',
-            gap: 0.5,
-          }}
-        >
-          {visibleLabels(chore?.labelsV2).map((label, index) => (
-            <Chip
-              key={index}
-              sx={{
-                backgroundColor: label?.color,
-                color: getTextColorFromBackgroundColor(label?.color),
-              }}
-            >
-              {label?.name}
-            </Chip>
-          ))}
 
-          {chore?.attachments?.length > 0 && (
-            <Chip
-              startDecorator={<AttachFile />}
-              size='md'
-              variant='soft'
-              color='neutral'
-              onClick={() => setAttachmentBrowserOpen(true)}
-              sx={{ cursor: 'pointer' }}
-            >
-              {t('choreView.attachment', { count: chore.attachments.length })}
-            </Chip>
-          )}
-        </Box>
-      </Box>
-
-      <Box>
-        <Grid
-          container
-          spacing={1}
-          sx={{
-            mb: 1,
-          }}
-        >
-          {[ChoreStatus.ACTIVE, ChoreStatus.PAUSED].includes(chore.status) && (
-            <Grid xs={12}>
-              <TimePassedCard
-                disabled={
-                  !permissions.complete ||
-                  chore.isActive === false ||
-                  (chore.status === ChoreStatus.PAUSED &&
-                    notInCompletionWindow(chore))
-                }
-                chore={{ ...chore, ...choreTimerFields(choreTimer?.res) }}
-                handleAction={action => {
-                  if (action === 'pause') {
-                    handleChorePause()
-                  } else if (
-                    action === 'resume' &&
-                    !notInCompletionWindow(chore)
-                  ) {
-                    handleChoreStart()
-                  }
-                }}
-                onShowDetails={() => navigate(`/chores/${choreId}/timer`)}
-              />
-            </Grid>
-          )}
-          {infoCards.map((card, index) => (
-            <Grid xs={6} sm={6} key={index}>
-              <Card
+        {(chore.project || priority || labels.length > 0) && (
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75, mt: 1 }}>
+            {priority && (
+              <Chip
                 variant='soft'
-                sx={{
-                  borderRadius: 'md',
-                  boxShadow: 1,
-                  px: 2,
-                  py: 1,
-                  minHeight: 90,
-                  height: '100%',
-                  // change from space-between to start:
-                  justifyContent: 'start',
-                }}
+                color={priority.color || 'neutral'}
+                startDecorator={<Flag />}
+                sx={{ '& .MuiChip-label': { color: 'text.primary' } }}
               >
-                <CardContent>
+                {priority.name.trim()}
+              </Chip>
+            )}
+            {chore.project && chore.projectId === chore.project.id && (
+              <Chip
+                variant='soft'
+                color='neutral'
+                startDecorator={<FolderOpen />}
+              >
+                {chore.project.name}
+              </Chip>
+            )}
+            {labels.map(label => (
+              <Chip
+                key={label.id ?? label.name}
+                variant='soft'
+                color='neutral'
+                startDecorator={
                   <Box
                     sx={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'start',
-                      mb: 0.5,
+                      bgcolor: label.color,
+                      borderRadius: '50%',
+                      height: 10,
+                      width: 10,
                     }}
-                  >
-                    {card.icon}
-
-                    <Typography
-                      level='body-md'
-                      sx={{
-                        ml: 1,
-                        fontWeight: '500',
-                        color: 'text.primary',
-                      }}
-                    >
-                      {card.title}
-                    </Typography>
-                  </Box>
-                  <Box>
-                    <Typography
-                      level='body-sm'
-                      sx={{ color: 'text.secondary', lineHeight: 1.5 }}
-                    >
-                      {card.text}
-                    </Typography>
-                    <Typography
-                      level='body-sm'
-                      sx={{ color: 'text.secondary', lineHeight: 1.5 }}
-                    >
-                      {card.subtext}
-                    </Typography>
-                    {card.subtext2 && (
-                      <Typography
-                        level='body-sm'
-                        sx={{ color: 'danger.plainColor', lineHeight: 1.5 }}
-                      >
-                        {card.subtext2}
-                      </Typography>
-                    )}
-                  </Box>
-                </CardContent>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
-        <Box
-          sx={{
-            display: 'flex',
-            flexDirection: 'row',
-            gap: 1,
-            alignContent: 'center',
-            justifyContent: 'center',
-            mb: 1,
-          }}
-        >
-          <Button
-            size='sm'
-            color='neutral'
-            variant='plain'
-            fullWidth
-            onClick={() => {
-              navigate(`/chores/${choreId}/history`)
-            }}
-            sx={{
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              p: 1,
-            }}
-          >
-            <History />
-            {t('choreView.history')}
-          </Button>
-          {permissions.edit && (
-            <Button
-              size='sm'
-              color='neutral'
-              variant='plain'
-              fullWidth
-              sx={{
-                // top right of the card:
-                flexDirection: 'column',
-                alignItems: 'center',
-                justifyContent: 'center',
-                p: 1,
-              }}
-              onClick={() => {
-                navigate(`/chores/${choreId}/edit`)
-              }}
-            >
-              <Edit />
-              {t('choreView.edit')}
-            </Button>
-          )}
-        </Box>
-
-        {chore.description && (
-          <>
-            <Typography level='title-md' sx={{ mb: 1 }}>
-              {t('choreView.description')}
-            </Typography>
-
-            <Sheet
-              variant='plain'
-              sx={{
-                p: 2,
-                borderRadius: 'lg',
-                mb: 1,
-                cursor: 'pointer',
-              }}
-              onClick={() => {
-                setNoteViewerConfig({
-                  isOpen: true,
-                  title: t('choreView.descriptionTitle'),
-                  content: chore.description,
-                  onClose: () => setNoteViewerConfig({ isOpen: false }),
-                })
-              }}
-            >
-              <IconButton
-                variant='plain'
-                size='sm'
-                sx={{
-                  position: 'absolute',
-                  bottom: 5,
-                  right: 5,
-                }}
+                  />
+                }
               >
-                <OpenInFull />
-              </IconButton>
-              <Box
-                sx={{
-                  maxHeight: '100px',
-                  overflow: 'hidden',
-                }}
-              >
-                {(() => {
-                  const raw = chore.description || ''
-                  const shouldRenderHtml = hasHtmlTags(raw)
-
-                  return shouldRenderHtml ? (
-                    <Box
-                      sx={{
-                        whiteSpace: 'pre-wrap',
-                        wordBreak: 'break-word',
-                      }}
-                      dangerouslySetInnerHTML={{ __html: descriptionHtml }}
-                    />
-                  ) : (
-                    <Typography
-                      level='body-md'
-                      sx={{
-                        whiteSpace: 'pre-wrap',
-                        wordBreak: 'break-word',
-                      }}
-                    >
-                      {decodeHtmlEntities(raw)}
-                    </Typography>
-                  )
-                })()}
-              </Box>
-            </Sheet>
-          </>
-        )}
-
-        {chore.notes && (
-          <>
-            <Typography level='title-md' sx={{ mb: 1 }}>
-              {t('choreView.previousNoteLabel')}
-            </Typography>
-            <Sheet
-              variant='plain'
-              sx={{
-                p: 2,
-                borderRadius: 'lg',
-                mb: 1,
-                cursor: 'pointer',
-              }}
-              onClick={() => {
-                setNoteViewerConfig({
-                  isOpen: true,
-                  title: t('choreView.previousNote'),
-                  content: chore.notes,
-                  onClose: () => setNoteViewerConfig({ isOpen: false }),
-                })
-              }}
-            >
-              <IconButton
-                variant='plain'
-                size='sm'
-                sx={{
-                  position: 'absolute',
-                  bottom: 5,
-                  right: 5,
-                }}
-              >
-                <OpenInFull />
-              </IconButton>
-              <Box
-                sx={{
-                  maxHeight: '100px',
-                  overflow: 'hidden',
-                }}
-              >
-                {(() => {
-                  const raw = chore.notes || ''
-                  const shouldRenderHtml = hasHtmlTags(raw)
-
-                  return shouldRenderHtml ? (
-                    <Box
-                      sx={{
-                        whiteSpace: 'pre-wrap',
-                        wordBreak: 'break-word',
-                      }}
-                      dangerouslySetInnerHTML={{ __html: notesHtml }}
-                    />
-                  ) : (
-                    <Typography
-                      level='body-md'
-                      sx={{
-                        whiteSpace: 'pre-wrap',
-                        wordBreak: 'break-word',
-                      }}
-                    >
-                      {decodeHtmlEntities(raw)}
-                    </Typography>
-                  )
-                })()}
-              </Box>
-            </Sheet>
-          </>
-        )}
-        {chore.subTasks && chore.subTasks.length > 0 && (
-          <Box sx={{ p: 0, m: 0, mb: 2 }}>
-            <Typography level='title-md' sx={{ mb: 1 }}>
-              {t('choreView.subtasksLabel')}
-            </Typography>
-            <Sheet
-              variant='plain'
-              sx={{
-                borderRadius: 'lg',
-                p: 1,
-                overflow: 'auto',
-                // maxHeight: '100px',
-              }}
-            >
-              {!permissions.complete && (
-                <Typography level='body-sm'>
-                  {t('permissions.subtasks')}
-                </Typography>
-              )}
-              <SubTasks
-                readOnly={!permissions.complete || chore.isActive === false}
-                editMode={false}
-                performers={performers}
-                tasks={chore.subTasks}
-                setTasks={tasks => {
-                  setChore({
-                    ...chore,
-                    subTasks: tasks,
-                  })
-                }}
-                choreId={choreId}
-              />
-            </Sheet>
+                {label.name}
+              </Chip>
+            ))}
           </Box>
         )}
       </Box>
 
-      <Card
-        sx={{
-          p: 2,
-          borderRadius: 'md',
-          boxShadow: 'sm',
-          paddingBottom: getSafeBottomPadding(2, '8px'),
-        }}
-        variant='soft'
-      >
-        <Typography level='body-md' sx={{ mb: 1 }}>
-          {t('choreView.taskActions')}
-        </Typography>
-
-        <FormControl size='sm'>
-          <Checkbox
-            checked={note !== null}
-            size='lg'
-            disabled={
-              !permissions.complete ||
-              chore.isActive === false ||
-              chore.status === ChoreStatus.PENDING_APPROVAL
-            }
-            onChange={e => {
-              if (e.target.checked) {
-                setNote('')
-              } else {
-                setNote(null)
-              }
-            }}
-            overlay
-            label={
-              <Typography
-                level='body-sm'
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                {t('choreView.addNote')}
-              </Typography>
-            }
-          />
-        </FormControl>
-        {note !== null && (
-          <Box sx={{ mb: 1 }}>
-            <Typography level='body-sm' sx={{ mb: 1 }}>
-              {t('choreView.additionalNotes')}
-            </Typography>
-            <RichTextEditor
-              value={note || ''}
-              onChange={setNote}
-              entityId={chore?.id}
-              entityType={'chore_completion_note'}
-              placeholder={t('choreView.notePlaceholder')}
-            />
-          </Box>
-        )}
-
-        <FormControl size='sm'>
-          <Checkbox
-            checked={completedDate !== null}
-            size='lg'
-            disabled={
-              !permissions.complete ||
-              chore.isActive === false ||
-              chore.status === ChoreStatus.PENDING_APPROVAL
-            }
-            onChange={e => {
-              if (e.target.checked) {
-                setCompletedDate(
-                  moment(new Date()).format('YYYY-MM-DDTHH:00:00'),
-                )
-              } else {
-                setCompletedDate(null)
-              }
-            }}
-            overlay
-            sx={
-              {
-                // my: 1,
-              }
-            }
-            label={
-              <Typography
-                level='body-sm'
-                sx={{
-                  // center vertically
-                  display: 'flex',
-                  alignItems: 'center',
-                }}
-              >
-                {t('choreView.setCustomCompletionTime')}
-              </Typography>
-            }
-          />
-        </FormControl>
-        {completedDate !== null && (
-          <Input
-            sx={{ mt: 1, mb: 1.5, width: '100%', maxWidth: 300 }}
-            type='datetime-local'
-            value={completedDate}
-            onChange={e => {
-              setCompletedDate(e.target.value)
-            }}
-          />
-        )}
-
-        {chore.isActive === false ? (
-          // Archived chore - only show unarchive button
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 1,
-              alignContent: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Button
-              fullWidth
-              size='lg'
-              onClick={handleUnarchiveChore}
-              disabled={!permissions.archive}
-              color='primary'
-              startDecorator={<Unarchive />}
-            >
-              {t('choreView.unarchive')}
-            </Button>
-            {!permissions.archive && (
-              <Typography level='body-sm'>
-                {t('permissions.archive')}
-              </Typography>
-            )}
-          </Box>
-        ) : (
-          // Active chore - show all normal actions
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 1,
-              alignContent: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Box
-              sx={{
-                display: 'flex',
-                flexDirection: 'row',
-                gap: 1,
-                alignContent: 'center',
-                justifyContent: 'center',
-                mb: 1,
-              }}
-            >
-              {chore.status === 3 ? (
-                // Approval is a status for non-reviewers, not an unavailable completion action.
-                canApproveReject() ? (
-                  <>
-                    <Button
-                      fullWidth
-                      size='lg'
-                      onClick={handleApproveChore}
-                      color={completionColor}
-                      startDecorator={<ThumbUp />}
-                      sx={{
-                        flex: 1,
-                      }}
-                    >
-                      {t('choreView.approve')}
-                    </Button>
-                    <Button
-                      fullWidth
-                      size='lg'
-                      onClick={handleRejectChore}
-                      color='danger'
-                      startDecorator={<ThumbDown />}
-                      sx={{
-                        flex: 1,
-                      }}
-                    >
-                      <Box>{t('choreView.reject')}</Box>
-                    </Button>
-                  </>
-                ) : (
-                  <Box sx={{ textAlign: 'center' }}>
-                    <ChoreStatusChip chore={chore} />
-                    <Typography
-                      level='body-sm'
-                      sx={{ mt: 1, color: 'text.secondary' }}
-                    >
-                      {t('permissions.approval')}
-                    </Typography>
-                  </Box>
-                )
-              ) : (
-                // Normal completion flow
-                <>
-                  <Button
-                    fullWidth
-                    size='lg'
-                    onClick={handleTaskCompletion}
-                    aria-describedby={
-                      !permissions.complete
-                        ? 'task-completion-permission'
-                        : notInCompletionWindow(chore)
-                          ? 'task-completion-availability'
-                          : undefined
-                    }
-                    disabled={
-                      !permissions.complete ||
-                      notInCompletionWindow(chore) ||
-                      chore.isActive === false
-                    }
-                    color={completionColor}
-                    startDecorator={<Check />}
-                    sx={{
-                      flex: 4,
-                    }}
-                  >
-                    <Box>{t('choreView.markAsDone')}</Box>
-                  </Button>
-
-                  <Button
-                    fullWidth
-                    size='lg'
-                    onClick={confirmSkipTask}
-                    disabled={
-                      notInCompletionWindow(chore) || chore.isActive === false
-                    }
-                    startDecorator={<SwitchAccessShortcut />}
-                    sx={{
-                      flex: 1,
-                    }}
-                  >
-                    <Box>{t('choreView.skip')}</Box>
-                  </Button>
-                </>
-              )}
-            </Box>
-            {!permissions.complete &&
-              chore.status !== ChoreStatus.PENDING_APPROVAL && (
-                <Typography
-                  id='task-completion-permission'
-                  level='body-sm'
-                  sx={{ color: 'text.secondary', textAlign: 'center' }}
-                >
-                  {t('permissions.complete')}
-                </Typography>
-              )}
-            {chore.status !== ChoreStatus.PENDING_APPROVAL &&
-              notInCompletionWindow(chore) && (
-                <Typography
-                  id='task-completion-availability'
-                  level='body-sm'
-                  sx={{ color: 'text.secondary', textAlign: 'center', mb: 1 }}
-                >
-                  {t('choreView.availableToCompleteStarting', {
-                    date: moment(chore.nextDueDate)
-                      .subtract(chore.completionWindow, 'hours')
-                      .format('MM/DD/YYYY hh:mm A'),
-                  })}
-                </Typography>
-              )}
-            {/* Timer Button - Show split button when timer is active, regular button otherwise */}
-            {[ChoreStatus.ACTIVE, ChoreStatus.PAUSED].includes(chore.status) ? (
-              <TimerSplitButton
-                disabled={
-                  !permissions.complete ||
-                  (chore.status === ChoreStatus.PAUSED &&
-                    notInCompletionWindow(chore)) ||
-                  chore.isActive === false
-                }
-                chore={chore}
-                onAction={action => {
-                  if (action === 'pause') {
-                    handleChorePause()
-                  } else if (action === 'resume') {
-                    handleChoreStart()
-                  }
-                }}
-                onShowDetails={() => navigate(`/chores/${choreId}/timer`)}
-                onResetTimer={
-                  permissions.complete ? handleResetTimer : undefined
-                }
-                onClearAllTime={
-                  permissions.editTime ? handleClearAllTime : undefined
-                }
-                fullWidth
-              />
-            ) : chore.status === ChoreStatus.PENDING_APPROVAL ? (
-              <></>
-            ) : (
-              <Button
-                size='lg'
-                onClick={() => {
-                  handleChoreStart()
-                }}
-                variant='soft'
-                color='primary'
-                aria-describedby={
-                  !permissions.complete
-                    ? 'task-completion-permission'
-                    : notInCompletionWindow(chore)
-                      ? 'task-completion-availability'
-                      : undefined
-                }
-                disabled={
-                  !permissions.complete ||
-                  notInCompletionWindow(chore) ||
-                  chore.isActive === false
-                }
-                startDecorator={<PlayArrow />}
-                sx={{
-                  flex: 1,
-                }}
-              >
-                {t('choreView.start')}
-              </Button>
-            )}
-          </Box>
-        )}
-
-        <ConfirmationModal config={confirmModelConfig} />
-        <ConfirmationModal config={timerActionConfig} />
-        <NoteViewerModal config={noteViewerConfig} />
-        {activeModal === 'changeDueDate' && (
-          <DueDatePickerModal
-            open={true}
-            title={t('choreView.changeDueDate', 'Change due date')}
-            {...splitDueDate(chore.nextDueDate)}
-            onClose={() => setActiveModal(null)}
-            onApply={parts => {
-              handleDueDateChange(combineDueDate(parts)?.toISOString() ?? null)
-              setActiveModal(null)
-            }}
-            onRemove={() => {
-              handleDueDateChange(null)
-              setActiveModal(null)
-            }}
-          />
-        )}
-        {activeModal === 'changeAssignee' && (
-          <AssigneeModal
-            isOpen={true}
-            members={performers.filter(
-              member =>
-                permissions.edit ||
-                chore.assignees?.some(a => a.userId === member.userId),
-            )}
-            assignedTo={chore.assignedTo}
-            title={t('choreView.delegateToSomeoneElse')}
-            onClose={() => setActiveModal(null)}
-            onSave={handleAssigneeChange}
-          />
-        )}
-        {activeModal === 'nudge' && (
-          <NudgeModal
-            config={{
-              isOpen: true,
-              choreId: chore.id,
-              onClose: () => setActiveModal(null),
-              onConfirm: handleNudge,
-            }}
-          />
-        )}
-        {activeModal === 'writeNFC' && (
-          <WriteNFCModal
-            config={{
-              isOpen: true,
-              url: getNFCUrl(choreId),
-              onClose: () => setActiveModal(null),
-            }}
-          />
-        )}
-        <AttachmentBrowserModal
-          choreId={choreId}
-          isOpen={attachmentBrowserOpen}
-          onClose={() => setAttachmentBrowserOpen(false)}
+      {isArchived && (
+        <StatusBanner
+          icon={<Archive />}
+          title={t('choreView.archivedBanner')}
         />
-      </Card>
+      )}
+      {!isArchived && chore.status === ChoreStatus.PENDING_APPROVAL && (
+        <StatusBanner
+          color='warning'
+          icon={<HourglassEmpty />}
+          title={t('choreView.waitingApproval')}
+        >
+          {submission &&
+            t('choreView.submittedBy', {
+              name:
+                performers.find(p => p.userId === submission.completedBy)
+                  ?.displayName || t('history:charts.unassigned'),
+              when: fmt.relative(
+                submission.performedAt || submission.updatedAt,
+              ),
+            })}
+        </StatusBanner>
+      )}
+      {!isArchived && hasTimer && (
+        <TimePassedCard
+          disabled={
+            !permissions.complete ||
+            (chore.status === ChoreStatus.PAUSED && Boolean(availableFrom))
+          }
+          chore={{ ...chore, ...choreTimerFields(choreTimer?.res) }}
+          onPause={handleChorePause}
+          onResume={handleChoreStart}
+          onShowDetails={() => navigate(`/chores/${choreId}/timer`)}
+        />
+      )}
+
+      <TaskFacts
+        chore={chore}
+        currentUserId={impersonatedUser?.userId || userProfile?.id}
+        history={history}
+        links={externalLinks}
+        performers={performers}
+        onChangeAssignee={
+          permissions.delegate && !isArchived
+            ? () => setActiveModal('changeAssignee')
+            : undefined
+        }
+        onChangeDueDate={
+          permissions.edit && !isArchived
+            ? () => setActiveModal('changeDueDate')
+            : undefined
+        }
+        onShowHistory={showHistory}
+      />
+
+      {chore.description && (
+        <Box component='section' sx={{ mt: 2 }}>
+          <TaskDescription choreId={chore.id} value={chore.description} />
+        </Box>
+      )}
+
+      {chore.attachments?.length > 0 && (
+        <Section title={t('common:attachments')}>
+          <TaskAttachments attachments={chore.attachments} choreId={choreId} />
+        </Section>
+      )}
+
+      {subTasks.length > 0 && (
+        <Section
+          title={t('choreView.subtasks')}
+          aside={
+            <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
+              {t('choreView.subtaskProgress', subTaskCount)}
+            </Typography>
+          }
+        >
+          <SubTasks
+            readOnly={!permissions.complete || isArchived}
+            editMode={false}
+            performers={performers}
+            tasks={subTasks}
+            setTasks={tasks => setChore(prev => ({ ...prev, subTasks: tasks }))}
+            choreId={choreId}
+          />
+        </Section>
+      )}
+
+      {history.length > 0 && !historyAddsNothing && (
+        <Section
+          title={t('choreView.history')}
+          aside={
+            <Button
+              size='sm'
+              variant='plain'
+              onClick={showHistory}
+              aria-label={t('choreView.viewHistory')}
+              sx={{ minHeight: 44, mx: -1, px: 1 }}
+            >
+              {t('choreView.seeAll')}
+            </Button>
+          }
+        >
+          <TaskActivity
+            entries={recentActivity}
+            performers={performers}
+            onViewNote={content =>
+              setNoteViewerConfig({
+                isOpen: true,
+                title: t('choreView.note'),
+                content,
+                onClose: () => setNoteViewerConfig({ isOpen: false }),
+              })
+            }
+          />
+        </Section>
+      )}
+
+      {createdOn && (
+        <Typography level='body-xs' sx={{ color: 'text.secondary', mt: 3 }}>
+          {[
+            creator
+              ? t('choreView.createdOn', {
+                  date: createdOn,
+                  name: creator.displayName,
+                })
+              : t('choreView.createdOnDate', { date: createdOn }),
+            chore.notification && t('taskEditor.remindersOn'),
+            chore.isPrivate && t('advancedOptions.limitedVisibility'),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        </Typography>
+      )}
+
+      <TaskActionBar
+        availableFrom={availableFrom}
+        // Skipping means "move to the next date", which only a repeating task
+        // has. It stays in the overflow menu for the others.
+        canSkip={kind === TASK_KIND.REPEATING}
+        chore={chore}
+        isCompleting={isCompleting}
+        permissions={permissions}
+        onApprove={handleApproveChore}
+        onComplete={() => handleTaskCompletion()}
+        onCompleteWithDetails={() => setActiveModal('completeWithDetails')}
+        onReject={handleRejectChore}
+        onRestore={handleUnarchiveChore}
+        onSkip={confirmSkipTask}
+        onStart={handleChoreStart}
+      />
+
+      <ConfirmationModal config={confirmModelConfig} />
+      <ConfirmationModal config={timerActionConfig} />
+      <NoteViewerModal config={noteViewerConfig} />
+      {activeModal === 'completeWithDetails' && (
+        <CompleteWithDetailsModal
+          choreId={chore.id}
+          onClose={() => setActiveModal(null)}
+          onComplete={details => {
+            setActiveModal(null)
+            handleTaskCompletion(details)
+          }}
+        />
+      )}
+      {activeModal === 'changeDueDate' && (
+        <DueDatePickerModal
+          open={true}
+          title={t('choreView.changeDueDate', 'Change due date')}
+          {...splitDueDate(chore.nextDueDate)}
+          onClose={() => setActiveModal(null)}
+          onApply={parts => {
+            handleDueDateChange(combineDueDate(parts)?.toISOString() ?? null)
+            setActiveModal(null)
+          }}
+          onRemove={() => {
+            handleDueDateChange(null)
+            setActiveModal(null)
+          }}
+        />
+      )}
+      {activeModal === 'changeAssignee' && (
+        <AssigneeModal
+          isOpen={true}
+          members={performers.filter(
+            member =>
+              permissions.edit ||
+              chore.assignees?.some(a => a.userId === member.userId),
+          )}
+          assignedTo={chore.assignedTo}
+          title={t('choreView.delegateToSomeoneElse')}
+          onClose={() => setActiveModal(null)}
+          onSave={handleAssigneeChange}
+        />
+      )}
+      {activeModal === 'nudge' && (
+        <NudgeModal
+          config={{
+            isOpen: true,
+            choreId: chore.id,
+            onClose: () => setActiveModal(null),
+            onConfirm: handleNudge,
+          }}
+        />
+      )}
+      {activeModal === 'writeNFC' && (
+        <WriteNFCModal
+          config={{
+            isOpen: true,
+            url: getNFCUrl(choreId),
+            onClose: () => setActiveModal(null),
+          }}
+        />
+      )}
     </Container>
   )
 }

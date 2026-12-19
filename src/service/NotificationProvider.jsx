@@ -71,19 +71,24 @@ const NOTIFICATION_TYPES = {
   },
 }
 
+// A page with its own pinned action bar publishes the bar's height here, so a
+// toast (and its Undo) sits above the bar instead of on top of it.
+const STACK_BOTTOM =
+  'calc(var(--safe-area-inset-bottom, 0px) + var(--bottom-action-bar-height, 0px) + 16px)'
+
 // Keep the wider centered mobile layout, anchored at the bottom.
 const stackPositionSx = isMobile =>
   isMobile
     ? {
         alignItems: 'stretch',
         left: '50%',
-        bottom: 'calc(var(--safe-area-inset-bottom, 0px) + 16px)',
+        bottom: STACK_BOTTOM,
         transform: 'translateX(-50%)',
         width: 'min(440px, calc(100vw - 20px))',
       }
     : {
         alignItems: 'flex-end',
-        bottom: 'calc(var(--safe-area-inset-bottom, 0px) + 16px)',
+        bottom: STACK_BOTTOM,
         right: 16,
         width: 'min(420px, calc(100vw - 32px))',
       }

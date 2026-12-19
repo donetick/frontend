@@ -61,10 +61,10 @@ const HIDDEN_ROUTES = [
   '/search',
 ]
 
-// The editor owns the bottom edge with its own save/cancel footer. The timer
-// view does not, so it keeps the bar and stays a normal page.
+// The editor and the task view own the bottom edge with their own action bars.
+// The timer and history views do not, so they keep the nav.
 const isTaskDetailRoute = pathname =>
-  /^\/chores\/(create|[^/]+\/edit)$/.test(pathname)
+  /^\/chores\/[^/]+(\/edit)?$/.test(pathname)
 
 const isItemActive = (item, pathname) => {
   if (item.id === 'tasks') {

@@ -3066,6 +3066,10 @@ const ChoreEdit = () => {
             zIndex: 1000,
             bgcolor: 'background.surface',
             boxShadow: 'none',
+            // Respond to the footer's own width (the editor can live in a
+            // resizable side pane), not the viewport's.
+            containerType: 'inline-size',
+            containerName: 'wizard-footer',
           }}
         >
           <Box
@@ -3096,6 +3100,13 @@ const ChoreEdit = () => {
               '& [data-footer-save] button': {
                 whiteSpace: 'nowrap',
               },
+              // Narrow footer: Archive folds into the "more" menu.
+              '@container wizard-footer (max-width: 460px)': {
+                '& [data-footer-archive]': { display: 'none' },
+              },
+              '@container wizard-footer (min-width: 461px)': {
+                '& [data-footer-archive-item]': { display: 'none' },
+              },
             }}
           >
             {choreId > 0 && (singlePageEditor || wizardStep === 3) && (
@@ -3104,6 +3115,7 @@ const ChoreEdit = () => {
                 <Dropdown>
                   <ButtonGroup variant='outlined' color='neutral'>
                     <Button
+                      data-footer-archive
                       onClick={() => {
                         isActive
                           ? archiveChore.mutate(choreId)
@@ -3128,6 +3140,18 @@ const ChoreEdit = () => {
                     </MenuButton>
                   </ButtonGroup>
                   <Menu disablePortal placement='top-end'>
+                    <MenuItem
+                      data-footer-archive-item
+                      onClick={() => {
+                        isActive
+                          ? archiveChore.mutate(choreId)
+                          : unarchiveChore.mutate(choreId)
+                      }}
+                    >
+                      {t(
+                        isActive ? 'choreEdit.archive' : 'choreEdit.unarchive',
+                      )}
+                    </MenuItem>
                     <MenuItem color='danger' onClick={handleDelete}>
                       {t('taskEditor.delete')}
                     </MenuItem>
