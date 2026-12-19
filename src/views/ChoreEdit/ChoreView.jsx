@@ -92,6 +92,7 @@ import NoteViewerModal from '../Modals/Inputs/NoteViewerModal'
 import NudgeModal from '../Modals/Inputs/NudgeModal'
 import WriteNFCModal from '../Modals/Inputs/WriteNFCModal'
 import CompleteWithDetailsModal from './detail/CompleteWithDetailsModal'
+import EditableTitle from './detail/EditableTitle'
 import Section from './detail/Section'
 import StatusBanner from './detail/StatusBanner'
 import TaskActionBar, { ACTION_BAR_CLEARANCE } from './detail/TaskActionBar'
@@ -597,6 +598,25 @@ const ChoreView = () => {
     }
   }
 
+  // Inline edits send the stored task (not the history-merged view of it) with
+  // just the changed fields. Resolves true when saved so the editor can close.
+  const handleSaveFields = async fields => {
+    try {
+      const response = await SaveChore({ ...choreRecord, ...fields })
+      if (!response.ok) throw new Error(t('permissions.failed'))
+      setChore(prev => ({ ...prev, ...fields }))
+      queryClient.invalidateQueries({ queryKey: ['chores'] })
+      queryClient.invalidateQueries({ queryKey: ['chore', choreId] })
+      return true
+    } catch (error) {
+      showError({
+        title: t('choreView.saveFailed'),
+        message: error?.message,
+      })
+      return false
+    }
+  }
+
   const handleNudge = async ({ message, notifyAllAssignees }) => {
     try {
       const response = await NudgeChore(choreId, {
@@ -818,13 +838,17 @@ const ChoreView = () => {
 
       <Box component='header' sx={{ mb: 1, mt: 1 }}>
         <Box sx={{ alignItems: 'flex-start', display: 'flex', gap: 1 }}>
-          <Typography
+          <EditableTitle
             level={titleLevel}
-            component='h1'
-            sx={{ minWidth: 0, overflowWrap: 'anywhere', textWrap: 'balance' }}
+            value={chore.name || ''}
+            onSave={
+              permissions.edit && !isArchived
+                ? name => handleSaveFields({ name })
+                : undefined
+            }
           >
             {titleText}
-          </Typography>
+          </EditableTitle>
           <PendingBadge commands={pendingCmds} />
         </Box>
 
