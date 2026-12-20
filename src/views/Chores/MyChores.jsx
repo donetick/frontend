@@ -62,9 +62,9 @@ import ProjectBoard from '../Projects/projectLayout/ProjectBoard.jsx'
 import { useProjects, useProjectSections } from '../Projects/ProjectQueries.js'
 import ChoreListView from './ChoreListView.jsx'
 import ChoreCalendar from './components/ChoreCalendar'
-import ChoreWeek from './components/ChoreWeek'
 import ChoreModals from './components/ChoreModals'
 import ChoreToolbar from './components/ChoreToolbarPrototype'
+import ChoreWeek from './components/ChoreWeek'
 import {
   conditionsToSelections,
   selectionsToConditions,
