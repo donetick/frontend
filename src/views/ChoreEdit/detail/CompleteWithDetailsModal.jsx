@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import AppModal from '../../../components/common/AppModal'
 import ModalActions from '../../../components/common/ModalActions'
+import { useThemeSkin } from '../../../contexts/ThemeSkinContext'
 import RichTextEditor from '../../components/RichTextEditor'
 
 const INPUT_FORMAT = 'YYYY-MM-DDTHH:mm'
@@ -15,6 +16,7 @@ const INPUT_FORMAT = 'YYYY-MM-DDTHH:mm'
  */
 const CompleteWithDetailsModal = ({ choreId, onClose, onComplete }) => {
   const { t } = useTranslation('chores')
+  const { skin } = useThemeSkin()
   const [now] = useState(() => moment().format(INPUT_FORMAT))
   const [note, setNote] = useState('')
   const [completedAt, setCompletedAt] = useState(now)
@@ -28,6 +30,8 @@ const CompleteWithDetailsModal = ({ choreId, onClose, onComplete }) => {
         <ModalActions
           secondary={{ label: t('choreView.cancel'), onClick: onClose }}
           primary={{
+            // Same color as the button that opened this.
+            color: skin === 'default' ? 'success' : 'primary',
             disabled: !completedAt || completedAt > now,
             label: t('choreView.markAsDone'),
             onClick: () =>

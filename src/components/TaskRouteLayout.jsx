@@ -19,6 +19,10 @@ import ResizableTaskPane from './ResizableTaskPane'
 const isTaskRoute = pathname =>
   /^\/chores\/(?:create|\d+(?:\/(?:edit|history|timer))?)\/?$/.test(pathname)
 
+// Screens opened from a task, such as its history.
+const getParentTaskPath = pathname =>
+  pathname.match(/^(\/chores\/\d+)\/(?:history|timer)\/?$/)?.[1]
+
 const isListRoute = pathname =>
   /^\/(?:home|chores|my\/chores|archived|search|projects(?:\/[^/]+)?|labels(?:\/[^/]+)?|filters(?:\/[^/]+)?)\/?$/.test(
     pathname,
@@ -36,9 +40,20 @@ export default function TaskRouteLayout() {
   const { getPageActionsTargetRef } = useNavBarTitleContext()
   const [snapshot, setSnapshot] = useState(null)
   const [previousLocation, setPreviousLocation] = useState(null)
+  // The task page a history or timer screen was opened from. Opened straight
+  // from the list there is none, and closing returns to the list.
+  const [parentTask, setParentTask] = useState(null)
 
   if (previousLocation !== location) {
     setPreviousLocation(location)
+    const parentPath = getParentTaskPath(location.pathname)
+    if (!parentPath) {
+      setParentTask(null)
+    } else if (previousLocation?.pathname.replace(/\/$/, '') === parentPath) {
+      setParentTask(previousLocation)
+    } else if (parentTask?.pathname.replace(/\/$/, '') !== parentPath) {
+      setParentTask(null)
+    }
     if (isListRoute(location.pathname)) {
       setSnapshot({ outlet, locationContext, location })
     } else if (!isTaskRoute(location.pathname)) {
@@ -79,7 +94,12 @@ export default function TaskRouteLayout() {
               />
               <IconButton
                 aria-label={t('common:close', { defaultValue: 'Close' })}
-                onClick={() => navigate(snapshot.location)}
+                onClick={() =>
+                  parentTask
+                    ? // Replaced, so Back doesn't reopen what was just closed.
+                      navigate(parentTask, { replace: true })
+                    : navigate(snapshot.location)
+                }
               >
                 <CloseRounded />
               </IconButton>

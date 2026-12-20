@@ -873,12 +873,7 @@ const ChoreView = () => {
       />
 
       {canEdit && (
-        <TaskAddOptions
-          files={files}
-          hasProjects={projects.length > 0}
-          task={chore}
-          onOpen={openSheet}
-        />
+        <TaskAddOptions files={files} task={chore} onOpen={openSheet} />
       )}
 
       {history.length > 0 && !historyAddsNothing && (
@@ -938,6 +933,7 @@ const ChoreView = () => {
           onApprove={handleApproveChore}
           onComplete={() => handleTaskCompletion()}
           onCompleteWithDetails={() => setActiveModal('completeWithDetails')}
+          onPause={handleChorePause}
           onReject={handleRejectChore}
           onRestore={handleUnarchiveChore}
           onSkip={confirmSkipTask}

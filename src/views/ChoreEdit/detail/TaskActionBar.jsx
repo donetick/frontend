@@ -1,6 +1,7 @@
 import {
   Check,
   EditNote,
+  Pause,
   PlayArrow,
   ThumbDown,
   ThumbUp,
@@ -26,13 +27,14 @@ const TaskActionBar = ({
   onApprove,
   onComplete,
   onCompleteWithDetails,
+  onPause,
   onReject,
   onRestore,
   onSkip,
   onStart,
   permissions,
 }) => {
-  const { t } = useTranslation('chores')
+  const { t } = useTranslation(['chores', 'timer'])
   const { skin } = useThemeSkin()
   const completionColor = skin === 'default' ? 'success' : 'primary'
 
@@ -89,21 +91,24 @@ const TaskActionBar = ({
       date: availableFrom,
     })
   } else {
-    const timerOpen = chore.status !== ChoreStatus.INACTIVE
+    const isRunning = chore.status === ChoreStatus.ACTIVE
+    const timerLabel = isRunning
+      ? t('timer:pause')
+      : chore.status === ChoreStatus.PAUSED
+        ? t('timer:resume')
+        : t('choreView.startTimer')
     actions = (
       <>
-        {!timerOpen && (
-          <IconButton
-            size='lg'
-            variant='outlined'
-            color='neutral'
-            aria-label={t('choreView.startTimer')}
-            title={t('choreView.startTimer')}
-            onClick={onStart}
-          >
-            <PlayArrow />
-          </IconButton>
-        )}
+        <IconButton
+          size='lg'
+          variant='outlined'
+          color='neutral'
+          aria-label={timerLabel}
+          title={timerLabel}
+          onClick={isRunning ? onPause : onStart}
+        >
+          {isRunning ? <Pause /> : <PlayArrow />}
+        </IconButton>
         {canSkip && (
           <Button
             size='lg'

@@ -93,7 +93,8 @@ const describeReminder = ({ unit, value }, t) => {
  * depends on the kind of task.
  *
  * With `onOpen` every row is also the way to change that fact. `canDelegate`
- * alone opens only "who".
+ * alone opens only "who". `showProject` is for new tasks, which have no action
+ * menu to change it from.
  */
 const TaskFacts = ({
   canDelegate = false,
@@ -105,6 +106,7 @@ const TaskFacts = ({
   onOpen,
   onShowHistory,
   performers,
+  showProject = false,
 }) => {
   const { t } = useTranslation(['chores', 'history'])
   const { timeFormat } = useLocalization()
@@ -294,7 +296,7 @@ const TaskFacts = ({
       : null
 
   const project =
-    chore.project && chore.projectId === chore.project.id ? chore.project : null
+    showProject && chore.projectId === chore.project?.id ? chore.project : null
 
   const onCompletion = [
     chore.points > 0 && t('history:detail.points', { count: chore.points }),

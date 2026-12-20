@@ -300,6 +300,7 @@ const TaskDraftForm = ({
         chore={task}
         currentUserId={userId}
         performers={performers}
+        showProject
         onOpen={setSheet}
       />
 
@@ -333,7 +334,7 @@ const TaskDraftForm = ({
 
       <TaskAddOptions
         files={files}
-        hasProjects={projects.length > 0}
+        canAddProject={projects.length > 0}
         task={task}
         onOpen={setSheet}
       />
@@ -357,18 +358,29 @@ const TaskDraftForm = ({
       )}
 
       <ActionBar>
-        <Button
-          fullWidth
-          size='lg'
-          loading={createChore.isPending}
-          disabled={files.uploading}
-          onClick={create}
-        >
-          {t('choreEdit.create')}
-          {showShortcuts && (
-            <KeyboardShortcutHint shortcut='Enter' sx={{ ml: 1 }} />
-          )}
-        </Button>
+        <Box sx={{ display: 'flex', gap: 1 }}>
+          <Button
+            size='lg'
+            variant='plain'
+            color='neutral'
+            disabled={createChore.isPending}
+            onClick={cancel}
+          >
+            {t('common:cancel')}
+          </Button>
+          <Button
+            size='lg'
+            loading={createChore.isPending}
+            disabled={files.uploading}
+            onClick={create}
+            sx={{ flex: 1 }}
+          >
+            {t('choreEdit.create')}
+            {showShortcuts && (
+              <KeyboardShortcutHint shortcut='Enter' sx={{ ml: 1 }} />
+            )}
+          </Button>
+        </Box>
       </ActionBar>
 
       <TaskSheets

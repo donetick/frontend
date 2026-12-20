@@ -68,9 +68,10 @@ const AddButton = forwardRef(function AddButton(
 /**
  * The settings a task could have and doesn't yet. Choosing one moves it up to
  * where it is shown, so this line only ever shrinks. The rarer ones wait
- * behind More.
+ * behind More. Saved tasks change project from the page's action menu, so only
+ * a new one passes `canAddProject`.
  */
-const TaskAddOptions = ({ files, hasProjects, onOpen, task }) => {
+const TaskAddOptions = ({ canAddProject = false, files, onOpen, task }) => {
   const { t } = useTranslation('chores')
   const { isNativeScanner } = useDocumentScanner()
   const kind = getTaskKind(task)
@@ -102,7 +103,7 @@ const TaskAddOptions = ({ files, hasProjects, onOpen, task }) => {
       key: 'scan',
       onClick: files.scan,
     },
-    hasProjects &&
+    canAddProject &&
       !task.projectId && { icon: <FolderOpen />, key: SHEET.PROJECT },
     !(task.points > 0) &&
       !task.requireApproval &&
