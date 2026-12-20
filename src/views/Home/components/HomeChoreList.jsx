@@ -42,6 +42,7 @@ const HomeChoreList = ({ chores, onAction, performers, userProfile }) => {
     >
       {/* See ChoreListView for why fullSwipe and threshold are set this way. */}
       <SwipeableList
+        className='task-swipe-list'
         type={ListType.IOS}
         fullSwipe
         threshold={SWIPE_COMMIT_THRESHOLD}

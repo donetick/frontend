@@ -2,6 +2,8 @@ import { Box } from '@mui/joy'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { MOTION } from '../constants/motion'
+import { setTaskPaneInset } from '../utils/taskPaneInset'
 import {
   getTaskPaneSize,
   parseTaskPaneWidth,
@@ -46,14 +48,13 @@ export default function ResizableTaskPane({ children }) {
   // Keep the list's fixed bars clear of the pane, including while resizing.
   useEffect(() => {
     const node = root.current
-    const style = document.documentElement.style
     const observer = new ResizeObserver(() =>
-      style.setProperty('--task-pane-width', `${node.offsetWidth}px`),
+      setTaskPaneInset(node.offsetWidth),
     )
     observer.observe(node)
     return () => {
       observer.disconnect()
-      style.removeProperty('--task-pane-width')
+      setTaskPaneInset(0)
     }
   }, [])
 
@@ -89,6 +90,19 @@ export default function ResizableTaskPane({ children }) {
         borderLeft: '1px solid',
         borderColor: 'divider',
         bgcolor: 'background.body',
+        // Settles in from its own edge on open. Switching tasks keeps the pane
+        // mounted, so it only plays once. `translate` ends at none so the pane
+        // never becomes a containing block for fixed descendants.
+        opacity: 1,
+        translate: 'none',
+        transition: `opacity ${MOTION.popup}ms ${MOTION.easeOut}, translate ${MOTION.popup}ms ${MOTION.easeOut}`,
+        '@starting-style': { opacity: 0, translate: '24px 0' },
+        '[dir="rtl"] &': {
+          '@starting-style': { translate: '-24px 0' },
+        },
+        '@media (prefers-reduced-motion: reduce)': {
+          transition: `opacity ${MOTION.reduced}ms ${MOTION.easeOut}`,
+        },
       }}
     >
       <Box

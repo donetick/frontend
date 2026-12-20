@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useMemo,
   useState,
 } from 'react'
 
@@ -50,8 +51,10 @@ export const KeyboardShortcutScopeProvider = ({ children }) => {
     setStack(prev => prev.filter(entry => entry !== id))
   }, [])
 
+  const value = useMemo(() => ({ push, pop, stack }), [push, pop, stack])
+
   return (
-    <KeyboardShortcutScopeContext.Provider value={{ push, pop, stack }}>
+    <KeyboardShortcutScopeContext.Provider value={value}>
       {children}
     </KeyboardShortcutScopeContext.Provider>
   )
