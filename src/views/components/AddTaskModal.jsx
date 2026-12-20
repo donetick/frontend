@@ -2185,18 +2185,6 @@ const TaskInput = ({
                 }
                 emptyDisplay={pickerEmptyDisplay}
               />
-              {/* Only while there is nothing to lose: leaving for the library
-                  drops the draft. */}
-              {!taskText &&
-                !hasDescription &&
-                !hasSubTasks &&
-                !attachments.length &&
-                !isSectionContext && (
-                  <BrowseTemplatesChip
-                    onLeave={() => handleCloseModal(false)}
-                    sx={quickAddChipSx}
-                  />
-                )}
             </Box>
 
             {showQuickAddMore && morePickers.length > 0 && (
