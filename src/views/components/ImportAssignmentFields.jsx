@@ -68,12 +68,11 @@ export default function ImportAssignmentFields({
   ]
   return (
     <EditorSection
-      title={t('bulkImport.assignmentTitle')}
+      title={t('templateLibrary.who')}
       icon={GroupOutlined}
       section='import-assignment'
       summary={summary}
       collapsible
-      defaultOpen
       error={!anyone && !userIds.length}
     >
       <Stack spacing={2}>

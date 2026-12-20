@@ -140,19 +140,3 @@ export function capabilityTaskIndexes(template, capability) {
 }
 
 export const templateTaskTitle = task => task.title.replace(' — {{ item }}', '')
-
-export function templateImportText(template, selectedTasks, extraTasks = []) {
-  return JSON.stringify(
-    {
-      ...template.document,
-      tasks: [
-        ...template.document.tasks
-          .filter((_, index) => selectedTasks.includes(index))
-          .map(({ capability, ...task }) => task),
-        ...extraTasks,
-      ],
-    },
-    null,
-    2,
-  )
-}

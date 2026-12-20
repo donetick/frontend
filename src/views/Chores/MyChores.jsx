@@ -1396,6 +1396,7 @@ const MyChores = () => {
                 label: t('chores:empty.browseTemplates'),
                 to:
                   `/templates?from=${TEMPLATE_ENTRY_POINT.PROJECT_EMPTY_STATE}` +
+                  `&project=${encodeURIComponent(selectedProject.id)}` +
                   (projectTemplateQuery
                     ? `&q=${encodeURIComponent(projectTemplateQuery)}`
                     : ''),

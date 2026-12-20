@@ -17,6 +17,7 @@ const ENTRY_POINTS = Object.values(TEMPLATE_ENTRY_POINT)
  * Query parameters:
  *   q        seeds the search box
  *   category seeds the category filter (ignored unless it names a real one)
+ *   project  preselects the project tasks are added to
  *   from     which surface linked here, for entry-point attribution
  */
 const TemplatesView = () => {
@@ -43,7 +44,13 @@ const TemplatesView = () => {
   return (
     <TemplateLibraryModal
       onClose={close}
+      onViewTasks={projectId =>
+        navigate(`/chores?project=${encodeURIComponent(projectId)}`, {
+          replace: true,
+        })
+      }
       entryPoint={entryPoint}
+      initialProjectId={searchParams.get('project') ?? undefined}
       initialQuery={searchParams.get('q') ?? ''}
       initialCategory={searchParams.get('category') ?? 'all'}
     />
