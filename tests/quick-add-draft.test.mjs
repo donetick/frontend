@@ -1,0 +1,178 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+
+import moment from 'moment'
+
+import {
+  applyParsedText,
+  isUsableRepeat,
+  normalizeRepeat,
+  voiceOverrideFields,
+} from '../src/utils/QuickAddDraft.js'
+import { newTask } from '../src/utils/TaskDraft.js'
+
+const context = {
+  isPlus: false,
+  labels: [
+    { id: 5, name: 'Home' },
+    { id: 6, name: 'Bills' },
+  ],
+}
+const blank = () => newTask({ userId: 1 })
+const nothing = {
+  assignees: [],
+  dueDate: null,
+  frequency: null,
+  highlights: [],
+  isAnyone: false,
+  labelIds: [],
+  points: null,
+  priority: 0,
+  raw: '',
+  title: '',
+}
+const day = value => moment(value).format('YYYY-MM-DD HH:mm:ss')
+const typed = (raw, word, type, fields) => ({
+  ...nothing,
+  highlights: word
+    ? [{ end: raw.indexOf(word) + word.length, start: raw.indexOf(word), type }]
+    : [],
+  raw,
+  ...fields,
+})
+const tomorrow = raw =>
+  typed(raw, 'tomorrow', 'dueDate', {
+    dueDate: '2030-05-02T23:59:59',
+    title: 'Bins',
+  })
+
+test('a picked date survives more typing, a new date in the text wins', () => {
+  const first = applyParsedText(blank(), tomorrow('Bins tomorrow'), {}, context)
+  assert.equal(day(first.task.nextDueDate), '2030-05-02 23:59:59')
+  const picked = { ...first.task, nextDueDate: '2030-06-01T10:00:00.000Z' }
+  const more = applyParsedText(
+    picked,
+    tomorrow('Bins tomorrow ok'),
+    first.applied,
+    context,
+  )
+  assert.equal(more.task.nextDueDate, picked.nextDueDate)
+  const other = applyParsedText(
+    more.task,
+    typed('Bins friday', 'friday', 'dueDate', {
+      dueDate: '2030-05-03T23:59:59',
+    }),
+    more.applied,
+    context,
+  )
+  assert.equal(day(other.task.nextDueDate), '2030-05-03 23:59:59')
+})
+
+test('deleting a word takes back what it set, and nothing else', () => {
+  const start = { ...blank(), labelsV2: [context.labels[0]] }
+  const set = applyParsedText(
+    start,
+    {
+      ...tomorrow('tomorrow'),
+      assignees: [{ userId: 2 }],
+      labelIds: [6],
+      priority: 2,
+    },
+    {},
+    context,
+  )
+  assert.equal(set.task.assignedTo, 2)
+  assert.equal(set.task.labelsV2.length, 2)
+  assert.equal(set.task.notificationMetadata.templates.length, 1)
+  const changed = { ...set.task, priority: 4 }
+  const { applied, task } = applyParsedText(
+    changed,
+    nothing,
+    set.applied,
+    context,
+  )
+  assert.equal(task.nextDueDate, null)
+  assert.equal(task.assignedTo, 1)
+  assert.deepEqual(task.labelsV2, [context.labels[0]])
+  assert.deepEqual(task.notificationMetadata.templates, [])
+  assert.equal(task.priority, 4)
+  assert.deepEqual(applied, {})
+})
+
+test('a typed repeat becomes one the pickers know, with a date and no made-up time', () => {
+  const frequency = {
+    frequency: 1,
+    frequencyMetadata: {
+      days: [],
+      months: [],
+      time: new Date().toISOString(),
+      unit: 'weeks',
+    },
+    frequencyType: 'interval',
+  }
+  const { task } = applyParsedText(
+    blank(),
+    typed('Bins weekly', 'weekly', 'repeat', { frequency }),
+    {},
+    context,
+  )
+  assert.equal(task.frequencyType, 'weekly')
+  assert.equal(day(task.nextDueDate), moment().format('YYYY-MM-DD 23:59:59'))
+
+  const monday = applyParsedText(
+    blank(),
+    typed('every monday', 'every monday', 'repeat', {
+      frequency: {
+        ...frequency,
+        frequencyMetadata: { ...frequency.frequencyMetadata, days: ['Monday'] },
+        frequencyType: 'days_of_the_week',
+      },
+    }),
+    {},
+    context,
+  ).task
+  assert.deepEqual(monday.frequencyMetadata.days, ['monday'])
+  assert.equal(moment(monday.nextDueDate).day(), 1)
+  assert.equal(moment(monday.nextDueDate).format('HH:mm'), '23:59')
+})
+
+test('"2 of those" is not a repeat', () => {
+  const repeat = normalizeRepeat({
+    frequency: 2,
+    frequencyMetadata: { days: [], months: [], unit: 'days' },
+    frequencyType: 'day_of_the_month',
+  })
+  assert.equal(isUsableRepeat(repeat), false)
+  assert.equal(isUsableRepeat(normalizeRepeat(null)), false)
+})
+
+test('voice card choices win over what was said', () => {
+  const { task } = applyParsedText(
+    blank(),
+    tomorrow('Bins tomorrow'),
+    {},
+    context,
+  )
+  assert.equal(
+    voiceOverrideFields(task, { dueDate: null }, context).nextDueDate,
+    null,
+  )
+  assert.deepEqual(
+    voiceOverrideFields(task, { labelIds: [6] }, context).labelsV2,
+    [context.labels[1]],
+  )
+  assert.equal(
+    voiceOverrideFields(task, { isAnyone: true }, context).assignStrategy,
+    'no_assignee',
+  )
+})
+
+test('usual people who cannot see the project are left out', () => {
+  const project = { created_by: 1, id: 3, isPrivate: true }
+  const task = newTask({
+    defaults: { assignees: [{ userId: 2 }] },
+    project,
+    userId: 1,
+  })
+  assert.deepEqual(task.assignees, [{ userId: 1 }])
+})

@@ -21,26 +21,29 @@ export const useTaskFiles = ({ choreId, draftId, onAdded, onRemoved }) => {
   const { showError } = useNotification()
   const { isPlus, showPaywall } = usePaywall()
   const { scanDocument } = useDocumentScanner()
-  const [uploading, setUploading] = useState(false)
+  const [uploads, setUploads] = useState(0)
   const { uploadFile } = useFileUpload(
     choreId
       ? { entityId: choreId, entityType: 'chore_attachment' }
       : { draftId, entityType: 'chore_attachment_draft' },
   )
 
+  // Resolves to the stored file, or undefined when it couldn't be.
   const upload = async file => {
-    setUploading(true)
+    setUploads(count => count + 1)
     try {
       const uploaded = await uploadFile(file)
-      if (!uploaded) return
-      await onAdded({
+      if (!uploaded) return undefined
+      const added = {
         file_name: uploaded.fileName,
         file_path: uploaded.path,
         sign: uploaded.url,
         size_bytes: uploaded.sizeBytes,
-      })
+      }
+      await onAdded(added)
+      return added
     } finally {
-      setUploading(false)
+      setUploads(count => count - 1)
     }
   }
 
@@ -93,5 +96,5 @@ export const useTaskFiles = ({ choreId, draftId, onAdded, onRemoved }) => {
     }
   }
 
-  return { pick, remove, scan, uploading }
+  return { pick, remove, scan, upload, uploading: uploads > 0 }
 }

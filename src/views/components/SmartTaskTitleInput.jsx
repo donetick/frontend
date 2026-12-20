@@ -1,8 +1,7 @@
 import './SmartTaskTitleInput.css'
 
-import { CameraEnhance, Mic, PhotoFilter } from '@mui/icons-material'
-import { IconButton, Tooltip, useColorScheme } from '@mui/joy'
-import { useEffect, useRef, useState } from 'react'
+import { useColorScheme } from '@mui/joy'
+import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import AutocompleteDropdown from '../TestView/AutocompleteDropdown'
@@ -51,13 +50,10 @@ const renderHighlightedText = (text, cursorPosition) => {
 const SmartTaskTitleInput = ({
   autoFocus,
   customRenderer,
-  isNativeScanner,
+  inputRef,
   onChange,
   onEnterPressed,
-  onPhotoSelected,
-  onScanClick,
   onShiftEnterPressed,
-  onVoiceClick,
   placeholder,
   suggestions,
   value,
@@ -65,7 +61,7 @@ const SmartTaskTitleInput = ({
   const { t } = useTranslation('chores')
   const { mode, setMode } = useColorScheme()
   const titleInputRef = useRef(null)
-  const photoInputRef = useRef(null)
+  useImperativeHandle(inputRef, () => titleInputRef.current, [])
   const [cursorPosition, setCursorPosition] = useState(value?.length)
   const dropdownRef = useRef(null)
   const [lastWord, setLastWord] = useState('')
@@ -81,7 +77,8 @@ const SmartTaskTitleInput = ({
       document.activeElement === titleInputRef.current
     ) {
       requestAnimationFrame(() => {
-        titleInputRef.current.setSelectionRange(cursorPosition, cursorPosition)
+        // The form may have closed in the meantime.
+        titleInputRef.current?.setSelectionRange(cursorPosition, cursorPosition)
       })
     }
   }, [value])
@@ -223,30 +220,13 @@ const SmartTaskTitleInput = ({
     }
   }
 
-  const handlePhotoInputChange = e => {
-    const file = e.target.files?.[0]
-    if (!file || !onPhotoSelected) return
-    const reader = new FileReader()
-    reader.onload = ev => onPhotoSelected(ev.target.result)
-    reader.readAsDataURL(file)
-    e.target.value = ''
-  }
-
-  const showPhotoButtons = isNativeScanner && !value
-  const showVoiceButton = !!onVoiceClick && !value
-  const visibleButtonCount =
-    (showPhotoButtons && onPhotoSelected ? 1 : 0) +
-    (showPhotoButtons && onScanClick ? 1 : 0) +
-    (showVoiceButton ? 1 : 0)
-  const showActionButtons = visibleButtonCount > 0
-  const ACTION_BUTTONS_WIDTH = `${visibleButtonCount * 2.5}rem`
-
   return (
     <div>
-      <div className='task-input' style={{ minHeight: '2.8em' }}>
+      <div className='task-input'>
         <textarea
           ref={titleInputRef}
           autoFocus={autoFocus}
+          aria-label={t('taskEditor.taskName2')}
           rows={1}
           value={value}
           onChange={handleTextareaChange}
@@ -256,12 +236,12 @@ const SmartTaskTitleInput = ({
             position: 'absolute',
             top: 0,
             left: 0,
-            width: `calc(100% - ${ACTION_BUTTONS_WIDTH})`,
+            width: '100%',
             height: '100%',
             zIndex: 1,
             resize: 'none',
             overflow: 'hidden',
-            padding: '0.6rem 0.75rem',
+            padding: 0,
             boxSizing: 'border-box',
             whiteSpace: 'pre-wrap',
             wordBreak: 'break-word',
@@ -282,7 +262,7 @@ const SmartTaskTitleInput = ({
             position: 'relative',
             zIndex: 1,
             minHeight: '1.2em',
-            padding: '0.6rem 0.75rem',
+            padding: 0,
             whiteSpace: 'pre-wrap',
             wordBreak: 'break-word',
             fontFamily: 'inherit',
@@ -307,80 +287,6 @@ const SmartTaskTitleInput = ({
           {/* Zero-width space to maintain consistent height */}
           &#8203;
         </div>
-        {showActionButtons && (
-          <span
-            style={{
-              position: 'absolute',
-              top: '50%',
-              right: '0.3rem',
-              transform: 'translateY(-50%)',
-              zIndex: 2,
-              display: 'flex',
-              gap: '0.1rem',
-            }}
-          >
-            {showPhotoButtons && onPhotoSelected && (
-              <>
-                <Tooltip
-                  title={t('smartInput.selectPhoto')}
-                  placement='top'
-                  size='sm'
-                >
-                  <IconButton
-                    size='sm'
-                    variant='plain'
-                    color='neutral'
-                    onClick={() => photoInputRef.current?.click()}
-                    sx={{ borderRadius: 'xl' }}
-                  >
-                    <PhotoFilter fontSize='small' />
-                  </IconButton>
-                </Tooltip>
-                <input
-                  ref={photoInputRef}
-                  type='file'
-                  accept='image/*'
-                  style={{ display: 'none' }}
-                  onChange={handlePhotoInputChange}
-                />
-              </>
-            )}
-            {showPhotoButtons && onScanClick && (
-              <Tooltip
-                title={t('smartInput.scanToCreateTask')}
-                placement='top'
-                size='sm'
-              >
-                <IconButton
-                  size='sm'
-                  variant='plain'
-                  color='neutral'
-                  onClick={onScanClick}
-                  sx={{ borderRadius: 'xl' }}
-                >
-                  <CameraEnhance fontSize='small' />
-                </IconButton>
-              </Tooltip>
-            )}
-            {showVoiceButton && (
-              <Tooltip
-                title={t('smartInput.speakToCreateTasks')}
-                placement='top'
-                size='sm'
-              >
-                <IconButton
-                  size='sm'
-                  variant='plain'
-                  color='neutral'
-                  onClick={onVoiceClick}
-                  sx={{ borderRadius: 'xl' }}
-                >
-                  <Mic fontSize='small' />
-                </IconButton>
-              </Tooltip>
-            )}
-          </span>
-        )}
       </div>
       {showSuggestions && (
         <AutocompleteDropdown

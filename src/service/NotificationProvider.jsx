@@ -487,6 +487,8 @@ export const NotificationProvider = ({ children }) => {
     // Determine title and message. A message-only toast reads better as a
     // single line than as a generic title with the real text beneath it.
     const title = notification.title || notification.message
+    // Either an undo, or `action: { label, onClick }` for anything else.
+    const onAction = notification.action?.onClick || notification.undoAction
     const message = notification.title ? notification.message : undefined
 
     return (
@@ -499,11 +501,11 @@ export const NotificationProvider = ({ children }) => {
         leaving={Boolean(notification.leaving)}
         message={message}
         title={title || t(config.defaultTitle)}
-        actionLabel={t('notification.undo')}
+        actionLabel={notification.action?.label || t('notification.undo')}
         onAction={
-          notification.undoAction
+          onAction
             ? () => {
-                notification.undoAction()
+                onAction()
                 removeNotification(notification.id)
               }
             : undefined
