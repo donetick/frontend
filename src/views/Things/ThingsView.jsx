@@ -32,6 +32,7 @@ import {
   Input,
   Typography,
 } from '@mui/joy'
+import { useQueryClient } from '@tanstack/react-query'
 import Fuse from 'fuse.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -225,6 +226,7 @@ const ThingCardContent = ({ onCardClick, onToggleActions, thing }) => {
 const ThingsView = () => {
   const { t } = useTranslation('things')
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [things, setThings] = useState([])
   const [isShowCreateThingModal, setIsShowCreateThingModal] = useState(false)
   const [isShowEditThingStateModal, setIsShowEditStateModal] = useState(false)
@@ -340,6 +342,8 @@ const ThingsView = () => {
             const currentThings = [...things]
             currentThings.push(data.res)
             setThings(currentThings)
+            // The menu lists Things once the circle has one.
+            queryClient.invalidateQueries({ queryKey: ['things'] })
             track('thing_created', {})
           }
           showNotification({
@@ -384,6 +388,7 @@ const ThingsView = () => {
                 )
                 currentThings.splice(thingIndex, 1)
                 setThings(currentThings)
+                queryClient.invalidateQueries({ queryKey: ['things'] })
               } else if (response.status === 405) {
                 showError({
                   title: t('notify.deleteBlockedTitle'),

@@ -474,6 +474,7 @@ const ChoreView = () => {
         await offlineDB.saveChores([{ ...chore, isActive: true }])
         setChore({ ...chore, isActive: true })
         queryClient.invalidateQueries({ queryKey: ['chores'] })
+        queryClient.invalidateQueries({ queryKey: ['archivedChores'] })
       }
     } catch (error) {
       const isNetworkError = err =>
@@ -514,6 +515,7 @@ const ChoreView = () => {
         await offlineDB.saveChores([{ ...chore, isActive: false }])
         setChore({ ...chore, isActive: false })
         queryClient.invalidateQueries({ queryKey: ['chores'] })
+        queryClient.invalidateQueries({ queryKey: ['archivedChores'] })
       }
     } catch (error) {
       showError({

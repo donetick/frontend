@@ -110,6 +110,15 @@ const ArchivedTasks = () => {
   const [archivedChores, setArchivedChores] = useState([])
   const [filteredChores, setFilteredChores] = useState([])
   const [searchTerm, setSearchTerm] = useState('')
+
+  // Deletes here go straight to the API, so refresh the task list's
+  // "Archived tasks" link once the user leaves this page.
+  useEffect(
+    () => () => {
+      queryClient.invalidateQueries({ queryKey: ['archivedChores'] })
+    },
+    [queryClient],
+  )
   const [performers, setPerformers] = useState([])
   const navigate = useNavigate()
   const [isLoading, setIsLoading] = useState(true)
