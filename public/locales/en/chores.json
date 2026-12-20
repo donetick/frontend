@@ -320,6 +320,8 @@
     "subtaskProgress": "{{done}} of {{total}}",
     "completeWithDetails": "Add a note or change the time",
     "completedAt": "Completed at",
+    "completedNow": "Just now",
+    "completedEarlier": "Earlier",
     "note": "Note",
     "createdOn": "Created by {{name}} on {{date}}",
     "createdOnDate": "Created on {{date}}",
