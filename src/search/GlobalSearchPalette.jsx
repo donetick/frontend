@@ -165,7 +165,7 @@ const buildQuickActions = t => [
     {
       id: 'action:templates',
       title: t('search.actions.viewTemplates'),
-      keywords: 'templates library ready-made import open',
+      keywords: 'routines templates library ready-made import open',
       route: `/templates?from=${TEMPLATE_ENTRY_POINT.NAVIGATION}`,
       icon: <AutoAwesomeMotionOutlined />,
     },

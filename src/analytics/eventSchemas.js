@@ -82,6 +82,7 @@ export const EVENT_SCHEMAS = {
     template_id: 'string',
     task_count: 'number',
     custom_task_count: 'number',
+    reminder_count: 'number',
   }),
   // Every task in the import was saved or queued offline. task_count covers all
   // named items, so it can exceed the count on template_import_started.

@@ -236,7 +236,6 @@ const ChoreView = () => {
         await refreshTask()
         showSuccess({
           title: t('choreView.taskCompleted'),
-          message: t('choreView.taskCompletedMessage'),
           undoAction: async () => {
             try {
               const undoResponse = await UndoChoreAction(choreId)
@@ -244,7 +243,6 @@ const ChoreView = () => {
                 await refreshTask()
                 showUndo({
                   title: t('choreView.undoSuccessful'),
-                  message: t('choreView.taskCompletionUndone'),
                 })
               } else {
                 throw new Error(t('choreView.unableUndo'))
@@ -312,7 +310,7 @@ const ChoreView = () => {
         setChore(data.res)
         await refreshTask()
         showSuccess({
-          message: t('choreView.skipTask'),
+          message: t('choreView.taskSkipped'),
           undoAction: async () => {
             try {
               const undoResponse = await UndoChoreAction(choreId)
@@ -320,7 +318,6 @@ const ChoreView = () => {
                 await refreshTask()
                 showUndo({
                   title: t('choreView.undoSuccessful'),
-                  message: t('choreView.taskSkipUndone'),
                 })
               } else {
                 throw new Error(t('choreView.unableUndo'))
@@ -510,22 +507,6 @@ const ChoreView = () => {
     }
   }
 
-  const confirmSkipTask = () => {
-    setConfirmModelConfig({
-      isOpen: true,
-      title: t('choreView.skipTask'),
-      message: t('choreView.skipTaskConfirmation'),
-      confirmText: t('choreView.skip'),
-      cancelText: t('choreView.cancel'),
-      onClose: confirmed => {
-        if (confirmed) {
-          handleSkippingTask()
-        }
-        setConfirmModelConfig({})
-      },
-    })
-  }
-
   const handleArchiveChore = async () => {
     try {
       const response = await ArchiveChore(choreId)
@@ -559,7 +540,6 @@ const ChoreView = () => {
             queryClient.invalidateQueries({ queryKey: ['chores'] })
             showSuccess({
               title: t('choreView.taskDeletedTitle'),
-              message: t('choreView.taskDeletedMessage'),
             })
             navigate('/chores')
           }
@@ -585,7 +565,7 @@ const ChoreView = () => {
       const data = await response.json()
       showSuccess({
         title: t('choreView.nudgeSentTitle'),
-        message: data.message || t('choreView.nudgeSentMessage'),
+        message: data.message,
       })
     } catch (error) {
       showError({
@@ -632,7 +612,7 @@ const ChoreView = () => {
         handleRejectChore()
         break
       case 'skip':
-        confirmSkipTask()
+        handleSkippingTask()
         break
       case 'archive':
         handleArchiveChore()
@@ -936,7 +916,7 @@ const ChoreView = () => {
           onPause={handleChorePause}
           onReject={handleRejectChore}
           onRestore={handleUnarchiveChore}
-          onSkip={confirmSkipTask}
+          onSkip={handleSkippingTask}
           onStart={handleChoreStart}
         />
       )}

@@ -345,7 +345,6 @@ const ThingsView = () => {
           showNotification({
             type: 'success',
             title: t('notify.savedTitle'),
-            message: t('notify.savedMessage'),
           })
         })
       })
@@ -443,7 +442,6 @@ const ThingsView = () => {
           showNotification({
             type: 'success',
             title: t('notify.updatedTitle'),
-            message: t('notify.updatedMessage'),
           })
         })
       })
@@ -482,7 +480,6 @@ const ThingsView = () => {
           showNotification({
             type: 'success',
             title: t('notify.updatedTitle'),
-            message: t('notify.updatedMessage'),
           })
         })
       })

@@ -25,6 +25,7 @@ import {
 } from '../../../utils/ChoreCardHelpers'
 import { openExternalLink } from '../../../utils/ExternalLinks'
 import { resolvePhotoURL } from '../../../utils/Helpers'
+import { describeReminders } from '../../../utils/ReminderText'
 import { isOverdue } from '../../../utils/TaskDates'
 import {
   getLastCompletion,
@@ -47,7 +48,12 @@ const useTriggerText = chore => {
   // Text and boolean Things save no condition; they simply match the state.
   return t(`taskEditor.conditionSummary.${trigger.condition || 'eq'}`, {
     name: thing.name,
-    value: trigger.triggerState,
+    value:
+      thing.type === 'boolean'
+        ? t(
+            `thing.${trigger.triggerState === 'true' ? 'boolTrue' : 'boolFalse'}`,
+          )
+        : trigger.triggerState,
   })
 }
 
@@ -77,14 +83,6 @@ const describeRepeat = (chore, t) => {
     if (metadata.days.length < 5) return t('taskPage.repeat.onDays', { days })
   }
   return getRecurrentChipText(chore)
-}
-
-const describeReminder = ({ unit, value }, t) => {
-  const offset = Number(value)
-  if (offset === 0) return t('taskPage.reminders.onDue')
-  return t(`taskPage.reminders.${offset < 0 ? 'before' : 'after'}.${unit}`, {
-    count: Math.abs(offset),
-  })
 }
 
 /**
@@ -290,9 +288,7 @@ const TaskFacts = ({
   const templates = chore.notificationMetadata?.templates || []
   const reminderText =
     chore.nextDueDate && chore.notification && templates.length > 0
-      ? templates.length === 1
-        ? describeReminder(templates[0], t)
-        : t('remind.reminder', { count: templates.length })
+      ? describeReminders(templates, t)
       : null
 
   const project =

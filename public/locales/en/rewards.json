@@ -1,6 +1,5 @@
 {
-  "blurb": "Spend your points on rewards, or manage the reward catalog if you're an admin. Available: {{points}} points.",
-  "redeem": "Redeem",
+  "redeem": "Use points",
   "notEnoughPoints": "Not enough points",
   "approve": "Approve",
   "reject": "Reject",
@@ -19,41 +18,41 @@
     "rejected": "Rejected"
   },
   "delete": {
-    "title": "Delete Reward",
-    "message": "Are you sure you want to delete this reward? It will no longer be available to redeem."
+    "title": "Delete reward?",
+    "message": "No one will be able to get it anymore."
   },
   "redeemConfirm": {
-    "title": "Redeem Reward",
-    "message": "Request \"{{name}}\" for {{cost}} points? An admin will need to approve it.",
-    "autoApproveMessage": "Redeem \"{{name}}\" for {{cost}} points? It will be approved and the points deducted immediately."
+    "title": "Get this reward?",
+    "message": "Use {{cost}} points for \"{{name}}\"? An admin will need to approve it.",
+    "autoApproveMessage": "Use {{cost}} points for \"{{name}}\"?"
   },
   "requests": {
-    "emptyTitle": "No redemption requests",
-    "emptyDescription": "Redemption requests will show up here once someone redeems a reward."
+    "emptyTitle": "No requests yet",
+    "emptyDescription": "When someone asks for a reward, it shows up here."
   },
   "modal": {
-    "errorEmptyName": "Name cannot be empty",
-    "errorInvalidCost": "Points cost must be a number greater than 0",
-    "saveFailedTitle": "Failed to save reward",
-    "saveFailedMessage": "Unable to save reward. Please try again.",
+    "errorEmptyName": "Enter a name",
+    "errorInvalidCost": "Enter a number above 0",
+    "saveFailedTitle": "Couldn't save reward",
+    "saveFailedMessage": "Try again.",
     "name": "Name",
     "description": "Description",
     "pointsCost": "Points cost",
-    "active": "Active",
-    "autoApprove": "Auto-approve redemptions",
-    "autoApproveDescription": "Approve requests and deduct points immediately when the member has enough points.",
+    "active": "Available",
+    "autoApprove": "No approval needed",
+    "autoApproveDescription": "Points are used right away.",
     "editTitle": "Edit Reward",
     "addTitle": "Add Reward",
     "saveChanges": "Save Changes",
     "addReward": "Add Reward"
   },
   "view": {
-    "subtitle": "Use the points you earn to choose something special.",
-    "availableBalance": "Available balance",
+    "subtitle": "Use your points for something special.",
+    "availableBalance": "Your points",
     "pointsLabel": "points",
-    "rewardFallbackDescription": "A little something to look forward to.",
+    "rewardFallbackDescription": "Something to look forward to.",
     "emptyTitle": "No rewards yet",
-    "emptyDescription": "Add a reward — like movie night or a treat — that circle members can redeem their points for.",
+    "emptyDescription": "Add something to save up for, like movie night or a treat.",
     "createReward": "Create a reward"
   }
 }

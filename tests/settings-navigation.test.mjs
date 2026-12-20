@@ -97,8 +97,11 @@ test('settings search never offers a page the user cannot open', () => {
 test('specialist pages are nested rather than cluttering the overview', () => {
   const parentOf = id => sections.find(section => section.id === id)?.parent
   assert.equal(parentOf('subaccounts'), 'circle')
-  for (const id of ['calendar', 'notification-integrations', 'apitokens']) {
+  for (const id of ['calendar', 'notification-integrations']) {
     assert.equal(parentOf(id), 'integrations')
+  }
+  for (const id of ['apitokens', 'mcp', 'webhooks']) {
+    assert.equal(parentOf(id), 'advanced')
   }
   assert.equal(parentOf('developer'), 'advanced')
   assert.equal(parentOf('widgets'), 'layout')

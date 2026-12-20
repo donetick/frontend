@@ -1,7 +1,23 @@
-import { ChevronRight, Clear, Search } from '@mui/icons-material'
-import { Box, Button, IconButton, Input, Stack, Typography } from '@mui/joy'
+import {
+  ArrowForward,
+  Check,
+  ChevronRight,
+  Clear,
+  ExpandMore,
+  Search,
+} from '@mui/icons-material'
+import {
+  Box,
+  Button,
+  IconButton,
+  Input,
+  Option,
+  Select,
+  Stack,
+  Typography,
+} from '@mui/joy'
 import PropTypes from 'prop-types'
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { track } from '../../analytics'
@@ -10,12 +26,18 @@ import {
   starterTemplates,
   taskTemplates,
   templateCategories,
+  templateTaskTitle,
   visibleTaskIndexes,
 } from '../../data/taskTemplates'
 import { templateIcon } from './templateIcons'
 
 // Long enough that a pause mid-word is not reported as a failed search.
 const EMPTY_SEARCH_DELAY = 1000
+const [featuredTemplate, ...otherStarters] = starterTemplates
+const FeaturedIcon = templateIcon(featuredTemplate.id)
+const remainingTemplates = taskTemplates.filter(
+  template => !starterTemplates.includes(template),
+)
 
 // Scrolls the modal body only. scrollIntoView would also scroll the modal's
 // clipped outer layers and push its header off screen.
@@ -34,6 +56,81 @@ function centerInScroller(element) {
   const view = scroller.getBoundingClientRect()
   scroller.scrollTop += row.top + row.height / 2 - (view.top + view.height / 2)
 }
+
+function FeaturedTemplate({ onSelect }) {
+  const { t } = useTranslation('chores')
+  const titleId = useId()
+  const previewId = useId()
+  const rowKey = `featured:${featuredTemplate.id}`
+  const taskIndexes = visibleTaskIndexes(featuredTemplate)
+
+  return (
+    <Box
+      component='section'
+      aria-labelledby={titleId}
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+        alignItems: 'center',
+        gap: { xs: 1.5, sm: 3 },
+        p: { xs: 2, sm: 3 },
+        border: '1px solid',
+        borderColor: 'divider',
+        borderRadius: 'lg',
+        bgcolor: 'background.level1',
+      }}
+    >
+      <Stack spacing={1}>
+        <Stack direction='row' spacing={1} sx={{ alignItems: 'center' }}>
+          <FeaturedIcon aria-hidden sx={{ color: 'text.secondary' }} />
+          <Typography id={titleId} level='h3' component='h2'>
+            {featuredTemplate.name}
+          </Typography>
+        </Stack>
+        <Typography level='body-sm'>
+          {t('templateLibrary.taskCount', { count: taskIndexes.length })}
+        </Typography>
+      </Stack>
+      <Stack
+        component='ul'
+        spacing={0.75}
+        sx={{
+          p: 0,
+          m: 0,
+          listStyle: 'none',
+          gridColumn: { sm: 2 },
+          gridRow: { sm: '1 / span 2' },
+        }}
+      >
+        {taskIndexes.slice(0, 3).map(index => (
+          <Typography
+            key={index}
+            component='li'
+            level='body-sm'
+            startDecorator={<Check aria-hidden sx={{ fontSize: 16 }} />}
+            sx={{ alignItems: 'baseline' }}
+          >
+            {templateTaskTitle(featuredTemplate.document.tasks[index])}
+          </Typography>
+        ))}
+      </Stack>
+      <Button
+        id={previewId}
+        data-template-row={rowKey}
+        aria-labelledby={`${previewId} ${titleId}`}
+        onClick={() => onSelect(featuredTemplate, rowKey)}
+        endDecorator={
+          <ArrowForward sx={{ '[dir="rtl"] &': { transform: 'scaleX(-1)' } }} />
+        }
+        sx={{ minHeight: 44, justifySelf: { xs: 'stretch', sm: 'start' } }}
+      >
+        {t('templateLibrary.view')}
+      </Button>
+    </Box>
+  )
+}
+
+FeaturedTemplate.propTypes = { onSelect: PropTypes.func.isRequired }
 
 function TemplateRows({ onSelect, section, templates }) {
   const { t } = useTranslation('chores')
@@ -123,7 +220,7 @@ TemplateRows.propTypes = {
 }
 
 function TemplateSection({ onSelect, section, templates, title }) {
-  const headingId = `template-section-${section}`
+  const headingId = useId()
   return (
     <Box component='section' aria-labelledby={headingId}>
       <Typography
@@ -152,34 +249,30 @@ TemplateSection.propTypes = {
 }
 
 /**
- * The library's first screen: starters, then everything else by category.
- * Searching or choosing a category swaps the sections for one flat list.
+ * Search and category selection go straight to matching templates.
  */
 export default function TemplateBrowser({
+  browsingMore,
   category,
   entryPoint,
   onCategoryChange,
   onQueryChange,
   onSelect,
+  onToggleBrowse,
   query,
   returnTo,
 }) {
   const { t } = useTranslation('chores')
+  const catalogId = useId()
   const rootRef = useRef(null)
+  const searchRef = useRef(null)
   const filtering = Boolean(query.trim()) || category !== 'all'
-  const results = filterTaskTemplates(query, category)
+  const results = filtering ? filterTaskTemplates(query, category) : []
   const searchFailed = Boolean(query.trim()) && !results.length
 
-  // Mount only: put people back on the row they opened, and bring a category
-  // seeded by the URL into view in the scrolling filter row.
+  // Mount only: put people back on the template they opened.
   useEffect(() => {
     const root = rootRef.current
-    const pressed = root?.querySelector('[aria-pressed="true"]')
-    const filters = pressed?.parentElement
-    if (filters)
-      filters.scrollLeft +=
-        pressed.getBoundingClientRect().left -
-        filters.getBoundingClientRect().left
     const row = returnTo
       ? root?.querySelector(`[data-template-row="${returnTo}"]`)
       : null
@@ -200,59 +293,56 @@ export default function TemplateBrowser({
   }, [searchFailed, query, category, entryPoint])
 
   return (
-    <Stack ref={rootRef} spacing={2.5}>
-      <Input
-        value={query}
-        onChange={event => onQueryChange(event.target.value)}
-        placeholder={t('templateLibrary.search')}
-        startDecorator={<Search />}
-        size='lg'
-        slotProps={{ input: { 'aria-label': t('templateLibrary.search') } }}
-        endDecorator={
-          query ? (
-            <IconButton
-              size='sm'
-              variant='plain'
-              aria-label={t('templateLibrary.clearSearch')}
-              onClick={() => onQueryChange('')}
-            >
-              <Clear />
-            </IconButton>
-          ) : null
-        }
-      />
+    <Stack ref={rootRef} spacing={2}>
       <Box
-        role='group'
-        aria-label={t('templateLibrary.category')}
         sx={{
-          display: 'flex',
-          gap: 0.5,
-          // Swipeable on phones; a mouse has no way to reach what is clipped.
-          flexWrap: { xs: 'nowrap', sm: 'wrap' },
-          overflowX: 'auto',
-          scrollbarWidth: 'none',
-          '&::-webkit-scrollbar': { display: 'none' },
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: 'minmax(0, 1fr) auto' },
+          gap: 1,
         }}
       >
-        {templateCategories.map(value => (
-          <Button
-            key={value}
-            size='sm'
-            variant={category === value ? 'soft' : 'plain'}
-            color={category === value ? 'primary' : 'neutral'}
-            aria-pressed={category === value}
-            onClick={() => onCategoryChange(value)}
-            sx={{
-              flexShrink: 0,
-              minHeight: 44,
-              borderRadius: 'xl',
-              // The row clips anything outside it, focus ring included.
-              '&:focus-visible': { outlineOffset: -2 },
-            }}
-          >
-            {t(`templateLibrary.categories.${value}`)}
-          </Button>
-        ))}
+        <Input
+          value={query}
+          onChange={event => onQueryChange(event.target.value)}
+          placeholder={t('templateLibrary.search')}
+          startDecorator={<Search />}
+          size='lg'
+          slotProps={{
+            input: {
+              ref: searchRef,
+              'aria-label': t('templateLibrary.search'),
+            },
+          }}
+          endDecorator={
+            query ? (
+              <IconButton
+                size='sm'
+                variant='plain'
+                aria-label={t('templateLibrary.clearSearch')}
+                onClick={() => {
+                  onQueryChange('')
+                  searchRef.current?.focus()
+                }}
+              >
+                <Clear />
+              </IconButton>
+            ) : null
+          }
+        />
+        <Select
+          aria-label={t('templateLibrary.category')}
+          value={category}
+          onChange={(_, value) => {
+            if (value) onCategoryChange(value)
+          }}
+          sx={{ minHeight: 44 }}
+        >
+          {templateCategories.map(value => (
+            <Option key={value} value={value} sx={{ minHeight: 44 }}>
+              {t(`templateLibrary.categories.${value}`)}
+            </Option>
+          ))}
+        </Select>
       </Box>
       {/* Always mounted: a live region only announces changes to itself. */}
       <Typography
@@ -282,34 +372,61 @@ export default function TemplateBrowser({
             onClick={() => {
               onQueryChange('')
               onCategoryChange('all')
+              searchRef.current?.focus()
             }}
           >
             {t('templateLibrary.clear')}
           </Button>
         </Stack>
       )}
-      {(!filtering || !results.length) && (
-        <TemplateSection
-          section='starters'
-          title={t('templateLibrary.starters')}
-          templates={starterTemplates}
-          onSelect={onSelect}
-        />
+      {!filtering && (
+        <>
+          <FeaturedTemplate onSelect={onSelect} />
+          <TemplateSection
+            section='starters'
+            title={t('templateLibrary.starters')}
+            templates={otherStarters}
+            onSelect={onSelect}
+          />
+          <Button
+            variant='outlined'
+            color='neutral'
+            aria-expanded={browsingMore}
+            aria-controls={catalogId}
+            endDecorator={
+              <ExpandMore
+                sx={{ transform: browsingMore ? 'rotate(180deg)' : undefined }}
+              />
+            }
+            onClick={onToggleBrowse}
+            sx={{ minHeight: 44 }}
+          >
+            {t('templateLibrary.moreTemplates')}
+          </Button>
+          <Box id={catalogId} hidden={!browsingMore}>
+            {browsingMore && (
+              <Stack spacing={2}>
+                {templateCategories.map(value => {
+                  const templates = remainingTemplates.filter(
+                    template => template.category === value,
+                  )
+                  return (
+                    templates.length > 0 && (
+                      <TemplateSection
+                        key={value}
+                        section={value}
+                        title={t(`templateLibrary.categories.${value}`)}
+                        templates={templates}
+                        onSelect={onSelect}
+                      />
+                    )
+                  )
+                })}
+              </Stack>
+            )}
+          </Box>
+        </>
       )}
-      {!filtering &&
-        templateCategories
-          .filter(value => value !== 'all')
-          .map(value => (
-            <TemplateSection
-              key={value}
-              section={value}
-              title={t(`templateLibrary.categories.${value}`)}
-              templates={taskTemplates.filter(
-                template => template.category === value,
-              )}
-              onSelect={onSelect}
-            />
-          ))}
     </Stack>
   )
 }
@@ -324,11 +441,13 @@ const visuallyHidden = {
 }
 
 TemplateBrowser.propTypes = {
+  browsingMore: PropTypes.bool.isRequired,
   category: PropTypes.string.isRequired,
   entryPoint: PropTypes.string.isRequired,
   onCategoryChange: PropTypes.func.isRequired,
   onQueryChange: PropTypes.func.isRequired,
   onSelect: PropTypes.func.isRequired,
+  onToggleBrowse: PropTypes.func.isRequired,
   query: PropTypes.string.isRequired,
   returnTo: PropTypes.string,
 }
