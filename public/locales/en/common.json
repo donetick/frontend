@@ -94,7 +94,7 @@
     "profile": "Profile",
     "today": "Today",
     "upcoming": "Next 7 days",
-    "templates": "Templates"
+    "templates": "Routines"
   },
   "search": {
     "title": "Search",
@@ -138,7 +138,7 @@
       "filterTasksSubtitle": "Filter the task list",
       "viewToday": "View today",
       "viewUpcoming": "View next 7 days",
-      "viewTemplates": "View templates"
+      "viewTemplates": "View routines"
     },
     "footer": {
       "navigate": "Navigate",
