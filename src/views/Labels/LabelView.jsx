@@ -41,12 +41,10 @@ import { TrailingSwipeActions as TrailingActions } from '../../components/common
 import SwipeListItem, {
   SWIPE_COMMIT_THRESHOLD,
 } from '../../components/common/SwipeListItem'
-import { viewportMedia } from '../../constants/responsive'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { getTextColorFromBackgroundColor } from '../../utils/Colors'
 import { DeleteLabel } from '../../utils/Fetcher'
 import { isSystemLabel } from '../../utils/Labels'
-import { getSafeBottom, getSafeBottomStyles } from '../../utils/SafeAreaUtils'
 import HiddenLabelIndicator from '../components/HiddenLabelIndicator'
 import ScrollHideFab from '../components/ScrollHideFab'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
@@ -511,14 +509,7 @@ const LabelView = () => {
         />
       )}
 
-      <ScrollHideFab
-        sx={{
-          ...getSafeBottomStyles({ bottom: 0, padding: 16 }),
-          [viewportMedia.mobile]: {
-            bottom: getSafeBottom(56, 16),
-          },
-        }}
-      >
+      <ScrollHideFab>
         <IconButton
           color='primary'
           variant='solid'

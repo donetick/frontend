@@ -44,13 +44,11 @@ import { TrailingSwipeActions as TrailingActions } from '../../components/common
 import SwipeListItem, {
   SWIPE_COMMIT_THRESHOLD,
 } from '../../components/common/SwipeListItem'
-import { viewportMedia } from '../../constants/responsive'
 import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
 import { useChores } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { canCreateQuickFilter } from '../../utils/entitlements'
 import { getFilterCount, getFilterOverdueCount } from '../../utils/FilterEngine'
-import { getSafeBottom, getSafeBottomStyles } from '../../utils/SafeAreaUtils'
 import ScrollHideFab from '../components/ScrollHideFab'
 import { useLabels } from '../Labels/LabelQueries'
 import AdvancedFilterBuilder from '../Modals/Inputs/AdvancedFilterBuilder'
@@ -713,14 +711,7 @@ const FilterView = () => {
         />
       )}
 
-      <ScrollHideFab
-        sx={{
-          ...getSafeBottomStyles({ bottom: 0, padding: 16 }),
-          [viewportMedia.mobile]: {
-            bottom: getSafeBottom(56, 16),
-          },
-        }}
-      >
+      <ScrollHideFab>
         <IconButton
           data-testid='open-add-filter-modal'
           color='primary'

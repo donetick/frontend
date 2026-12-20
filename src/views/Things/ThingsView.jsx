@@ -44,7 +44,6 @@ import SortAndFilterPageActions from '../../components/common/SortAndFilterPageA
 import SwipeListItem, {
   SWIPE_COMMIT_THRESHOLD,
 } from '../../components/common/SwipeListItem'
-import { viewportMedia } from '../../constants/responsive'
 import { useManualRefresh } from '../../hooks/useManualRefresh'
 import { useNotification } from '../../service/NotificationProvider'
 import {
@@ -54,7 +53,6 @@ import {
   SaveThing,
   UpdateThingState,
 } from '../../utils/Fetcher'
-import { getSafeBottom, getSafeBottomStyles } from '../../utils/SafeAreaUtils'
 import ScrollHideFab from '../components/ScrollHideFab'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import CreateThingModal from '../Modals/Inputs/CreateThingModal'
@@ -737,14 +735,7 @@ const ThingsView = () => {
           ))}
         </SwipeableList>
       </Box>
-      <ScrollHideFab
-        sx={{
-          ...getSafeBottomStyles({ bottom: 0, padding: 16 }),
-          [viewportMedia.mobile]: {
-            bottom: getSafeBottom(56, 16),
-          },
-        }}
-      >
+      <ScrollHideFab>
         <IconButton
           color='primary'
           variant='solid'
