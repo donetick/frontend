@@ -1,5 +1,11 @@
 import PropTypes from 'prop-types'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import {
+  startTransition,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 
 // How far outside the viewport rows are built, so a normal scroll reaches
 // finished cards rather than placeholders.
@@ -20,10 +26,11 @@ const LazyChoreRow = ({
   const placeholderRef = useRef(null)
   const [isNear, setIsNear] = useState(false)
 
-  // Measured before paint so the first screen never flashes placeholders.
+  // Measured before paint so the first screen never flashes placeholders. Only
+  // what is on screen: the overscan would double the work before that paint.
   useLayoutEffect(() => {
     const { bottom, top } = placeholderRef.current.getBoundingClientRect()
-    if (bottom >= -OVERSCAN_PX && top <= window.innerHeight + OVERSCAN_PX) {
+    if (bottom >= 0 && top <= window.innerHeight) {
       setIsNear(true)
     }
   }, [])
@@ -33,7 +40,10 @@ const LazyChoreRow = ({
 
     const observer = new IntersectionObserver(
       entries => {
-        if (entries.some(entry => entry.isIntersecting)) setIsNear(true)
+        if (entries.some(entry => entry.isIntersecting)) {
+          // Off screen still, so let taps and scrolling interrupt the build.
+          startTransition(() => setIsNear(true))
+        }
       },
       { rootMargin: `${OVERSCAN_PX}px 0px` },
     )
