@@ -1424,7 +1424,6 @@ const MyChores = () => {
             chores={getFilteredChores}
             viewMode={viewMode}
             membersData={membersData}
-            userLabels={userLabels}
             handleLabelFiltering={handleLabelFiltering}
             handleChoreAction={handleChoreAction}
             isMultiSelectMode={isMultiSelectMode}
@@ -1515,7 +1514,6 @@ const MyChores = () => {
                       chores={selectedDateChores}
                       viewMode={'compact'}
                       membersData={membersData}
-                      userLabels={userLabels}
                       handleLabelFiltering={handleLabelFiltering}
                       handleChoreAction={handleChoreAction}
                       isMultiSelectMode={isMultiSelectMode}
@@ -1671,7 +1669,6 @@ const MyChores = () => {
                         chores={section.content}
                         viewMode={viewMode}
                         membersData={membersData}
-                        userLabels={userLabels}
                         handleLabelFiltering={handleLabelFiltering}
                         handleChoreAction={handleChoreAction}
                         isMultiSelectMode={isMultiSelectMode}
