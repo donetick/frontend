@@ -21,9 +21,9 @@ import { viewportMedia } from '../../constants/responsive'
 import { useNavBarTitleContext } from '../../contexts/NavBarTitleContext'
 import { usePageHeaderConfig } from '../../hooks/usePageHeaderConfig'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
+import { useNavGroups } from '../../hooks/useNavGroups'
 import { useScrollDirection } from '../../hooks/useScrollDirection'
 import { useGlobalSearch } from '../../search/GlobalSearchContext'
-import { NAV_GROUPS } from '../../utils/BottomNavConfig'
 import NavBarLink from './NavBarLink'
 import NavBarResourceSwitcher from './NavBarResourceSwitcher'
 import SyncStatusIndicator from './SyncStatusIndicator'
@@ -109,7 +109,12 @@ const NavBar = () => {
     }
   }, [isDesktop, desktopExpanded])
 
-  const linkGroups = NAV_GROUPS.map(group =>
+  const navGroups = useNavGroups({
+    enabled:
+      !SHELL_FREE_PAGES.includes(location.pathname) &&
+      !PUBLIC_PAGES.includes(location.pathname),
+  })
+  const linkGroups = navGroups.map(group =>
     group.map(item => {
       const Icon = NAV_ICONS[item.iconName]
       return {

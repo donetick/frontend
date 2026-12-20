@@ -106,6 +106,24 @@ export const useChoreActions = ({
         skipped: t('actions.undoable.skipped'),
       }
 
+      // Archiving hides the task from every list, so offer the way back
+      // right away rather than only from the Archived tasks page.
+      if (event === 'archive') {
+        showSuccess({
+          title: t('actions.archivedTitle'),
+          message: t('actions.archivedMessage'),
+          undoAction: () =>
+            unarchiveChore.mutate(updatedChore.id, {
+              onError: () =>
+                showError({
+                  title: t('choreView.restoreFailed'),
+                  message: t('archived.unexpectedError'),
+                }),
+            }),
+        })
+        return
+      }
+
       if (undoableActions[event]) {
         showSuccess({
           message: undoableActions[event],
@@ -144,10 +162,6 @@ export const useChoreActions = ({
           type: 'success',
           title: t('archived.restoredTitle'),
         },
-        archive: {
-          type: 'success',
-          title: t('actions.archivedTitle'),
-        },
         started: {
           type: 'success',
           title: t('actions.startedTitle'),
@@ -177,6 +191,7 @@ export const useChoreActions = ({
       showError,
       showWarning,
       showUndo,
+      unarchiveChore,
     ],
   )
 

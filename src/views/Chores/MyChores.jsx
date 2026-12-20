@@ -1,5 +1,6 @@
 import {
   Add,
+  Archive,
   Bolt,
   CalendarMonth,
   Check,
@@ -17,6 +18,7 @@ import {
   AccordionDetails,
   AccordionGroup,
   Box,
+  Button,
   Chip,
   Container,
   Divider,
@@ -40,7 +42,7 @@ import {
 } from '../../data/taskTemplates'
 import { useFilter } from '../../hooks/useFilter'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
-import { useChores } from '../../queries/ChoreQueries'
+import { useArchivedChores, useChores } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { consumePendingShare } from '../../service/ShareTargetService'
@@ -1063,6 +1065,13 @@ const MyChores = () => {
   const isProjectWorkflowView =
     viewMode === 'board' || viewMode === 'project-list'
   const isListView = viewMode !== 'calendar' && !isProjectWorkflowView
+  // The archive is circle-wide, so the way in sits under the plain list only,
+  // not under a search, a filter or a single project.
+  const showArchivedLink =
+    isListView && !isNarrowed && !isCustomProjectSelected && !isMultiSelectMode
+  const { data: archivedChores } = useArchivedChores({
+    enabled: showArchivedLink,
+  })
   // Worth its own wording: the assignee filter is the one narrowing that is
   // easy to forget you left on, so name it rather than saying "filters".
   const isAssigneeOnlyNarrowing = Boolean(
@@ -1682,6 +1691,21 @@ const MyChores = () => {
               )
             })}
           </AccordionGroup>
+        )}
+        {showArchivedLink && archivedChores?.length > 0 && (
+          <Box
+            sx={{ display: 'flex', justifyContent: 'center', mt: 2, mb: 10 }}
+          >
+            <Button
+              size='sm'
+              variant='plain'
+              color='neutral'
+              startDecorator={<Archive />}
+              onClick={() => Navigate('/archived')}
+            >
+              {t('archived.heading')}
+            </Button>
+          </Box>
         )}
         {/* The selection bar lives in this same bottom slot, so the add button
             steps aside for it rather than stacking on top of it: while you are

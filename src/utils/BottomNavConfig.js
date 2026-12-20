@@ -113,11 +113,13 @@ export const BOTTOM_NAV_ITEM_POOL = [
   },
 ]
 
-// What the sidebar and the More page list, in order. Destinations missing here
-// (upcoming, archived, things) are still available as bottom bar shortcuts.
+// What the sidebar and the More page list, in order; read it through
+// useNavGroups, which hides Things until the circle has one. Destinations
+// missing here (upcoming, archived) are still available as bottom bar
+// shortcuts; Archived is also linked at the end of the task list.
 export const NAV_GROUPS = [
   ['search', 'home', 'today', 'tasks'],
-  ['projects', 'filters', 'labels', 'templates'],
+  ['projects', 'filters', 'labels', 'templates', 'things'],
   ['activities', 'points'],
   ['settings'],
 ].map(ids => ids.map(id => BOTTOM_NAV_ITEM_POOL.find(item => item.id === id)))
