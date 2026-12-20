@@ -19,10 +19,6 @@ import {
   getDefaultView,
   saveDefaultView,
 } from '../../utils/DefaultViewConfig'
-import {
-  setSinglePageTaskEditor,
-  useSinglePageTaskEditor,
-} from '../../utils/TaskEditorPreferences'
 import SettingsLayout from './SettingsLayout'
 import SettingsReorderList from './SettingsReorderList'
 import SettingsRow, { SettingsRows } from './SettingsRow'
@@ -32,7 +28,6 @@ import SidepanelSettings from './SidepanelSettings'
 
 const LayoutSettings = () => {
   const { t } = useTranslation(['settings', 'common'])
-  const singlePageTaskEditor = useSinglePageTaskEditor()
   const isMobile = useResponsiveQuery('mobile')
   const bottomNavEligible = isMobileBottomNavEligible(isMobile)
   const hasSidepanel = useResponsiveQuery('largeUp')
@@ -89,23 +84,6 @@ const LayoutSettings = () => {
                 value: option,
                 label: t(`layout.defaultView.options.${option}.name`),
               }))}
-            />
-          </SettingsRow>
-          <SettingsRow
-            id='single-page-editor'
-            title={t('layout.taskEditor.singlePage')}
-            hint={t('layout.taskEditor.title')}
-          >
-            <Switch
-              checked={singlePageTaskEditor}
-              onChange={event => setSinglePageTaskEditor(event.target.checked)}
-              color={singlePageTaskEditor ? 'primary' : 'neutral'}
-              slotProps={{
-                input: {
-                  'aria-labelledby': 'single-page-editor',
-                  'aria-describedby': 'single-page-editor-hint',
-                },
-              }}
             />
           </SettingsRow>
         </SettingsRows>

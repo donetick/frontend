@@ -1,4 +1,8 @@
-import { ArrowBack, CheckCircleOutline } from '@mui/icons-material'
+import {
+  ArrowBack,
+  ArrowForward,
+  CheckCircleOutline,
+} from '@mui/icons-material'
 import {
   Alert,
   Box,
@@ -77,6 +81,7 @@ export default function BulkTaskImport({
   onChoreUpdate,
   onClose,
   onConfigurationLock,
+  onImportComplete,
   projectId,
   sectionId,
   userProfile,
@@ -282,6 +287,8 @@ export default function BulkTaskImport({
         },
         onCreated: onChoreUpdate,
       })
+      if (successful.current.size === review.tasks.length)
+        onImportComplete?.(review.tasks.length)
     } catch (cause) {
       setError(cause.message)
     } finally {
@@ -527,19 +534,23 @@ export default function BulkTaskImport({
                   variant='outlined'
                   color='neutral'
                   startDecorator={<ArrowBack />}
-                  onClick={guided && onBack ? onBack : onClose}
-                >
-                  {t(
+                  aria-label={
                     guided && onBack
-                      ? 'templateLibrary.backToTasks'
-                      : 'common:cancel',
-                  )}
+                      ? t('templateLibrary.backToTasks')
+                      : undefined
+                  }
+                  onClick={guided && onBack ? onBack : onClose}
+                  sx={{ minHeight: 44 }}
+                >
+                  {t(guided && onBack ? 'common:back' : 'common:cancel')}
                 </Button>
                 <Button
                   onClick={preview}
                   disabled={
                     missingInputs || assignmentInvalid || configurationPending
                   }
+                  endDecorator={guided ? <ArrowForward /> : undefined}
+                  sx={{ minHeight: 44 }}
                 >
                   {t('bulkImport.preview')}
                 </Button>
@@ -766,7 +777,13 @@ export default function BulkTaskImport({
                 {!completed && (
                   <Button
                     variant='outlined'
+                    color='neutral'
                     disabled={busy}
+                    startDecorator={guided ? <ArrowBack /> : undefined}
+                    aria-label={
+                      guided ? t('templateLibrary.editSetup') : undefined
+                    }
+                    sx={{ minHeight: 44 }}
                     onClick={() => {
                       setReview(null)
                       if (!inputs.length) setTemplate(null)
@@ -775,7 +792,7 @@ export default function BulkTaskImport({
                   >
                     {t(
                       guided
-                        ? 'templateLibrary.editSetup'
+                        ? 'common:back'
                         : inputs.length
                           ? 'bulkImport.editValues'
                           : 'bulkImport.edit',
@@ -784,6 +801,7 @@ export default function BulkTaskImport({
                 )}
                 <Button
                   loading={busy}
+                  sx={{ minHeight: 44 }}
                   disabled={
                     !userProfile?.id ||
                     assignmentInvalid ||
@@ -838,6 +856,7 @@ BulkTaskImport.propTypes = {
     }),
   ),
   onConfigurationLock: PropTypes.func,
+  onImportComplete: PropTypes.func,
   labels: PropTypes.arrayOf(
     PropTypes.shape({
       id: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,

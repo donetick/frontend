@@ -643,6 +643,7 @@
     "allSet": "You're all set",
     "subtitle": "Your workspace is ready. Here's what's waiting inside.",
     "continue": "Continue",
+    "startFromTemplate": "Start from a template",
     "readyShared": "Shared chores for the whole house",
     "readyRecurring": "Recurring schedules that survive real life",
     "readyCapture": "Capture by voice, photo or text",

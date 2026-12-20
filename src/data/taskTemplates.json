@@ -3,6 +3,15 @@
     "id": "home-reset",
     "name": "Weekly home reset",
     "category": "cleaning",
+    "keywords": [
+      "house",
+      "apartment",
+      "flat",
+      "chores",
+      "weekly",
+      "laundry",
+      "tidy"
+    ],
     "description": "One cleaning job per weekday instead of a lost Saturday. The rotation most cleaning routines are built on.",
     "capabilities": [
       {
@@ -80,6 +89,17 @@
     "id": "room-cleaning",
     "name": "Room cleaning",
     "category": "cleaning",
+    "keywords": [
+      "living room",
+      "lounge",
+      "office",
+      "kids room",
+      "nursery",
+      "hallway",
+      "vacuuming",
+      "dusting",
+      "chores"
+    ],
     "description": "Top to bottom, dry before wet. Name it once per room and reuse it for every room you have.",
     "capabilities": [
       {
@@ -181,6 +201,7 @@
     "id": "bedroom",
     "name": "Bedroom",
     "category": "cleaning",
+    "keywords": ["bed", "sheets", "linens", "mattress", "bedding", "pillow"],
     "description": "The bedding and sleep-surface cycles no other room has. One entry per bedroom.",
     "capabilities": [
       {
@@ -270,6 +291,7 @@
     "id": "bathroom",
     "name": "Bathroom",
     "category": "cleaning",
+    "keywords": ["toilet", "shower", "bathtub", "sink", "restroom", "washroom"],
     "description": "Daily wipe-downs plus the descaling and grout work that gets skipped for years.",
     "capabilities": [
       {
@@ -352,6 +374,7 @@
     "id": "windows",
     "name": "Windows & glass",
     "category": "cleaning",
+    "keywords": ["screens", "glass", "blinds"],
     "description": "Seasonal glass, plus the tracks and screens that cause the draughts and the mould.",
     "capabilities": [
       {
@@ -431,6 +454,7 @@
     "id": "refrigerator",
     "name": "Refrigerator",
     "category": "kitchen",
+    "keywords": ["fridge", "freezer", "icebox"],
     "description": "Coil cleaning and seal checks. Add the parts your model has.",
     "capabilities": [
       {
@@ -481,6 +505,7 @@
     "id": "dishwasher",
     "name": "Dishwasher",
     "category": "kitchen",
+    "keywords": ["dishes"],
     "description": "Keep filters, spray arms, and the wash system clean.",
     "document": {
       "format": "donetick",
@@ -513,6 +538,7 @@
     "id": "oven",
     "name": "Oven",
     "category": "kitchen",
+    "keywords": ["stove", "cooker", "range", "hob"],
     "description": "Interior cleaning and routine seal and burner checks.",
     "capabilities": [
       {
@@ -562,6 +588,7 @@
     "id": "microwave",
     "name": "Microwave",
     "category": "kitchen",
+    "keywords": ["kitchen appliance"],
     "description": "A simple routine for a clean interior and turntable.",
     "document": {
       "format": "donetick",
@@ -594,6 +621,7 @@
     "id": "coffee-maker",
     "name": "Coffee maker",
     "category": "kitchen",
+    "keywords": ["espresso", "coffee machine", "descale", "keurig"],
     "description": "Cleaning, descaling, and water filter reminders.",
     "capabilities": [
       {
@@ -638,6 +666,7 @@
     "id": "washing-machine",
     "name": "Washing machine",
     "category": "homeAppliances",
+    "keywords": ["washer", "laundry"],
     "description": "Routine cleaning cycles and filter care.",
     "document": {
       "format": "donetick",
@@ -666,6 +695,7 @@
     "id": "dryer",
     "name": "Dryer",
     "category": "homeAppliances",
+    "keywords": ["tumble dryer", "laundry", "lint"],
     "description": "Lint trap and vent maintenance. Clean the lint filter after every load as well.",
     "document": {
       "format": "donetick",
@@ -698,6 +728,7 @@
     "id": "robot-vacuum",
     "name": "Robot vacuum",
     "category": "homeAppliances",
+    "keywords": ["roomba", "roborock", "hoover", "mop"],
     "description": "Filter and brush care for any robot vacuum. Add the parts your model has.",
     "capabilities": [
       {
@@ -767,6 +798,7 @@
     "id": "vacuum-cleaner",
     "name": "Vacuum cleaner",
     "category": "homeAppliances",
+    "keywords": ["hoover", "dyson"],
     "description": "Filter, bin, and brush care for an upright, canister, or stick vacuum.",
     "capabilities": [
       {
@@ -825,6 +857,7 @@
     "id": "air-purifier",
     "name": "Air purifier",
     "category": "homeAppliances",
+    "keywords": ["hepa", "allergy", "filter"],
     "description": "Filter replacements and intake cleaning so airflow stays effective.",
     "capabilities": [
       {
@@ -877,6 +910,14 @@
     "id": "hvac",
     "name": "HVAC system",
     "category": "homeSystems",
+    "keywords": [
+      "furnace",
+      "air conditioner",
+      "heating",
+      "cooling",
+      "heat pump",
+      "boiler"
+    ],
     "description": "Recurring filter care and professional system inspections.",
     "document": {
       "format": "donetick",
@@ -913,6 +954,7 @@
     "id": "water-heater",
     "name": "Water heater",
     "category": "homeSystems",
+    "keywords": ["boiler", "hot water"],
     "description": "Annual tank and safety checks. Follow your manual and use a professional where needed.",
     "document": {
       "format": "donetick",
@@ -945,6 +987,12 @@
     "id": "home-safety-devices",
     "name": "Home safety devices",
     "category": "homeSystems",
+    "keywords": [
+      "smoke alarm",
+      "smoke detector",
+      "carbon monoxide",
+      "fire extinguisher"
+    ],
     "description": "Alarm tests, batteries, and expiry checks. Add the devices your home has.",
     "capabilities": [
       {
@@ -1014,6 +1062,7 @@
     "id": "water-filtration",
     "name": "Water filtration",
     "category": "homeSystems",
+    "keywords": ["water filter", "water softener", "reverse osmosis"],
     "description": "Cartridge changes and leak checks for a whole-home or under-sink system.",
     "capabilities": [
       {
@@ -1082,6 +1131,7 @@
     "id": "car",
     "name": "Car",
     "category": "vehicles",
+    "keywords": ["auto", "vehicle", "truck", "oil change", "tyres"],
     "description": "Tires, fluids, and renewals. Add the drivetrain and tires yours uses.",
     "capabilities": [
       {
@@ -1183,6 +1233,7 @@
     "id": "bicycle",
     "name": "Bicycle",
     "category": "vehicles",
+    "keywords": ["bike", "cycling", "ebike"],
     "description": "Drivetrain, brake, and bolt checks. Add what your bike has.",
     "capabilities": [
       {
@@ -1258,6 +1309,7 @@
     "id": "motorcycle",
     "name": "Motorcycle",
     "category": "vehicles",
+    "keywords": ["motorbike", "scooter", "moped"],
     "description": "Fluids, tires, and renewals, plus chain and storage care if you need them.",
     "capabilities": [
       {
@@ -1329,6 +1381,7 @@
     "id": "backup-system",
     "name": "Backup system",
     "category": "technology",
+    "keywords": ["backups", "cloud storage", "hard drive"],
     "description": "Backups fail quietly. These checks confirm yours still restores.",
     "capabilities": [
       {
@@ -1385,6 +1438,7 @@
     "id": "computer",
     "name": "Computer",
     "category": "technology",
+    "keywords": ["laptop", "desktop", "pc", "mac"],
     "description": "Updates, storage, and dust. Add whether yours is a laptop or a tower.",
     "capabilities": [
       {
@@ -1457,6 +1511,7 @@
     "id": "home-network",
     "name": "Home network",
     "category": "technology",
+    "keywords": ["wifi", "router", "internet", "nas"],
     "description": "Router upkeep and device reviews. Add a NAS or mesh nodes if you run them.",
     "capabilities": [
       {
@@ -1529,6 +1584,7 @@
     "id": "pet-care",
     "name": "Pet care",
     "category": "outdoors",
+    "keywords": ["dog", "cat", "puppy", "kitten", "litter", "animal"],
     "description": "Grooming, bowls, and bedding for one pet. Add a litter box or crate if you have them.",
     "capabilities": [
       {
@@ -1618,6 +1674,7 @@
     "id": "aquarium",
     "name": "Aquarium",
     "category": "outdoors",
+    "keywords": ["fish tank", "fish"],
     "description": "Water testing, changes, and filter care on a steady cycle.",
     "capabilities": [
       {
@@ -1684,6 +1741,7 @@
     "id": "grill",
     "name": "Grill",
     "category": "outdoors",
+    "keywords": ["bbq", "barbecue", "backyard"],
     "description": "Grate, grease, and burner care. Add your fuel type for the right checks.",
     "capabilities": [
       {
@@ -1761,6 +1819,7 @@
     "id": "lawn-mower",
     "name": "Lawn mower",
     "category": "outdoors",
+    "keywords": ["garden", "yard", "grass", "mowing"],
     "description": "Deck, blade, and engine care. Add whether yours is petrol or battery.",
     "capabilities": [
       {
@@ -1829,6 +1888,7 @@
     "id": "camping-gear",
     "name": "Camping gear",
     "category": "outdoors",
+    "keywords": ["tent", "hiking", "outdoors"],
     "description": "Off-season care and pre-trip checks so nothing fails in the field.",
     "capabilities": [
       {
@@ -1899,6 +1959,7 @@
     "id": "documents-renewals",
     "name": "Documents & renewals",
     "category": "personal",
+    "keywords": ["passport", "insurance", "license", "paperwork"],
     "description": "Expiry dates and renewals that only bite when you have forgotten them.",
     "capabilities": [
       {
@@ -1970,6 +2031,7 @@
     "id": "money-review",
     "name": "Money review",
     "category": "personal",
+    "keywords": ["bills", "budget", "finance", "subscriptions", "savings"],
     "description": "A standing pass over subscriptions, statements, and what the budget actually did.",
     "capabilities": [
       {
@@ -2046,6 +2108,7 @@
     "id": "digital-security",
     "name": "Digital security",
     "category": "personal",
+    "keywords": ["passwords", "accounts", "2fa", "privacy"],
     "description": "Password, recovery, and account access reviews on a schedule you will keep.",
     "capabilities": [
       {

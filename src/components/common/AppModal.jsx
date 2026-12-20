@@ -4,6 +4,7 @@ import { forwardRef, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { MOTION } from '../../constants/motion'
+import { useKeyboardViewport } from '../../hooks/useKeyboardViewport'
 import { useMotionPresence } from '../../hooks/useMotionPresence'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 
@@ -60,6 +61,9 @@ const AppModal = forwardRef(
       ? Math.min(unmountDelay, MOTION.reduced)
       : unmountDelay
     const { entered, present } = useMotionPresence(open, exitDuration)
+    // Keeps the modal, footer included, in the space the keyboard leaves.
+    const keyboard = useKeyboardViewport(present)
+    const keyboardOpen = keyboard.bottom > 0
     const enterDuration = isSheet ? MOTION.sheet : MOTION.modal
     const duration = open ? enterDuration : exitDuration
     const easing = isSheet ? MOTION.easeDrawer : MOTION.easeOut
@@ -100,6 +104,10 @@ const AppModal = forwardRef(
           alignItems: isSheet ? 'flex-end' : 'center',
           justifyContent: 'center',
           p: isMobile ? 0 : 2,
+          ...(keyboardOpen && {
+            pb: `${keyboard.bottom + (isMobile ? 0 : 16)}px`,
+            pt: `${keyboard.top + (isMobile ? 0 : 16)}px`,
+          }),
           '& .MuiModal-backdrop': {
             backgroundColor: 'rgba(8, 15, 24, 0.52)',
             backdropFilter: backdropBlur ? 'blur(4px)' : 'none',
@@ -141,7 +149,7 @@ const AppModal = forwardRef(
             boxShadow: 'lg',
             outline: 0,
             pt: isFullscreen ? 'env(safe-area-inset-top)' : 0,
-            pb: isMobile ? 'env(safe-area-inset-bottom)' : 0,
+            pb: isMobile && !keyboardOpen ? 'env(safe-area-inset-bottom)' : 0,
             opacity: entered ? 1 : 0,
             transform: entered ? 'none' : closedTransform,
             transformOrigin: 'center',
@@ -152,6 +160,7 @@ const AppModal = forwardRef(
               transition: `opacity ${MOTION.reduced}ms ${MOTION.easeOut}`,
             },
             ...sx,
+            ...(keyboardOpen && { maxHeight: '100%' }),
           }}
         >
           {isSheet && showHandle && (

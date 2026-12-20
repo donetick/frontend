@@ -1,7 +1,8 @@
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 
 import App from '@/App'
-import ChoreEdit from '@/views/ChoreEdit/ChoreEdit'
+import CreateTask from '@/views/ChoreEdit/CreateTask'
+import LegacyEditRedirect from '@/views/ChoreEdit/LegacyEditRedirect'
 import Error from '@/views/Error'
 import AccountSettings from '@/views/Settings/AccountSettings'
 import AdvancedSettings from '@/views/Settings/AdvancedSettings'
@@ -225,7 +226,7 @@ const routes = [
       },
       {
         path: '/chores/:choreId/edit',
-        element: <ChoreEdit />,
+        element: <LegacyEditRedirect />,
       },
       {
         path: '/chores/:choreId',
@@ -233,7 +234,7 @@ const routes = [
       },
       {
         path: '/chores/create',
-        element: <ChoreEdit />,
+        element: <CreateTask />,
       },
       {
         path: '/chores/:choreId/history',

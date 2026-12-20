@@ -202,6 +202,9 @@ export const useCreateChore = () => {
   }
 
   return useMutation({
+    // The function queues the change itself when offline; the default mode
+    // would hold it back until the connection returns.
+    networkMode: 'always',
     mutationFn: async rawTask => {
       // `source` is analytics-only metadata (typed/voice/scan/clone) — never
       // send it to the backend as part of the chore payload.
@@ -252,6 +255,9 @@ export const useUpdateChore = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
+    // The function queues the change itself when offline; the default mode
+    // would hold it back until the connection returns.
+    networkMode: 'always',
     mutationFn: async updatedChore => {
       const queueOfflineUpdate = async () => {
         await commandQueue.enqueue(

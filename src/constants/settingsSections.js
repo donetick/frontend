@@ -98,7 +98,6 @@ export const SETTINGS_SECTIONS = [
     group: 'preferences',
     contents: [
       'layout.defaultView.title',
-      'layout.taskEditor.title',
       'layout.bottomNav.title',
       'layout.sidepanel.title',
     ],
