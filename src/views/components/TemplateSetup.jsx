@@ -51,6 +51,7 @@ import {
   scheduleTasks,
   templateTaskCount,
 } from '../../utils/taskImport/templateSetup'
+import { DAYS } from '../../utils/WeekdayUtils'
 import DetailRow from '../ChoreEdit/detail/DetailRow'
 import TaskSheets, {
   projectFields,
@@ -65,10 +66,24 @@ import TemplateScheduleInput from './TemplateScheduleInput'
 
 const NEW_TASK_REPEAT = 'every month'
 // Phrases are stored lowercase; "Every Monday" is how a person writes it.
-const readable = phrase =>
-  phrase
+// Several weekdays are shortened to fit beside the title: "Mon–Fri", "Mon, Thu".
+const readable = phrase => {
+  const days = DAYS.filter(day => phrase.toLowerCase().includes(day))
+  if (days.length > 1 && days.length < 7) {
+    const short = day => day[0].toUpperCase() + day.slice(1, 3)
+    const previous = day => DAYS[(DAYS.indexOf(day) + 6) % 7]
+    const starts = days.filter(day => !days.includes(previous(day)))
+    // A single unbroken run, which may wrap around: Sunday to Thursday.
+    if (days.length > 2 && starts.length === 1) {
+      const last = DAYS[(DAYS.indexOf(starts[0]) + days.length - 1) % 7]
+      return `${short(starts[0])}–${short(last)}`
+    }
+    return days.map(short).join(', ')
+  }
+  return phrase
     .replace(/^\w/, letter => letter.toUpperCase())
     .replace(/\b\w(?=[a-z]+day$)/, letter => letter.toUpperCase())
+}
 
 // One per thing the template covers. The template's own question ("Pet name",
 // "Which room") is the label, so nothing here has to explain what an item is.

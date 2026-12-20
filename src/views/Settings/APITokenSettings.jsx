@@ -278,7 +278,6 @@ const APITokenSettings = () => {
                                 showNotification({
                                   type: 'success',
                                   title: t('apiTokens.removedTitle'),
-                                  message: t('apiTokens.removedMessage'),
                                 })
                                 const newTokens = tokens.filter(
                                   t => t.id !== token.id,

@@ -30,9 +30,6 @@ const QuickAddSettings = () => {
           {QUICK_ADD_FIELDS.map(field => {
             const inMore = moreFields.includes(field.id)
             const label = t(field.labelKey)
-            const description = t(
-              `layout.quickAddSettings.fieldDescriptions.${field.id}`,
-            )
             return (
               <Box
                 key={field.id}
@@ -41,14 +38,6 @@ const QuickAddSettings = () => {
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography level='title-sm' id={`quick-add-${field.id}`}>
                     {label}
-                  </Typography>
-                  <Typography level='body-sm' textColor='text.secondary'>
-                    {t(
-                      inMore
-                        ? 'layout.quickAddSettings.inMore'
-                        : 'layout.quickAddSettings.inQuickAdd',
-                    )}
-                    {description ? ` · ${description}` : ''}
                   </Typography>
                 </Box>
                 <Switch

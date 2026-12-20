@@ -103,7 +103,6 @@ const ProfileContent = ({ refetchUserProfile, userProfile }) => {
       await refetchUserProfile()
       showSuccess({
         title: t('profile.photoUpdated'),
-        message: t('profile.photoUpdatedMessage'),
       })
       closeCropper()
     } catch (error) {
@@ -129,7 +128,6 @@ const ProfileContent = ({ refetchUserProfile, userProfile }) => {
       await queryClient.invalidateQueries({ queryKey: ['userProfile'] })
       showSuccess({
         title: t('profile.profileUpdated'),
-        message: t('profile.profileUpdatedMessage'),
       })
     } catch (error) {
       showError({

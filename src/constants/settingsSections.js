@@ -60,9 +60,9 @@ export const SETTINGS_SECTIONS = [
   { id: 'integrations', icon: Hub, group: 'connections' },
   { id: 'calendar', icon: CalendarMonth, parent: 'integrations' },
   { id: 'notification-integrations', icon: Link, parent: 'integrations' },
-  { id: 'apitokens', icon: Api, parent: 'integrations', parentOnly: true },
-  { id: 'mcp', icon: SmartToy, parent: 'integrations', parentOnly: true },
-  { id: 'webhooks', icon: Webhook, parent: 'integrations', parentOnly: true },
+  { id: 'apitokens', icon: Api, parent: 'advanced', parentOnly: true },
+  { id: 'mcp', icon: SmartToy, parent: 'advanced', parentOnly: true },
+  { id: 'webhooks', icon: Webhook, parent: 'advanced', parentOnly: true },
   {
     id: 'bridge',
     icon: CloudQueue,

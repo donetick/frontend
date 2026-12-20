@@ -8,6 +8,7 @@ export const taskTemplates = catalog
 // against it before handing anything to the UI.
 export const templateCategories = [
   'all',
+  'daily',
   'cleaning',
   'kitchen',
   'homeAppliances',
@@ -18,14 +19,14 @@ export const templateCategories = [
   'personal',
 ]
 
-// The short list the library opens with: the most-imported templates, in order.
-// Curated by hand from usage so the picker stays predictable between releases.
+// The short list the library opens with, featured one first. Curated by hand to
+// lead with what people do rather than what they own.
 const STARTER_TEMPLATE_IDS = [
+  'morning-routine',
+  'bedtime-routine',
+  'school-days',
   'home-reset',
-  'bathroom',
-  'room-cleaning',
   'pet-care',
-  'dishwasher',
 ]
 export const starterTemplates = STARTER_TEMPLATE_IDS.map(id =>
   taskTemplates.find(template => template.id === id),

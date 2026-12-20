@@ -1192,7 +1192,6 @@ const MyChores = () => {
           onFilterSaved={name =>
             showSuccess({
               title: t('chores:list.filterSaved'),
-              message: t('chores:list.filterSavedMsg', { name }),
             })
           }
           onClearAllFilters={() => {
@@ -1827,9 +1826,6 @@ const MyChores = () => {
             })
             showSuccess({
               title: t('chores:list.filterUpdated'),
-              message: t('chores:list.filterUpdatedMsg', {
-                name: filter.name,
-              }),
             })
           } else {
             // Create new filter — the mutation re-checks the plan allowance,
@@ -1838,9 +1834,6 @@ const MyChores = () => {
               .then(() => {
                 showSuccess({
                   title: t('chores:list.advancedFilterCreated'),
-                  message: t('chores:list.advancedFilterCreatedMsg', {
-                    name: filter.name,
-                  }),
                 })
               })
               .catch(() => {})

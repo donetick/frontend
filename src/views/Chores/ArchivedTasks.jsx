@@ -459,7 +459,6 @@ const ArchivedTasks = () => {
 
       showSuccess({
         title: t('archived.restoredTitle'),
-        message: t('archived.restoredMsg'),
       })
     }
   }
@@ -543,7 +542,6 @@ const ArchivedTasks = () => {
 
     showSuccess({
       title: t('archived.deletedTitle'),
-      message: t('archived.deletedMsg'),
     })
   }
 

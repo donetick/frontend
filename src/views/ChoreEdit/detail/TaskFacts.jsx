@@ -48,7 +48,12 @@ const useTriggerText = chore => {
   // Text and boolean Things save no condition; they simply match the state.
   return t(`taskEditor.conditionSummary.${trigger.condition || 'eq'}`, {
     name: thing.name,
-    value: trigger.triggerState,
+    value:
+      thing.type === 'boolean'
+        ? t(
+            `thing.${trigger.triggerState === 'true' ? 'boolTrue' : 'boolFalse'}`,
+          )
+        : trigger.triggerState,
   })
 }
 

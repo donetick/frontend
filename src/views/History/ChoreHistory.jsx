@@ -860,7 +860,6 @@ const ChoreHistory = () => {
                   } else {
                     showSuccess({
                       title: t('toast.updated.title'),
-                      message: t('toast.updated.message'),
                     })
                   }
                 },
@@ -889,7 +888,6 @@ const ChoreHistory = () => {
                   } else {
                     showSuccess({
                       title: t('toast.deleted.title'),
-                      message: t('toast.deleted.message'),
                     })
                   }
                 },
