@@ -29,7 +29,7 @@ import {
 // `contents` lists the labels of the controls on a page, so searching settings
 // for "date format" finds it without knowing which page it lives on.
 // Shared by the settings navigation, contextual links, and global search.
-export const SETTINGS_GROUPS = ['account', 'preferences', 'apps']
+export const SETTINGS_GROUPS = ['account', 'preferences', 'connections', 'data']
 
 export const SETTINGS_SECTIONS = [
   {
@@ -133,7 +133,7 @@ export const SETTINGS_SECTIONS = [
       'localization.firstDayOfWeek',
     ],
   },
-  { id: 'integrations', icon: Hub, group: 'apps' },
+  { id: 'integrations', icon: Hub, group: 'connections' },
   { id: 'calendar', icon: CalendarMonth, parent: 'integrations' },
   {
     id: 'notification-integrations',
@@ -143,13 +143,13 @@ export const SETTINGS_SECTIONS = [
   },
   // Not a settings page: `to` sends this row to the feature's own route.
   { id: 'things', icon: Widgets, parent: 'integrations', to: '/things' },
-  { id: 'apitokens', icon: Api, parent: 'advanced', parentOnly: true },
-  { id: 'mcp', icon: SmartToy, parent: 'advanced', parentOnly: true },
-  { id: 'webhooks', icon: Webhook, parent: 'advanced', parentOnly: true },
+  { id: 'apitokens', icon: Api, parent: 'integrations', parentOnly: true },
+  { id: 'mcp', icon: SmartToy, parent: 'integrations', parentOnly: true },
+  { id: 'webhooks', icon: Webhook, parent: 'integrations', parentOnly: true },
   {
     id: 'bridge',
     icon: CloudQueue,
-    group: 'apps',
+    group: 'connections',
     parentOnly: true,
     selfHostedOnly: true,
     isBeta: true,
@@ -157,13 +157,13 @@ export const SETTINGS_SECTIONS = [
   {
     id: 'storage',
     icon: Storage,
-    group: 'apps',
+    group: 'data',
     contents: ['storage.clearLocal'],
   },
   {
     id: 'privacy',
     icon: PrivacyTip,
-    group: 'apps',
+    group: 'data',
     contents: [
       'privacyAnalytics.analyticsToggle',
       'privacyAnalytics.crashToggle',
@@ -172,7 +172,7 @@ export const SETTINGS_SECTIONS = [
   {
     id: 'advanced',
     icon: Settings,
-    group: 'apps',
+    group: 'data',
     contents: ['advanced.offlineTitle', 'advanced.realtime.toggleLabel'],
   },
   // Reached from the sync indicator when something is wrong, and from Advanced

@@ -97,10 +97,16 @@ test('settings search never offers a page the user cannot open', () => {
 test('specialist pages are nested rather than cluttering the overview', () => {
   const parentOf = id => sections.find(section => section.id === id)?.parent
   assert.equal(parentOf('subaccounts'), 'circle')
-  for (const id of ['calendar', 'notification-integrations']) {
+  for (const id of [
+    'calendar',
+    'notification-integrations',
+    'apitokens',
+    'mcp',
+    'webhooks',
+  ]) {
     assert.equal(parentOf(id), 'integrations')
   }
-  for (const id of ['apitokens', 'mcp', 'webhooks']) {
+  for (const id of ['connection', 'developer']) {
     assert.equal(parentOf(id), 'advanced')
   }
   assert.equal(parentOf('developer'), 'advanced')
@@ -130,7 +136,7 @@ test('widgets only appear on native platforms', () => {
 
 test('Bridge only appears for self-hosted parent users after detection', () => {
   const bridge = sections.find(section => section.id === 'bridge')
-  assert.equal(bridge.group, 'apps')
+  assert.equal(bridge.group, 'connections')
   assert.equal(bridge.parent, undefined)
   assert.ok(!ids(visible()).includes('bridge'))
   assert.ok(!ids(visible({ isCloud: undefined })).includes('bridge'))
