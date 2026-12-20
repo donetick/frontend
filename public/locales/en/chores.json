@@ -465,6 +465,7 @@
     "rescheduledTitle": "Due date changed",
     "unplannedTitle": "Due date removed",
     "archivedTitle": "Task archived",
+    "archivedMessage": "You can bring it back from Archived tasks.",
     "startedTitle": "Task started",
     "pausedTitle": "Task paused",
     "undoable": {

@@ -1,53 +1,10 @@
-import {
-  AccessTime,
-  Check,
-  HourglassEmpty,
-  Redo,
-  RunningWithErrors,
-  Schedule,
-  ThumbDown,
-} from '@mui/icons-material'
 import { Avatar, Box, Typography } from '@mui/joy'
 import { useTranslation } from 'react-i18next'
 
 import { useLocalization } from '../../../contexts/LocalizationContext'
 import { ChoreHistoryStatus } from '../../../utils/Chores'
 import { resolvePhotoURL, stripHtml } from '../../../utils/Helpers'
-
-// Same colors and icons as the history screen's cards.
-const STATUS = {
-  0: { color: 'primary', icon: AccessTime, label: 'inProgress' },
-  [ChoreHistoryStatus.COMPLETED]: {
-    color: 'success',
-    icon: Check,
-    label: 'completed',
-  },
-  [ChoreHistoryStatus.SKIPPED]: {
-    color: 'warning',
-    icon: Redo,
-    label: 'skipped',
-  },
-  [ChoreHistoryStatus.PENDING_APPROVAL]: {
-    color: 'neutral',
-    icon: HourglassEmpty,
-    label: 'pendingApproval',
-  },
-  [ChoreHistoryStatus.REJECTED]: {
-    color: 'danger',
-    icon: ThumbDown,
-    label: 'rejected',
-  },
-  [ChoreHistoryStatus.MISSED]: {
-    color: 'danger',
-    icon: RunningWithErrors,
-    label: 'missed',
-  },
-  [ChoreHistoryStatus.RESCHEDULED]: {
-    color: 'warning',
-    icon: Schedule,
-    label: 'rescheduled',
-  },
-}
+import { HISTORY_STATUS } from '../../History/historyStatus'
 
 /** The last few things that happened, with the notes people left. */
 const TaskActivity = ({ entries, onViewNote, performers }) => {
@@ -61,7 +18,8 @@ const TaskActivity = ({ entries, onViewNote, performers }) => {
           color,
           icon: Icon,
           label,
-        } = STATUS[entry.status] || STATUS[ChoreHistoryStatus.COMPLETED]
+        } = HISTORY_STATUS[entry.status] ||
+        HISTORY_STATUS[ChoreHistoryStatus.COMPLETED]
         const person = performers.find(p => p.userId === entry.completedBy)
         const at = entry.performedAt || entry.updatedAt
         const note = stripHtml(entry.notes || '').trim()

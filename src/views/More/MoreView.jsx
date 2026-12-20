@@ -4,11 +4,9 @@ import { Navigate } from 'react-router-dom'
 
 import UserProfileAvatar from '../../components/UserProfileAvatar'
 import { NAV_ICONS } from '../../constants/navigationIcons'
+import { useNavGroups } from '../../hooks/useNavGroups'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
-import {
-  getEnabledBottomNavItems,
-  NAV_GROUPS,
-} from '../../utils/BottomNavConfig'
+import { getEnabledBottomNavItems } from '../../utils/BottomNavConfig'
 import SyncStatusIndicator from '../components/SyncStatusIndicator'
 import { SettingsList, SettingsListItem } from '../Settings/SettingsLinks'
 
@@ -17,12 +15,13 @@ import { SettingsList, SettingsListItem } from '../Settings/SettingsLinks'
 const MoreView = () => {
   const { t } = useTranslation('common')
   const isMobile = useResponsiveQuery('mobile')
+  const navGroups = useNavGroups()
   if (!isMobile) return <Navigate to='/' replace />
 
   const pinned = getEnabledBottomNavItems().map(item => item.id)
-  const groups = NAV_GROUPS.map(group =>
-    group.filter(item => !pinned.includes(item.id)),
-  ).filter(group => group.length > 0)
+  const groups = navGroups
+    .map(group => group.filter(item => !pinned.includes(item.id)))
+    .filter(group => group.length > 0)
 
   return (
     <Container maxWidth='sm' sx={{ pb: 3, pt: 1 }}>

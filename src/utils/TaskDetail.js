@@ -47,6 +47,26 @@ export const getUsualPaceDays = entries => {
   return days >= 0.75 ? Math.round(days) : null
 }
 
+// Whole days this is typically finished after (or, negative, before) its due
+// date; 0 is on time. The median, so one forgotten week doesn't set the tone.
+// Null when too few completions had a due date.
+export const getUsualDelayDays = entries => {
+  const delays = (entries || [])
+    .filter(
+      entry => Number(entry.status) === 1 && entry.performedAt && entry.dueDate,
+    )
+    .map(entry => new Date(entry.performedAt) - new Date(entry.dueDate))
+    .sort((a, b) => a - b)
+  if (delays.length < MIN_COMPLETIONS_FOR_PACE) return null
+  const middle = Math.floor(delays.length / 2)
+  const median =
+    delays.length % 2
+      ? delays[middle]
+      : (delays[middle - 1] + delays[middle]) / 2
+  // `|| 0` turns a rounded -0 into 0.
+  return Math.round(median / DAY_MS) || 0
+}
+
 // The newest actual completion; skips and rejections don't count.
 export const getLastCompletion = entries =>
   (entries || []).reduce(
