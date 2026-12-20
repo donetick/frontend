@@ -2,10 +2,12 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { taskTemplates } from '../src/data/taskTemplates.js'
+import { buildImportPayload } from '../src/utils/taskImport/buildImportPayload.js'
 import {
   createTemplateSetup,
   hasNameConflict,
   resolveTemplateSetup,
+  scheduleTasks,
   templateTaskCount,
 } from '../src/utils/taskImport/templateSetup.js'
 
@@ -68,4 +70,97 @@ test('several names have to be filled in and different', () => {
   assert.equal(hasNameConflict({ names: ['Car', ''] }), true)
   assert.equal(hasNameConflict({ names: ['Car', 'car '] }), true)
   assert.equal(hasNameConflict({ names: ['Car', 'Van'] }), false)
+})
+
+test('reminders get a first due date at the next repeat', () => {
+  const now = new Date(2026, 0, 5, 20) // A Monday evening.
+  const due = repeat => {
+    const { tasks } = resolveTemplateSetup(car, {
+      ...createTemplateSetup(car),
+      selected: [],
+      customTasks: [{ id: 'x', title: 'Wash', repeat }],
+    })
+    return scheduleTasks(tasks, { now, withDueDates: true })[0].dueDate
+  }
+  for (const [repeat, month, day] of [
+    ['every day', 0, 6],
+    ['every monday', 0, 12],
+    ['every tuesday', 0, 6],
+    ['every 2 weeks', 0, 19],
+    ['every 3 months', 3, 5],
+    ['every 12 months', 12, 5],
+  ])
+    assert.equal(due(repeat), new Date(2026, month, day, 18).toISOString())
+})
+
+test('every template task can be reminded about', () => {
+  const now = new Date()
+  for (const template of taskTemplates) {
+    const { tasks } = resolveTemplateSetup(
+      template,
+      createTemplateSetup(template),
+    )
+    for (const { dueDate } of scheduleTasks(tasks, {
+      now,
+      time: '00:00',
+      withDueDates: true,
+    }))
+      assert.ok(new Date(dueDate) > now, template.id)
+  }
+})
+
+test('reminders reach the payload only when they are on', () => {
+  const [task] = scheduleTasks(
+    resolveTemplateSetup(car, createTemplateSetup(car)).tasks,
+    { withDueDates: true },
+  )
+  const context = {
+    labelIds: [],
+    projectId: 'default',
+    userId: 1,
+    who: {},
+  }
+  const reminders = [{ value: -1, unit: 'd' }]
+  const on = buildImportPayload(task, { ...context, reminders })
+  assert.equal(on.notification, true)
+  assert.deepEqual(on.notificationMetadata, { templates: reminders })
+  assert.equal(on.nextDueDate, task.dueDate)
+  assert.equal(on.frequencyMetadata.time, task.dueDate)
+  const off = buildImportPayload(task, context)
+  assert.equal(off.notification, false)
+  assert.deepEqual(off.notificationMetadata, {})
+})
+
+test('without a date or reminders only the time of day is set', () => {
+  const now = new Date(2026, 0, 5, 20, 13)
+  const { tasks } = resolveTemplateSetup(car, createTemplateSetup(car))
+  const context = { labelIds: [], projectId: 'default', userId: 1, who: {} }
+  for (const task of scheduleTasks(tasks, { now })) {
+    const payload = buildImportPayload(task, context)
+    assert.equal(payload.nextDueDate, null)
+    assert.equal(
+      payload.frequencyMetadata.time,
+      new Date(2026, 0, 5, 18).toISOString(),
+    )
+  }
+})
+
+test('a chosen first due date and time applies to every task', () => {
+  const start = new Date(2026, 0, 7, 9, 15) // A Wednesday.
+  const { tasks } = resolveTemplateSetup(car, {
+    ...createTemplateSetup(car),
+    selected: [],
+    customTasks: ['every 3 months', 'every wednesday', 'every monday'].map(
+      (repeat, id) => ({ id, title: 'Wash', repeat }),
+    ),
+  })
+  assert.deepEqual(
+    scheduleTasks(tasks, { start: start.toISOString() }).map(
+      ({ dueDate }) => dueDate,
+    ),
+    [7, 7, 12].map(day => new Date(2026, 0, day, 9, 15).toISOString()),
+  )
+  // "Any time" keeps the stamp the rest of the app reads as date only.
+  const anytime = new Date(2026, 0, 7, 23, 59, 59).toISOString()
+  assert.equal(scheduleTasks(tasks, { start: anytime })[0].dueDate, anytime)
 })

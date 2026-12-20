@@ -1,12 +1,14 @@
 import {
   Add,
   ArrowBack,
+  CalendarMonth,
   Check,
   DeleteOutline,
   ExpandMore,
   FolderOpen,
   Group,
   LabelOutlined,
+  NotificationsNone,
 } from '@mui/icons-material'
 import {
   Alert,
@@ -21,12 +23,15 @@ import {
   Stack,
   Typography,
 } from '@mui/joy'
+import moment from 'moment'
 import PropTypes from 'prop-types'
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
 import { track } from '../../analytics'
+import { useLocalization } from '../../contexts/LocalizationContext'
+import { usePaywall } from '../../contexts/PaywallContext'
 import {
   capabilityTaskIndexes,
   templateCapabilities,
@@ -34,11 +39,16 @@ import {
   visibleTaskIndexes,
 } from '../../data/taskTemplates'
 import { useTaskImportRun } from '../../hooks/useTaskImportRun'
+import { formatDueDate } from '../../utils/ChoreCardHelpers'
+import { sanitizeRemindersForPlan } from '../../utils/entitlements'
 import { resolvePhotoURL } from '../../utils/Helpers'
+import { describeReminders } from '../../utils/ReminderText'
+import { DEFAULT_TIME } from '../../utils/TaskDraft'
 import {
   hasNameConflict,
   isTemplateNamed,
   resolveTemplateSetup,
+  scheduleTasks,
   templateTaskCount,
 } from '../../utils/taskImport/templateSetup'
 import DetailRow from '../ChoreEdit/detail/DetailRow'
@@ -46,6 +56,10 @@ import TaskSheets, {
   projectFields,
   SHEET,
 } from '../ChoreEdit/detail/TaskSheets'
+import DueDatePickerModal, {
+  combineDueDate,
+  splitDueDate,
+} from './DueDatePickerModal'
 import ImportSuccess from './ImportSuccess'
 import TemplateScheduleInput from './TemplateScheduleInput'
 
@@ -348,14 +362,18 @@ const defaultTarget = ({ project, userId }) => {
     frequencyType: 'weekly',
     isPrivate: false,
     labelsV2: [],
+    nextDueDate: null,
+    notification: false,
+    notificationMetadata: { templates: [] },
     projectId: null,
   }
   return project ? { ...mine, ...projectFields(mine, project) } : mine
 }
 
-/** Who and where, as the same rows and sheets the task page uses. */
+/** Who, where and when to remind, as the same rows and sheets the task page uses. */
 function TemplateTarget({ members, onChange, projects, target, userId }) {
   const { t } = useTranslation('chores')
+  const { fmt, timeFormat } = useLocalization()
   const [sheet, setSheet] = useState(null)
   const people = members.map(member => ({
     ...member,
@@ -368,6 +386,11 @@ function TemplateTarget({ members, onChange, projects, target, userId }) {
     .map(person => findPerson(person.userId)?.displayName)
     .filter(Boolean)
   const project = projects.find(({ id }) => id === target.projectId)
+  const reminders = target.notificationMetadata.templates
+  const setFirstDue = date => {
+    setSheet(null)
+    onChange({ ...target, nextDueDate: date?.toISOString() ?? null })
+  }
   const hasLabels = target.labelsV2.length > 0
   return (
     <>
@@ -418,7 +441,47 @@ function TemplateTarget({ members, onChange, projects, target, userId }) {
           actionLabel={t('choreEdit.labels')}
           onClick={() => setSheet(SHEET.LABELS)}
         />
+        <DetailRow
+          icon={<CalendarMonth />}
+          muted={!target.nextDueDate && !target.notification}
+          primary={
+            target.nextDueDate
+              ? formatDueDate(target.nextDueDate, timeFormat)
+              : target.notification
+                ? t('templateLibrary.dueNextRepeat', {
+                    time: fmt.time(moment(DEFAULT_TIME, 'HH:mm')),
+                  })
+                : t('choreView.noDueDate')
+          }
+          secondary={
+            target.nextDueDate ? t('templateLibrary.firstDueHint') : null
+          }
+          actionLabel={t('templateLibrary.firstDue')}
+          onClick={() => setSheet(SHEET.WHEN)}
+        />
+        <DetailRow
+          icon={<NotificationsNone />}
+          muted={!target.notification}
+          primary={
+            target.notification
+              ? describeReminders(reminders, t)
+              : t('templateLibrary.noReminders')
+          }
+          actionLabel={t('remind.title')}
+          onClick={() => setSheet(SHEET.REMINDERS)}
+        />
       </Box>
+      {sheet === SHEET.WHEN && (
+        <DueDatePickerModal
+          open
+          title={t('templateLibrary.firstDue')}
+          applyLabel={t('common:done')}
+          {...splitDueDate(target.nextDueDate)}
+          onClose={() => setSheet(null)}
+          onApply={parts => setFirstDue(combineDueDate(parts))}
+          onRemove={() => setFirstDue(null)}
+        />
+      )}
       <TaskSheets
         currentUserId={userId}
         onClose={() => setSheet(null)}
@@ -430,7 +493,8 @@ function TemplateTarget({ members, onChange, projects, target, userId }) {
         }
         performers={people}
         projects={projects}
-        sheet={sheet}
+        // A template can go without a date, which the task's own sheet forbids.
+        sheet={sheet === SHEET.WHEN ? null : sheet}
         task={target}
       />
     </>
@@ -466,6 +530,7 @@ export default function TemplateSetup({
 }) {
   const { t } = useTranslation('chores')
   const { labels, members, projects, userProfile } = workspace
+  const { isPlanKnown, isPlus } = usePaywall()
   const userId = userProfile?.id
   // The initial project comes from a URL, so it only counts if this account
   // can see it.
@@ -512,6 +577,13 @@ export default function TemplateSetup({
           }
     })
 
+  const reminders = target.notification
+    ? sanitizeRemindersForPlan(
+        target.notificationMetadata.templates,
+        isPlus || !isPlanKnown,
+      )
+    : []
+
   const create = list =>
     run({
       tasks: list,
@@ -519,6 +591,7 @@ export default function TemplateSetup({
         userId,
         projectId: target.projectId ?? 'default',
         isPrivate: target.isPrivate,
+        reminders,
         who: {
           assignees: target.assignees,
           assignedTo: target.assignedTo,
@@ -547,9 +620,14 @@ export default function TemplateSetup({
       template_id: template.id,
       task_count: selected.length + customTasks.length,
       custom_task_count: customTasks.length,
+      reminder_count: reminders.length,
     })
-    setTasks(resolved.tasks)
-    create(resolved.tasks)
+    const list = scheduleTasks(resolved.tasks, {
+      start: target.nextDueDate,
+      withDueDates: reminders.length > 0,
+    })
+    setTasks(list)
+    create(list)
   }
 
   const started = busy || Object.keys(results).length > 0

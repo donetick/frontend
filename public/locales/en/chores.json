@@ -101,9 +101,13 @@
     "nameEach": "Give each one a different name.",
     "changeSchedule": "Change schedule for {{name}}: {{schedule}}",
     "weekdayFor": "Weekday for {{name}}",
-    "setupNote": "Reminders start off. You can change dates and reminders on each task later.",
+    "setupNote": "You can change dates and reminders on each task later.",
     "viewTasks": "View tasks",
-    "noLabels": "No labels"
+    "noLabels": "No labels",
+    "noReminders": "No reminders",
+    "firstDue": "First due date",
+    "firstDueHint": "First due date for every task. Weekday tasks start on their next day.",
+    "dueNextRepeat": "First due at each task’s next repeat, {{time}}"
   },
   "bulkImport": {
     "assignmentTitle": "Assignment",

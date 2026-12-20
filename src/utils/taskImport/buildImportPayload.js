@@ -24,6 +24,7 @@ export function buildImportPayload(
     isPrivate = false,
     labelIds,
     projectId,
+    reminders = [],
     sectionId,
     timezone = Intl.DateTimeFormat().resolvedOptions().timeZone,
     userId,
@@ -57,8 +58,8 @@ export function buildImportPayload(
     isRolling: false,
     isPrivate,
     requireApproval: false,
-    notification: false,
-    notificationMetadata: {},
+    notification: reminders.length > 0,
+    notificationMetadata: reminders.length ? { templates: reminders } : {},
     deadlineOffset: null,
     completionWindow: null,
     subTasks: task.subtasks?.length

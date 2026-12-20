@@ -30,7 +30,7 @@ export default function TemplateLibraryModal({
   const [selected, setSelected] = useState(null)
   // Kept per template, so going back to look at another one loses nothing.
   const [setups, setSetups] = useState({})
-  // Who and where, shared by every template. Null until something is changed.
+  // Who, where and reminders, shared by every template. Null until something is changed.
   const [target, setTarget] = useState(null)
   // The row to put people back on when they return from a template.
   const [openedFrom, setOpenedFrom] = useState(null)
