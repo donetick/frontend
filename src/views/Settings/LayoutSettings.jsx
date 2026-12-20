@@ -1,30 +1,8 @@
-import {
-  Archive,
-  Checklist,
-  FilterAlt,
-  FolderOpen,
-  History,
-  ListAlt,
-  MoreHoriz,
-  SearchRounded,
-  SettingsOutlined,
-  SpaceDashboard,
-  Toll,
-  Widgets,
-} from '@mui/icons-material'
-import {
-  Box,
-  Button,
-  Chip,
-  Radio,
-  RadioGroup,
-  Sheet,
-  Switch,
-  Typography,
-} from '@mui/joy'
+import { Box, Button, Switch } from '@mui/joy'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { NAV_ICONS } from '../../constants/navigationIcons'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import {
   BOTTOM_NAV_ITEM_POOL,
@@ -41,32 +19,15 @@ import {
   getDefaultView,
   saveDefaultView,
 } from '../../utils/DefaultViewConfig'
-import {
-  setSinglePageTaskEditor,
-  useSinglePageTaskEditor,
-} from '../../utils/TaskEditorPreferences'
 import SettingsLayout from './SettingsLayout'
 import SettingsReorderList from './SettingsReorderList'
+import SettingsRow, { SettingsRows } from './SettingsRow'
 import SettingsSection from './SettingsSection'
+import SettingsSegmented from './SettingsSegmented'
 import SidepanelSettings from './SidepanelSettings'
-
-const ICONS = {
-  SpaceDashboard: <SpaceDashboard />,
-  Checklist: <Checklist />,
-  SearchRounded: <SearchRounded />,
-  Archive: <Archive />,
-  Widgets: <Widgets />,
-  ListAlt: <ListAlt />,
-  FolderOpen: <FolderOpen />,
-  FilterAlt: <FilterAlt />,
-  History: <History />,
-  Toll: <Toll />,
-  SettingsOutlined: <SettingsOutlined />,
-}
 
 const LayoutSettings = () => {
   const { t } = useTranslation(['settings', 'common'])
-  const singlePageTaskEditor = useSinglePageTaskEditor()
   const isMobile = useResponsiveQuery('mobile')
   const bottomNavEligible = isMobileBottomNavEligible(isMobile)
   const hasSidepanel = useResponsiveQuery('largeUp')
@@ -93,12 +54,13 @@ const LayoutSettings = () => {
   }
   const navItems = config.flatMap(item => {
     const poolItem = BOTTOM_NAV_ITEM_POOL.find(entry => entry.id === item.id)
+    const Icon = NAV_ICONS[poolItem?.iconName]
     return poolItem
       ? [
           {
             ...item,
             label: labelFor(poolItem),
-            icon: ICONS[poolItem.iconName],
+            icon: <Icon />,
             disabled: !item.enabled && enabledCount >= MAX_BOTTOM_NAV_ITEMS,
           },
         ]
@@ -107,209 +69,51 @@ const LayoutSettings = () => {
 
   return (
     <SettingsLayout title={t('layout.title')}>
-      <Box sx={{ maxWidth: 680, pb: 4 }}>
-        <Typography
-          level='body-md'
-          textColor='text.secondary'
-          sx={{ maxWidth: 560, mb: 3, mt: -1, textWrap: 'pretty' }}
-        >
-          {t('layout.detailedDescription')}
-        </Typography>
-        <Box sx={{ display: 'grid', gap: 2 }}>
-          <SettingsSection
-            title={t('layout.defaultView.title')}
-            description={t('layout.defaultView.description')}
-          >
-            <RadioGroup
-              aria-label={t('layout.defaultView.title')}
+      <Box sx={{ display: 'grid', gap: 2 }}>
+        <SettingsRows>
+          <SettingsRow title={t('layout.defaultView.title')}>
+            <SettingsSegmented
+              label={t('layout.defaultView.title')}
               name='default-view'
               value={defaultView}
-              onChange={event => {
-                setDefaultView(event.target.value)
-                saveDefaultView(event.target.value)
+              onChange={value => {
+                setDefaultView(value)
+                saveDefaultView(value)
               }}
-              sx={{
-                display: 'grid',
-                gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
-                gap: 1.5,
-              }}
-            >
-              {DEFAULT_VIEW_OPTIONS.map(option => (
-                <Sheet
-                  key={option}
-                  sx={{
-                    position: 'relative',
-                    border: '1px solid',
-                    borderColor:
-                      defaultView === option
-                        ? 'primary.outlinedColor'
-                        : 'divider',
-                    bgcolor:
-                      defaultView === option
-                        ? 'primary.softBg'
-                        : 'background.surface',
-                    borderRadius: 'lg',
-                    p: 2,
-                    '&:focus-within': {
-                      outline: '2px solid',
-                      outlineColor: 'focusVisible',
-                      outlineOffset: 2,
-                    },
-                  }}
-                >
-                  <Box
-                    aria-hidden='true'
-                    sx={{
-                      color:
-                        defaultView === option
-                          ? 'primary.plainColor'
-                          : 'text.tertiary',
-                      mb: 1.5,
-                    }}
-                  >
-                    {option === 'home' ? <SpaceDashboard /> : <Checklist />}
-                  </Box>
-                  <Radio
-                    overlay
-                    value={option}
-                    label={t(`layout.defaultView.options.${option}.name`)}
-                    sx={{ fontWeight: 600 }}
-                  />
-                  <Typography
-                    level='body-sm'
-                    textColor='text.secondary'
-                    sx={{ mt: 0.75 }}
-                  >
-                    {t(`layout.defaultView.options.${option}.description`)}
-                  </Typography>
-                </Sheet>
-              ))}
-            </RadioGroup>
-          </SettingsSection>
+              options={DEFAULT_VIEW_OPTIONS.map(option => ({
+                value: option,
+                label: t(`layout.defaultView.options.${option}.name`),
+              }))}
+            />
+          </SettingsRow>
+        </SettingsRows>
 
+        {/* No preview: the real bar is on screen and updates as you edit. */}
+        {bottomNavEligible && (
           <SettingsSection
-            title={t('layout.taskEditor.title')}
-            description={t('layout.taskEditor.description')}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-              <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography level='title-sm' id='single-page-editor-label'>
-                  {t('layout.taskEditor.singlePage')}
-                </Typography>
-                <Typography
-                  level='body-sm'
-                  textColor='text.secondary'
-                  id='single-page-editor-description'
-                  sx={{ mt: 0.5 }}
-                >
-                  {t('layout.taskEditor.helper')}
-                </Typography>
-              </Box>
-              <Switch
-                checked={singlePageTaskEditor}
-                onChange={event =>
-                  setSinglePageTaskEditor(event.target.checked)
-                }
-                color={singlePageTaskEditor ? 'primary' : 'neutral'}
-                slotProps={{
-                  input: {
-                    'aria-labelledby': 'single-page-editor-label',
-                    'aria-describedby': 'single-page-editor-description',
-                  },
-                }}
-                sx={{ flexShrink: 0 }}
-              />
-            </Box>
-          </SettingsSection>
-
-          {bottomNavEligible && (
-            <SettingsSection
-              title={t('layout.bottomNav.title')}
-              description={t('layout.bottomNav.description', {
-                max: MAX_BOTTOM_NAV_ITEMS,
-              })}
-            >
-              <Box sx={{ mb: 2.5 }}>
-                <Typography
-                  level='body-xs'
-                  textColor='text.tertiary'
-                  sx={{ mb: 1 }}
-                >
-                  {t('layout.preview')}
-                </Typography>
-                <Sheet
-                  aria-hidden='true'
-                  sx={{
-                    display: 'flex',
-                    alignItems: 'stretch',
-                    p: 1,
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    borderRadius: 'lg',
-                    bgcolor: 'background.level1',
-                  }}
-                >
-                  {[
-                    ...navItems.filter(item => item.enabled),
-                    {
-                      id: 'more',
-                      label: t('common:navigation.more'),
-                      icon: <MoreHoriz />,
-                    },
-                  ].map(item => (
-                    <Box
-                      key={item.id}
-                      sx={{
-                        flex: 1,
-                        minWidth: 0,
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        gap: 0.5,
-                        py: 0.75,
-                        color: 'text.secondary',
-                      }}
-                    >
-                      {item.icon}
-                      {!hideLabels && (
-                        <Typography
-                          level='body-xs'
-                          sx={{
-                            width: '100%',
-                            textAlign: 'center',
-                            overflowWrap: 'anywhere',
-                          }}
-                        >
-                          {item.label}
-                        </Typography>
-                      )}
-                    </Box>
-                  ))}
-                </Sheet>
-              </Box>
-              <Box
-                sx={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 2,
-                  mb: 2.5,
-                  pb: 2.5,
-                  borderBottom: '1px solid',
-                  borderColor: 'divider',
-                }}
+            title={t('layout.bottomNav.title')}
+            description={t(
+              enabledCount >= MAX_BOTTOM_NAV_ITEMS
+                ? 'layout.bottomNav.limitHint'
+                : 'layout.bottomNav.selectedCount',
+              { count: enabledCount, max: MAX_BOTTOM_NAV_ITEMS },
+            )}
+            action={
+              <Button
+                variant='plain'
+                color='neutral'
+                size='sm'
+                onClick={() => saveConfig(DEFAULT_BOTTOM_NAV_CONFIG)}
               >
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography level='title-sm' id='hide-nav-labels'>
-                    {t('layout.bottomNav.hideLabels.title')}
-                  </Typography>
-                  <Typography
-                    level='body-sm'
-                    textColor='text.secondary'
-                    sx={{ mt: 0.5 }}
-                  >
-                    {t('layout.bottomNav.hideLabels.description')}
-                  </Typography>
-                </Box>
+                {t('layout.bottomNav.resetToDefaults')}
+              </Button>
+            }
+          >
+            <SettingsRows flush>
+              <SettingsRow
+                id='hide-nav-labels'
+                title={t('layout.bottomNav.hideLabels.title')}
+              >
                 <Switch
                   checked={hideLabels}
                   onChange={event => {
@@ -320,33 +124,8 @@ const LayoutSettings = () => {
                   slotProps={{
                     input: { 'aria-labelledby': 'hide-nav-labels' },
                   }}
-                  sx={{ flexShrink: 0 }}
                 />
-              </Box>
-              <Chip
-                size='sm'
-                variant='soft'
-                color={
-                  enabledCount >= MAX_BOTTOM_NAV_ITEMS ? 'primary' : 'neutral'
-                }
-                sx={{ mb: 1 }}
-              >
-                {t('layout.bottomNav.selectedCount', {
-                  count: enabledCount,
-                  max: MAX_BOTTOM_NAV_ITEMS,
-                })}
-              </Chip>
-              <Typography
-                level='body-xs'
-                textColor='text.tertiary'
-                sx={{ mb: 1 }}
-              >
-                {t(
-                  enabledCount >= MAX_BOTTOM_NAV_ITEMS
-                    ? 'layout.bottomNav.limitHint'
-                    : 'layout.reorderHint',
-                )}
-              </Typography>
+              </SettingsRow>
               <SettingsReorderList
                 id='bottom-nav-items'
                 items={navItems}
@@ -360,29 +139,10 @@ const LayoutSettings = () => {
                   )
                 }
               />
-              <Button
-                variant='plain'
-                color='neutral'
-                size='sm'
-                onClick={() => saveConfig(DEFAULT_BOTTOM_NAV_CONFIG)}
-                sx={{ mt: 2 }}
-              >
-                {t('layout.bottomNav.resetToDefaults')}
-              </Button>
-            </SettingsSection>
-          )}
-          {hasSidepanel && (
-            <SettingsSection
-              title={t('layout.sidepanel.title')}
-              description={t('sidepanel.description')}
-            >
-              <SidepanelSettings />
-            </SettingsSection>
-          )}
-        </Box>
-        <Typography level='body-xs' textColor='text.tertiary' sx={{ mt: 2 }}>
-          {t('layout.savedOnDevice')}
-        </Typography>
+            </SettingsRows>
+          </SettingsSection>
+        )}
+        {hasSidepanel && <SidepanelSettings />}
       </Box>
     </SettingsLayout>
   )

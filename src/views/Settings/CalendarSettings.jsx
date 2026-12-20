@@ -141,9 +141,7 @@ const CalendarSettings = () => {
 
   return (
     <SettingsLayout title={t('calendar.title')}>
-      <Stack spacing={3} sx={{ maxWidth: 720, pb: 4 }}>
-        <Typography level='body-md'>{t('calendar.description')}</Typography>
-
+      <Stack spacing={2} sx={{ maxWidth: 720, pb: 4 }}>
         {loading || !isPlanKnown ? (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, py: 3 }}>
             <CircularProgress size='sm' />

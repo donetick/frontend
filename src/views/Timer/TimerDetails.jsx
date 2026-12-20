@@ -323,7 +323,6 @@ const TimerDetails = () => {
           onSuccess: () => {
             showSuccess({
               title: t('toast.sessionUpdatedTitle'),
-              message: t('toast.sessionUpdatedMessage'),
             })
             refetchTimer()
             cancelEditingSession(sessionId)
@@ -353,7 +352,6 @@ const TimerDetails = () => {
       onSuccess: () => {
         showSuccess({
           title: t('toast.startedTitle'),
-          message: t('toast.startedMessage'),
         })
         refetchTimer()
       },
@@ -366,7 +364,6 @@ const TimerDetails = () => {
           )
           showSuccess({
             title: t('toast.startQueuedTitle'),
-            message: "You're offline — start will sync when back online",
             undoAction: async () => {
               await commandQueue.cancel(cmdId)
             },
@@ -391,7 +388,6 @@ const TimerDetails = () => {
       onSuccess: () => {
         showSuccess({
           title: t('toast.pausedTitle'),
-          message: t('toast.pausedMessage'),
         })
         refetchTimer()
       },
@@ -404,7 +400,6 @@ const TimerDetails = () => {
           )
           showSuccess({
             title: t('toast.pauseQueuedTitle'),
-            message: "You're offline — pause will sync when back online",
             undoAction: async () => {
               await commandQueue.cancel(cmdId)
             },
@@ -506,7 +501,6 @@ const TimerDetails = () => {
       })
       showSuccess({
         title: t('toast.sessionDeletedTitle'),
-        message: t('toast.sessionDeletedMessage'),
       })
       refetchTimer()
     } catch (error) {

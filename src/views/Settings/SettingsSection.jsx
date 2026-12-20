@@ -3,6 +3,7 @@ import PropTypes from 'prop-types'
 import { useId } from 'react'
 
 // Shared with Profile and Circle: quiet surfaces, one clear heading per group.
+// `description` is for what the title cannot say, not for restating it.
 const SettingsSection = ({ action, children, description, title }) => {
   const headingId = useId()
   return (
@@ -13,17 +14,20 @@ const SettingsSection = ({ action, children, description, title }) => {
         bgcolor: 'background.surface',
         border: '1px solid',
         borderColor: 'divider',
-        borderRadius: 'xl',
-        p: { xs: 2, sm: 2.5 },
+        borderRadius: 'lg',
+        px: { xs: 2, sm: 2.5 },
+        py: 1.5,
         minWidth: 0,
       }}
     >
-      <Box sx={{ mb: 2.5 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+      <Box sx={{ mb: 1 }}>
+        <Box
+          sx={{ display: 'flex', alignItems: 'center', gap: 2, minHeight: 32 }}
+        >
           <Typography
             id={headingId}
             component='h3'
-            level='title-md'
+            level='title-sm'
             sx={{ flex: 1, minWidth: 0 }}
           >
             {title}
@@ -34,7 +38,7 @@ const SettingsSection = ({ action, children, description, title }) => {
           <Typography
             level='body-sm'
             textColor='text.secondary'
-            sx={{ mt: 0.5 }}
+            sx={{ mt: 0.25 }}
           >
             {description}
           </Typography>
@@ -47,7 +51,7 @@ const SettingsSection = ({ action, children, description, title }) => {
 SettingsSection.propTypes = {
   title: PropTypes.string.isRequired,
   description: PropTypes.string,
-  children: PropTypes.node.isRequired,
+  children: PropTypes.node,
   action: PropTypes.node,
 }
 export default SettingsSection

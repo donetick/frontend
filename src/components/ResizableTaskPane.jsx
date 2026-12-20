@@ -163,7 +163,18 @@ export default function ResizableTaskPane({ children }) {
           },
         }}
       />
-      <Box sx={{ height: '100%', overflowY: 'auto', overflowX: 'hidden' }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          height: '100%',
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          // Direct children after the close row fill the pane, so a page's
+          // bottom bar can sit at the pane's bottom edge.
+          '& > :last-child': { flexGrow: 1 },
+        }}
+      >
         {children}
       </Box>
     </Box>

@@ -94,7 +94,7 @@ const ThingTriggerSection = ({
   }, [selectedThing, condition, triggerState])
 
   return (
-    <Box sx={{ mt: 2 }}>
+    <Box>
       {things?.length === 0 ? (
         <Box
           sx={{
@@ -130,7 +130,9 @@ const ThingTriggerSection = ({
             }}
           >
             <FormControl error={isAttepmtingToSave && !selectedThing}>
-              <Typography level='h4'>{t('taskEditor.thing')}</Typography>
+              <Typography level='title-sm' sx={{ mb: 1 }}>
+                {t('taskEditor.thing')}
+              </Typography>
               <Autocomplete
                 aria-label={t('taskEditor.triggerThing')}
                 options={things}
@@ -141,7 +143,10 @@ const ThingTriggerSection = ({
                     reason === 'input' ? value : selectedThing?.name || '',
                   )
                 }
-                onChange={(_, value) => setSelectedThing(value)}
+                onChange={(_, value) => {
+                  setSelectedThing(value)
+                  if (value?.type === 'number' && !condition) setCondition('eq')
+                }}
                 getOptionLabel={option => option.name}
                 isOptionEqualToValue={(option, value) => option.id === value.id}
                 placeholder={t('taskEditor.selectAThing')}
@@ -149,7 +154,9 @@ const ThingTriggerSection = ({
             </FormControl>
             {selectedThing?.type === 'boolean' && (
               <FormControl>
-                <Typography level='h4'>{t('taskEditor.becomes')}</Typography>
+                <Typography level='title-sm' sx={{ mb: 1 }}>
+                  {t('taskEditor.becomes')}
+                </Typography>
                 <Select
                   aria-label={t('taskEditor.triggerState')}
                   value={triggerState}
@@ -162,7 +169,7 @@ const ThingTriggerSection = ({
             )}
             {selectedThing?.type === 'text' && (
               <FormControl>
-                <Typography level='h4'>
+                <Typography level='title-sm' sx={{ mb: 1 }}>
                   {t('taskEditor.matchesText')}
                 </Typography>
                 <Input
@@ -174,7 +181,9 @@ const ThingTriggerSection = ({
             )}
             {selectedThing?.type === 'number' && (
               <FormControl>
-                <Typography level='h4'>{t('taskEditor.condition')}</Typography>
+                <Typography level='title-sm' sx={{ mb: 1 }}>
+                  {t('taskEditor.condition')}
+                </Typography>
                 <Box sx={{ display: 'flex', gap: 1, minWidth: 0 }}>
                   <Select
                     aria-label={t('taskEditor.triggerCondition')}

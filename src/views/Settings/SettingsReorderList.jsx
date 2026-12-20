@@ -40,7 +40,7 @@ const SettingsReorderList = ({ id, items, onReorder, onToggle }) => {
                       display: 'flex',
                       alignItems: 'center',
                       gap: { xs: 1, sm: 1.5 },
-                      py: 1.25,
+                      py: 0.25,
                       borderBottom:
                         index < items.length - 1 ? '1px solid' : 'none',
                       borderColor: 'divider',
@@ -58,6 +58,7 @@ const SettingsReorderList = ({ id, items, onReorder, onToggle }) => {
                       sx={{
                         minWidth: 44,
                         minHeight: 44,
+                        ml: -1.25,
                         flexShrink: 0,
                         color: 'text.tertiary',
                         cursor: 'grab',
@@ -82,15 +83,6 @@ const SettingsReorderList = ({ id, items, onReorder, onToggle }) => {
                       >
                         {item.label}
                       </Typography>
-                      {item.description && (
-                        <Typography
-                          level='body-sm'
-                          textColor='text.secondary'
-                          sx={{ mt: 0.25 }}
-                        >
-                          {item.description}
-                        </Typography>
-                      )}
                     </Box>
                     <Box
                       sx={{
@@ -127,7 +119,6 @@ SettingsReorderList.propTypes = {
     PropTypes.shape({
       id: PropTypes.string.isRequired,
       label: PropTypes.string.isRequired,
-      description: PropTypes.string,
       icon: PropTypes.node,
       enabled: PropTypes.bool.isRequired,
       disabled: PropTypes.bool,

@@ -61,6 +61,7 @@ import LocalizationSettings from './LocalizationSettings'
 import MFASettings from './MFASettings'
 import NotificationSetting from './NotificationSetting'
 import ProfileSettings from './ProfileSettings'
+import { SettingsRows } from './SettingsRow'
 import StorageSettings from './StorageSettings'
 import ThemeToggle from './ThemeToggle'
 
@@ -695,7 +696,9 @@ const Settings = () => {
 
         {/* WebSocket Settings */}
         {/* <WebSocketSettings /> */}
-        <RealTimeSettings />
+        <SettingsRows>
+          <RealTimeSettings />
+        </SettingsRows>
       </div>
 
       <div className='grid gap-4 py-4' id='account'>
