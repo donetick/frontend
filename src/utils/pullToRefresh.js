@@ -11,7 +11,7 @@ const DIRECTION_LOCK_PX = 8
 // Screens that show synced data. Forms and settings stay out: an accidental
 // pull there could refetch over something half-typed.
 const REFRESHABLE_ROUTE =
-  /^\/(?:|home|my\/chores|chores(?:\/\d+(?:\/(?:history|timer))?)?|archived|activities|points|templates|(?:things|labels|projects|filters)(?:\/[^/]+)?)\/?$/
+  /^\/(?:|home|today|upcoming|my\/chores|chores(?:\/\d+(?:\/(?:history|timer))?)?|archived|activities|points|templates|(?:things|labels|projects|filters)(?:\/[^/]+)?)\/?$/
 
 export const isRefreshableRoute = pathname => REFRESHABLE_ROUTE.test(pathname)
 

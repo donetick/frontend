@@ -28,6 +28,7 @@ export const TEMPLATE_ENTRY_POINT = {
   EMPTY_STATE: 'empty_state',
   PROJECT_EMPTY_STATE: 'project_empty_state',
   SETTINGS: 'settings',
+  NAVIGATION: 'navigation',
   DIRECT_LINK: 'direct_link',
   DEVELOPER: 'developer',
 }

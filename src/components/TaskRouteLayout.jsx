@@ -19,7 +19,7 @@ const isTaskRoute = pathname =>
   /^\/chores\/(?:create|\d+(?:\/(?:edit|history|timer))?)\/?$/.test(pathname)
 
 const isListRoute = pathname =>
-  /^\/(?:home|chores|my\/chores|archived|search|projects(?:\/[^/]+)?|labels(?:\/[^/]+)?|filters(?:\/[^/]+)?)\/?$/.test(
+  /^\/(?:home|today|upcoming|chores|my\/chores|archived|search|projects(?:\/[^/]+)?|labels(?:\/[^/]+)?|filters(?:\/[^/]+)?)\/?$/.test(
     pathname,
   )
 

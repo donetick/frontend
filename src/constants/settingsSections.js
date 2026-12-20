@@ -1,7 +1,6 @@
 import {
   AccountCircle,
   Api,
-  AutoAwesomeMotion,
   CalendarMonth,
   Circle,
   CloudQueue,
@@ -25,8 +24,6 @@ import {
   Webhook,
   Widgets,
 } from '@mui/icons-material'
-
-import { TEMPLATE_ENTRY_POINT } from '../data/taskTemplates'
 
 // Routes stay stable; parent identifies the destination's home in settings.
 // `contents` lists the labels of the controls on a page, so searching settings
@@ -145,6 +142,9 @@ export const SETTINGS_SECTIONS = [
     parent: 'integrations',
     contents: ['notifications.targetTelegram', 'notifications.targetPushover'],
   },
+  // Not a settings page: `to` sends this row to the feature's own route.
+  // Things are mostly driven by the API and webhooks listed beside them.
+  { id: 'things', icon: Widgets, parent: 'integrations', to: '/things' },
   { id: 'apitokens', icon: Api, parent: 'integrations', parentOnly: true },
   { id: 'mcp', icon: SmartToy, parent: 'integrations', parentOnly: true },
   { id: 'webhooks', icon: Webhook, parent: 'integrations', parentOnly: true },
@@ -180,17 +180,6 @@ export const SETTINGS_SECTIONS = [
   // Reached from the sync indicator when something is wrong, and from Advanced
   // when someone goes looking for "which server am I on?".
   { id: 'connection', icon: CloudSync, parent: 'advanced' },
-  // Not a settings page: `to` sends this row to the library's own route.
-  // It lives here because Settings is where people look for a feature they
-  // remember existing, and it sits with storage because both are about
-  // getting tasks into and out of the app.
-  {
-    id: 'templates',
-    icon: AutoAwesomeMotion,
-    group: 'apps',
-    isBeta: true,
-    to: `/templates?from=${TEMPLATE_ENTRY_POINT.SETTINGS}`,
-  },
   { id: 'developer', icon: Code, parent: 'advanced' },
 ]
 

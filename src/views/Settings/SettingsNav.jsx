@@ -1,6 +1,7 @@
 import {
   Close,
   Feedback,
+  Logout,
   ReportProblem,
   SearchRounded,
   Star,
@@ -17,6 +18,7 @@ import { SETTINGS_GROUPS } from '../../constants/settingsSections'
 import { useAppUpdate } from '../../contexts/AppUpdateContext'
 import { useResource } from '../../queries/ResourceQueries'
 import { useUserProfile } from '../../queries/UserQueries'
+import { apiClient } from '../../utils/ApiClient'
 import { isPlusAccount } from '../../utils/Helpers'
 import { isParentUser } from '../../utils/UserHelpers'
 import ErrorReportModal from '../Modals/ErrorReportModal'
@@ -168,6 +170,14 @@ const SettingsNav = ({ sidebar = false }) => {
               onClick={() => setBugReportOpen(true)}
               sidebar={sidebar}
               title={t('overview.sections.bugReport.title')}
+            />
+          </SettingsList>
+          <SettingsList sidebar={sidebar}>
+            <SettingsListItem
+              icon={Logout}
+              onClick={() => apiClient.handleLogout()}
+              sidebar={sidebar}
+              title={tCommon('logout')}
             />
           </SettingsList>
           <Typography

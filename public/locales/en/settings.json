@@ -68,7 +68,7 @@
     "sections": {
       "integrations": {
         "title": "Integrations",
-        "description": "Connect calendars, notification services, and other apps."
+        "description": "Connect calendars, notification services, things, and other apps."
       },
       "webhooks": {
         "title": "Circle webhooks",
@@ -117,10 +117,6 @@
       "calendar": {
         "title": "Calendar Sync",
         "description": "Subscribe to your tasks from Apple Calendar, Google Calendar, Outlook, or another calendar app."
-      },
-      "templates": {
-        "title": "Templates",
-        "description": "Ready-made sets of recurring tasks for the things you own. Pick one, personalize it, and add them all at once."
       },
       "storage": {
         "title": "Storage & backups",
@@ -173,6 +169,10 @@
       "connection": {
         "title": "Connection & server",
         "description": "Check whether Donetick can reach its server, and see which server this app uses."
+      },
+      "things": {
+        "title": "Things",
+        "description": "Track states, counters and switches that can trigger tasks or be updated by other apps."
       }
     },
     "search": "Search settings",

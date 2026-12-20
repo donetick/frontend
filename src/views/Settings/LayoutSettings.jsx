@@ -1,20 +1,8 @@
-import {
-  Archive,
-  Checklist,
-  FilterAlt,
-  FolderOpen,
-  History,
-  ListAlt,
-  SearchRounded,
-  SettingsOutlined,
-  SpaceDashboard,
-  Toll,
-  Widgets,
-} from '@mui/icons-material'
 import { Box, Button, Switch } from '@mui/joy'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { NAV_ICONS } from '../../constants/navigationIcons'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import {
   BOTTOM_NAV_ITEM_POOL,
@@ -41,20 +29,6 @@ import SettingsRow, { SettingsRows } from './SettingsRow'
 import SettingsSection from './SettingsSection'
 import SettingsSegmented from './SettingsSegmented'
 import SidepanelSettings from './SidepanelSettings'
-
-const ICONS = {
-  SpaceDashboard: <SpaceDashboard />,
-  Checklist: <Checklist />,
-  SearchRounded: <SearchRounded />,
-  Archive: <Archive />,
-  Widgets: <Widgets />,
-  ListAlt: <ListAlt />,
-  FolderOpen: <FolderOpen />,
-  FilterAlt: <FilterAlt />,
-  History: <History />,
-  Toll: <Toll />,
-  SettingsOutlined: <SettingsOutlined />,
-}
 
 const LayoutSettings = () => {
   const { t } = useTranslation(['settings', 'common'])
@@ -85,12 +59,13 @@ const LayoutSettings = () => {
   }
   const navItems = config.flatMap(item => {
     const poolItem = BOTTOM_NAV_ITEM_POOL.find(entry => entry.id === item.id)
+    const Icon = NAV_ICONS[poolItem?.iconName]
     return poolItem
       ? [
           {
             ...item,
             label: labelFor(poolItem),
-            icon: ICONS[poolItem.iconName],
+            icon: <Icon />,
             disabled: !item.enabled && enabledCount >= MAX_BOTTOM_NAV_ITEMS,
           },
         ]
