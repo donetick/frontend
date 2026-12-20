@@ -1,3 +1,5 @@
+import './ChoreSwipeableItem.css'
+
 import { SwipeableListItem } from '@meauxt/react-swipeable-list'
 import { Box } from '@mui/joy'
 import PropTypes from 'prop-types'

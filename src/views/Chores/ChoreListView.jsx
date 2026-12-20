@@ -121,6 +121,7 @@ const ChoreListView = ({
   const renderChores = chores => {
     return (
       <SwipeableList
+        className='task-swipe-list'
         type={ListType.IOS}
         fullSwipe
         threshold={SWIPE_COMMIT_THRESHOLD}
