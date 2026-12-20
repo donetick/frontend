@@ -65,6 +65,17 @@ export const useChoresByDay = chores =>
     return map
   }, [chores])
 
+/** 'YYYY-MM' of every month that has a task due, for the month picker. */
+export const useBusyMonths = chores =>
+  useMemo(() => {
+    const months = new Set()
+    for (const chore of chores) {
+      if (chore.nextDueDate)
+        months.add(moment(chore.nextDueDate).format('YYYY-MM'))
+    }
+    return months
+  }, [chores])
+
 /** Short and long weekday names, in display order for the week start. */
 export const weekdayNames = weekStart => {
   const names = moment.weekdaysMin()

@@ -16,10 +16,12 @@ import {
   normalizeWeekStart,
   prefersReducedMotion,
   startOfWeek,
+  useBusyMonths,
   useChoresByDay,
   useToday,
   weekdayNames,
 } from './calendarUtils'
+import MonthYearPicker from './MonthYearPicker'
 import WeekAgenda from './WeekAgenda'
 import WeekBoard from './WeekBoard'
 
@@ -84,6 +86,7 @@ const ChoreWeek = ({
     [chores, pendingMoves],
   )
   const choresByDay = useChoresByDay(shownChores)
+  const busyMonths = useBusyMonths(chores)
 
   const selected = moment(selectedDate || today).startOf('day')
   const selectedKey = dayKey(selected)
@@ -113,6 +116,12 @@ const ChoreWeek = ({
   const page = offset => {
     setSlide(offset)
     select(moment(selected).add(offset * 7, 'days'))
+  }
+  // Jumping to a month opens the week it starts in, or this week for the
+  // current month.
+  const jumpTo = target => {
+    setSlide(0)
+    select(target.isSame(today, 'month') ? today : target)
   }
   const goToToday = () => {
     setSlide(0)
@@ -214,14 +223,19 @@ const ChoreWeek = ({
         minHeight: 44,
       }}
     >
-      <Typography
+      <Box
         component='h2'
-        level='title-lg'
         aria-live='polite'
-        sx={{ flex: 1, minWidth: 0, textTransform: 'capitalize' }}
+        sx={{ display: 'flex', flex: 1, m: 0, minWidth: 0 }}
       >
-        {weekTitle(weekStartDay, weekEnd)}
-      </Typography>
+        <MonthYearPicker
+          busyMonths={busyMonths}
+          label={weekTitle(weekStartDay, weekEnd)}
+          onPick={jumpTo}
+          shown={selected}
+          today={today}
+        />
+      </Box>
       {!(isWide ? weekHasToday : selected.isSame(today, 'day')) && (
         <Button size='sm' variant='plain' color='neutral' onClick={goToToday}>
           {t('common:calendar.today')}

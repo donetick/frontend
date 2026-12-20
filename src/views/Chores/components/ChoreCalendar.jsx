@@ -14,10 +14,12 @@ import {
   normalizeWeekStart,
   relativeDayName,
   startOfWeek,
+  useBusyMonths,
   useChoresByDay,
   useToday,
   weekdayNames,
 } from './calendarUtils'
+import MonthYearPicker from './MonthYearPicker'
 
 // Six rows always: the grid keeps its height from month to month, so the
 // day's tasks below it don't jump when paging.
@@ -63,6 +65,14 @@ const ChoreCalendar = ({
   }
 
   const choresByDay = useChoresByDay(chores)
+  const busyMonths = useBusyMonths(chores)
+
+  // Jumping to a month shows it and picks a day in it, so the list below
+  // follows: today when it's the current month, otherwise the 1st.
+  const jumpTo = target => {
+    setMonth(moment(target).startOf('month'))
+    select(target.isSame(today, 'month') ? today : target)
+  }
 
   const months = useMemo(
     () =>
@@ -207,14 +217,28 @@ const ChoreCalendar = ({
                 minHeight: 44,
               }}
             >
-              <Typography
+              <Box
                 component='h2'
-                level='title-lg'
                 aria-live='polite'
-                sx={{ flex: 1, minWidth: 0, textTransform: 'capitalize' }}
+                sx={{ display: 'flex', flex: 1, m: 0, minWidth: 0 }}
               >
-                {shownMonth.format('MMMM YYYY')}
-              </Typography>
+                {index === 0 ? (
+                  <MonthYearPicker
+                    busyMonths={busyMonths}
+                    label={shownMonth.format('MMMM YYYY')}
+                    onPick={jumpTo}
+                    shown={shownMonth}
+                    today={today}
+                  />
+                ) : (
+                  <Typography
+                    level='title-lg'
+                    sx={{ textTransform: 'capitalize' }}
+                  >
+                    {shownMonth.format('MMMM YYYY')}
+                  </Typography>
+                )}
+              </Box>
               {/* One set of controls, at the end of the row. */}
               {index === monthCount - 1 && controls}
             </Box>
