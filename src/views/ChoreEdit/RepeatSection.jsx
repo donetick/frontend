@@ -62,15 +62,7 @@ const occurrenceKey = value => (value === -1 ? 'last' : String(value))
 // Every group of pills in this section reads as one control, so they all share
 // the same label treatment and the same gap between rows.
 const SectionLabel = ({ children }) => (
-  <Typography
-    level='body-xs'
-    sx={{
-      color: 'text.tertiary',
-      mb: 0.75,
-      textTransform: 'uppercase',
-      letterSpacing: '0.05em',
-    }}
-  >
+  <Typography level='title-sm' sx={{ mb: 1 }}>
     {children}
   </Typography>
 )
@@ -481,6 +473,93 @@ export const RepeatOnSections = ({
   }
 }
 
+export const RepeatOnTypePicker = ({
+  frequencyMetadata,
+  frequencyType,
+  onFrequencyMetadataUpdate,
+  onFrequencyTypeUpdate,
+  onFrequencyUpdate,
+}) => {
+  const { t } = useTranslation('chores')
+  return (
+    <RadioGroup
+      orientation='horizontal'
+      name='repeat-on-type'
+      sx={{
+        // Equal-width segments that share the row, so narrow
+        // widths shrink and wrap labels inside their segment
+        // instead of spilling onto an uneven second line.
+        display: 'grid',
+        gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
+        width: '100%',
+        maxWidth: 480,
+        minHeight: 40,
+        padding: '4px',
+        borderRadius: '12px',
+        bgcolor: 'neutral.softBg',
+        '--RadioGroup-gap': '4px',
+        '--Radio-actionRadius': '8px',
+      }}
+    >
+      {REPEAT_ON_TYPE.map(item => (
+        <Radio
+          key={item}
+          color='neutral'
+          checked={item === frequencyType}
+          onClick={() => {
+            if (item === 'day_of_the_month' || item === 'interval') {
+              onFrequencyUpdate(1)
+            }
+            onFrequencyTypeUpdate(item)
+            if (item === 'days_of_the_week') {
+              onFrequencyMetadataUpdate({
+                ...frequencyMetadata,
+                days: [],
+                weekPattern: 'every_week',
+                weekNumbers: [],
+              })
+            } else if (item === 'day_of_the_month') {
+              onFrequencyMetadataUpdate({
+                ...frequencyMetadata,
+                months: [],
+              })
+            } else if (item === 'interval') {
+              onFrequencyMetadataUpdate({
+                ...frequencyMetadata,
+                unit: 'days',
+              })
+            }
+          }}
+          value={item}
+          disableIcon
+          label={t(`repeat.repeatOnType.${item}`)}
+          variant='plain'
+          sx={{
+            px: 1,
+            py: 0.5,
+            alignItems: 'center',
+            justifyContent: 'center',
+            textAlign: 'center',
+            lineHeight: 1.25,
+            minWidth: 0,
+          }}
+          slotProps={{
+            action: ({ checked }) => ({
+              sx: {
+                ...(checked && {
+                  bgcolor: 'background.surface',
+                  boxShadow: 'sm',
+                  '&:hover': { bgcolor: 'background.surface' },
+                }),
+              },
+            }),
+          }}
+        />
+      ))}
+    </RadioGroup>
+  )
+}
+
 const RepeatSection = ({
   OnTriggerValidate,
   allUserThings,
@@ -600,75 +679,13 @@ const RepeatSection = ({
                 <SectionLabel>
                   {t('repeat.repeatOn').replace(/:\s*$/, '')}
                 </SectionLabel>
-                <RadioGroup
-                  orientation='horizontal'
-                  name='repeat-on-type'
-                  sx={{
-                    // The track hugs its options; left as a block element it
-                    // stretches edge to edge and trails dead grey space.
-                    display: 'inline-flex',
-                    width: 'fit-content',
-                    maxWidth: '100%',
-                    minHeight: 40,
-                    padding: '4px',
-                    borderRadius: '12px',
-                    bgcolor: 'neutral.softBg',
-                    '--RadioGroup-gap': '4px',
-                    '--Radio-actionRadius': '8px',
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  {REPEAT_ON_TYPE.map(item => (
-                    <Radio
-                      key={item}
-                      color='neutral'
-                      checked={item === frequencyType}
-                      onClick={() => {
-                        if (
-                          item === 'day_of_the_month' ||
-                          item === 'interval'
-                        ) {
-                          onFrequencyUpdate(1)
-                        }
-                        onFrequencyTypeUpdate(item)
-                        if (item === 'days_of_the_week') {
-                          onFrequencyMetadataUpdate({
-                            ...frequencyMetadata,
-                            days: [],
-                            weekPattern: 'every_week',
-                            weekNumbers: [],
-                          })
-                        } else if (item === 'day_of_the_month') {
-                          onFrequencyMetadataUpdate({
-                            ...frequencyMetadata,
-                            months: [],
-                          })
-                        } else if (item === 'interval') {
-                          onFrequencyMetadataUpdate({
-                            ...frequencyMetadata,
-                            unit: 'days',
-                          })
-                        }
-                      }}
-                      value={item}
-                      disableIcon
-                      label={t(`repeat.repeatOnType.${item}`)}
-                      variant='plain'
-                      sx={{ px: 1.5, alignItems: 'center' }}
-                      slotProps={{
-                        action: ({ checked }) => ({
-                          sx: {
-                            ...(checked && {
-                              bgcolor: 'background.surface',
-                              boxShadow: 'sm',
-                              '&:hover': { bgcolor: 'background.surface' },
-                            }),
-                          },
-                        }),
-                      }}
-                    />
-                  ))}
-                </RadioGroup>
+                <RepeatOnTypePicker
+                  frequencyMetadata={frequencyMetadata}
+                  frequencyType={frequencyType}
+                  onFrequencyMetadataUpdate={onFrequencyMetadataUpdate}
+                  onFrequencyTypeUpdate={onFrequencyTypeUpdate}
+                  onFrequencyUpdate={onFrequencyUpdate}
+                />
               </Box>
 
               <RepeatOnSections

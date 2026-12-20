@@ -3,15 +3,11 @@ import {
   Box,
   Button,
   Card,
-  Dropdown,
   FormControl,
   FormHelperText,
   FormLabel,
   IconButton,
   Input,
-  Menu,
-  MenuButton,
-  MenuItem,
   Option,
   Select,
   Typography,
@@ -19,18 +15,15 @@ import {
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import NumberInput from '../../components/common/NumberInput'
 import { GetThings } from '../../utils/Fetcher'
 
+const MAX_ACTIONS = 20
+
+/** Things a finished task changes. */
 export default function CompletionActionsSection({
   actions,
   onChange,
-  onPointsChange,
-  onRequireApprovalChange,
   onValidate,
-  points,
-  requireApproval = false,
-  showHeading = true,
 }) {
   const { t } = useTranslation('chores')
   const [things, setThings] = useState([])
@@ -60,16 +53,11 @@ export default function CompletionActionsSection({
       return ['true', 'false'].includes(action.value)
     return thing.type === 'text'
   }
-  const hasPoints = points !== -1
-  const pointsValid =
-    !hasPoints || (Number.isInteger(points) && points >= 0 && points <= 1000)
   useEffect(() => {
     onValidate(
-      pointsValid &&
-        (actions.length === 0 ||
-          (loaded && !loadError && actions.every(isValid))),
+      actions.length === 0 || (loaded && !loadError && actions.every(isValid)),
     )
-  }, [actions, things, loaded, loadError, points])
+  }, [actions, things, loaded, loadError])
   const update = (index, changes) =>
     onChange(
       actions.map((action, i) =>
@@ -77,12 +65,12 @@ export default function CompletionActionsSection({
       ),
     )
   return (
-    <Box mb={3}>
-      {showHeading && (
-        <Typography level='h4'>{t('taskEditor.onCompletion')}</Typography>
-      )}
-      <Typography level='body-sm' mb={1}>
-        {t('taskEditor.awardPointsOrChangeThingsWhenThis')}
+    <Box>
+      <Typography level='title-sm'>
+        {t('taskPage.completion.things')}
+      </Typography>
+      <Typography level='body-sm' sx={{ color: 'text.secondary', mb: 1 }}>
+        {t('taskPage.completion.thingsHint')}
       </Typography>
       {loadError && (
         <Typography color='danger'>
@@ -93,69 +81,6 @@ export default function CompletionActionsSection({
         <Typography level='body-sm'>
           {t('taskEditor.createAThingOnTheThingsPage')}
         </Typography>
-      )}
-      {hasPoints && (
-        <Card variant='outlined' sx={{ mb: 1 }}>
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 1,
-            }}
-          >
-            <Typography level='title-md'>
-              {t('taskEditor.awardPoints')}
-            </Typography>
-            <IconButton
-              aria-label={t('taskEditor.removePointsAction')}
-              onClick={() => onPointsChange(-1)}
-            >
-              <Delete />
-            </IconButton>
-          </Box>
-          <FormControl error={!pointsValid}>
-            <FormLabel>{t('choreEdit.pointsPlaceholder')}</FormLabel>
-            <NumberInput
-              value={points}
-              min={0}
-              max={1000}
-              onValueChange={onPointsChange}
-            />
-            <FormHelperText>
-              {pointsValid
-                ? t('taskEditor.pointsHelp')
-                : t('taskEditor.pointsError')}
-            </FormHelperText>
-          </FormControl>
-        </Card>
-      )}
-      {requireApproval && (
-        <Card variant='outlined' sx={{ mb: 1 }}>
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 1,
-            }}
-          >
-            <Box>
-              <Typography level='title-md'>
-                {t('choreEdit.requireApproval')}
-              </Typography>
-              <Typography level='body-sm' textColor='text.tertiary'>
-                {t('choreEdit.requireApprovalHelp')}
-              </Typography>
-            </Box>
-            <IconButton
-              aria-label={t('taskEditor.removeApprovalAction')}
-              onClick={() => onRequireApprovalChange(false)}
-            >
-              <Delete />
-            </IconButton>
-          </Box>
-        </Card>
       )}
       {actions.map((action, index) => {
         const thing = things.find(item => item.id === action.thingId)
@@ -249,40 +174,20 @@ export default function CompletionActionsSection({
           </Card>
         )
       })}
-      <Dropdown>
-        <MenuButton
-          slots={{ root: Button }}
-          slotProps={{
-            root: { variant: 'outlined', size: 'sm', startDecorator: <Add /> },
-          }}
+      {loaded && !loadError && things.length > 0 && (
+        <Button
+          size='sm'
+          variant='outlined'
+          color='neutral'
+          startDecorator={<Add />}
+          disabled={actions.length >= MAX_ACTIONS}
+          onClick={() =>
+            onChange([...actions, { thingId: 0, operation: 'set', value: '' }])
+          }
         >
-          {t('taskEditor.addAction')}
-        </MenuButton>
-        <Menu>
-          <MenuItem disabled={hasPoints} onClick={() => onPointsChange(1)}>
-            {t('taskEditor.awardPoints')}
-          </MenuItem>
-          <MenuItem
-            disabled={requireApproval}
-            onClick={() => onRequireApprovalChange(true)}
-          >
-            {t('choreEdit.requireApproval')}
-          </MenuItem>
-          <MenuItem
-            disabled={
-              !loaded || loadError || !things.length || actions.length >= 20
-            }
-            onClick={() =>
-              onChange([
-                ...actions,
-                { thingId: 0, operation: 'set', value: '' },
-              ])
-            }
-          >
-            {t('taskEditor.changeAThing')}
-          </MenuItem>
-        </Menu>
-      </Dropdown>
+          {t('taskEditor.changeAThing')}
+        </Button>
+      )}
     </Box>
   )
 }

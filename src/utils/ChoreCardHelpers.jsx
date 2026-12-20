@@ -99,6 +99,30 @@ export const getDueDateChipText = (
 }
 
 /**
+ * A due date spelled out for a detail screen: "Tomorrow, 2:00 PM", "Monday",
+ * "Wed, Dec 16". Unlike the chip text it always names the day, and it leaves
+ * out the time for tasks that are only due "sometime that day" (23:59:59).
+ */
+export const formatDueDate = (date, timeFormat = 'h:mm A') => {
+  if (!date) return null
+  const due = moment(date)
+  const isDateOnly = due.format('HH:mm:ss') === '23:59:59'
+  const literal = key => `[${i18n.t(key, { ns: 'common' }).replace(/]/g, '')}]`
+  const absolute = due.isSame(moment(), 'year')
+    ? 'ddd, MMM D'
+    : 'ddd, MMM D, YYYY'
+  const day = due.calendar(null, {
+    sameDay: literal('calendar.today'),
+    nextDay: literal('calendar.tomorrow'),
+    nextWeek: 'dddd',
+    lastDay: literal('calendar.yesterday'),
+    lastWeek: absolute,
+    sameElse: absolute,
+  })
+  return isDateOnly ? day : `${day}, ${due.format(timeFormat)}`
+}
+
+/**
  * Get the color to use for a chore's due date chip
  * @param {string|null} nextDueDate - The next due date of the chore
  * @param {Object} chore - The chore object (needed for nextDueDate null check)

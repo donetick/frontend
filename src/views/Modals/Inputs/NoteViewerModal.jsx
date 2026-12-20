@@ -1,23 +1,22 @@
-import { Box } from '@mui/joy'
+import { useTranslation } from 'react-i18next'
 
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
-import RichTextEditor from '../../components/RichTextEditor'
+import RichTextView from '../../components/richText/RichTextView'
 
 function NoteViewerModal({ config }) {
+  const { t } = useTranslation('chores')
   const { ResponsiveModal } = useResponsiveModal()
 
   return (
     <ResponsiveModal
       open={config?.isOpen}
       onClose={config?.onClose}
-      size='lg'
+      size='md'
       fullWidth={true}
       unmountDelay={250}
-      title={config?.title || 'Note'}
+      title={config?.title || t('choreView.note')}
     >
-      <Box sx={{ overflowY: 'auto', maxHeight: '60vh' }}>
-        <RichTextEditor value={config?.content || ''} isEditable={false} />
-      </Box>
+      <RichTextView value={config?.content} />
     </ResponsiveModal>
   )
 }
