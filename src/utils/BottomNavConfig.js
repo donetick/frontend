@@ -88,7 +88,7 @@ export const BOTTOM_NAV_ITEM_POOL = [
     to: `/templates?from=${TEMPLATE_ENTRY_POINT.NAVIGATION}`,
     iconName: 'AutoAwesomeMotion',
     translationKey: 'navigation.templates',
-    translationDefault: 'Templates',
+    translationDefault: 'Routines',
   },
   {
     id: 'activities',

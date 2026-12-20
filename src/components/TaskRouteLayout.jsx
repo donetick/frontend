@@ -1,6 +1,7 @@
 import CloseRounded from '@mui/icons-material/CloseRounded'
 import { Box, IconButton } from '@mui/joy'
-import { useContext, useState } from 'react'
+import PropTypes from 'prop-types'
+import { startTransition, useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   UNSAFE_LocationContext as LocationContext,
@@ -27,6 +28,22 @@ const isListRoute = pathname =>
   /^\/(?:home|today|upcoming|chores|my\/chores|archived|search|projects(?:\/[^/]+)?|labels(?:\/[^/]+)?|filters(?:\/[^/]+)?)\/?$/.test(
     pathname,
   )
+
+// Paints the pane before rendering the task, so a slow device answers the tap
+// right away. Only on open: switching tasks keeps this mounted.
+const PaneContent = ({ children }) => {
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const frame = requestAnimationFrame(() =>
+      startTransition(() => setReady(true)),
+    )
+    return () => cancelAnimationFrame(frame)
+  }, [])
+  // The pane stretches its last child, so hold that place until then.
+  return ready ? children : <Box />
+}
+
+PaneContent.propTypes = { children: PropTypes.node }
 
 // Retain the actual routed element (including its route context), not a second
 // copy of the list. Its filters, scroll position and local state survive.
@@ -106,7 +123,9 @@ export default function TaskRouteLayout() {
             </Box>
             {/* Its own region, so the task's header and actions stay in the
                 pane instead of joining the list's header on the left. */}
-            <PageActionsRegion name='task-pane'>{outlet}</PageActionsRegion>
+            <PaneContent>
+              <PageActionsRegion name='task-pane'>{outlet}</PageActionsRegion>
+            </PaneContent>
           </ResizableTaskPane>
         )}
       </Box>

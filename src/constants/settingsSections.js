@@ -142,11 +142,10 @@ export const SETTINGS_SECTIONS = [
     contents: ['notifications.targetTelegram', 'notifications.targetPushover'],
   },
   // Not a settings page: `to` sends this row to the feature's own route.
-  // Things are mostly driven by the API and webhooks listed beside them.
   { id: 'things', icon: Widgets, parent: 'integrations', to: '/things' },
-  { id: 'apitokens', icon: Api, parent: 'integrations', parentOnly: true },
-  { id: 'mcp', icon: SmartToy, parent: 'integrations', parentOnly: true },
-  { id: 'webhooks', icon: Webhook, parent: 'integrations', parentOnly: true },
+  { id: 'apitokens', icon: Api, parent: 'advanced', parentOnly: true },
+  { id: 'mcp', icon: SmartToy, parent: 'advanced', parentOnly: true },
+  { id: 'webhooks', icon: Webhook, parent: 'advanced', parentOnly: true },
   {
     id: 'bridge',
     icon: CloudQueue,

@@ -19,7 +19,7 @@ export const CUSTOM_FREQUENCIES = [
 ]
 
 const DATE_ONLY_TIME = '23:59'
-const DEFAULT_TIME = '18:00'
+export const DEFAULT_TIME = '18:00'
 const DAY_ONLY = 'YYYY-MM-DD'
 
 const MONTHS = [
@@ -172,13 +172,17 @@ export const initialRepeatTime = task => {
   ).format()
 }
 
+// Typed repeats store "Monday", the pickers "monday"; the server takes either.
+const includesName = (names, name) =>
+  Boolean(names?.some(value => value.toLowerCase() === name))
+
 const matchesPattern = (
   day,
   { frequency, frequencyMetadata, frequencyType },
 ) => {
   const metadata = frequencyMetadata || {}
   if (frequencyType === 'days_of_the_week') {
-    if (!metadata.days?.includes(WEEKDAYS[day.day()])) return false
+    if (!includesName(metadata.days, WEEKDAYS[day.day()])) return false
     if (metadata.weekPattern !== 'week_of_month') return true
     const nth = Math.ceil(day.date() / 7)
     const isLast = day.date() + 7 > day.daysInMonth()
@@ -188,7 +192,7 @@ const matchesPattern = (
   }
   if (frequencyType === 'day_of_the_month') {
     return (
-      metadata.months?.includes(MONTHS[day.month()]) &&
+      includesName(metadata.months, MONTHS[day.month()]) &&
       day.date() === Math.min(Number(frequency), day.daysInMonth())
     )
   }

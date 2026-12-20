@@ -164,7 +164,6 @@ const TimezonePrompt = () => {
       void queryClient.invalidateQueries({ queryKey: ['userProfile'] })
       showSuccess({
         title: t('timezonePrompt.success'),
-        message: t('timezonePrompt.successMessage'),
       })
     } catch {
       setError(key)

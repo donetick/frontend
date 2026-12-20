@@ -87,6 +87,7 @@ const ChoreListView = ({
           to open the tray and tap, and keeps the full-swipe commit a
           deliberately long drag. */}
       <SwipeableList
+        className='task-swipe-list'
         type={ListType.IOS}
         fullSwipe
         threshold={SWIPE_COMMIT_THRESHOLD}

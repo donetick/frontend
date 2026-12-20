@@ -21,11 +21,14 @@ export function buildImportPayload(
   task,
   {
     assignment,
+    isPrivate = false,
     labelIds,
     projectId,
+    reminders = [],
     sectionId,
     timezone = Intl.DateTimeFormat().resolvedOptions().timeZone,
     userId,
+    who,
   },
 ) {
   if (!userId)
@@ -45,17 +48,18 @@ export function buildImportPayload(
           ...(task.dueDate ? { time: task.dueDate } : {}),
         }
       : {},
-    ...resolveImportAssignment(assignment, userId),
+    // `who` is already in task fields; `assignment` is the importer's own form.
+    ...(who ?? resolveImportAssignment(assignment, userId)),
     labelsV2: labelIds.map(id => ({ id: Number(id) })),
     projectId: projectId === 'default' ? null : projectId,
     sectionId: projectId === 'default' ? null : (sectionId ?? null),
     priority: task.priority ?? 0,
     points: null,
     isRolling: false,
-    isPrivate: false,
+    isPrivate,
     requireApproval: false,
-    notification: false,
-    notificationMetadata: {},
+    notification: reminders.length > 0,
+    notificationMetadata: reminders.length ? { templates: reminders } : {},
     deadlineOffset: null,
     completionWindow: null,
     subTasks: task.subtasks?.length
