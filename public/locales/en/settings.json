@@ -567,7 +567,7 @@
     "editPermissions": "Edit permissions",
     "savePermissions": "Save permissions",
     "expiresAt": "Expires at (local time)",
-    "currentCircleOnly": "Restrict to my current circle",
+    "neverExpires": "Never expires",
     "mfaCode": "Two-step or backup code",
     "legacy": "Legacy access",
     "legacyHelp": "This token still works with its previous permissions while your server allows legacy access. You can migrate it without replacing its secret.",

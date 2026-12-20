@@ -1,6 +1,7 @@
 import { Box } from '@mui/joy'
 import { Outlet } from 'react-router-dom'
 
+import PageTransition from '../../components/animations/PageTransition'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import SettingsNav from './SettingsNav'
 
@@ -28,7 +29,9 @@ const SettingsRoutes = () => {
         <SettingsNav sidebar />
       </Box>
       <Box sx={{ flex: 1, minWidth: 0 }}>
-        <Outlet />
+        <PageTransition>
+          <Outlet />
+        </PageTransition>
       </Box>
     </Box>
   )
