@@ -1,8 +1,14 @@
-import { Add, ArrowBack, ArrowForward, Check, Clear } from '@mui/icons-material'
+import {
+  Add,
+  ArrowBack,
+  ArrowForward,
+  Check,
+  Clear,
+  ExpandMore,
+} from '@mui/icons-material'
 import {
   Box,
   Button,
-  Card,
   Checkbox,
   Chip,
   IconButton,
@@ -23,6 +29,7 @@ import {
   isTemplateCategory,
   templateCapabilities,
   templateImportText,
+  templateTaskTitle,
   visibleTaskIndexes,
 } from '../../data/taskTemplates'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
@@ -169,6 +176,7 @@ export default function TemplateLibraryModal({
   const [category, setCategory] = useState(
     isTemplateCategory(initialCategory) ? initialCategory : 'all',
   )
+  const [browsingMore, setBrowsingMore] = useState(false)
   const [selected, setSelected] = useState(null)
   const [selectedTasks, setSelectedTasks] = useState([])
   const [enabled, setEnabled] = useState([])
@@ -252,7 +260,6 @@ export default function TemplateLibraryModal({
       fullWidth
       mobilePresentation='fullscreen'
       title={selected?.name ?? t('templateLibrary.title')}
-      description={selected ? undefined : t('templateLibrary.intro')}
       footer={
         selected ? (
           <Stack
@@ -295,39 +302,23 @@ export default function TemplateLibraryModal({
       <Stack
         ref={contentRef}
         tabIndex={-1}
-        spacing={2.5}
+        spacing={2}
         sx={{ outline: 'none' }}
       >
         {selected ? (
           <>
             <TemplateFlowSteps active={0} />
-            <Box>
-              <Typography level='h3'>
-                {t('templateLibrary.chooseTasks')}
-              </Typography>
-              <Typography
-                level='body-sm'
-                textColor='text.tertiary'
-                sx={{ mt: 0.5 }}
-              >
-                {selected.description}
-              </Typography>
-            </Box>
+            <Typography level='body-sm' textColor='text.secondary'>
+              {selected.description}
+            </Typography>
             {capabilities.length > 0 && (
               <Box>
-                <Typography level='title-sm'>
-                  {t('templateLibrary.capabilities')}
-                </Typography>
-                <Typography
-                  level='body-xs'
-                  textColor='text.tertiary'
-                  sx={{ mb: 1 }}
-                >
-                  {t('templateLibrary.capabilitiesHint')}
+                <Typography level='title-sm' sx={{ mb: 0.5 }}>
+                  {t('templateLibrary.optionalTasks')}
                 </Typography>
                 <Box
                   role='group'
-                  aria-label={t('templateLibrary.capabilities')}
+                  aria-label={t('templateLibrary.optionalTasks')}
                   sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}
                 >
                   {capabilities.map(capability => (
@@ -343,6 +334,7 @@ export default function TemplateLibraryModal({
                         enabled.includes(capability.id) ? <Check /> : <Add />
                       }
                       title={capability.description}
+                      sx={{ minHeight: 44, whiteSpace: 'normal' }}
                       onClick={() => toggleCapability(capability.id)}
                       slotProps={{
                         action: {
@@ -368,6 +360,7 @@ export default function TemplateLibraryModal({
               <Button
                 size='sm'
                 variant='plain'
+                sx={{ minHeight: 44 }}
                 onClick={() => setSelectedTasks(allSelected ? [] : visible)}
               >
                 {t(
@@ -377,26 +370,25 @@ export default function TemplateLibraryModal({
                 )}
               </Button>
             </Stack>
-            <Stack spacing={0.75}>
+            <Box
+              component='ul'
+              aria-label={t('templateLibrary.steps.choose')}
+              sx={{
+                listStyle: 'none',
+                p: 0,
+                m: 0,
+                borderBlock: '1px solid',
+                borderColor: 'divider',
+                '& > li + li': {
+                  borderTop: '1px solid',
+                  borderColor: 'divider',
+                },
+              }}
+            >
               {visible.map(index => {
                 const task = selected.document.tasks[index]
                 return (
-                  <Card
-                    key={index}
-                    variant='outlined'
-                    sx={{
-                      position: 'relative',
-                      p: 1.25,
-                      gap: 0.25,
-                      borderColor: selectedTasks.includes(index)
-                        ? 'primary.outlinedBorder'
-                        : 'divider',
-                      bgcolor: selectedTasks.includes(index)
-                        ? 'primary.softBg'
-                        : 'background.surface',
-                      transition: 'background-color 120ms',
-                    }}
-                  >
+                  <Box component='li' key={index}>
                     {/* The cadence stays outside the label so the checkbox's
                         accessible name is just the task title. */}
                     <Stack
@@ -405,12 +397,20 @@ export default function TemplateLibraryModal({
                       sx={{
                         alignItems: 'center',
                         justifyContent: 'space-between',
+                        position: 'relative',
+                        minHeight: 44,
+                        py: 0.75,
                       }}
                     >
                       <Checkbox
                         overlay
                         size='sm'
-                        label={task.title.replace(' — {{ item }}', '')}
+                        label={templateTaskTitle(task)}
+                        slotProps={{
+                          input: {
+                            'aria-describedby': `template-repeat-${index}`,
+                          },
+                        }}
                         checked={selectedTasks.includes(index)}
                         onChange={event =>
                           setSelectedTasks(previous =>
@@ -423,57 +423,86 @@ export default function TemplateLibraryModal({
                       />
                       <Typography
                         level='body-xs'
-                        textColor='text.tertiary'
-                        noWrap
+                        id={`template-repeat-${index}`}
+                        textColor='text.secondary'
+                        sx={{
+                          textAlign: 'end',
+                          flexShrink: 0,
+                          maxWidth: '40%',
+                        }}
                       >
                         {task.repeat}
                       </Typography>
                     </Stack>
-                    {task.subtasks && (
-                      <Box component='ul' sx={{ my: 0, pl: 4 }}>
-                        {task.subtasks.map(title => (
-                          <Typography
-                            component='li'
-                            level='body-xs'
-                            textColor='text.tertiary'
-                            key={title}
-                          >
-                            {title}
-                          </Typography>
-                        ))}
+                    {task.subtasks?.length > 0 && (
+                      <Box component='details' sx={{ ps: 3.25 }}>
+                        <Typography
+                          component='summary'
+                          level='body-xs'
+                          textColor='text.secondary'
+                          startDecorator={<ExpandMore aria-hidden />}
+                          sx={{
+                            display: 'flex',
+                            width: 'fit-content',
+                            minHeight: 44,
+                            cursor: 'pointer',
+                            '&::-webkit-details-marker': { display: 'none' },
+                            'details[open] > & svg': {
+                              transform: 'rotate(180deg)',
+                            },
+                          }}
+                        >
+                          {t('templateLibrary.subtaskCount', {
+                            count: task.subtasks.length,
+                          })}
+                        </Typography>
+                        <Box component='ul' sx={{ mt: 0, mb: 1, ps: 2.5 }}>
+                          {task.subtasks.map(title => (
+                            <Typography
+                              component='li'
+                              level='body-sm'
+                              key={title}
+                            >
+                              {title}
+                            </Typography>
+                          ))}
+                        </Box>
                       </Box>
                     )}
-                  </Card>
+                  </Box>
                 )
               })}
               {customTasks.map((task, index) => (
-                <Card
-                  key={`custom-${index}`}
-                  variant='outlined'
-                  sx={{
-                    p: 1.25,
-                    gap: 0.25,
-                    borderColor: 'primary.outlinedBorder',
-                    bgcolor: 'primary.softBg',
-                  }}
-                >
+                <Box component='li' key={`custom-${index}`}>
                   <Stack
                     direction='row'
                     spacing={1}
                     sx={{
                       alignItems: 'center',
                       justifyContent: 'space-between',
+                      minHeight: 44,
                     }}
                   >
-                    <Typography level='body-sm' sx={{ fontWeight: 500 }}>
+                    <Typography
+                      level='body-sm'
+                      sx={{
+                        fontWeight: 500,
+                        minWidth: 0,
+                        overflowWrap: 'anywhere',
+                      }}
+                    >
                       {task.title}
                     </Typography>
                     <Stack
                       direction='row'
                       spacing={0.5}
-                      sx={{ alignItems: 'center', flexShrink: 0 }}
+                      sx={{
+                        alignItems: 'center',
+                        flexShrink: 0,
+                        maxWidth: '50%',
+                      }}
                     >
-                      <Typography level='body-xs' textColor='text.tertiary'>
+                      <Typography level='body-xs' textColor='text.secondary'>
                         {task.repeat}
                       </Typography>
                       <IconButton
@@ -489,9 +518,9 @@ export default function TemplateLibraryModal({
                       </IconButton>
                     </Stack>
                   </Stack>
-                </Card>
+                </Box>
               ))}
-            </Stack>
+            </Box>
             <AddCustomTaskForm key={selected.id} onAdd={addCustomTask} />
             <Typography level='body-xs' textColor='text.tertiary'>
               {t('templateLibrary.scheduleNote')}
@@ -499,6 +528,7 @@ export default function TemplateLibraryModal({
           </>
         ) : (
           <TemplateBrowser
+            browsingMore={browsingMore}
             category={category}
             entryPoint={entryPoint}
             query={query}
@@ -506,6 +536,7 @@ export default function TemplateLibraryModal({
             onCategoryChange={setCategory}
             onQueryChange={setQuery}
             onSelect={openTemplate}
+            onToggleBrowse={() => setBrowsingMore(value => !value)}
           />
         )}
       </Stack>

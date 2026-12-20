@@ -81,7 +81,8 @@
     "scheduleLabel": "Schedule for {{name}}",
     "intro": "Ready-made routines. You can adjust everything before adding it.",
     "browse": "Browse templates",
-    "starters": "Good places to start",
+    "starters": "Popular templates",
+    "moreTemplates": "More templates",
     "search": "Search templates and tasks",
     "category": "Category",
     "categories": {
@@ -96,7 +97,7 @@
       "personal": "Personal"
     },
     "back": "Back to templates",
-    "scheduleNote": "Suggested intervals are a starting point. Follow your manufacturer’s instructions; you can adjust schedules in the next step.",
+    "scheduleNote": "You can adjust schedules in the next step.",
     "chooseTasks": "Choose the tasks to include",
     "customTaskPlaceholder": "Add a task just for this",
     "addCustomTask": "Add a task",
@@ -104,6 +105,9 @@
     "removeCustomTask": "Remove {{title}}",
     "cancel": "Cancel",
     "capabilities": "What does yours have?",
+    "optionalTasks": "Optional tasks",
+    "subtaskCount_one": "{{count}} subtask",
+    "subtaskCount_other": "{{count}} subtasks",
     "capabilitiesHint": "Add the parts your model came with to include their upkeep tasks.",
     "useTemplate_one": "Use template · {{count}} task",
     "useTemplate_other": "Use template · {{count}} tasks",
@@ -111,7 +115,7 @@
     "results_other": "{{count}} templates",
     "taskCount_one": "{{count}} recurring task",
     "taskCount_other": "{{count}} recurring tasks",
-    "empty": "No templates match your search. Try another keyword or category.",
+    "empty": "No matching templates",
     "clear": "Clear filters",
     "view": "Preview template"
   },

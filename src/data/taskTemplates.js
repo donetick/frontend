@@ -139,6 +139,8 @@ export function capabilityTaskIndexes(template, capability) {
     .filter(index => index !== -1)
 }
 
+export const templateTaskTitle = task => task.title.replace(' — {{ item }}', '')
+
 export function templateImportText(template, selectedTasks, extraTasks = []) {
   return JSON.stringify(
     {

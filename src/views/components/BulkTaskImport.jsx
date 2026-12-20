@@ -396,25 +396,7 @@ export default function BulkTaskImport({
         sx={{ outline: 'none' }}
       >
         {guided ? (
-          <>
-            <TemplateFlowSteps active={review ? 2 : 1} />
-            <Box>
-              <Typography level='h3'>
-                {t(
-                  review
-                    ? 'templateLibrary.reviewTitle'
-                    : 'templateLibrary.personalizeTitle',
-                )}
-              </Typography>
-              <Typography level='body-sm' textColor='text.tertiary'>
-                {t(
-                  review
-                    ? 'templateLibrary.reviewHint'
-                    : 'templateLibrary.personalizeHint',
-                )}
-              </Typography>
-            </Box>
-          </>
+          <TemplateFlowSteps active={review ? 2 : 1} />
         ) : (
           <Typography level='body-sm'>{t('bulkImport.hint')}</Typography>
         )}
