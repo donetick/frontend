@@ -31,7 +31,7 @@ const surfaceSx = {
   bgcolor: 'background.surface',
   border: '1px solid',
   borderColor: 'divider',
-  borderRadius: 'xl',
+  borderRadius: 'lg',
 }
 
 // Mirrors AuthProviderType in dt-core (internal/user/model/model.go): a
@@ -188,31 +188,12 @@ const AccountSettings = () => {
   return (
     <SettingsLayout title={t('accountSettings.title')}>
       <Box sx={{ maxWidth: 720, pb: 4 }}>
-        <Typography
-          level='body-md'
-          textColor='text.secondary'
-          sx={{ maxWidth: 600, mb: 3, mt: -1, textWrap: 'pretty' }}
-        >
-          {t('accountSettings.description')}
-        </Typography>
-
         <Sheet
           sx={{
             ...surfaceSx,
             overflow: 'hidden',
             position: 'relative',
             p: { xs: 2, sm: 2.5 },
-            '&::after': {
-              bgcolor: hasPlusAccess ? 'primary.softBg' : 'neutral.softBg',
-              borderRadius: '50%',
-              content: '""',
-              height: 180,
-              opacity: 0.7,
-              position: 'absolute',
-              right: -70,
-              top: -100,
-              width: 180,
-            },
           }}
         >
           <Box
@@ -311,7 +292,7 @@ const AccountSettings = () => {
           </Box>
         </Sheet>
 
-        <Box component='section' sx={{ mt: 3.5 }}>
+        <Box component='section' sx={{ mt: 2.5 }}>
           <Typography
             level='title-md'
             sx={{ fontWeight: 650, letterSpacing: '-0.01em', mb: 1.25 }}
@@ -395,12 +376,12 @@ const AccountSettings = () => {
           </Sheet>
         </Box>
 
-        <Box component='section' sx={{ mt: 4 }}>
+        <Box component='section' sx={{ mt: 2.5 }}>
           <Sheet
             variant='outlined'
             color='danger'
             sx={{
-              borderRadius: 'xl',
+              borderRadius: 'lg',
               p: { xs: 2, sm: 2.5 },
             }}
           >

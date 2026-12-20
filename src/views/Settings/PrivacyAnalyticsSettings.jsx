@@ -1,17 +1,14 @@
-import { Box, FormControl, FormHelperText, Switch, Typography } from '@mui/joy'
+import { Switch, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { getConsent, initialize, setConsent } from '../../analytics'
 import SettingsLayout from './SettingsLayout'
+import SettingsRow, { SettingsRows } from './SettingsRow'
 
 const TOGGLES = [
-  {
-    kind: 'analytics',
-    labelKey: 'analyticsToggle',
-    helperKey: 'analyticsHelper',
-  },
-  { kind: 'crash', labelKey: 'crashToggle', helperKey: 'crashHelper' },
+  { kind: 'analytics', labelKey: 'analyticsToggle' },
+  { kind: 'crash', labelKey: 'crashToggle' },
 ]
 
 const PrivacyAnalyticsSettings = () => {
@@ -45,40 +42,28 @@ const PrivacyAnalyticsSettings = () => {
 
   return (
     <SettingsLayout title={t('privacyAnalytics.title')}>
-      <div className='grid gap-4'>
-        <Typography level='body-md'>
-          {t('privacyAnalytics.description')}
-        </Typography>
-
-        {TOGGLES.map(({ helperKey, kind, labelKey }) => (
-          <FormControl key={kind} sx={{ mt: 1 }}>
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                justifyContent: 'space-between',
-                gap: 1.5,
-              }}
-            >
-              <Typography level='title-sm' sx={{ fontWeight: 600 }}>
-                {t(`privacyAnalytics.${labelKey}`)}
-              </Typography>
-              <Switch
-                checked={consent[kind] === 'enabled'}
-                onChange={handleToggle(kind)}
-                disabled={loading}
-              />
-            </Box>
-            <FormHelperText>
-              {t(`privacyAnalytics.${helperKey}`)}
-            </FormHelperText>
-          </FormControl>
+      <SettingsRows>
+        {TOGGLES.map(({ kind, labelKey }) => (
+          <SettingsRow
+            key={kind}
+            id={`privacy-${kind}`}
+            title={t(`privacyAnalytics.${labelKey}`)}
+          >
+            <Switch
+              checked={consent[kind] === 'enabled'}
+              onChange={handleToggle(kind)}
+              disabled={loading}
+              color={consent[kind] === 'enabled' ? 'primary' : 'neutral'}
+              slotProps={{ input: { 'aria-labelledby': `privacy-${kind}` } }}
+            />
+          </SettingsRow>
         ))}
-
-        <Typography level='body-sm' sx={{ color: 'text.secondary', mt: 1 }}>
-          {t('privacyAnalytics.footnote')}
-        </Typography>
-      </div>
+      </SettingsRows>
+      {/* The one promise people need before deciding; everything else here is
+          said by the labels. */}
+      <Typography level='body-xs' textColor='text.secondary' sx={{ mt: 1.5 }}>
+        {t('privacyAnalytics.description')}
+      </Typography>
     </SettingsLayout>
   )
 }

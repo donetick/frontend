@@ -68,7 +68,6 @@ const WebhookSettings = () => {
 
   return (
     <SettingsLayout title={t('overview.sections.webhooks.title')}>
-      <Typography sx={{ mb: 3 }}>{t('advanced.webhookDescription')}</Typography>
       {isError ? (
         <Alert
           color='danger'
@@ -115,9 +114,6 @@ const WebhookSettings = () => {
               }}
             />
           </FormControl>
-          <Typography level='body-sm' textColor='text.secondary'>
-            {t('advanced.webhookHelper')}
-          </Typography>
           {url !== null && (
             <FormControl disabled={saving} required>
               <FormLabel>{t('advanced.webhookURL')}</FormLabel>

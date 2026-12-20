@@ -12,6 +12,8 @@ test('data screens refresh, forms and signed-out screens do not', () => {
   for (const path of [
     '/',
     '/home',
+    '/today',
+    '/upcoming',
     '/chores',
     '/my/chores',
     '/chores/12',

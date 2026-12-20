@@ -1,0 +1,254 @@
+import { EventAvailable } from '@mui/icons-material'
+import { Box, Container, Typography } from '@mui/joy'
+import { useQueryClient } from '@tanstack/react-query'
+import moment from 'moment'
+import PropTypes from 'prop-types'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import EmptyState from '../../components/common/EmptyState'
+import PageHeader from '../../components/PageHeader'
+import { viewportMedia } from '../../constants/responsive'
+import { useImpersonateUser } from '../../contexts/ImpersonateUserContext'
+import { useChores } from '../../queries/ChoreQueries'
+import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
+import { useNotification } from '../../service/NotificationProvider'
+import { buildAgenda } from '../../utils/Agenda'
+import { getSafeBottomPadding } from '../../utils/SafeAreaUtils'
+import ChoreModals from '../Chores/components/ChoreModals'
+import { useChoreActions } from '../Chores/hooks/useChoreActions'
+import { useChoreModals } from '../Chores/hooks/useChoreModals'
+import TaskInput from '../components/AddTaskModal'
+import LoadingComponent from '../components/Loading'
+import CaptureBar from '../Home/components/CaptureBar'
+import HomeChoreList from '../Home/components/HomeChoreList'
+import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
+
+// No multi-select here, so the bulk half of useChoreActions is inert.
+const NO_SELECTION = () => []
+const NOOP = () => {}
+
+// Room for the fixed capture bar below the last card.
+const CAPTURE_CLEARANCE = 11
+
+/**
+ * What the user themselves has to do, by day. Overview answers the same
+ * question for the whole circle and only previews it; this is the full list.
+ */
+const AgendaView = ({ days }) => {
+  const { t } = useTranslation(['common', 'chores'])
+  const queryClient = useQueryClient()
+  const { showError, showSuccess, showUndo, showWarning } = useNotification()
+  const { impersonatedUser } = useImpersonateUser()
+  const {
+    data: userProfile,
+    error: userProfileError,
+    isLoading: profileLoading,
+  } = useUserProfile()
+  const { data: membersData } = useCircleMembers()
+  const {
+    data: choresData,
+    isError: choresError,
+    isLoading: choresLoading,
+    refetch: refetchChores,
+  } = useChores()
+
+  const [captureOpen, setCaptureOpen] = useState(false)
+  const [captureMode, setCaptureMode] = useState(null)
+  const [confirmModelConfig, setConfirmModelConfig] = useState({})
+
+  // An optimistic copy, so an action taken here updates the row immediately.
+  // The query stays the source of truth and re-syncs below.
+  const [chores, setChores] = useState(() => choresData?.res || [])
+  useEffect(() => {
+    if (choresData?.res) setChores(choresData.res)
+  }, [choresData?.res])
+
+  // Tasks slip into overdue, and the day rolls over, while this stays open.
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const refresh = () => setNow(new Date())
+    const interval = setInterval(refresh, 60 * 1000)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      clearInterval(interval)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [])
+
+  const { activeModal, closeModal, modalChore, openModal } = useChoreModals()
+  const {
+    handleAssigneeChange,
+    handleChangeDueDate,
+    handleChoreAction,
+    handleCompleteWithNote,
+    handleCompleteWithPastDate,
+    handleNudge,
+  } = useChoreActions({
+    chores,
+    clearSelection: NOOP,
+    closeModal,
+    getSelectedChoresData: NO_SELECTION,
+    impersonatedUser,
+    modalChore,
+    openModal,
+    refetchChores,
+    setChores,
+    setConfirmModelConfig,
+    showError,
+    showSuccess,
+    showUndo,
+    showWarning,
+    userProfile,
+  })
+
+  // The auth flow owns signed-out navigation, including logout cleanup.
+  if (!localStorage.getItem('token')) return null
+
+  if ((userProfileError && !userProfile) || (choresError && !choresData)) {
+    return (
+      <Container maxWidth='md'>
+        <EmptyState
+          variant='error'
+          fullHeight
+          title={t('chores:empty.errorTitle')}
+          description={t('chores:empty.errorDescription')}
+          primaryAction={{
+            label: t('chores:empty.errorAction'),
+            onClick: () => {
+              refetchChores()
+              queryClient.invalidateQueries({ queryKey: ['userProfile'] })
+            },
+          }}
+        />
+      </Container>
+    )
+  }
+
+  if (profileLoading || choresLoading) return <LoadingComponent />
+
+  const agenda = buildAgenda(chores, {
+    days,
+    now,
+    userId: impersonatedUser?.userId || userProfile?.id,
+  })
+  const dayTitle = ({ date, offset }) => {
+    if (offset === 0) return t('agenda.today')
+    if (offset === 1) return t('agenda.tomorrow')
+    return moment(date).format('dddd')
+  }
+  const sections = [
+    {
+      chores: agenda.overdue,
+      color: 'danger.plainColor',
+      key: 'overdue',
+      title: t('agenda.overdue'),
+    },
+    ...agenda.days.map(day => ({
+      chores: day.chores,
+      key: `day-${day.offset}`,
+      title: dayTitle(day),
+    })),
+  ].filter(section => section.chores.length > 0)
+  const isToday = days === 1
+
+  return (
+    <Container
+      maxWidth='md'
+      sx={{
+        pb: getSafeBottomPadding(CAPTURE_CLEARANCE),
+        pt: 1,
+        px: { xs: 2, sm: 3 },
+        [viewportMedia.mobile]: {
+          pb: getSafeBottomPadding(CAPTURE_CLEARANCE + 7),
+        },
+      }}
+    >
+      <PageHeader />
+
+      {sections.length === 0 && (
+        <EmptyState
+          icon={<EventAvailable />}
+          title={t(
+            isToday ? 'agenda.emptyToday.title' : 'agenda.emptyUpcoming.title',
+          )}
+          description={t(
+            isToday
+              ? 'agenda.emptyToday.description'
+              : 'agenda.emptyUpcoming.description',
+          )}
+          primaryAction={
+            isToday
+              ? { label: t('agenda.viewUpcoming'), to: '/upcoming' }
+              : { label: t('agenda.viewTasks'), to: '/chores' }
+          }
+        />
+      )}
+
+      {sections.map(section => (
+        <Box component='section' key={section.key} sx={{ mb: 2.5 }}>
+          <Typography
+            component='h2'
+            level='title-sm'
+            textColor={section.color}
+            endDecorator={
+              <Typography level='body-xs' textColor='text.tertiary'>
+                {section.chores.length}
+              </Typography>
+            }
+            sx={{ mb: 1 }}
+          >
+            {section.title}
+          </Typography>
+          <HomeChoreList
+            chores={section.chores}
+            performers={membersData?.res || []}
+            onAction={handleChoreAction}
+            userProfile={userProfile}
+          />
+        </Box>
+      ))}
+
+      <CaptureBar
+        onCapture={mode => {
+          setCaptureMode(mode)
+          setCaptureOpen(true)
+        }}
+      />
+      {captureOpen && (
+        <TaskInput
+          isModalOpen={captureOpen}
+          initialMode={captureMode}
+          onChoreUpdate={() =>
+            queryClient.invalidateQueries({ queryKey: ['chores'] })
+          }
+          onClose={() => {
+            setCaptureOpen(false)
+            setCaptureMode(null)
+            queryClient.invalidateQueries({ queryKey: ['chores'] })
+          }}
+        />
+      )}
+
+      {/* The task menu's reschedule, reassign and note flows open these. */}
+      <ChoreModals
+        activeModal={activeModal}
+        modalChore={modalChore}
+        membersData={membersData}
+        onChangeDueDate={handleChangeDueDate}
+        onCompleteWithPastDate={handleCompleteWithPastDate}
+        onAssigneeChange={handleAssigneeChange}
+        onCompleteWithNote={handleCompleteWithNote}
+        onNudge={handleNudge}
+        onClose={closeModal}
+      />
+      {confirmModelConfig?.isOpen && (
+        <ConfirmationModal config={confirmModelConfig} />
+      )}
+    </Container>
+  )
+}
+
+AgendaView.propTypes = { days: PropTypes.number.isRequired }
+
+export default AgendaView

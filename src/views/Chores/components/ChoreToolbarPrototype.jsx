@@ -19,6 +19,7 @@
  */
 
 import {
+  Archive,
   ArrowDownward,
   ArrowDropDown,
   ArrowUpward,
@@ -65,6 +66,7 @@ import {
 } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 
 import AppModal from '../../../components/common/AppModal'
 import ActiveFilterChips from '../../../components/common/filter/ActiveFilterChips'
@@ -190,6 +192,7 @@ const ChoreToolbar = ({
   viewMode = 'default',
 }) => {
   const { t } = useTranslation('chores')
+  const navigate = useNavigate()
   const { isPlus, showPaywall } = usePaywall()
   const [projectSettingsOpen, setProjectSettingsOpen] = useState(false)
   const [filterSheetOpen, setFilterSheetOpen] = useState(false)
@@ -805,6 +808,12 @@ const ChoreToolbar = ({
               onClick: onToggleMultiSelect,
             },
             { key: 'divider-context', type: 'divider' },
+            {
+              key: 'archived',
+              icon: <Archive />,
+              label: t('archived.heading'),
+              onClick: () => navigate('/archived'),
+            },
             activeFilterId && {
               key: 'editFilter',
               icon: <Edit />,

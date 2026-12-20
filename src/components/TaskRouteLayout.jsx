@@ -24,7 +24,7 @@ const getParentTaskPath = pathname =>
   pathname.match(/^(\/chores\/\d+)\/(?:history|timer)\/?$/)?.[1]
 
 const isListRoute = pathname =>
-  /^\/(?:home|chores|my\/chores|archived|search|projects(?:\/[^/]+)?|labels(?:\/[^/]+)?|filters(?:\/[^/]+)?)\/?$/.test(
+  /^\/(?:home|today|upcoming|chores|my\/chores|archived|search|projects(?:\/[^/]+)?|labels(?:\/[^/]+)?|filters(?:\/[^/]+)?)\/?$/.test(
     pathname,
   )
 

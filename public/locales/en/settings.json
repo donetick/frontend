@@ -48,7 +48,8 @@
       "preferences": "Preferences",
       "connections": "Connections",
       "data": "Data & privacy",
-      "advanced": "Advanced"
+      "advanced": "Advanced",
+      "apps": "Apps & data"
     },
     "upgrade": {
       "title": "Upgrade to Plus",
@@ -62,7 +63,7 @@
     "sections": {
       "integrations": {
         "title": "Integrations",
-        "description": "Calendars and notification apps"
+        "description": "Calendars, notification apps and Things"
       },
       "webhooks": {
         "title": "Circle webhooks",
@@ -111,10 +112,6 @@
       "calendar": {
         "title": "Calendar sync",
         "description": "See your tasks in Apple, Google or Outlook calendar"
-      },
-      "templates": {
-        "title": "Ready-made routines",
-        "description": "Add a set of repeating tasks at once"
       },
       "storage": {
         "title": "Storage & backups",
@@ -167,8 +164,15 @@
       "connection": {
         "title": "Connection & server",
         "description": "Check your connection"
+      },
+      "things": {
+        "title": "Things",
+        "description": "Track states, counters and switches that can trigger tasks or be updated by other apps."
       }
-    }
+    },
+    "search": "Search settings",
+    "clearSearch": "Clear search",
+    "noResults": "No settings match “{{query}}”"
   },
   "profile": {
     "title": "Profile",

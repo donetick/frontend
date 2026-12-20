@@ -2,7 +2,9 @@ import {
   AddRounded,
   ArchiveOutlined,
   ArrowBack,
+  AutoAwesomeMotionOutlined,
   CheckCircleOutline,
+  DateRangeOutlined,
   FilterAltOutlined,
   FolderOutlined,
   HistoryRounded,
@@ -11,6 +13,7 @@ import {
   PersonOutline,
   SearchRounded,
   SettingsOutlined,
+  TodayOutlined,
   TollOutlined,
   WidgetsOutlined,
 } from '@mui/icons-material'
@@ -34,6 +37,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import AppModal from '../components/common/AppModal'
+import { TEMPLATE_ENTRY_POINT } from '../data/taskTemplates'
 import {
   filterSearchDocuments,
   getSearchGroup,
@@ -103,6 +107,20 @@ const buildQuickActions = t => [
   // is a complete way to move around the app without opening the drawer.
   ...[
     {
+      id: 'action:today',
+      title: t('search.actions.viewToday'),
+      keywords: 'today due overdue my day agenda open',
+      route: '/today',
+      icon: <TodayOutlined />,
+    },
+    {
+      id: 'action:upcoming',
+      title: t('search.actions.viewUpcoming'),
+      keywords: 'upcoming week next 7 days agenda schedule open',
+      route: '/upcoming',
+      icon: <DateRangeOutlined />,
+    },
+    {
       id: 'action:tasks',
       title: t('search.actions.viewAllTasks'),
       keywords: 'tasks chores list all open',
@@ -143,6 +161,13 @@ const buildQuickActions = t => [
       keywords: 'filters saved views open',
       route: '/filters',
       icon: <FilterAltOutlined />,
+    },
+    {
+      id: 'action:templates',
+      title: t('search.actions.viewTemplates'),
+      keywords: 'templates library ready-made import open',
+      route: `/templates?from=${TEMPLATE_ENTRY_POINT.NAVIGATION}`,
+      icon: <AutoAwesomeMotionOutlined />,
     },
     {
       id: 'action:activities',
