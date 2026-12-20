@@ -49,6 +49,9 @@ const MENU_POSITION_MODIFIERS = [
   },
 ]
 
+// Keeps a menu inside a modal from being cut off at the modal's edge.
+const FIXED_POSITION = { strategy: 'fixed' }
+
 const SUBMENU_POSITION_MODIFIERS = [
   {
     name: 'flip',
@@ -119,6 +122,9 @@ const ActionMenu = ({
   // Menu, which has room for a side submenu.
   const isSmallScreen = useResponsiveQuery('small')
   const open = Boolean(anchorEl)
+  // A modal keeps the focus inside itself, so a menu opened from one has to be
+  // in there too or the keyboard can't reach it.
+  const disablePortal = Boolean(anchorEl?.closest?.('[aria-modal="true"]'))
 
   const clearCloseTimer = () => {
     if (closeTimerRef.current) {
@@ -179,14 +185,37 @@ const ActionMenu = ({
       }
     }
 
+    // In a modal the focus can stay outside the menu, and Escape would close the
+    // modal along with it. Capturing gets here first.
+    const handleEscape = event => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      handleClose()
+    }
+
     document.addEventListener('mousedown', handleMenuOutsideClick)
+    window.addEventListener('keydown', handleEscape, true)
     if (onOpen) {
       onOpen()
     }
     return () => {
       document.removeEventListener('mousedown', handleMenuOutsideClick)
+      window.removeEventListener('keydown', handleEscape, true)
     }
   }, [anchorEl, onOpen, isSmallScreen])
+
+  // The modal holds on to the focus, so hand it to the menu once that is there.
+  useEffect(() => {
+    if (!disablePortal || isSmallScreen) return undefined
+    const frame = requestAnimationFrame(() =>
+      menuRef.current?.querySelector('[role="menuitem"]')?.focus(),
+    )
+    return () => {
+      cancelAnimationFrame(frame)
+      if (menuRef.current?.contains(document.activeElement)) anchorEl.focus()
+    }
+  }, [anchorEl, disablePortal, isSmallScreen])
 
   // A panel left open from a previous visit would otherwise be what the user
   // sees the next time the menu opens.
@@ -396,10 +425,11 @@ const ActionMenu = ({
             size='sm'
             ref={menuRef}
             anchorEl={anchorEl}
+            disablePortal={disablePortal}
             open={open}
             onClose={handleClose}
             placement='bottom-end'
-            strategy='fixed'
+            popperOptions={FIXED_POSITION}
             modifiers={MENU_POSITION_MODIFIERS}
             sx={{
               '--ListItem-minHeight': '36px',
@@ -421,11 +451,12 @@ const ActionMenu = ({
             size='sm'
             ref={submenuRef}
             anchorEl={submenuAnchorEl}
+            disablePortal={disablePortal}
             open={Boolean(submenuAnchorEl) && panelItems.some(isInteractive)}
             onClose={closePanel}
             onMouseEnter={clearCloseTimer}
             placement='right-start'
-            strategy='fixed'
+            popperOptions={FIXED_POSITION}
             modifiers={SUBMENU_POSITION_MODIFIERS}
             sx={{
               '--ListItem-minHeight': '36px',

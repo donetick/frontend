@@ -6,6 +6,7 @@ import {
   normalizeAssignStrategy,
 } from './AssignmentRotation.js'
 import { sanitizeRemindersForPlan } from './entitlements.js'
+import { filterMembersForProject } from './ProjectAccess.js'
 import { getTaskKind, TASK_KIND } from './TaskDetail.js'
 
 // One shape and one set of rules for a task being edited, whether it is saved
@@ -338,11 +339,8 @@ const EMPTY_TASK = {
  * last saved on this device; without it they go to their creator.
  */
 export const newTask = ({ defaults = {}, project = null, userId }) => {
-  const assignees = defaults.anyone
-    ? []
-    : defaults.assignees?.length
-      ? defaults.assignees
-      : [{ userId }]
+  const usual = filterMembersForProject(defaults.assignees, project)
+  const assignees = defaults.anyone ? [] : usual.length ? usual : [{ userId }]
   return applyTaskRules({
     ...EMPTY_TASK,
     assignedTo: assignees[0]?.userId ?? null,

@@ -19,10 +19,7 @@ import { useTranslation } from 'react-i18next'
 
 import { LinkTypeIcon } from '../../../components/common/ExternalLinkChip'
 import { useLocalization } from '../../../contexts/LocalizationContext'
-import {
-  formatDueDate,
-  getRecurrentChipText,
-} from '../../../utils/ChoreCardHelpers'
+import { formatDueDate } from '../../../utils/ChoreCardHelpers'
 import { openExternalLink } from '../../../utils/ExternalLinks'
 import { resolvePhotoURL } from '../../../utils/Helpers'
 import { describeReminders } from '../../../utils/ReminderText'
@@ -34,7 +31,7 @@ import {
   getUsualPaceDays,
   TASK_KIND,
 } from '../../../utils/TaskDetail'
-import { sortWeekdays } from '../../../utils/WeekdayUtils'
+import { describeRepeat } from './describeRepeat'
 import DetailRow from './DetailRow'
 import { SHEET } from './TaskSheets'
 import { useThings } from './useThings'
@@ -55,34 +52,6 @@ const useTriggerText = chore => {
           )
         : trigger.triggerState,
   })
-}
-
-// Reads as a sentence next to the due date, where the cards' "Tue" would not.
-const describeRepeat = (chore, t) => {
-  const { frequencyMetadata: metadata, frequencyType: type } = chore
-  if (['daily', 'weekly', 'monthly', 'yearly', 'adaptive'].includes(type)) {
-    return t(`taskPage.repeat.options.${type}`)
-  }
-  if (type === 'days_of_the_week' && metadata?.days?.length) {
-    const days = sortWeekdays(metadata.days)
-      .map(day => t(`repeat.daysShort.${day}`))
-      .join(', ')
-    if (metadata.weekPattern === 'week_of_month') {
-      return t('taskPage.repeat.onMonthDays', {
-        days,
-        occurrences: (metadata.occurrences || [])
-          .map(value =>
-            t(
-              `repeat.occurrence.${Number(value) === -1 ? 'last' : Number(value)}`,
-            ),
-          )
-          .join(', '),
-      })
-    }
-    if (metadata.days.length === 7) return t('taskPage.repeat.options.daily')
-    if (metadata.days.length < 5) return t('taskPage.repeat.onDays', { days })
-  }
-  return getRecurrentChipText(chore)
 }
 
 /**

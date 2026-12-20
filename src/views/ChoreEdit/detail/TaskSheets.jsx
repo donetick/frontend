@@ -51,6 +51,9 @@ export const projectFields = (task, project) => {
     ...(lostHolder && { assignedTo: null }),
     ...(project?.isPrivate && { isPrivate: true }),
     project: project || null,
+    // A new task's board column belongs to the project it was started in.
+    ...(!task.id &&
+      (project?.id ?? null) !== task.projectId && { sectionId: null }),
     projectId: project?.id ?? null,
   }
 }

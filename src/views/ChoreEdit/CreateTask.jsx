@@ -1,6 +1,6 @@
 import { Checklist } from '@mui/icons-material'
 import { Box, Button, Container, FormHelperText, Textarea } from '@mui/joy'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useBlocker,
@@ -18,9 +18,13 @@ import { usePaywall } from '../../contexts/PaywallContext'
 import { useChore, useCreateChore } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
+import {
+  readNewTaskDefaults,
+  readSelectedProjectId,
+  saveNewTaskDefaults,
+} from '../../utils/NewTaskDefaults'
 import { getSafeBottom } from '../../utils/SafeAreaUtils'
 import {
-  applyTaskRules,
   copyTask,
   namedSubTasks,
   newTask,
@@ -28,59 +32,30 @@ import {
 } from '../../utils/TaskDraft'
 import { generateUUID } from '../../utils/UUID'
 import LoadingComponent from '../components/Loading'
-import RichTextField from '../components/richText/RichTextField'
-import { isBlankRichText } from '../components/richText/richTextValue'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import { useProjects } from '../Projects/ProjectQueries'
 import ActionBar, { ACTION_BAR_CLEARANCE } from './detail/ActionBar'
+import DraftDescription from './detail/DraftDescription'
 import TaskAddOptions from './detail/TaskAddOptions'
 import TaskChips from './detail/TaskChips'
 import TaskFacts from './detail/TaskFacts'
 import TaskFiles from './detail/TaskFiles'
 import TaskSheets from './detail/TaskSheets'
 import TaskSubTasks from './detail/TaskSubTasks'
+import { useTaskDraft } from './detail/useTaskDraft'
 import { useTaskFiles } from './detail/useTaskFiles'
-
-const DEFAULT_KEYS = {
-  anyone: 'defaultAnyoneSetting',
-  assignees: 'defaultAssigneeSetting',
-  isPrivate: 'defaultPrivacySetting',
-}
-
-const readStored = key => {
-  try {
-    return JSON.parse(localStorage.getItem(key)) ?? undefined
-  } catch {
-    return undefined
-  }
-}
-
-const readDefaults = () => ({
-  anyone: readStored(DEFAULT_KEYS.anyone),
-  assignees: readStored(DEFAULT_KEYS.assignees),
-  isPrivate: readStored(DEFAULT_KEYS.isPrivate),
-})
-
-const DraftDescription = props => {
-  const ref = useRef(null)
-  const [startsBlank] = useState(isBlankRichText(props.value))
-  // Opened with a tap, so the next thing is typing. A layout effect, because
-  // iOS only raises the keyboard within the tap.
-  useLayoutEffect(() => {
-    if (startsBlank) ref.current?.focus()
-  }, [startsBlank])
-  return <RichTextField {...props} ref={ref} entityType='chore_description' />
-}
 
 /**
  * A new task, laid out like the page it will become. Nothing is saved until
- * Create, so every change just updates the draft.
+ * Create, so every change just updates the draft. `started` is a draft begun in
+ * Quick Add: `{ attachments, draftId, source, task }`.
  */
 const TaskDraftForm = ({
   initial: initialTask,
   isCopy,
   performers,
   projects,
+  started,
   userId,
 }) => {
   const { t } = useTranslation(['chores', 'common'])
@@ -89,31 +64,21 @@ const TaskDraftForm = ({
   const { showError, showSuccess } = useNotification()
   const createChore = useCreateChore()
   const isShortcutActive = usePageShortcutScope()
-  const [draftId] = useState(generateUUID)
-  // Later refetches must not change what counts as edited.
+  // Files already uploaded in Quick Add are stored under its draft id.
+  const [draftId] = useState(() => started?.draftId || generateUUID())
+  // Later refetches must not change what counts as edited. Coming from Quick
+  // Add this is still the blank task, so leaving warns about what was typed.
   const [initial] = useState(initialTask)
-  const [task, setTask] = useState(initial)
-  const [attachments, setAttachments] = useState([])
+  const { latest, save, task } = useTaskDraft(started?.task || initial)
+  const [attachments, setAttachments] = useState(started?.attachments || [])
   const [sheet, setSheet] = useState(null)
-  const [showDescription, setShowDescription] = useState(
-    !isBlankRichText(initial.description),
-  )
+  const [showDescription, setShowDescription] = useState(false)
   const [nameMissing, setNameMissing] = useState(false)
   const [showShortcuts, setShowShortcuts] = useState(false)
-  const [defaults, setDefaults] = useState(readDefaults)
+  const [defaults, setDefaults] = useState(readNewTaskDefaults)
   const nameRef = useRef(null)
   const flushSubTask = useRef(null)
-  // Read by handlers that run before the next render.
-  const latest = useRef(initial)
   const done = useRef(false)
-
-  const save = change => {
-    const fields =
-      typeof change === 'function' ? change(latest.current) : change
-    latest.current = applyTaskRules({ ...latest.current, ...fields })
-    setTask(latest.current)
-    return true
-  }
 
   const files = useTaskFiles({
     draftId,
@@ -143,7 +108,9 @@ const TaskDraftForm = ({
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
       isDirtyRef.current() &&
-      currentLocation.pathname !== nextLocation.pathname,
+      // Quick Add opened over this page can hand over a draft that replaces it.
+      (currentLocation.pathname !== nextLocation.pathname ||
+        Boolean(nextLocation.state?.draft)),
   )
 
   const create = async () => {
@@ -166,18 +133,23 @@ const TaskDraftForm = ({
           { isPlus: isPlus || !isPlanKnown },
         ),
         draftId,
-        source: isCopy ? 'clone' : 'full_page',
+        source: isCopy ? 'clone' : started?.source || 'full_page',
       })
       done.current = true
+      const openTask = () => navigate(`/chores/${created.id}`)
       showSuccess(
         created?._pendingCreate || created?.res?._pendingCreate
           ? {
               title: t('choreEdit.savedOfflineTitle'),
               message: t('choreEdit.savedOfflineMessage'),
             }
-          : { message: t('taskPage.create.created') },
+          : {
+              action: { label: t('addTask.open'), onClick: openTask },
+              message: t('taskPage.create.created'),
+            },
       )
-      navigate('/chores')
+      // Going back must not bring up a draft that is now a task.
+      navigate('/chores', { replace: Boolean(started) })
     } catch (error) {
       showError({
         title: t('choreEdit.saveFailedTitle'),
@@ -232,11 +204,7 @@ const TaskDraftForm = ({
       assignees: assignment,
       isPrivate: privacyIsOwn ? Boolean(task.isPrivate) : defaults.isPrivate,
     }
-    Object.entries(next).forEach(([key, value]) => {
-      if (value !== undefined) {
-        localStorage.setItem(DEFAULT_KEYS[key], JSON.stringify(value))
-      }
-    })
+    saveNewTaskDefaults(next)
     setDefaults(next)
     showSuccess({ message: t('taskPage.create.defaultSaved') })
   }
@@ -322,22 +290,13 @@ const TaskDraftForm = ({
       />
 
       <Box component='section' sx={{ mt: 2 }}>
-        {showDescription ? (
-          <DraftDescription
-            draftId={draftId}
-            value={task.description}
-            onChange={description => save({ description })}
-          />
-        ) : (
-          <Button
-            variant='plain'
-            color='neutral'
-            onClick={() => setShowDescription(true)}
-            sx={{ fontWeight: 'md', minHeight: 44, mx: -1, px: 1 }}
-          >
-            {t('choreView.addDescription')}
-          </Button>
-        )}
+        <DraftDescription
+          draftId={draftId}
+          open={showDescription}
+          value={task.description}
+          onChange={description => save({ description })}
+          onOpen={() => setShowDescription(true)}
+        />
       </Box>
 
       <TaskSubTasks
@@ -425,10 +384,14 @@ const TaskDraftForm = ({
   )
 }
 
-/** `/chores/create`, or `?from=<id>` to start from a copy of a task. */
+/**
+ * `/chores/create`, or `?from=<id>` to start from a copy of a task. Quick Add
+ * hands over its draft in the location state.
+ */
 const CreateTask = () => {
   const { t } = useTranslation('chores')
   const [searchParams] = useSearchParams()
+  const started = useLocation().state?.draft
   const sourceId = searchParams.get('from')
   const source = useChore(sourceId)
   const { data: userProfile } = useUserProfile()
@@ -459,16 +422,15 @@ const CreateTask = () => {
     return <LoadingComponent />
   }
 
-  // New tasks go to the project the task list is showing.
-  const selectedId = readStored('selectedProject')?.id
+  const projectId = started ? started.task.projectId : readSelectedProjectId()
   const initial = sourceId
     ? copyTask(
         source.data.res,
         t('taskPage.create.copyOf', { name: source.data.res.name }),
       )
     : newTask({
-        defaults: readDefaults(),
-        project: projects.find(project => project.id === selectedId),
+        defaults: readNewTaskDefaults(),
+        project: projects.find(project => project.id === projectId),
         userId: userProfile.id,
       })
 
@@ -478,6 +440,7 @@ const CreateTask = () => {
       isCopy={Boolean(sourceId)}
       performers={members?.res || []}
       projects={projects}
+      started={started}
       userId={userProfile.id}
     />
   )

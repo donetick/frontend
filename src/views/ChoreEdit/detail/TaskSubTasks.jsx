@@ -71,13 +71,16 @@ const useRowKeys = rows => {
  * `onSave` takes a function of the latest task, so changes in quick succession
  * build on each other. `onTicked` takes a function of the latest steps.
  * `flushRef` receives a function that keeps whatever is still being typed.
+ * `inputRef` receives the field for adding a step.
  */
 const TaskSubTasks = ({
+  autoFocus = false,
   canEdit,
   canTick = false,
   choreId,
   currentUserId,
   flushRef,
+  inputRef: inputRefProp,
   onSave,
   onTicked,
   performers,
@@ -86,7 +89,8 @@ const TaskSubTasks = ({
   const { t } = useTranslation('chores')
   const { showError } = useNotification()
   const [name, setName] = useState('')
-  const inputRef = useRef(null)
+  const ownInputRef = useRef(null)
+  const inputRef = inputRefProp || ownInputRef
   const listRef = useRef(null)
   const typed = useRef('')
   const blurTimer = useRef(null)
@@ -246,6 +250,7 @@ const TaskSubTasks = ({
 
       {canEdit && (
         <Input
+          autoFocus={autoFocus}
           variant='plain'
           placeholder={t('subTask.addTitle')}
           startDecorator={

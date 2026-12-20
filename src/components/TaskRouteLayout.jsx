@@ -54,6 +54,7 @@ export default function TaskRouteLayout() {
   const navigate = useNavigate()
   const { t } = useTranslation()
   const large = useResponsiveQuery('largeUp')
+  const desktopNav = useResponsiveQuery('desktopNav')
   const { getPageActionsTargetRef } = useNavBarTitleContext()
   const [snapshot, setSnapshot] = useState(null)
   const [previousLocation, setPreviousLocation] = useState(null)
@@ -79,6 +80,10 @@ export default function TaskRouteLayout() {
   }
 
   const split = large && isTaskRoute(location.pathname) && Boolean(snapshot)
+  // Settings keeps its sidebar on desktop and reveals only its content pane,
+  // so choosing a section doesn't replay the transition over the sidebar too.
+  const keepsOwnTransition =
+    desktopNav && /^\/settings(?:\/|$)/.test(location.pathname)
 
   return (
     <TaskSidePaneContext.Provider value={split}>
@@ -87,7 +92,7 @@ export default function TaskRouteLayout() {
           <LocationContext.Provider
             value={split ? snapshot.locationContext : locationContext}
           >
-            <PageTransition disabled={split}>
+            <PageTransition disabled={split || keepsOwnTransition}>
               {split ? snapshot.outlet : outlet}
             </PageTransition>
           </LocationContext.Provider>

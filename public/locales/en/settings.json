@@ -47,7 +47,7 @@
       "circle": "Your circle",
       "preferences": "Preferences",
       "connections": "Connections",
-      "data": "Data & privacy",
+      "data": "Data & system",
       "advanced": "Advanced",
       "apps": "Apps & data"
     },
@@ -63,7 +63,7 @@
     "sections": {
       "integrations": {
         "title": "Integrations",
-        "description": "Calendars, notification apps and Things"
+        "description": "Calendars, notification apps, API tokens, AI assistants and more"
       },
       "webhooks": {
         "title": "Circle webhooks",
@@ -131,7 +131,7 @@
       },
       "advanced": {
         "title": "Advanced options",
-        "description": "Offline use, API tokens, AI assistants and more"
+        "description": "Offline use, real-time updates and troubleshooting"
       },
       "privacy": {
         "title": "Privacy",
@@ -567,7 +567,7 @@
     "editPermissions": "Edit permissions",
     "savePermissions": "Save permissions",
     "expiresAt": "Expires at (local time)",
-    "currentCircleOnly": "Restrict to my current circle",
+    "neverExpires": "Never expires",
     "mfaCode": "Two-step or backup code",
     "legacy": "Legacy access",
     "legacyHelp": "This token still works with its previous permissions while your server allows legacy access. You can migrate it without replacing its secret.",
