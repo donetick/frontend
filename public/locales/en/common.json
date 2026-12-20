@@ -87,12 +87,14 @@
     "points": "Points",
     "rewards": "Rewards",
     "settings": "Settings",
-    "reportBug": "Report an Issue",
     "openMenu": "Open menu",
     "collapseMenu": "Collapse menu",
     "expandMenu": "Expand menu",
     "primaryNavigation": "Primary navigation",
-    "profile": "Profile"
+    "profile": "Profile",
+    "today": "Today",
+    "upcoming": "Next 7 days",
+    "templates": "Templates"
   },
   "search": {
     "title": "Search",
@@ -133,7 +135,10 @@
       "viewPoints": "View points",
       "openSettings": "Open settings",
       "filterTasks": "Show tasks matching “{{query}}”",
-      "filterTasksSubtitle": "Filter the task list"
+      "filterTasksSubtitle": "Filter the task list",
+      "viewToday": "View today",
+      "viewUpcoming": "View next 7 days",
+      "viewTemplates": "View templates"
     },
     "footer": {
       "navigate": "Navigate",
@@ -751,5 +756,20 @@
     "tomorrow": "Tomorrow",
     "yesterday": "Yesterday",
     "lastWeekday": "Last {{day}}"
+  },
+  "agenda": {
+    "tomorrow": "Tomorrow",
+    "overdue": "Overdue",
+    "today": "Today",
+    "emptyToday": {
+      "title": "Nothing left for today",
+      "description": "Tasks assigned to you or to nobody show up here when they’re due today or overdue."
+    },
+    "emptyUpcoming": {
+      "title": "Nothing due in the next 7 days",
+      "description": "Tasks assigned to you or to nobody show up here in the week before they’re due."
+    },
+    "viewUpcoming": "View next 7 days",
+    "viewTasks": "View all tasks"
   }
 }

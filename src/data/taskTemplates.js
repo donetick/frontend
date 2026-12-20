@@ -44,6 +44,7 @@ export const TEMPLATE_ENTRY_POINT = {
   ONBOARDING: 'onboarding',
   ADD_TASK: 'add_task',
   SETTINGS: 'settings',
+  NAVIGATION: 'navigation',
   DIRECT_LINK: 'direct_link',
   DEVELOPER: 'developer',
 }

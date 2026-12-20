@@ -22,7 +22,7 @@ const PAYWALL_INVOKER_SCHEMA =
 // Keep synchronized with TEMPLATE_ENTRY_POINT in src/data/taskTemplates.js.
 const TEMPLATE_ENTRY_POINT_SCHEMA =
   'enum:empty_state,project_empty_state,home_empty_state,onboarding,add_task,' +
-  'settings,direct_link,developer,unknown'
+  'settings,navigation,direct_link,developer,unknown'
 
 export const EVENT_SCHEMAS = {
   onboarding_started: withCommon({}),

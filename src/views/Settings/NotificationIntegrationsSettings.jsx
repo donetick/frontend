@@ -83,12 +83,9 @@ const NotificationIntegrationsSettings = () => {
     <SettingsLayout
       title={t('overview.sections.notification-integrations.title')}
     >
-      <Typography sx={{ mb: 3 }} textColor='text.secondary'>
-        {t('notifications.customSectionDescription')}
-      </Typography>
       <Sheet
         variant='outlined'
-        sx={{ borderRadius: 'lg', p: { xs: 2, sm: 3 }, maxWidth: 760 }}
+        sx={{ borderRadius: 'lg', px: { xs: 2, sm: 2.5 }, py: 1.5 }}
       >
         <Box
           sx={{
@@ -99,7 +96,7 @@ const NotificationIntegrationsSettings = () => {
           }}
         >
           <Box>
-            <Typography level='title-md'>
+            <Typography level='title-sm'>
               {t('notifications.customLabel')}
             </Typography>
             <Typography level='body-sm' textColor='text.secondary'>

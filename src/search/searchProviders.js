@@ -162,14 +162,18 @@ registerSearchProvider({
   id: 'settings',
   getDocuments: ({ isParent, t }) =>
     SETTINGS_SECTIONS.filter(({ parentOnly }) => !parentOnly || isParent).map(
-      ({ id, to }) =>
+      ({ contents = [], id, to }) =>
         document('settings', {
           id: `setting:${id}`,
           entityId: id,
           title: t(`overview.sections.${id}.title`),
           subtitle: 'Settings',
           body: t(`overview.sections.${id}.description`),
-          keywords: `preferences configuration ${id}`,
+          keywords: [
+            'preferences configuration',
+            id,
+            ...contents.map(key => t(key)),
+          ].join(' '),
           route: to ?? `/settings/${id}`,
         }),
     ),

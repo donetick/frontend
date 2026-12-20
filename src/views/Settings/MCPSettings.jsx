@@ -217,12 +217,24 @@ const MCPSettings = () => {
 
   return (
     <SettingsLayout title={t('overview.sections.mcp.title')}>
-      <Box sx={{ display: 'grid', gap: 2.5 }}>
+      <Box
+        sx={{
+          display: 'grid',
+          gap: 2,
+          gridTemplateColumns: 'minmax(0, 1fr)',
+        }}
+      >
         <SettingsSection
           title={t('mcp.about.title')}
           description={t('mcp.about.description')}
         >
-          <Box sx={{ display: 'grid', gap: 1.5 }}>
+          <Box
+            sx={{
+              display: 'grid',
+              gap: 1.5,
+              gridTemplateColumns: 'minmax(0, 1fr)',
+            }}
+          >
             <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.75 }}>
               {toolGroups.map(group => (
                 <Chip key={group} size='sm' variant='soft'>
@@ -289,7 +301,13 @@ const MCPSettings = () => {
           title={t('mcp.token.title')}
           description={t('mcp.token.description')}
         >
-          <Box sx={{ display: 'grid', gap: 1.5 }}>
+          <Box
+            sx={{
+              display: 'grid',
+              gap: 1.5,
+              gridTemplateColumns: 'minmax(0, 1fr)',
+            }}
+          >
             <Box
               sx={{
                 display: 'flex',
@@ -365,7 +383,13 @@ const MCPSettings = () => {
           title={t('mcp.connect.title')}
           description={t('mcp.connect.description')}
         >
-          <Box sx={{ display: 'grid', gap: 1.5 }}>
+          <Box
+            sx={{
+              display: 'grid',
+              gap: 1.5,
+              gridTemplateColumns: 'minmax(0, 1fr)',
+            }}
+          >
             <FormControl>
               <FormLabel>{t('mcp.connect.serverUrl')}</FormLabel>
               <Input
@@ -434,7 +458,15 @@ const MCPSettings = () => {
                 >
                   {/* minWidth lets the snippet scroll inside this column; a
                       grid item would otherwise stretch to its content. */}
-                  <Box sx={{ display: 'grid', gap: 1, pt: 1.5, minWidth: 0 }}>
+                  <Box
+                    sx={{
+                      display: 'grid',
+                      gap: 1,
+                      gridTemplateColumns: 'minmax(0, 1fr)',
+                      minWidth: 0,
+                      pt: 1.5,
+                    }}
+                  >
                     <Typography level='body-sm' textColor='text.secondary'>
                       {t(`mcp.clients.${key}Hint`)}
                     </Typography>
