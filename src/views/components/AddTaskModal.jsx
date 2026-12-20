@@ -1,9 +1,4 @@
-import {
-  FolderOpen,
-  KeyboardArrowDown,
-  Mic,
-  OpenInFull,
-} from '@mui/icons-material'
+import { FolderOpen, KeyboardArrowDown, Mic } from '@mui/icons-material'
 import { Box, Button, IconButton, Typography } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import moment from 'moment'
@@ -58,7 +53,6 @@ import { useTaskDraft } from '../ChoreEdit/detail/useTaskDraft'
 import { useTaskFiles } from '../ChoreEdit/detail/useTaskFiles'
 import { useLabels } from '../Labels/LabelQueries'
 import { useProjects, useProjectSections } from '../Projects/ProjectQueries'
-import BrowseTemplatesChip from './BrowseTemplatesChip'
 import { highlightText, keepHighlights } from './quickAdd/highlightText'
 import PhotoAnalysis from './quickAdd/PhotoAnalysis'
 import QuickAddChips from './quickAdd/QuickAddChips'
@@ -187,7 +181,7 @@ const QuickAddForm = ({
   // Lags behind `text` while typing, see READ_DELAY_MS.
   const [highlighted, setHighlighted] = useState({ parts: [], text: '' })
   const [sheet, setSheet] = useState(null)
-  const [showDescription, setShowDescription] = useState(false)
+  const descriptionRef = useRef(null)
   const [showSubTasks, setShowSubTasks] = useState(false)
   const [showShortcuts, setShowShortcuts] = useState(false)
   const [showVoice, setShowVoice] = useState(false)
@@ -420,7 +414,6 @@ const QuickAddForm = ({
     setHighlighted({ parts: [], text: '' })
     setAttachments([])
     setDraftId(generateUUID())
-    setShowDescription(false)
     setShowSubTasks(false)
     dismissAnalysis()
     titleRef.current?.focus()
@@ -577,7 +570,7 @@ const QuickAddForm = ({
       const key = event.key.toLowerCase()
       const run = {
         b: () => !hasDueDate && setDueDay(moment().add(1, 'day')),
-        e: () => setShowDescription(true),
+        e: () => descriptionRef.current?.focus(),
         enter: () => submit(),
         j: openSubTasks,
       }[key]
@@ -641,7 +634,8 @@ const QuickAddForm = ({
         startDecorator={
           <ProjectIcon sx={{ color: project?.color, fontSize: 18 }} />
         }
-        sx={{ color: 'text.secondary' }}
+        noWrap
+        sx={{ color: 'text.secondary', minWidth: 0 }}
       >
         {project?.name || t('addTask.defaultProject')}
       </Typography>
@@ -684,11 +678,15 @@ const QuickAddForm = ({
         color: 'text.secondary',
         fontWeight: 'normal',
         minHeight: 44,
+        minWidth: 0,
         ml: -1,
         px: 1,
       }}
     >
-      {project?.name || t('addTask.defaultProject')}
+      {/* Long names give way to the footer's actions. */}
+      <Typography noWrap textColor='inherit' sx={{ font: 'inherit' }}>
+        {project?.name || t('addTask.defaultProject')}
+      </Typography>
     </Button>
   )
 
@@ -700,36 +698,18 @@ const QuickAddForm = ({
         size='md'
         title={t('addTask.title')}
         headerActions={
-          showForm && (
-            <>
-              {!text && (
-                <BrowseTemplatesChip
-                  onLeave={onClose}
-                  sx={{ gap: 0.75, minHeight: 44, px: 1 }}
-                />
-              )}
-              {!text && voiceAvailable && (
-                <IconButton
-                  variant='plain'
-                  color='neutral'
-                  aria-label={t('smartInput.speakToCreateTasks')}
-                  title={t('smartInput.speakToCreateTasks')}
-                  onClick={() => setShowVoice(true)}
-                >
-                  <Mic />
-                </IconButton>
-              )}
-              <IconButton
-                variant='plain'
-                color='neutral'
-                aria-label={t('addTask.openFullPage')}
-                title={t('addTask.openFullPage')}
-                disabled={files.uploading}
-                onClick={openFullPage}
-              >
-                <OpenInFull sx={{ fontSize: 20 }} />
-              </IconButton>
-            </>
+          showForm &&
+          !text &&
+          voiceAvailable && (
+            <IconButton
+              variant='plain'
+              color='neutral'
+              aria-label={t('smartInput.speakToCreateTasks')}
+              title={t('smartInput.speakToCreateTasks')}
+              onClick={() => setShowVoice(true)}
+            >
+              <Mic />
+            </IconButton>
           )
         }
         footer={
@@ -748,10 +728,19 @@ const QuickAddForm = ({
                   {isBoardColumn ? boardColumn : projectButton}
                 </Box>
                 <Button
+                  variant='plain'
+                  color='neutral'
+                  disabled={files.uploading}
+                  onClick={openFullPage}
+                  sx={{ flexShrink: 0, minHeight: 44, px: 1.5 }}
+                >
+                  {t('board.moreOptions')}
+                </Button>
+                <Button
                   loading={files.uploading}
                   disabled={!text.trim()}
                   onClick={() => submit()}
-                  sx={{ minHeight: 44, px: 3 }}
+                  sx={{ flexShrink: 0, minHeight: 44, px: 3 }}
                 >
                   {t('addTask.create')}
                   {showShortcuts && (
@@ -815,17 +804,16 @@ const QuickAddForm = ({
               onChange={setText}
               // The fast way to add several tasks in a row.
               onEnterPressed={() => submit(true)}
-              onShiftEnterPressed={() => setShowDescription(true)}
+              onShiftEnterPressed={() => descriptionRef.current?.focus()}
             />
             <Box>
               <DraftDescription
                 // The next task starts with an empty editor.
                 key={draftId}
+                ref={descriptionRef}
                 draftId={draftId}
-                open={showDescription}
                 value={task.description}
                 onChange={description => save({ description })}
-                onOpen={() => setShowDescription(true)}
               />
             </Box>
             {(showSubTasks || task.subTasks.length > 0) && (
@@ -932,8 +920,8 @@ const NONE = []
 
 /**
  * Quick Add: one line of text that fills in the rest, with chips for what it
- * understood. Its draft has the shape the create page uses, so "Open full
- * page" carries on there with everything already entered.
+ * understood. Its draft has the shape the create page uses, so "More
+ * options" carries on there with everything already entered.
  */
 const TaskInput = ({ initialText = '', isModalOpen, ...props }) => {
   const { data: labels, isLoading: labelsLoading } = useLabels()

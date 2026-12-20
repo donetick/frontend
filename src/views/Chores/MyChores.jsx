@@ -1,7 +1,6 @@
 import {
   Add,
   Archive,
-  Bolt,
   CalendarMonth,
   Check,
   CloudOff,
@@ -32,7 +31,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import EmptyState from '../../components/common/EmptyState'
 import KeyboardShortcutHint from '../../components/common/KeyboardShortcutHint'
 import PageHeader from '../../components/PageHeader'
-import { viewportMedia } from '../../constants/responsive'
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext.jsx'
 import { useNavBarTitle } from '../../contexts/NavBarTitleContext'
 import {
@@ -51,7 +49,6 @@ import {
   filterByProject,
 } from '../../utils/Chores'
 import Priorities from '../../utils/Priorities'
-import { getSafeBottom } from '../../utils/SafeAreaUtils.js'
 import TaskInput from '../components/AddTaskModal'
 import FeedbackPrompt from '../components/FeedbackPrompt.jsx'
 import LoadingComponent from '../components/Loading'
@@ -1686,16 +1683,9 @@ const MyChores = () => {
         {/* The selection bar lives in this same bottom slot, so the add button
             steps aside for it rather than stacking on top of it: while you are
             picking tasks, creating one is not the action you want. */}
-        <ScrollHideFab
-          sx={{
-            bottom: getSafeBottom(10, 10),
-            display: isMultiSelectMode ? 'none' : undefined,
-            [viewportMedia.mobile]: {
-              bottom: getSafeBottom(66, 10),
-            },
-          }}
-        >
+        <ScrollHideFab sx={{ display: isMultiSelectMode ? 'none' : undefined }}>
           <IconButton
+            data-testid='open-add-task-modal'
             color='primary'
             variant='solid'
             sx={{
@@ -1705,55 +1695,25 @@ const MyChores = () => {
               zIndex: 101,
               position: 'relative',
             }}
-            onClick={() => {
-              Navigate(`/chores/create`)
-            }}
-            title={t('chores:list.createChore')}
+            onClick={() => setAddTaskModalOpen(true)}
+            aria-label={t('common:home.capture.add')}
+            title={t('common:home.capture.add')}
           >
             <Add />
             <KeyboardShortcutHint
               sx={{
                 position: 'absolute',
                 top: -12,
-                // Anchored left so the wider "⌘ + Shift + J" label grows to the
-                // right instead of off the left edge of the viewport.
+                // Anchored left so the label grows to the right instead of off
+                // the left edge of the viewport.
                 left: 2,
                 whiteSpace: 'nowrap',
                 zIndex: 1000,
               }}
               show={showKeyboardShortcuts}
               shortcut='J'
-              withShift
             />
           </IconButton>
-          <IconButton
-            data-testid='open-add-task-modal'
-            color='primary'
-            variant='soft'
-            sx={{
-              borderRadius: '50%',
-              width: 25,
-              height: 25,
-              position: 'relative',
-              left: -25,
-              top: 22,
-            }}
-            onClick={() => {
-              setAddTaskModalOpen(true)
-            }}
-          >
-            <Bolt
-              style={{
-                rotate: '20deg',
-              }}
-            />
-          </IconButton>
-
-          <KeyboardShortcutHint
-            sx={{ position: 'relative', left: -40, top: 30 }}
-            show={showKeyboardShortcuts}
-            shortcut='J'
-          />
         </ScrollHideFab>
         <NotificationAccessSnackbar />
         <PolicyUpdatePrompt />

@@ -1,5 +1,11 @@
 import { Box } from '@mui/joy'
-import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react'
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { patchDescriptionHtml } from '../../../utils/ImageCache'
@@ -11,6 +17,10 @@ import { loadHtml, quillHostSx, serialize, useQuill } from './useQuill'
  * Rich text as one field of a larger form, which owns saving: `onChange`
  * reports the HTML to store on every edit ('' when blank). Loading a value
  * never calls it, so an untouched field leaves the form clean.
+ *
+ * `inline` drops the box around it: one line of placeholder to type straight
+ * into, with the toolbar joining on first focus. It then stays, so leaving the
+ * field never moves the button being pressed.
  */
 const RichTextField = forwardRef(
   (
@@ -19,6 +29,7 @@ const RichTextField = forwardRef(
       draftId,
       entityId,
       entityType,
+      inline = false,
       onChange,
       placeholder,
       value: rawValue,
@@ -27,6 +38,7 @@ const RichTextField = forwardRef(
   ) => {
     const { t } = useTranslation('chores')
     const value = rawValue || ''
+    const [used, setUsed] = useState(false)
     // The value last loaded from the form, and the document it became.
     const loadedRef = useRef({ contents: null, html: null })
     // The value the form and the editor agree on; any other is a new one.
@@ -91,15 +103,20 @@ const RichTextField = forwardRef(
 
     return (
       <Box
-        sx={{
-          bgcolor: 'background.surface',
-          border: '1px solid',
-          borderColor: 'neutral.outlinedBorder',
-          borderRadius: 'sm',
-          px: 1.5,
-          pt: 1,
-          '&:focus-within': { borderColor: 'primary.outlinedBorder' },
-        }}
+        onFocus={() => setUsed(true)}
+        sx={
+          inline
+            ? undefined
+            : {
+                bgcolor: 'background.surface',
+                border: '1px solid',
+                borderColor: 'neutral.outlinedBorder',
+                borderRadius: 'sm',
+                px: 1.5,
+                pt: 1,
+                '&:focus-within': { borderColor: 'primary.outlinedBorder' },
+              }
+        }
       >
         <Box
           ref={hostRef}
@@ -111,14 +128,20 @@ const RichTextField = forwardRef(
               event.stopPropagation()
             }
           }}
-          sx={quillHostSx}
+          sx={
+            inline
+              ? { ...quillHostSx, '& .ql-editor': { minHeight: 44 } }
+              : quillHostSx
+          }
         />
-        <RichTextToolbar
-          formats={formats}
-          getQuill={() => quillRef.current}
-          onPickImage={pickImage}
-          uploading={uploading}
-        />
+        {(!inline || used) && (
+          <RichTextToolbar
+            formats={formats}
+            getQuill={() => quillRef.current}
+            onPickImage={pickImage}
+            uploading={uploading}
+          />
+        )}
       </Box>
     )
   },

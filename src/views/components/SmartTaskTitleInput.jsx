@@ -1,6 +1,5 @@
 import './SmartTaskTitleInput.css'
 
-import { useColorScheme } from '@mui/joy'
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -59,7 +58,6 @@ const SmartTaskTitleInput = ({
   value,
 }) => {
   const { t } = useTranslation('chores')
-  const { mode, setMode } = useColorScheme()
   const titleInputRef = useRef(null)
   useImperativeHandle(inputRef, () => titleInputRef.current, [])
   const [cursorPosition, setCursorPosition] = useState(value?.length)
@@ -69,19 +67,6 @@ const SmartTaskTitleInput = ({
   const [showSuggestions, setShowSuggestions] = useState(false)
   const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(0)
 
-  useEffect(() => {
-    setCursorPosition(prevPos => Math.min(prevPos, value.length))
-
-    if (
-      titleInputRef.current &&
-      document.activeElement === titleInputRef.current
-    ) {
-      requestAnimationFrame(() => {
-        // The form may have closed in the meantime.
-        titleInputRef.current?.setSelectionRange(cursorPosition, cursorPosition)
-      })
-    }
-  }, [value])
   useEffect(() => {
     // set focus on the input when the component is mounted:
     if (titleInputRef.current) {
@@ -105,9 +90,11 @@ const SmartTaskTitleInput = ({
   }
 
   const handleTextareaChange = e => {
-    handleSuggestionChange(e.target.value)
-    onChange(e.target.value)
-    setCursorPosition(e.target.selectionStart)
+    const { selectionStart, value: nextValue } = e.target
+    // Only the word at the caret can complete, also when editing mid-text.
+    handleSuggestionChange(nextValue.slice(0, selectionStart))
+    onChange(nextValue)
+    setCursorPosition(selectionStart)
   }
 
   const selectSuggestionText = suggestionValue => {
@@ -245,12 +232,13 @@ const SmartTaskTitleInput = ({
             boxSizing: 'border-box',
             whiteSpace: 'pre-wrap',
             wordBreak: 'break-word',
-            fontFamily: 'inherit',
-            fontSize: 'inherit',
-            lineHeight: 'inherit',
+            // Every text style must match the display below, or the caret
+            // drifts away from the letters.
+            font: 'inherit',
+            letterSpacing: 'inherit',
             backgroundColor: 'transparent',
             color: 'transparent',
-            caretColor: mode === 'dark' ? '#fff' : '#000',
+            caretColor: 'var(--joy-palette-text-primary)',
             border: 'none',
             outline: 'none',
           }}

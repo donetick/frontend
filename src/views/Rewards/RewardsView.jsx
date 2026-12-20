@@ -30,7 +30,6 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import EmptyState from '../../components/common/EmptyState'
-import { viewportMedia } from '../../constants/responsive'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import {
   ApproveRedemption,
@@ -38,7 +37,7 @@ import {
   RedeemReward,
   RejectRedemption,
 } from '../../utils/Fetcher'
-import { getSafeBottom, getSafeBottomStyles } from '../../utils/SafeAreaUtils'
+import { getSafeBottomStyles } from '../../utils/SafeAreaUtils'
 import ScrollHideFab from '../components/ScrollHideFab'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import RewardModal from '../Modals/Inputs/RewardModal'
@@ -565,14 +564,7 @@ const RewardsView = ({ embedded = false, view = 'store' }) => {
         />
       )}
       {isAdmin && view === 'store' && (
-        <ScrollHideFab
-          sx={{
-            ...getSafeBottomStyles({ bottom: 0, padding: 16 }),
-            [viewportMedia.mobile]: {
-              bottom: getSafeBottom(56, 16),
-            },
-          }}
-        >
+        <ScrollHideFab>
           <IconButton
             data-testid='open-add-reward-modal'
             color='primary'

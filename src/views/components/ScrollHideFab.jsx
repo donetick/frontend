@@ -2,8 +2,10 @@ import { Box } from '@mui/joy'
 import Portal from '@mui/material/Portal'
 import PropTypes from 'prop-types'
 
+import { viewportMedia } from '../../constants/responsive'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useScrollDirection } from '../../hooks/useScrollDirection'
+import { getSafeBottom } from '../../utils/SafeAreaUtils'
 
 // Wraps a page's floating action button(s) so they hide on scroll-down and
 // reappear on scroll-up on mobile, matching MobileBottomNav's behavior.
@@ -17,6 +19,10 @@ const ScrollHideFab = ({ children, sx }) => {
       <Box
         sx={{
           position: 'fixed',
+          // Set here so the button sits in the same spot on every page.
+          bottom: getSafeBottom(16),
+          // Clears the bottom navigation.
+          [viewportMedia.mobile]: { bottom: getSafeBottom(72) },
           display: 'flex',
           justifyContent: 'flex-end',
           gap: 2,

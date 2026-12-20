@@ -72,7 +72,6 @@ const TaskDraftForm = ({
   const { latest, save, task } = useTaskDraft(started?.task || initial)
   const [attachments, setAttachments] = useState(started?.attachments || [])
   const [sheet, setSheet] = useState(null)
-  const [showDescription, setShowDescription] = useState(false)
   const [nameMissing, setNameMissing] = useState(false)
   const [showShortcuts, setShowShortcuts] = useState(false)
   const [defaults, setDefaults] = useState(readNewTaskDefaults)
@@ -292,10 +291,8 @@ const TaskDraftForm = ({
       <Box component='section' sx={{ mt: 2 }}>
         <DraftDescription
           draftId={draftId}
-          open={showDescription}
           value={task.description}
           onChange={description => save({ description })}
-          onOpen={() => setShowDescription(true)}
         />
       </Box>
 
