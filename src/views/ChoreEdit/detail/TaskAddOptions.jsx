@@ -3,10 +3,12 @@ import {
   DocumentScanner,
   FolderOpen,
   HourglassEmpty,
+  Label,
   LabelOutlined,
   LockOutlined,
   MoreHoriz,
   NotificationsNone,
+  OutlinedFlag,
   Toll,
 } from '@mui/icons-material'
 import { Box, Button, CircularProgress } from '@mui/joy'
@@ -16,6 +18,7 @@ import { useTranslation } from 'react-i18next'
 import ActionMenu from '../../../components/common/ActionMenu'
 import { useDocumentScanner } from '../../../hooks/useDocumentScanner'
 import { visibleLabels } from '../../../utils/Labels'
+import Priorities from '../../../utils/Priorities'
 import { getTaskKind, TASK_KIND } from '../../../utils/TaskDetail'
 import { SHEET } from './TaskSheets'
 
@@ -23,7 +26,7 @@ import { SHEET } from './TaskSheets'
 const COLUMNS = 5
 
 const AddButton = forwardRef(function AddButton(
-  { children, icon, loading = false, ...props },
+  { children, icon, iconColor, loading = false, ...props },
   ref,
 ) {
   return (
@@ -48,7 +51,7 @@ const AddButton = forwardRef(function AddButton(
         overflowWrap: 'anywhere',
         px: 0.25,
         py: 1,
-        '& svg': { fontSize: 22 },
+        '& svg': { fontSize: 22, ...(iconColor && { color: iconColor }) },
       }}
     >
       {loading ? (
@@ -67,14 +70,16 @@ const AddButton = forwardRef(function AddButton(
 
 /**
  * The settings a task could have and doesn't yet. Choosing one moves it up to
- * where it is shown, so this line only ever shrinks. The rarer ones wait
- * behind More. Saved tasks change project from the page's action menu, so only
+ * where it is shown. Priority and labels stay, showing what is set. The rarer
+ * ones wait behind More. Saved tasks change project from the page's action menu, so only
  * a new one passes `canAddProject`.
  */
 const TaskAddOptions = ({ canAddProject = false, files, onOpen, task }) => {
   const { t } = useTranslation('chores')
   const { isNativeScanner } = useDocumentScanner()
   const kind = getTaskKind(task)
+  const priority = Priorities.find(item => item.value === task.priority)
+  const labelCount = visibleLabels(task.labelsV2).length
   const canRemind =
     (kind === TASK_KIND.ONCE || kind === TASK_KIND.REPEATING) &&
     Boolean(task.nextDueDate)
@@ -85,10 +90,24 @@ const TaskAddOptions = ({ canAddProject = false, files, onOpen, task }) => {
         icon: <NotificationsNone />,
         key: SHEET.REMINDERS,
       },
-    visibleLabels(task.labelsV2).length === 0 && {
-      icon: <LabelOutlined />,
-      key: SHEET.LABELS,
-    },
+    priority
+      ? {
+          'aria-label': `${t('priority')}: ${priority.name.trim()}`,
+          icon: priority.icon,
+          iconColor: priority.color
+            ? `${priority.color}.plainColor`
+            : 'text.primary',
+          key: SHEET.PRIORITY,
+          label: priority.name.trim(),
+        }
+      : { icon: <OutlinedFlag />, key: SHEET.PRIORITY },
+    labelCount > 0
+      ? {
+          icon: <Label />,
+          key: SHEET.LABELS,
+          label: t('taskPage.add.labelCount', { count: labelCount }),
+        }
+      : { icon: <LabelOutlined />, key: SHEET.LABELS },
     {
       icon: <AttachFile />,
       key: 'file',
@@ -130,13 +149,13 @@ const TaskAddOptions = ({ canAddProject = false, files, onOpen, task }) => {
         mx: -1,
       }}
     >
-      {common.map(({ key, onClick, ...props }) => (
+      {common.map(({ key, label, onClick, ...props }) => (
         <AddButton
           key={key}
           {...props}
           onClick={onClick || (() => onOpen(key))}
         >
-          {t(`taskPage.add.${key}`)}
+          {label || t(`taskPage.add.${key}`)}
         </AddButton>
       ))}
       {rare.length > 0 && (

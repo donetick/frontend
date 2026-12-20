@@ -1,4 +1,6 @@
 import {
+  Check,
+  Close,
   FormatBold,
   FormatItalic,
   FormatListBulleted,
@@ -11,6 +13,8 @@ import { Box, Button, IconButton, Input } from '@mui/joy'
 import Quill from 'quill'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+
+import { useResponsiveQuery } from '../../../hooks/useResponsiveQuery'
 
 const LinkBlot = Quill.import('formats/link')
 const { USER } = Quill.sources
@@ -30,7 +34,10 @@ const useKeyboardInset = ref => {
   const [inset, setInset] = useState(0)
   useEffect(() => {
     const viewport = window.visualViewport
-    if (!viewport) return undefined
+    // Modals already sit above the keyboard; see AppModal.
+    if (!viewport || ref.current.closest('[aria-modal="true"]')) {
+      return undefined
+    }
     const scroller = scrollParent(ref.current)
     const update = () => {
       const bottom = scroller
@@ -49,6 +56,40 @@ const useKeyboardInset = ref => {
     }
   }, [ref])
   return inset
+}
+
+// Quill scrolls the caret into view but doesn't know the toolbar floats over
+// the last lines, so the line being typed could end up behind it.
+const useCaretAboveBar = (barRef, getQuill) => {
+  const getQuillRef = useRef(getQuill)
+  getQuillRef.current = getQuill
+  useEffect(() => {
+    const quill = getQuillRef.current()
+    if (!quill) return undefined
+    const scroller = scrollParent(barRef.current) || window
+    let frame
+    const reveal = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => {
+        const range = quill.hasFocus() && quill.getSelection()
+        // Scrolling mid-selection would fight the person dragging it.
+        if (!range || range.length > 0 || !barRef.current) return
+        const caret =
+          quill.container.getBoundingClientRect().top +
+          quill.getBounds(range.index).bottom
+        const hidden = caret - barRef.current.getBoundingClientRect().top
+        if (hidden > 0) scroller.scrollBy(0, hidden + 4)
+      })
+    }
+    quill.on('editor-change', reveal)
+    // The keyboard opening moves the bar without any edit.
+    window.visualViewport?.addEventListener('resize', reveal)
+    return () => {
+      cancelAnimationFrame(frame)
+      quill.off('editor-change', reveal)
+      window.visualViewport?.removeEventListener('resize', reveal)
+    }
+  }, [barRef])
 }
 
 // The whole link around a caret, so editing it never needs a selection.
@@ -80,6 +121,8 @@ const RichTextToolbar = ({
   const { t } = useTranslation('chores')
   const barRef = useRef(null)
   const keyboardInset = useKeyboardInset(barRef)
+  useCaretAboveBar(barRef, getQuill)
+  const isCompact = useResponsiveQuery('compact')
   // { range, text, existing } while a link is being typed.
   const [link, setLink] = useState(null)
 
@@ -180,7 +223,7 @@ const RichTextToolbar = ({
           ? `max(${keyboardInset}px, var(--bottom-action-bar-height, 0px))`
           : keyboardInset,
         display: 'flex',
-        flexWrap: 'wrap',
+        flexWrap: isCompact ? 'nowrap' : 'wrap',
         gap: 0.5,
         mt: 1,
         position: 'sticky',
@@ -235,7 +278,12 @@ const RichTextToolbar = ({
           <Box
             role='group'
             aria-label={t('richText.formatting')}
-            sx={{ display: 'flex', ml: -0.5 }}
+            sx={{
+              display: 'flex',
+              flex: `0 1 ${tools.length * 36}px`,
+              minWidth: 0,
+              ml: -0.5,
+            }}
           >
             {tools.map(({ active, icon, key, loading, onClick }) => (
               <IconButton
@@ -250,13 +298,47 @@ const RichTextToolbar = ({
                 loading={loading}
                 onMouseDown={keepFocus}
                 onClick={onClick}
-                sx={{ '--IconButton-size': '36px', minHeight: 40 }}
+                sx={{
+                  '--IconButton-size': '36px',
+                  flex: '0 1 36px',
+                  minHeight: 40,
+                  minWidth: 0,
+                }}
               >
                 {icon}
               </IconButton>
             ))}
           </Box>
-          {onSave && (
+          {onSave && isCompact && (
+            // Words don't fit next to the tools on a phone, least of all
+            // translated ones.
+            <Box sx={{ display: 'flex', flexShrink: 0, gap: 0.5, ml: 'auto' }}>
+              <IconButton
+                size='sm'
+                aria-label={t('common:cancel')}
+                title={t('common:cancel')}
+                disabled={saving}
+                onClick={onCancel}
+                sx={{ '--IconButton-size': '36px', minHeight: 40 }}
+              >
+                <Close />
+              </IconButton>
+              <IconButton
+                size='sm'
+                variant='solid'
+                color='primary'
+                aria-label={t('common:save')}
+                title={t('common:save')}
+                disabled={uploading}
+                loading={saving}
+                onClick={onSave}
+                sx={{ '--IconButton-size': '36px', minHeight: 40 }}
+              >
+                <Check />
+              </IconButton>
+            </Box>
+          )}
+          {onSave && !isCompact && (
             <Box sx={{ display: 'flex', ml: 'auto' }}>
               <Button
                 size='sm'

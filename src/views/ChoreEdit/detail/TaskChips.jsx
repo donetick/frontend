@@ -1,4 +1,4 @@
-import { Flag, OutlinedFlag } from '@mui/icons-material'
+import { Flag } from '@mui/icons-material'
 import { Box, Chip } from '@mui/joy'
 import { useTranslation } from 'react-i18next'
 
@@ -7,14 +7,13 @@ import Priorities from '../../../utils/Priorities'
 import { SHEET } from './TaskSheets'
 
 /**
- * Priority and labels. Each chip opens the list it was picked from; an empty
- * flag holds the place of a priority for those who can set one.
+ * Priority and labels, once set. Each chip opens the list it was picked from.
  */
 const TaskChips = ({ canEdit, onOpen, task }) => {
   const { t } = useTranslation('chores')
   const priority = Priorities.find(item => item.value === task.priority)
   const labels = visibleLabels(task.labelsV2)
-  if (!priority && !canEdit && labels.length === 0) return null
+  if (!priority && labels.length === 0) return null
 
   const chipProps = (sheet, label) => ({
     variant: 'soft',
@@ -41,21 +40,6 @@ const TaskChips = ({ canEdit, onOpen, task }) => {
           startDecorator={<Flag />}
         >
           {priority.name.trim()}
-        </Chip>
-      )}
-      {!priority && canEdit && (
-        <Chip
-          {...chipProps(SHEET.PRIORITY, t('taskEditor.noPriority'))}
-          color='neutral'
-          variant='outlined'
-        >
-          <OutlinedFlag
-            sx={{
-              color: 'text.secondary',
-              display: 'block',
-              fontSize: 18,
-            }}
-          />
         </Chip>
       )}
       {labels.map(label => (

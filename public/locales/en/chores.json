@@ -1546,7 +1546,10 @@
     "add": {
       "title": "Add to this task",
       "reminders": "Reminder",
+      "priority": "Priority",
       "labels": "Labels",
+      "labelCount_one": "{{count}} label",
+      "labelCount_other": "{{count}} labels",
       "file": "File",
       "scan": "Scan",
       "project": "Project",

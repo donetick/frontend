@@ -258,6 +258,7 @@ const TaskDraftForm = ({
       <Box component='header' sx={{ mb: 1, mt: 1 }}>
         <Textarea
           autoFocus
+          variant='plain'
           error={nameMissing}
           maxRows={6}
           placeholder={t('taskEditor.whatNeedsToBeDone')}
@@ -285,7 +286,23 @@ const TaskDraftForm = ({
               ref: nameRef,
             },
           }}
-          sx={{ fontSize: 'xl', fontWeight: 'lg' }}
+          // Reads as the heading it becomes, with EditableTitle's bleed and tint.
+          sx={{
+            '--Textarea-focusedThickness': '0px',
+            '--Textarea-minHeight': '0px',
+            '--Textarea-paddingBlock': '4px',
+            '--Textarea-paddingInline': '8px',
+            '--Textarea-placeholderColor': 'var(--joy-palette-text-tertiary)',
+            '--Textarea-placeholderOpacity': 1,
+            bgcolor: 'transparent',
+            mx: -1,
+            my: -0.5,
+            typography: 'h3',
+            '&:focus-within': { bgcolor: 'background.level1' },
+            '@media (hover: hover)': {
+              '&:hover': { bgcolor: 'background.level1' },
+            },
+          }}
         />
         {nameMissing && (
           <FormHelperText role='alert' sx={{ color: 'danger.plainColor' }}>
