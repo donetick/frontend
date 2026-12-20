@@ -64,6 +64,7 @@ import {
   UpdateChoreAssignee,
 } from '../../utils/Fetcher'
 import { offlineDB } from '../../utils/OfflineDB'
+import { withDefaultReminders } from '../../utils/ReminderDefaults'
 import { getSafeBottom } from '../../utils/SafeAreaUtils.js'
 import {
   getRecentActivity,
@@ -643,7 +644,13 @@ const ChoreView = () => {
         confirmDeleteChore()
         break
       case 'changeDueDate':
-        save(task => dueDateFields(task, extraData?.date), { undo: true })
+        save(
+          task =>
+            withDefaultReminders(task, dueDateFields(task, extraData?.date), {
+              isPlus: isPlus || !isPlanKnown,
+            }),
+          { undo: true },
+        )
         break
       case 'moveToProject':
         save(task => projectFields(task, extraData?.project), { undo: true })

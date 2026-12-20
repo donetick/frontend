@@ -1544,7 +1544,6 @@
     "add": {
       "title": "Add to this task",
       "reminders": "Reminder",
-      "priority": "Priority",
       "labels": "Labels",
       "file": "File",
       "scan": "Scan",
@@ -1555,7 +1554,6 @@
     },
     "create": {
       "copyOf": "Copy of {{name}}",
-      "andNew": "Create & new",
       "useDefault": "Assign and share new tasks like this",
       "defaultSaved": "Saved for new tasks",
       "copyFailed": "This task could not be copied",

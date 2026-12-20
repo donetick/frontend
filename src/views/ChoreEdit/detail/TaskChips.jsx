@@ -1,4 +1,4 @@
-import { Flag, FolderOpen } from '@mui/icons-material'
+import { Flag, OutlinedFlag } from '@mui/icons-material'
 import { Box, Chip } from '@mui/joy'
 import { useTranslation } from 'react-i18next'
 
@@ -6,14 +6,15 @@ import { visibleLabels } from '../../../utils/Labels'
 import Priorities from '../../../utils/Priorities'
 import { SHEET } from './TaskSheets'
 
-/** How the task is filed. Each chip opens the list it was picked from. */
+/**
+ * Priority and labels. Each chip opens the list it was picked from; an empty
+ * flag holds the place of a priority for those who can set one.
+ */
 const TaskChips = ({ canEdit, onOpen, task }) => {
   const { t } = useTranslation('chores')
   const priority = Priorities.find(item => item.value === task.priority)
   const labels = visibleLabels(task.labelsV2)
-  const project =
-    task.project && task.projectId === task.project.id ? task.project : null
-  if (!priority && !project && labels.length === 0) return null
+  if (!priority && !canEdit && labels.length === 0) return null
 
   const chipProps = (sheet, label) => ({
     variant: 'soft',
@@ -42,16 +43,19 @@ const TaskChips = ({ canEdit, onOpen, task }) => {
           {priority.name.trim()}
         </Chip>
       )}
-      {project && (
+      {!priority && canEdit && (
         <Chip
-          {...chipProps(
-            SHEET.PROJECT,
-            `${t('choreEdit.project')}: ${project.name}`,
-          )}
+          {...chipProps(SHEET.PRIORITY, t('taskEditor.noPriority'))}
           color='neutral'
-          startDecorator={<FolderOpen />}
+          variant='outlined'
         >
-          {project.name}
+          <OutlinedFlag
+            sx={{
+              color: 'text.secondary',
+              display: 'block',
+              fontSize: 18,
+            }}
+          />
         </Chip>
       )}
       {labels.map(label => (

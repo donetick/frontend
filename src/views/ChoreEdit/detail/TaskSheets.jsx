@@ -1,12 +1,14 @@
 import { FolderOpen, OutlinedFlag } from '@mui/icons-material'
 import { useTranslation } from 'react-i18next'
 
+import { usePaywall } from '../../../contexts/PaywallContext'
 import Priorities from '../../../utils/Priorities'
 import {
   filterMembersForProject,
   getProjectAudienceIds,
 } from '../../../utils/ProjectAccess'
 import { getIconComponent } from '../../../utils/ProjectIcons'
+import { withDefaultReminders } from '../../../utils/ReminderDefaults'
 import { getTaskKind, TASK_KIND } from '../../../utils/TaskDetail'
 import { dueDateFields } from '../../../utils/TaskDraft'
 import DueDatePickerModal, {
@@ -68,10 +70,15 @@ const TaskSheets = ({
   task,
 }) => {
   const { t } = useTranslation('chores')
+  const { isPlanKnown, isPlus } = usePaywall()
   const project = projects.find(item => item.id === task.projectId)
   const common = { onClose, task }
   // Others act on when and who, so those changes can be taken back.
   const saveWithUndo = fields => onSave(fields, { undo: true })
+  const saveSchedule = fields =>
+    saveWithUndo(
+      withDefaultReminders(task, fields, { isPlus: isPlus || !isPlanKnown }),
+    )
 
   switch (sheet) {
     case SHEET.WHEN:
@@ -84,7 +91,7 @@ const TaskSheets = ({
           onClose={onClose}
           onApply={parts => {
             onClose()
-            saveWithUndo(dueDateFields(task, combineDueDate(parts)))
+            saveSchedule(dueDateFields(task, combineDueDate(parts)))
           }}
           // A repeating task needs a date to repeat from.
           onRemove={
@@ -98,7 +105,7 @@ const TaskSheets = ({
         />
       )
     case SHEET.REPEAT:
-      return <RepeatSheet {...common} onSave={saveWithUndo} />
+      return <RepeatSheet {...common} onSave={saveSchedule} />
     case SHEET.WHO:
       return (
         <WhoSheet

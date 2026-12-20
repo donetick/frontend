@@ -1,7 +1,6 @@
 import {
   AttachFile,
   DocumentScanner,
-  Flag,
   FolderOpen,
   HourglassEmpty,
   LabelOutlined,
@@ -85,7 +84,6 @@ const TaskAddOptions = ({ files, hasProjects, onOpen, task }) => {
         icon: <NotificationsNone />,
         key: SHEET.REMINDERS,
       },
-    !task.priority && { icon: <Flag />, key: SHEET.PRIORITY },
     visibleLabels(task.labelsV2).length === 0 && {
       icon: <LabelOutlined />,
       key: SHEET.LABELS,

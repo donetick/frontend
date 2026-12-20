@@ -146,7 +146,7 @@ const TaskDraftForm = ({
       currentLocation.pathname !== nextLocation.pathname,
   )
 
-  const create = async ({ another = false } = {}) => {
+  const create = async () => {
     if (createChore.isPending || files.uploading) return
     flushSubTask.current?.()
     const draft = latest.current
@@ -177,7 +177,7 @@ const TaskDraftForm = ({
             }
           : { message: t('taskPage.create.created') },
       )
-      navigate(another ? '/chores/create' : '/chores', { replace: another })
+      navigate('/chores')
     } catch (error) {
       showError({
         title: t('choreEdit.saveFailedTitle'),
@@ -357,29 +357,18 @@ const TaskDraftForm = ({
       )}
 
       <ActionBar>
-        <Box sx={{ display: 'flex', gap: 1 }}>
-          <Button
-            size='lg'
-            variant='plain'
-            color='neutral'
-            disabled={createChore.isPending}
-            onClick={() => create({ another: true })}
-          >
-            {t('taskPage.create.andNew')}
-          </Button>
-          <Button
-            size='lg'
-            loading={createChore.isPending}
-            disabled={files.uploading}
-            onClick={() => create()}
-            sx={{ flex: 1 }}
-          >
-            {t('choreEdit.create')}
-            {showShortcuts && (
-              <KeyboardShortcutHint shortcut='Enter' sx={{ ml: 1 }} />
-            )}
-          </Button>
-        </Box>
+        <Button
+          fullWidth
+          size='lg'
+          loading={createChore.isPending}
+          disabled={files.uploading}
+          onClick={create}
+        >
+          {t('choreEdit.create')}
+          {showShortcuts && (
+            <KeyboardShortcutHint shortcut='Enter' sx={{ ml: 1 }} />
+          )}
+        </Button>
       </ActionBar>
 
       <TaskSheets
@@ -465,7 +454,7 @@ const CreateTask = () => {
   )
 }
 
-// "Create & new" lands on the same path; a new key starts it blank.
+// Opening this page from itself keeps the path; a new key starts it blank.
 const CreateTaskRoute = () => {
   const location = useLocation()
   return <CreateTask key={location.key} />

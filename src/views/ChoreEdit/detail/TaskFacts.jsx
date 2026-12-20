@@ -3,6 +3,7 @@ import {
   CalendarMonth,
   CheckCircleOutline,
   EventBusy,
+  FolderOpen,
   Group,
   History,
   HourglassEmpty,
@@ -286,11 +287,14 @@ const TaskFacts = ({
 
   const templates = chore.notificationMetadata?.templates || []
   const reminderText =
-    chore.notification && templates.length > 0
+    chore.nextDueDate && chore.notification && templates.length > 0
       ? templates.length === 1
         ? describeReminder(templates[0], t)
         : t('remind.reminder', { count: templates.length })
       : null
+
+  const project =
+    chore.project && chore.projectId === chore.project.id ? chore.project : null
 
   const onCompletion = [
     chore.points > 0 && t('history:detail.points', { count: chore.points }),
@@ -310,6 +314,14 @@ const TaskFacts = ({
           primary={reminderText}
           actionLabel={t('remind.title')}
           onClick={edit(SHEET.REMINDERS)}
+        />
+      )}
+      {project && (
+        <DetailRow
+          icon={<FolderOpen />}
+          primary={project.name}
+          actionLabel={t('choreEdit.project')}
+          onClick={edit(SHEET.PROJECT)}
         />
       )}
       {chore.completionWindow > 0 && chore.nextDueDate && (
