@@ -201,7 +201,6 @@ const MyChores = () => {
   const openSectionsInitializedRef = useRef(
     localStorage.getItem('openChoreSections') !== null,
   )
-  const [selectedCalendarDate, setSelectedCalendarDate] = useState(new Date())
   const [confirmModelConfig, setConfirmModelConfig] = useState({})
 
   const { projectsWithDefault, selectedProject, setSelectedProjectWithCache } =
@@ -275,6 +274,11 @@ const MyChores = () => {
   )
   const { toggleViewMode, viewMode } = useChoreViewMode(
     isCustomProjectSelected ? selectedProject.id : null,
+  )
+  // Only the calendar has a selected day. Starting with one elsewhere made the
+  // reset effect below re-render the whole list right after it mounted.
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState(() =>
+    viewMode === 'calendar' ? new Date() : null,
   )
   const { data: multiSelectSections = [] } = useProjectSections(
     isCustomProjectSelected ? selectedProject.id : null,
@@ -1420,7 +1424,6 @@ const MyChores = () => {
             chores={getFilteredChores}
             viewMode={viewMode}
             membersData={membersData}
-            userLabels={userLabels}
             handleLabelFiltering={handleLabelFiltering}
             handleChoreAction={handleChoreAction}
             isMultiSelectMode={isMultiSelectMode}
@@ -1511,7 +1514,6 @@ const MyChores = () => {
                       chores={selectedDateChores}
                       viewMode={'compact'}
                       membersData={membersData}
-                      userLabels={userLabels}
                       handleLabelFiltering={handleLabelFiltering}
                       handleChoreAction={handleChoreAction}
                       isMultiSelectMode={isMultiSelectMode}
@@ -1667,7 +1669,6 @@ const MyChores = () => {
                         chores={section.content}
                         viewMode={viewMode}
                         membersData={membersData}
-                        userLabels={userLabels}
                         handleLabelFiltering={handleLabelFiltering}
                         handleChoreAction={handleChoreAction}
                         isMultiSelectMode={isMultiSelectMode}
