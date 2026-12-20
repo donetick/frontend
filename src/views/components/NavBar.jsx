@@ -215,8 +215,10 @@ const NavBar = () => {
     }
     // react-router tracks the entry index; 0 means this is the first entry of
     // the session (deep link, PWA cold start), where going back would leave
-    // the app, so fall back to the task list instead.
+    // the app, so fall back to the parent list instead.
     if (window.history.state?.idx > 0) navigate(-1)
+    else if (location.pathname.startsWith('/settings/'))
+      navigate('/settings', { replace: true })
     else navigate('/chores', { replace: true })
   }
 

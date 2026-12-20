@@ -44,7 +44,7 @@ const callback = (component, name, context) => {
 
 test('language changes preserve analytics and ignore empty selections', () => {
   const calls = []
-  const change = callback('Select', null, {
+  const change = callback('Select', 'language', {
     setLanguage: value => calls.push(['language', value]),
     track: (event, properties) =>
       calls.push([event, JSON.parse(JSON.stringify(properties))]),
@@ -58,18 +58,25 @@ test('language changes preserve analytics and ignore empty selections', () => {
   ])
 })
 
-test('date and time radios save the format string and existing analytics values', () => {
-  for (const [group, setter, setting, value] of [
-    ['date-format', 'setDateFormat', 'date_format', 'YYYY-MM-DD'],
-    ['time-format', 'setTimeFormat', 'time_format', 'HH:mm'],
+test('date and time choices save the format string and existing analytics values', () => {
+  for (const [component, group, setter, setting, value] of [
+    ['Select', 'date-format', 'setDateFormat', 'date_format', 'YYYY-MM-DD'],
+    [
+      'SettingsSegmented',
+      'time-format',
+      'setTimeFormat',
+      'time_format',
+      'HH:mm',
+    ],
   ]) {
     const calls = []
-    const change = callback('RadioGroup', group, {
+    const change = callback(component, group, {
       [setter]: next => calls.push(['saved', next]),
       track: (event, properties) =>
         calls.push([event, JSON.parse(JSON.stringify(properties))]),
     })
-    change({ target: { value } })
+    if (component === 'Select') change(null, value)
+    else change(value)
     assert.deepEqual(calls, [
       ['saved', value],
       ['localization_setting_changed', { setting, value }],
@@ -77,14 +84,14 @@ test('date and time radios save the format string and existing analytics values'
   }
 })
 
-test('week-start radios persist numbers and retain named analytics values', () => {
+test('week-start choices persist numbers and retain named analytics values', () => {
   for (const [value, name] of [
     [0, 'sunday'],
     [1, 'monday'],
     [6, 'saturday'],
   ]) {
     const calls = []
-    const change = callback('RadioGroup', 'week-start', {
+    const change = callback('Select', 'week-start', {
       weekStarts: [
         { value: 0, name: 'sunday' },
         { value: 1, name: 'monday' },
@@ -94,7 +101,7 @@ test('week-start radios persist numbers and retain named analytics values', () =
       track: (event, properties) =>
         calls.push([event, JSON.parse(JSON.stringify(properties))]),
     })
-    change({ target: { value: String(value) } })
+    change(null, value)
     assert.deepEqual(calls, [
       ['saved', value],
       [

@@ -10,7 +10,6 @@ import {
   Button,
   FormControl,
   FormLabel,
-  IconButton,
   Input,
   Sheet,
   Typography,
@@ -151,22 +150,15 @@ const ProfileContent = ({ refetchUserProfile, userProfile }) => {
   return (
     <SettingsLayout title={t('profile.title')}>
       <Box id='profile' sx={{ maxWidth: 680, pb: 4 }}>
-        <Typography
-          level='body-md'
-          textColor='text.secondary'
-          sx={{ maxWidth: 560, mb: 3, mt: -1, textWrap: 'pretty' }}
-        >
-          {t('profile.description')}
-        </Typography>
-
         <Sheet
           sx={{
             ...surfaceSx,
             alignItems: 'center',
             display: 'flex',
-            gap: { xs: 2, sm: 2.5 },
+            gap: 2,
             mb: 2,
-            p: { xs: 2, sm: 2.5 },
+            px: { xs: 2, sm: 2.5 },
+            py: 1.5,
           }}
         >
           <Box sx={{ flex: '0 0 auto', position: 'relative' }}>
@@ -177,29 +169,12 @@ const ProfileContent = ({ refetchUserProfile, userProfile }) => {
                 color: 'primary.softColor',
                 fontSize: '1.75rem',
                 fontWeight: 650,
-                height: { xs: 76, sm: 88 },
-                width: { xs: 76, sm: 88 },
+                height: 64,
+                width: 64,
               }}
             >
               {initials}
             </Avatar>
-            <IconButton
-              size='sm'
-              variant='solid'
-              color='primary'
-              aria-label={t('profile.changePhoto')}
-              onClick={() => fileInputRef.current?.click()}
-              sx={{
-                border: '3px solid',
-                borderColor: 'background.surface',
-                borderRadius: '50%',
-                bottom: -3,
-                position: 'absolute',
-                right: -3,
-              }}
-            >
-              <AddAPhotoRounded sx={{ fontSize: 17 }} />
-            </IconButton>
           </Box>
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Typography level='title-lg' noWrap>
@@ -237,7 +212,6 @@ const ProfileContent = ({ refetchUserProfile, userProfile }) => {
             <FormControl required sx={{ minWidth: 0 }}>
               <FormLabel>{t('profile.displayName')}</FormLabel>
               <Input
-                size='lg'
                 value={displayName}
                 onChange={event => setDisplayName(event.target.value)}
                 placeholder={t('profile.displayNamePlaceholder')}
@@ -249,7 +223,6 @@ const ProfileContent = ({ refetchUserProfile, userProfile }) => {
             <FormControl required sx={{ minWidth: 0 }}>
               <FormLabel>{t('profile.timezone')}</FormLabel>
               <Autocomplete
-                size='lg'
                 sx={{ width: '100%' }}
                 value={timezone}
                 onChange={(event, newValue) => setTimezone(newValue)}
@@ -289,7 +262,6 @@ const ProfileContent = ({ refetchUserProfile, userProfile }) => {
               }}
             >
               <Button
-                size='lg'
                 loading={isSaving}
                 disabled={!hasChanges || !displayName.trim() || !timezone}
                 onClick={handleSave}

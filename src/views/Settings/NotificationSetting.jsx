@@ -4,15 +4,11 @@ import { LocalNotifications } from '@capacitor/local-notifications'
 import { Preferences } from '@capacitor/preferences'
 import { PushNotifications } from '@capacitor/push-notifications'
 import {
-  AccessTimeRounded,
   Android,
   Apple,
   ExpandMoreRounded,
   LockOutlined,
-  NotificationsNoneRounded,
   SendRounded,
-  SmartphoneRounded,
-  TuneRounded,
 } from '@mui/icons-material'
 import {
   Box,
@@ -51,12 +47,13 @@ import {
 } from '../../utils/Fetcher'
 import SettingsLayout from './SettingsLayout'
 import SettingsLinks from './SettingsLinks'
+import SettingsRow, { SettingsRows } from './SettingsRow'
 
 const surfaceSx = {
   bgcolor: 'background.surface',
   border: '1px solid',
   borderColor: 'divider',
-  borderRadius: 'xl',
+  borderRadius: 'lg',
   overflow: 'hidden',
 }
 const rowSx = {
@@ -64,7 +61,9 @@ const rowSx = {
   display: 'flex',
   justifyContent: 'space-between',
   gap: 2,
-  p: { xs: 2, sm: 2.5 },
+  minHeight: 52,
+  px: { xs: 2, sm: 2.5 },
+  py: 1,
 }
 const freeProfiles = new Set(['quiet', 'just_in_time'])
 const freeEvents = new Set([
@@ -115,60 +114,31 @@ const events = Object.fromEntries(eventGroups.flatMap(group => group.events))
 // The send-hour only means something while one of these is on.
 const digestEvents = ['daily_digest', 'weekly_digest']
 
-const ToggleRow = ({ checked, description, disabled, onChange, title }) => (
-  <Box sx={rowSx}>
-    <Box sx={{ minWidth: 0 }}>
-      <Typography level='title-sm'>{title}</Typography>
-      <Typography level='body-sm' textColor='text.secondary' sx={{ mt: 0.5 }}>
-        {description}
-      </Typography>
-    </Box>
+const ToggleRow = ({ checked, disabled, hint, onChange, title }) => (
+  <SettingsRow title={title} hint={hint}>
     <Switch
       checked={checked}
       disabled={disabled}
       onChange={onChange}
       color={checked ? 'primary' : 'neutral'}
       slotProps={{ input: { 'aria-label': title } }}
-      sx={{ flexShrink: 0 }}
     />
-  </Box>
+  </SettingsRow>
 )
 ToggleRow.propTypes = {
   checked: PropTypes.bool.isRequired,
-  description: PropTypes.string.isRequired,
   disabled: PropTypes.bool,
+  hint: PropTypes.string,
   onChange: PropTypes.func.isRequired,
   title: PropTypes.string.isRequired,
 }
 
-const SectionHeading = ({ description, icon, title }) => (
-  <Box sx={{ display: 'flex', gap: 1.25, mb: 1.5, alignItems: 'flex-start' }}>
-    <Box sx={{ color: 'text.tertiary', display: 'flex', pt: 0.25 }}>{icon}</Box>
-    <Box>
-      <Typography
-        component='h3'
-        level='title-md'
-        sx={{ fontWeight: 650, letterSpacing: '-0.01em' }}
-      >
-        {title}
-      </Typography>
-      <Typography level='body-sm' textColor='text.secondary' sx={{ mt: 0.5 }}>
-        {description}
-      </Typography>
-    </Box>
-  </Box>
+const SectionHeading = ({ title }) => (
+  <Typography component='h2' level='title-sm' sx={{ mb: 1 }}>
+    {title}
+  </Typography>
 )
-SectionHeading.propTypes = {
-  description: PropTypes.string.isRequired,
-  icon: PropTypes.node.isRequired,
-  title: PropTypes.string.isRequired,
-}
-
-const groupLabelSx = {
-  fontWeight: 650,
-  letterSpacing: '0.06em',
-  textTransform: 'uppercase',
-}
+SectionHeading.propTypes = { title: PropTypes.string.isRequired }
 
 // A labelled run of toggles. The label is what ties the rows together, so it is
 // wired to the group for screen readers instead of being visual-only.
@@ -176,13 +146,8 @@ const EventGroup = ({ children, label }) => {
   const labelId = useId()
   return (
     <Box role='group' aria-labelledby={labelId}>
-      <Box sx={{ px: { xs: 2, sm: 2.5 }, pt: 2 }}>
-        <Typography
-          id={labelId}
-          level='body-xs'
-          textColor='text.tertiary'
-          sx={groupLabelSx}
-        >
+      <Box sx={{ px: { xs: 2, sm: 2.5 }, pt: 1.25 }}>
+        <Typography id={labelId} level='body-xs' textColor='text.secondary'>
           {label}
         </Typography>
       </Box>
@@ -499,7 +464,6 @@ const NotificationSetting = () => {
     <ToggleRow
       key={eventType}
       title={t(`notifications.${events[eventType]}Title`)}
-      description={t(`notifications.${events[eventType]}Label`)}
       checked={Boolean(effective?.[eventType])}
       disabled={savingPreference || !notificationPreference}
       onChange={() => {
@@ -523,47 +487,30 @@ const NotificationSetting = () => {
 
   return (
     <SettingsLayout title={t('notifications.title')}>
-      <Box id='notifications' sx={{ maxWidth: 720, pb: 4 }}>
-        <Typography
-          level='body-md'
-          textColor='text.secondary'
-          sx={{ mt: -1, mb: 3, maxWidth: 600, textWrap: 'pretty' }}
-        >
-          {t('notifications.description')}
-        </Typography>
-
+      <Box
+        id='notifications'
+        sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'minmax(0, 1fr)' }}
+      >
         {/* The gate comes before the detail: tuning a profile above a switch
             that is off is how a user ends up with carefully chosen silence.
             It stays its own card because it is the only device-scoped control
             here — the preferences below are account-wide and still govern
             Telegram, Pushover and webhooks with this device switched off. */}
-        <Box component='section' sx={{ mb: 3.5 }}>
-          <SectionHeading
-            icon={<NotificationsNoneRounded />}
-            title={t('notifications.deliveryTitle')}
-            description={t('notifications.deliveryDescription')}
+        <SettingsRows>
+          <ToggleRow
+            title={t('notifications.enableLabel')}
+            hint={native ? undefined : t('notifications.mobileOnly')}
+            checked={Boolean(local.granted)}
+            disabled={!native || deviceBusy}
+            onChange={toggleNotifications}
           />
-          <Sheet sx={surfaceSx}>
-            <ToggleRow
-              title={t('notifications.enableLabel')}
-              description={t(
-                !native
-                  ? 'notifications.mobileOnly'
-                  : official
-                    ? 'notifications.enableHelper'
-                    : 'notifications.enableHelperLocal',
-              )}
-              checked={Boolean(local.granted)}
-              disabled={!native || deviceBusy}
-              onChange={toggleNotifications}
-            />
-            <Box sx={{ px: { xs: 2, sm: 2.5 }, pb: 2.5 }}>
+          {native && local.granted && (
+            <SettingsRow title={t('notifications.testNotification')}>
               <Button
                 variant='outlined'
                 color='neutral'
                 size='sm'
-                startDecorator={<SendRounded />}
-                disabled={!native || !local.granted}
+                aria-label={t('notifications.testNotification')}
                 loading={testing}
                 onClick={async () => {
                   setTesting(true)
@@ -585,23 +532,18 @@ const NotificationSetting = () => {
                   }
                 }}
               >
-                {t('notifications.testNotification')}
+                <SendRounded />
               </Button>
-            </Box>
-            {/* No push toggle: the master switch above owns it. When it is on
-                but this device isn't reachable, the registered-devices section
-                below is the one place that says so and offers the fix. */}
-          </Sheet>
-        </Box>
+            </SettingsRow>
+          )}
+          {/* No push toggle: the master switch above owns it. When it is on
+              but this device isn't reachable, the registered-devices section
+              below is the one place that says so and offers the fix. */}
+        </SettingsRows>
 
-        <Box component='section' sx={{ mb: 3.5 }}>
-          <SectionHeading
-            icon={<TuneRounded />}
-            title={t('notifications.preferenceSection')}
-            description={t('notifications.preferenceSectionDescription')}
-          />
+        <Box component='section'>
           <Sheet sx={surfaceSx}>
-            <Box sx={{ p: { xs: 2, sm: 2.5 }, bgcolor: 'primary.softBg' }}>
+            <Box sx={{ px: { xs: 2, sm: 2.5 }, py: 1.5 }}>
               <FormControl
                 disabled={savingPreference || !notificationPreference}
               >
@@ -609,7 +551,7 @@ const NotificationSetting = () => {
                 <Select
                   value={profile}
                   onChange={(_, next) => changeProfile(next)}
-                  sx={{ bgcolor: 'background.surface', mt: 0.5 }}
+                  sx={{ mt: 0.5 }}
                 >
                   {Object.entries(profiles).map(([value, label]) => (
                     <Option key={value} value={value}>
@@ -719,27 +661,12 @@ const NotificationSetting = () => {
                 <Box
                   sx={{
                     ...rowSx,
-                    bgcolor: 'background.level1',
                     flexWrap: 'wrap',
                   }}
                 >
-                  <Box sx={{ display: 'flex', gap: 1.25, flex: '1 1 220px' }}>
-                    <AccessTimeRounded
-                      sx={{ fontSize: 20, color: 'text.tertiary', mt: 0.25 }}
-                    />
-                    <Box>
-                      <Typography level='title-sm' id='digest-time-label'>
-                        {t('notifications.digestHourLabel')}
-                      </Typography>
-                      <Typography
-                        level='body-sm'
-                        textColor='text.secondary'
-                        sx={{ mt: 0.5 }}
-                      >
-                        {t('notifications.digestHourHelper')}
-                      </Typography>
-                    </Box>
-                  </Box>
+                  <Typography level='title-sm' id='digest-time-label'>
+                    {t('notifications.digestHourLabel')}
+                  </Typography>
                   <Select
                     aria-labelledby='digest-time-label'
                     value={notificationPreference?.digestHour ?? 8}
@@ -762,18 +689,14 @@ const NotificationSetting = () => {
           </Sheet>
         </Box>
 
-        <Box sx={{ mb: 3.5 }}>
-          <SettingsLinks ids={['notification-integrations']} />
-        </Box>
+        <SettingsLinks ids={['notification-integrations']} />
 
         {official && (
           <Box component='section'>
             <SectionHeading
-              icon={<SmartphoneRounded />}
               title={t('notifications.registeredDevices', {
                 count: deviceTokens?.length ?? 0,
               })}
-              description={t('notifications.registeredDevicesDescription')}
             />
             <Sheet sx={surfaceSx}>
               {native && currentDevice && deviceTokens && !registered && (
@@ -884,14 +807,13 @@ const NotificationSetting = () => {
                   </Box>
                 ))
               ) : (
-                <Box sx={{ p: 3, textAlign: 'center' }}>
-                  <SmartphoneRounded
-                    sx={{ fontSize: 32, color: 'text.tertiary', mb: 1 }}
-                  />
-                  <Typography level='body-sm' textColor='text.secondary'>
-                    {t('notifications.noDevices')}
-                  </Typography>
-                </Box>
+                <Typography
+                  level='body-sm'
+                  textColor='text.secondary'
+                  sx={{ px: { xs: 2, sm: 2.5 }, py: 1.5 }}
+                >
+                  {t('notifications.noDevices')}
+                </Typography>
               )}
             </Sheet>
           </Box>

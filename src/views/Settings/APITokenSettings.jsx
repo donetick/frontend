@@ -5,7 +5,6 @@ import {
   Button,
   Card,
   Chip,
-  Divider,
   IconButton,
   Input,
   Typography,
@@ -100,10 +99,7 @@ const APITokenSettings = () => {
 
   return (
     <SettingsLayout title={t('apiTokens.title')}>
-      <div className='grid gap-4 py-4' id='apitokens'>
-        <Typography level='h3'>{t('apiTokens.accessToken')}</Typography>
-        <Divider />
-        <Typography level='body-sm'>{t('apiTokens.description')}</Typography>
+      <div className='grid gap-4' id='apitokens'>
         {newToken && (
           <Alert
             color='warning'

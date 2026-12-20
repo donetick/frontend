@@ -6,7 +6,7 @@ import {
   TrendingUp,
   WavingHand,
 } from '@mui/icons-material'
-import { Box, Button, Switch, Typography } from '@mui/joy'
+import { Button, Switch } from '@mui/joy'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -18,6 +18,7 @@ import {
   saveSidepanelHidden,
 } from '../../utils/SidepanelConfig'
 import SettingsReorderList from './SettingsReorderList'
+import SettingsSection from './SettingsSection'
 
 const ICONS = {
   SupervisorAccount: <SupervisorAccount />,
@@ -28,7 +29,7 @@ const ICONS = {
   History: <History />,
 }
 
-// Composed into LayoutSettings, which supplies the desktop-only section.
+// Composed into LayoutSettings, which only renders it on wide screens.
 const SidepanelSettings = () => {
   const { t } = useTranslation('settings')
   const [config, setConfig] = useState(() =>
@@ -41,61 +42,41 @@ const SidepanelSettings = () => {
   }
 
   return (
-    <Box>
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 2,
-          mb: 2.5,
-          pb: 2.5,
-          borderBottom: '1px solid',
-          borderColor: 'divider',
-        }}
-      >
-        <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography level='title-sm' id='sidepanel-hidden-label'>
-            {t('sidepanel.hidden.title')}
-          </Typography>
-          <Typography
-            level='body-sm'
-            textColor='text.secondary'
-            id='sidepanel-hidden-description'
-            sx={{ mt: 0.5 }}
-          >
-            {t('sidepanel.hidden.description')}
-          </Typography>
-        </Box>
-        <Switch
-          checked={!hidden}
-          onChange={event => {
-            const nextHidden = !event.target.checked
-            setHidden(nextHidden)
-            saveSidepanelHidden(nextHidden)
-          }}
-          color={!hidden ? 'primary' : 'neutral'}
-          slotProps={{
-            input: {
-              'aria-labelledby': 'sidepanel-hidden-label',
-              'aria-describedby': 'sidepanel-hidden-description',
-            },
-          }}
-          sx={{ flexShrink: 0 }}
-        />
-      </Box>
-      <Box sx={{ opacity: hidden ? 0.5 : 1 }} inert={hidden ? '' : undefined}>
-        <Typography level='body-xs' textColor='text.tertiary' sx={{ mb: 1 }}>
-          {t('layout.reorderHint')}
-        </Typography>
+    <SettingsSection
+      title={t('layout.sidepanel.title')}
+      action={
+        <>
+          {!hidden && (
+            <Button
+              variant='plain'
+              color='neutral'
+              size='sm'
+              onClick={() => saveConfig(DEFAULT_SIDEPANEL_CONFIG)}
+            >
+              {t('sidepanel.resetToDefaults')}
+            </Button>
+          )}
+          <Switch
+            checked={!hidden}
+            onChange={event => {
+              const nextHidden = !event.target.checked
+              setHidden(nextHidden)
+              saveSidepanelHidden(nextHidden)
+            }}
+            color={!hidden ? 'primary' : 'neutral'}
+            slotProps={{
+              input: { 'aria-label': t('sidepanel.hidden.title') },
+            }}
+          />
+        </>
+      }
+    >
+      {!hidden && (
         <SettingsReorderList
           id='sidepanel-cards'
           items={config.map(item => ({
             ...item,
             label: t(`sidepanel.cards.${item.id}.name`, item.name),
-            description: t(
-              `sidepanel.cards.${item.id}.description`,
-              item.description,
-            ),
             icon: ICONS[item.iconName] || <Person />,
           }))}
           onToggle={(id, enabled) =>
@@ -120,17 +101,8 @@ const SidepanelSettings = () => {
             )
           }
         />
-        <Button
-          variant='plain'
-          color='neutral'
-          size='sm'
-          onClick={() => saveConfig(DEFAULT_SIDEPANEL_CONFIG)}
-          sx={{ mt: 2 }}
-        >
-          {t('sidepanel.resetToDefaults')}
-        </Button>
-      </Box>
-    </Box>
+      )}
+    </SettingsSection>
   )
 }
 export default SidepanelSettings

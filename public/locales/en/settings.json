@@ -51,7 +51,8 @@
       "preferences": "Preferences",
       "connections": "Connections",
       "data": "Data & privacy",
-      "advanced": "Advanced"
+      "advanced": "Advanced",
+      "apps": "Apps & data"
     },
     "upgrade": {
       "title": "Upgrade to Plus",
@@ -173,7 +174,10 @@
         "title": "Connection & server",
         "description": "Check whether Donetick can reach its server, and see which server this app uses."
       }
-    }
+    },
+    "search": "Search settings",
+    "clearSearch": "Clear search",
+    "noResults": "No settings match “{{query}}”"
   },
   "profile": {
     "title": "Profile Settings",
