@@ -110,6 +110,7 @@ const NO_ANALYSIS = {
 const endOfDay = date => moment(date).endOf('day').milliseconds(0)
 
 const QuickAddForm = ({
+  initialDueDate,
   initialMode,
   initialSectionId,
   initialShare,
@@ -140,14 +141,26 @@ const QuickAddForm = ({
 
   // Opened from a board column: the project is fixed, the section is not.
   const isBoardColumn = lockedProjectId != null
-  const blankTask = projectId => ({
-    ...newTask({
-      defaults: readNewTaskDefaults(),
-      project: projects.find(({ id }) => id === projectId),
-      userId,
-    }),
-    ...(isBoardColumn && { sectionId: initialSectionId ?? null }),
-  })
+  const blankTask = projectId => {
+    const task = {
+      ...newTask({
+        defaults: readNewTaskDefaults(),
+        project: projects.find(({ id }) => id === projectId),
+        userId,
+      }),
+      ...(isBoardColumn && { sectionId: initialSectionId ?? null }),
+    }
+    // Opened from a day on the calendar: the task starts on that day.
+    if (!initialDueDate) return task
+    return {
+      ...task,
+      ...withDefaultReminders(
+        task,
+        dueDateFields(task, endOfDay(initialDueDate).toDate()),
+        { isPlus },
+      ),
+    }
+  }
   const { latest, replace, save, task } = useTaskDraft(() =>
     blankTask(lockedProjectId ?? readSelectedProjectId()),
   )

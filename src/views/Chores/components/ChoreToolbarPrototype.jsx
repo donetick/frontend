@@ -49,6 +49,7 @@ import {
   ViewAgenda,
   ViewComfy,
   ViewKanban,
+  ViewWeek,
 } from '@mui/icons-material'
 import {
   Box,
@@ -130,7 +131,7 @@ import SearchBar from './SearchBar'
  *  onSortChange      – (value) => void
  *  sortDirection     – 'asc' | 'desc'
  *  onSortDirectionChange – (value) => void
- *  viewMode          – 'default' | 'compact' | 'calendar'
+ *  viewMode          – 'default' | 'compact' | 'calendar' | 'week'
  *  onToggleViewMode  – (value?) => void
  *
  *  -- Multi-select --
@@ -645,6 +646,11 @@ const ChoreToolbar = ({
       label: t('toolbar.calendar'),
       icon: <CalendarMonth sx={{ fontSize: 16 }} />,
     },
+    {
+      value: 'week',
+      label: t('toolbar.week'),
+      icon: <ViewWeek sx={{ fontSize: 16 }} />,
+    },
     ...(enableBoard
       ? [
           {
@@ -739,14 +745,19 @@ const ChoreToolbar = ({
           justifyContent: 'space-between',
         }}
       >
-        {/* Search takes available space */}
-        <SearchBar
-          value={searchTerm}
-          onChange={onSearchChange}
-          onClose={onSearchClose}
-          showKeyboardShortcuts={showKeyboardShortcuts}
-          inputRef={searchInputRef}
-        />
+        {/* Search takes available space. The calendar finds tasks by date,
+            so it has no search; the spacer keeps the actions at the end. */}
+        {viewMode === 'calendar' || viewMode === 'week' ? (
+          <Box sx={{ flex: 1 }} />
+        ) : (
+          <SearchBar
+            value={searchTerm}
+            onChange={onSearchChange}
+            onClose={onSearchClose}
+            showKeyboardShortcuts={showKeyboardShortcuts}
+            inputRef={searchInputRef}
+          />
+        )}
 
         {/* Switching project is not an overflow action — the page header's
             resource switcher owns it on both breakpoints. */}
