@@ -21,7 +21,7 @@ export default function TemplateLibraryModal({
 }) {
   const { t } = useTranslation('chores')
   const { ResponsiveModal } = useResponsiveModal()
-  const workspace = useImportWorkspace({ initialProjectId })
+  const workspace = useImportWorkspace()
   const [query, setQuery] = useState(initialQuery)
   const [category, setCategory] = useState(
     isTemplateCategory(initialCategory) ? initialCategory : 'all',
@@ -30,6 +30,8 @@ export default function TemplateLibraryModal({
   const [selected, setSelected] = useState(null)
   // Kept per template, so going back to look at another one loses nothing.
   const [setups, setSetups] = useState({})
+  // Who and where, shared by every template. Null until something is changed.
+  const [target, setTarget] = useState(null)
   // The row to put people back on when they return from a template.
   const [openedFrom, setOpenedFrom] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -79,14 +81,20 @@ export default function TemplateLibraryModal({
           key={selected.id}
           entryPoint={entryPoint}
           footerContainer={footerContainer}
+          initialProjectId={initialProjectId}
           onBack={() => setSelected(null)}
           onBusyChange={setBusy}
-          onChange={setup =>
-            setSetups(previous => ({ ...previous, [selected.id]: setup }))
+          onChange={change =>
+            setSetups(previous => ({
+              ...previous,
+              [selected.id]: change(previous[selected.id]),
+            }))
           }
           onClose={onClose}
+          onTargetChange={setTarget}
           onViewTasks={onViewTasks}
           setup={setups[selected.id]}
+          target={target}
           template={selected}
           workspace={workspace}
         />

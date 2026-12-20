@@ -17,7 +17,7 @@
     "addInstance": "Add another",
     "items": "Items",
     "removeItem": "Remove item {{number}}",
-    "assignmentHint": "Only people with access to the project are shown.",
+    "assignmentHint": "Choose who can take care of these tasks. Only people with access to the project are shown.",
     "anyoneHint": "Tasks start unassigned. Anyone with project access can pick them up.",
     "strategyHint": {
       "keep_last_assigned": "Each task stays with its starting assignee after completion.",
@@ -102,7 +102,8 @@
     "changeSchedule": "Change schedule for {{name}}: {{schedule}}",
     "weekdayFor": "Weekday for {{name}}",
     "setupNote": "Reminders start off. You can change dates and reminders on each task later.",
-    "viewTasks": "View tasks"
+    "viewTasks": "View tasks",
+    "noLabels": "No labels"
   },
   "bulkImport": {
     "assignmentTitle": "Assignment",

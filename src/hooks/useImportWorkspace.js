@@ -11,21 +11,15 @@ import {
 
 // Everything an import needs to know about the account: where tasks can go,
 // who can take them, and which labels exist.
-export function useImportWorkspace({ initialProjectId } = {}) {
+export function useImportWorkspace() {
   const { t } = useTranslation('chores')
   const profileQuery = useUserProfile()
   const membersQuery = useCircleMembers()
   const labelsQuery = useLabels()
   const projectsQuery = useProjects()
-  const [chosenProjectId, setChosenProjectId] = useState(null)
+  const [projectId, setProjectId] = useState('default')
   const [sectionId, setSectionId] = useState(null)
   const projects = projectsQuery.data ?? []
-  // The initial project can come from a URL, so it only counts once it
-  // matches a project this account can see.
-  const projectId =
-    chosenProjectId ??
-    projects.find(({ id }) => String(id) === String(initialProjectId))?.id ??
-    'default'
   const project = projects.find(({ id }) => id === projectId)
   const sectionsQuery = useProjectSections(projectId)
   const sections = sectionsQuery.data ?? []
@@ -61,7 +55,7 @@ export function useImportWorkspace({ initialProjectId } = {}) {
     sectionsFailed: sectionsQuery.isError,
     retrySections: () => sectionsQuery.refetch(),
     setProjectId: value => {
-      setChosenProjectId(value)
+      setProjectId(value)
       setSectionId(null)
     },
     setSectionId,

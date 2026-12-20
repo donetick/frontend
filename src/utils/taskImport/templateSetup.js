@@ -15,7 +15,6 @@ export function createTemplateSetup(template) {
     selected: visibleTaskIndexes(template),
     repeats: {},
     customTasks: [],
-    labels: [],
     nameAsLabel: false,
   }
 }

@@ -4,16 +4,17 @@ import {
   Check,
   DeleteOutline,
   ExpandMore,
+  FolderOpen,
+  Group,
+  LabelOutlined,
 } from '@mui/icons-material'
 import {
   Alert,
+  Avatar,
   Box,
   Button,
   Checkbox,
   Chip,
-  FormControl,
-  FormHelperText,
-  FormLabel,
   IconButton,
   Input,
   LinearProgress,
@@ -21,7 +22,7 @@ import {
   Typography,
 } from '@mui/joy'
 import PropTypes from 'prop-types'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
@@ -32,37 +33,46 @@ import {
   templateTaskTitle,
   visibleTaskIndexes,
 } from '../../data/taskTemplates'
-import { useImportAssignment } from '../../hooks/useImportAssignment'
 import { useTaskImportRun } from '../../hooks/useTaskImportRun'
+import { resolvePhotoURL } from '../../utils/Helpers'
 import {
   hasNameConflict,
   isTemplateNamed,
   resolveTemplateSetup,
   templateTaskCount,
 } from '../../utils/taskImport/templateSetup'
-import LabelModal from '../Modals/Inputs/LabelModal'
-import ImportAssignmentFields from './ImportAssignmentFields'
-import ImportDestinationFields from './ImportDestinationFields'
-import ImportLabelFields from './ImportLabelFields'
+import DetailRow from '../ChoreEdit/detail/DetailRow'
+import TaskSheets, {
+  projectFields,
+  SHEET,
+} from '../ChoreEdit/detail/TaskSheets'
 import ImportSuccess from './ImportSuccess'
 import TemplateScheduleInput from './TemplateScheduleInput'
 
 const NEW_TASK_REPEAT = 'every month'
-const capitalize = text => text.charAt(0).toUpperCase() + text.slice(1)
+// Phrases are stored lowercase; "Every Monday" is how a person writes it.
+const readable = phrase =>
+  phrase
+    .replace(/^\w/, letter => letter.toUpperCase())
+    .replace(/\b\w(?=[a-z]+day$)/, letter => letter.toUpperCase())
 
 // One per thing the template covers. The template's own question ("Pet name",
 // "Which room") is the label, so nothing here has to explain what an item is.
 function TemplateNames({ input, names, onChange }) {
   const { t } = useTranslation('chores')
+  const labelId = useId()
   const conflict = hasNameConflict({ names })
   return (
-    <FormControl error={conflict}>
-      <FormLabel>{input.label}</FormLabel>
+    <Box role='group' aria-labelledby={labelId}>
+      <Typography id={labelId} level='title-sm' sx={{ mb: 0.75 }}>
+        {input.label}
+      </Typography>
       <Stack spacing={1}>
         {names.map((name, index) => (
           <Stack direction='row' spacing={1} key={index}>
             <Input
               value={name}
+              error={conflict}
               // Only rows added by hand mount after the screen does.
               autoFocus={index > 0 && !name}
               slotProps={{
@@ -100,13 +110,18 @@ function TemplateNames({ input, names, onChange }) {
         ))}
       </Stack>
       {names.length > 1 && (
-        <FormHelperText>
+        <Typography
+          level='body-sm'
+          color={conflict ? 'danger' : undefined}
+          aria-live='polite'
+          sx={{ mt: 0.75 }}
+        >
           {t(
             conflict
               ? 'templateLibrary.nameEach'
               : 'templateLibrary.instancesHint',
           )}
-        </FormHelperText>
+        </Typography>
       )}
       <Button
         size='sm'
@@ -117,7 +132,7 @@ function TemplateNames({ input, names, onChange }) {
       >
         {t('templateLibrary.addInstance')}
       </Button>
-    </FormControl>
+    </Box>
   )
 }
 
@@ -155,10 +170,18 @@ function TemplateTaskRow({
           py: 0.5,
         }}
       >
-        <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Box
+          sx={{
+            flex: 1,
+            minWidth: 0,
+            display: 'flex',
+            flexDirection: 'column',
+          }}
+        >
           {onRemove ? (
             <Typography
-              level='body-md'
+              level='body-sm'
+              textColor='text.primary'
               sx={{ fontWeight: 500, overflowWrap: 'anywhere' }}
             >
               {title}
@@ -206,7 +229,7 @@ function TemplateTaskRow({
           // Above the checkbox overlay that makes the rest of the row a target.
           sx={{ zIndex: 1, flexShrink: 0, minHeight: 44, fontWeight: 400 }}
         >
-          {capitalize(repeat)}
+          {readable(repeat)}
         </Button>
         {onRemove && (
           <IconButton
@@ -314,6 +337,114 @@ function AddTaskForm({ onAdd }) {
 
 AddTaskForm.propTypes = { onAdd: PropTypes.func.isRequired }
 
+// Everything a template adds repeats, which is what the sheets need to know to
+// offer turn-taking.
+const defaultTarget = ({ project, userId }) => {
+  const mine = {
+    assignees: [{ userId }],
+    assignedTo: userId,
+    assignmentRotation: null,
+    assignStrategy: 'keep_last_assigned',
+    frequencyType: 'weekly',
+    isPrivate: false,
+    labelsV2: [],
+    projectId: null,
+  }
+  return project ? { ...mine, ...projectFields(mine, project) } : mine
+}
+
+/** Who and where, as the same rows and sheets the task page uses. */
+function TemplateTarget({ members, onChange, projects, target, userId }) {
+  const { t } = useTranslation('chores')
+  const [sheet, setSheet] = useState(null)
+  const people = members.map(member => ({
+    ...member,
+    displayName: member.displayName || member.username || t('assignee.unknown'),
+  }))
+  const findPerson = id => people.find(person => person.userId === id)
+  const holder = findPerson(target.assignedTo)
+  const others = target.assignees
+    .filter(person => person.userId !== target.assignedTo)
+    .map(person => findPerson(person.userId)?.displayName)
+    .filter(Boolean)
+  const project = projects.find(({ id }) => id === target.projectId)
+  const hasLabels = target.labelsV2.length > 0
+  return (
+    <>
+      <Box component='ul' sx={{ m: 0, p: 0 }}>
+        <DetailRow
+          icon={
+            holder ? (
+              <Avatar
+                src={resolvePhotoURL(holder.image) || undefined}
+                alt=''
+                sx={{ fontSize: 13, height: 28, width: 28 }}
+              >
+                {holder.displayName[0].toUpperCase()}
+              </Avatar>
+            ) : (
+              <Group />
+            )
+          }
+          primary={
+            holder
+              ? holder.userId === userId
+                ? t('choreView.you', { name: holder.displayName })
+                : holder.displayName
+              : t('assignee.anyone')
+          }
+          secondary={
+            others.length > 0
+              ? t('choreView.alsoEligible', { names: others.join(', ') })
+              : null
+          }
+          actionLabel={t('taskPage.who.change')}
+          onClick={() => setSheet(SHEET.WHO)}
+        />
+        <DetailRow
+          icon={<FolderOpen />}
+          primary={project?.name ?? t('choreEdit.defaultProject')}
+          actionLabel={t('choreEdit.project')}
+          onClick={() => setSheet(SHEET.PROJECT)}
+        />
+        <DetailRow
+          icon={<LabelOutlined />}
+          muted={!hasLabels}
+          primary={
+            hasLabels
+              ? target.labelsV2.map(label => label.name).join(', ')
+              : t('templateLibrary.noLabels')
+          }
+          actionLabel={t('choreEdit.labels')}
+          onClick={() => setSheet(SHEET.LABELS)}
+        />
+      </Box>
+      <TaskSheets
+        currentUserId={userId}
+        onClose={() => setSheet(null)}
+        onSave={change =>
+          onChange({
+            ...target,
+            ...(typeof change === 'function' ? change(target) : change),
+          })
+        }
+        performers={people}
+        projects={projects}
+        sheet={sheet}
+        task={target}
+      />
+    </>
+  )
+}
+
+TemplateTarget.propTypes = {
+  members: PropTypes.array.isRequired,
+  onChange: PropTypes.func.isRequired,
+  projects: PropTypes.array.isRequired,
+  target: PropTypes.object.isRequired,
+  userId: PropTypes.number.isRequired,
+}
+
 /**
  * A template on one screen: what it adds, when each task repeats, and who it
  * is for. Every choice has a working default, so adding is one tap away.
@@ -321,32 +452,44 @@ AddTaskForm.propTypes = { onAdd: PropTypes.func.isRequired }
 export default function TemplateSetup({
   entryPoint,
   footerContainer,
+  initialProjectId,
   onBack,
   onBusyChange,
   onChange,
   onClose,
+  onTargetChange,
   onViewTasks,
   setup,
+  target: chosenTarget,
   template,
   workspace,
 }) {
   const { t } = useTranslation('chores')
-  const { labels, members, projectId, sectionId, userProfile } = workspace
+  const { labels, members, projects, userProfile } = workspace
   const userId = userProfile?.id
-  const { assignment, fieldProps, invalid } = useImportAssignment({
-    members,
-    userId,
-  })
+  // The initial project comes from a URL, so it only counts if this account
+  // can see it.
+  const target =
+    chosenTarget ??
+    defaultTarget({
+      project: projects.find(({ id }) => String(id) === initialProjectId),
+      userId,
+    })
   const { busy, completed, error, queued, reset, results, run, setError } =
     useTaskImportRun({ labels, onBusyChange })
   // Fixed once creation starts, so a retry resumes exactly the same list.
   const [tasks, setTasks] = useState(null)
   const [editingRow, setEditingRow] = useState(null)
-  const [addingLabel, setAddingLabel] = useState(false)
   const nextCustomId = useRef(setup.customTasks.length)
 
   const { customTasks, enabled, names, repeats, selected } = setup
-  const update = changes => onChange({ ...setup, ...changes })
+  // Edits build on the latest setup, never on the one this render saw, so two
+  // in quick succession cannot undo each other.
+  const update = change =>
+    onChange(latest => ({
+      ...latest,
+      ...(typeof change === 'function' ? change(latest) : change),
+    }))
   const capabilities = templateCapabilities(template)
   const visible = visibleTaskIndexes(template, enabled)
   const allSelected = visible.every(index => selected.includes(index))
@@ -354,22 +497,37 @@ export default function TemplateSetup({
 
   // Turning a group on adds its tasks pre-checked; turning it off withdraws
   // them so a hidden task can never be created.
-  const toggleCapability = id => {
-    const indexes = capabilityTaskIndexes(template, id)
-    const others = selected.filter(index => !indexes.includes(index))
-    const on = !enabled.includes(id)
-    update({
-      enabled: on ? [...enabled, id] : enabled.filter(value => value !== id),
-      selected: on ? [...others, ...indexes] : others,
+  const toggleCapability = id =>
+    update(latest => {
+      const indexes = capabilityTaskIndexes(template, id)
+      const others = latest.selected.filter(index => !indexes.includes(index))
+      return latest.enabled.includes(id)
+        ? {
+            enabled: latest.enabled.filter(value => value !== id),
+            selected: others,
+          }
+        : {
+            enabled: [...latest.enabled, id],
+            selected: [...others, ...indexes],
+          }
     })
-  }
 
   const create = list =>
     run({
       tasks: list,
-      context: { userId, projectId, sectionId, assignment },
+      context: {
+        userId,
+        projectId: target.projectId ?? 'default',
+        isPrivate: target.isPrivate,
+        who: {
+          assignees: target.assignees,
+          assignedTo: target.assignedTo,
+          assignmentRotation: target.assignmentRotation,
+          assignStrategy: target.assignStrategy,
+        },
+      },
       createMissing: true,
-      extraLabelIds: setup.labels.map(label => label.id),
+      extraLabelIds: target.labelsV2.map(label => label.id),
       onComplete: task_count =>
         track('template_import_completed', {
           entry_point: entryPoint,
@@ -417,17 +575,25 @@ export default function TemplateSetup({
 
   if (done)
     return (
-      <Box ref={rootRef} tabIndex={-1} sx={{ outline: 'none' }}>
-        <ImportSuccess
-          count={completed}
-          queued={queued}
-          destination={workspace.destinationSummary}
-        />
+      <>
+        <Box ref={rootRef} tabIndex={-1} sx={{ outline: 'none' }}>
+          <ImportSuccess
+            count={completed}
+            queued={queued}
+            destination={
+              projects.find(({ id }) => id === target.projectId)?.name
+            }
+          />
+        </Box>
         {footer(
           <Button
             fullWidth
             sx={{ minHeight: 44 }}
-            onClick={onViewTasks ? () => onViewTasks(projectId) : onClose}
+            onClick={
+              onViewTasks
+                ? () => onViewTasks(target.projectId ?? 'default')
+                : onClose
+            }
           >
             {t(
               onViewTasks
@@ -436,7 +602,7 @@ export default function TemplateSetup({
             )}
           </Button>,
         )}
-      </Box>
+      </>
     )
 
   const errorAlert = error && (
@@ -447,35 +613,37 @@ export default function TemplateSetup({
 
   if (started)
     return (
-      <Stack
-        ref={rootRef}
-        tabIndex={-1}
-        spacing={2}
-        sx={{ py: 2, outline: 'none' }}
-      >
-        <Stack spacing={1} role='status'>
-          <LinearProgress
-            determinate
-            value={(completed / tasks.length) * 100}
-          />
-          <Typography level='body-sm'>
-            {t('bulkImport.progress', { completed, count: tasks.length })}
-          </Typography>
+      <>
+        <Stack
+          ref={rootRef}
+          tabIndex={-1}
+          spacing={2}
+          sx={{ py: 2, outline: 'none' }}
+        >
+          <Stack spacing={1} role='status'>
+            <LinearProgress
+              determinate
+              value={(completed / tasks.length) * 100}
+            />
+            <Typography level='body-sm'>
+              {t('bulkImport.progress', { completed, count: tasks.length })}
+            </Typography>
+          </Stack>
+          {!busy && (
+            <>
+              {errorAlert}
+              {failures.map(task => (
+                <Box key={task.key}>
+                  <Typography level='title-sm'>{task.title}</Typography>
+                  <Typography level='body-sm' color='danger'>
+                    {results[task.key].message}
+                  </Typography>
+                </Box>
+              ))}
+              <Alert color='warning'>{t('bulkImport.retryWarning')}</Alert>
+            </>
+          )}
         </Stack>
-        {!busy && (
-          <>
-            {errorAlert}
-            {failures.map(task => (
-              <Box key={task.key}>
-                <Typography level='title-sm'>{task.title}</Typography>
-                <Typography level='body-sm' color='danger'>
-                  {results[task.key].message}
-                </Typography>
-              </Box>
-            ))}
-            <Alert color='warning'>{t('bulkImport.retryWarning')}</Alert>
-          </>
-        )}
         {footer(
           <Stack {...footerRow}>
             {/* Editing is only safe while nothing has been created. */}
@@ -497,7 +665,7 @@ export default function TemplateSetup({
             </Button>
           </Stack>,
         )}
-      </Stack>
+      </>
     )
 
   const rowProps = rowId => ({
@@ -507,183 +675,180 @@ export default function TemplateSetup({
   })
 
   return (
-    <Stack ref={rootRef} tabIndex={-1} spacing={2} sx={{ outline: 'none' }}>
-      <Typography level='body-sm' textColor='text.secondary'>
-        {template.description}
-      </Typography>
-      <TemplateNames
-        input={template.document.inputs[0]}
-        names={names}
-        onChange={next => update({ names: next })}
-      />
-      {capabilities.length > 0 && (
+    <>
+      <Stack ref={rootRef} tabIndex={-1} spacing={2} sx={{ outline: 'none' }}>
+        <Typography level='body-sm' textColor='text.secondary'>
+          {template.description}
+        </Typography>
+        <TemplateNames
+          input={template.document.inputs[0]}
+          names={names}
+          onChange={next => update({ names: next })}
+        />
+        {isTemplateNamed(template, setup) && (
+          <Checkbox
+            size='sm'
+            label={t('templateLibrary.itemAsLabel')}
+            checked={setup.nameAsLabel}
+            onChange={event => update({ nameAsLabel: event.target.checked })}
+          />
+        )}
+        {capabilities.length > 0 && (
+          <Box>
+            <Typography level='title-sm' sx={{ mb: 0.5 }}>
+              {t('templateLibrary.optionalTasks')}
+            </Typography>
+            <Box
+              role='group'
+              aria-label={t('templateLibrary.optionalTasks')}
+              sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}
+            >
+              {capabilities.map(({ description, id, label }) => {
+                const on = enabled.includes(id)
+                return (
+                  <Chip
+                    key={id}
+                    variant={on ? 'soft' : 'outlined'}
+                    color={on ? 'primary' : 'neutral'}
+                    startDecorator={on ? <Check /> : <Add />}
+                    title={description}
+                    sx={{ minHeight: 44, whiteSpace: 'normal' }}
+                    onClick={() => toggleCapability(id)}
+                    slotProps={{ action: { 'aria-pressed': on } }}
+                  >
+                    {label}
+                  </Chip>
+                )
+              })}
+            </Box>
+          </Box>
+        )}
         <Box>
-          <Typography level='title-sm' sx={{ mb: 0.5 }}>
-            {t('templateLibrary.optionalTasks')}
-          </Typography>
-          <Box
-            role='group'
-            aria-label={t('templateLibrary.optionalTasks')}
-            sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}
+          <Stack
+            direction='row'
+            sx={{ justifyContent: 'space-between', alignItems: 'center' }}
           >
-            {capabilities.map(({ description, id, label }) => {
-              const on = enabled.includes(id)
+            <Typography level='body-sm' aria-live='polite'>
+              {t('templateLibrary.selectedCount', {
+                count: selected.length + customTasks.length,
+              })}
+            </Typography>
+            <Button
+              size='sm'
+              variant='plain'
+              sx={{ minHeight: 44 }}
+              onClick={() => update({ selected: allSelected ? [] : visible })}
+            >
+              {t(
+                allSelected
+                  ? 'templateLibrary.deselectAll'
+                  : 'templateLibrary.selectAll',
+              )}
+            </Button>
+          </Stack>
+          <Box
+            component='ul'
+            aria-label={t('templateLibrary.steps.choose')}
+            sx={{
+              listStyle: 'none',
+              p: 0,
+              m: 0,
+              mb: 1.5,
+              borderBlock: '1px solid',
+              borderColor: 'divider',
+              '& > li + li': { borderTop: '1px solid', borderColor: 'divider' },
+            }}
+          >
+            {visible.map(index => {
+              const task = template.document.tasks[index]
               return (
-                <Chip
-                  key={id}
-                  variant={on ? 'soft' : 'outlined'}
-                  color={on ? 'primary' : 'neutral'}
-                  startDecorator={on ? <Check /> : <Add />}
-                  title={description}
-                  sx={{ minHeight: 44, whiteSpace: 'normal' }}
-                  onClick={() => toggleCapability(id)}
-                  slotProps={{ action: { 'aria-pressed': on } }}
-                >
-                  {label}
-                </Chip>
+                <TemplateTaskRow
+                  key={index}
+                  {...rowProps(`task-${index}`)}
+                  title={templateTaskTitle(task)}
+                  description={task.description}
+                  subtasks={task.subtasks}
+                  repeat={repeats[index] ?? task.repeat}
+                  onRepeatChange={repeat =>
+                    update(latest => ({
+                      repeats: { ...latest.repeats, [index]: repeat },
+                    }))
+                  }
+                  checked={selected.includes(index)}
+                  onCheckedChange={checked =>
+                    update(latest => ({
+                      selected: checked
+                        ? [...latest.selected, index]
+                        : latest.selected.filter(value => value !== index),
+                    }))
+                  }
+                />
               )
             })}
-          </Box>
-        </Box>
-      )}
-      <Box>
-        <Stack
-          direction='row'
-          sx={{ justifyContent: 'space-between', alignItems: 'center' }}
-        >
-          <Typography level='body-sm' aria-live='polite'>
-            {t('templateLibrary.selectedCount', {
-              count: selected.length + customTasks.length,
-            })}
-          </Typography>
-          <Button
-            size='sm'
-            variant='plain'
-            sx={{ minHeight: 44 }}
-            onClick={() => update({ selected: allSelected ? [] : visible })}
-          >
-            {t(
-              allSelected
-                ? 'templateLibrary.deselectAll'
-                : 'templateLibrary.selectAll',
-            )}
-          </Button>
-        </Stack>
-        <Box
-          component='ul'
-          aria-label={t('templateLibrary.steps.choose')}
-          sx={{
-            listStyle: 'none',
-            p: 0,
-            m: 0,
-            mb: 1.5,
-            borderBlock: '1px solid',
-            borderColor: 'divider',
-            '& > li + li': { borderTop: '1px solid', borderColor: 'divider' },
-          }}
-        >
-          {visible.map(index => {
-            const task = template.document.tasks[index]
-            return (
+            {customTasks.map(task => (
               <TemplateTaskRow
-                key={index}
-                {...rowProps(`task-${index}`)}
-                title={templateTaskTitle(task)}
-                description={task.description}
-                subtasks={task.subtasks}
-                repeat={repeats[index] ?? task.repeat}
+                key={task.id}
+                {...rowProps(task.id)}
+                title={task.title}
+                repeat={task.repeat}
                 onRepeatChange={repeat =>
-                  update({ repeats: { ...repeats, [index]: repeat } })
+                  update(latest => ({
+                    customTasks: latest.customTasks.map(value =>
+                      value.id === task.id ? { ...value, repeat } : value,
+                    ),
+                  }))
                 }
-                checked={selected.includes(index)}
-                onCheckedChange={checked =>
-                  update({
-                    selected: checked
-                      ? [...selected, index]
-                      : selected.filter(value => value !== index),
-                  })
+                onRemove={() =>
+                  update(latest => ({
+                    customTasks: latest.customTasks.filter(
+                      ({ id }) => id !== task.id,
+                    ),
+                  }))
                 }
               />
-            )
-          })}
-          {customTasks.map(task => (
-            <TemplateTaskRow
-              key={task.id}
-              {...rowProps(task.id)}
-              title={task.title}
-              repeat={task.repeat}
-              onRepeatChange={repeat =>
-                update({
-                  customTasks: customTasks.map(value =>
-                    value.id === task.id ? { ...value, repeat } : value,
-                  ),
-                })
-              }
-              onRemove={() =>
-                update({
-                  customTasks: customTasks.filter(({ id }) => id !== task.id),
-                })
-              }
-            />
-          ))}
-        </Box>
-        <AddTaskForm
-          onAdd={title => {
-            const id = `custom-${nextCustomId.current++}`
-            update({
-              customTasks: [
-                ...customTasks,
-                { id, title, repeat: NEW_TASK_REPEAT },
-              ],
-            })
-          }}
-        />
-      </Box>
-      {workspace.failed ? (
-        <Alert
-          color='danger'
-          endDecorator={
-            <Button color='danger' variant='plain' onClick={workspace.retry}>
-              {t('templateLibrary.tryAgain')}
-            </Button>
-          }
-        >
-          {t('bulkImport.loadFailed')}
-        </Alert>
-      ) : workspace.loading ? (
-        <Typography level='body-sm' role='status'>
-          {t('templateLibrary.loading')}
-        </Typography>
-      ) : (
-        <Box
-          sx={{
-            // Match the modal body gutters so sections span its full width.
-            alignSelf: 'center',
-            width: { xs: 'calc(100% + 32px)', sm: 'calc(100% + 48px)' },
-            borderTop: '1px solid',
-            borderColor: 'divider',
-          }}
-        >
-          <ImportAssignmentFields {...fieldProps} />
-          <ImportDestinationFields workspace={workspace} />
-          <ImportLabelFields
-            itemAsLabel={setup.nameAsLabel}
-            showItemAsLabel={isTemplateNamed(template, setup)}
-            onItemAsLabelChange={nameAsLabel => update({ nameAsLabel })}
-            labels={labels}
-            selected={setup.labels}
-            onChange={next => update({ labels: next })}
-            onAddNew={() => setAddingLabel(true)}
+            ))}
+          </Box>
+          <AddTaskForm
+            onAdd={title => {
+              const id = `custom-${nextCustomId.current++}`
+              update(latest => ({
+                customTasks: [
+                  ...latest.customTasks,
+                  { id, title, repeat: NEW_TASK_REPEAT },
+                ],
+              }))
+            }}
           />
         </Box>
-      )}
-      <Typography level='body-xs' textColor='text.tertiary'>
-        {t('templateLibrary.setupNote')}
-      </Typography>
-      {errorAlert}
-      {addingLabel && (
-        <LabelModal isOpen onClose={() => setAddingLabel(false)} />
-      )}
+        {workspace.failed ? (
+          <Alert
+            color='danger'
+            endDecorator={
+              <Button color='danger' variant='plain' onClick={workspace.retry}>
+                {t('templateLibrary.tryAgain')}
+              </Button>
+            }
+          >
+            {t('bulkImport.loadFailed')}
+          </Alert>
+        ) : workspace.loading ? (
+          <Typography level='body-sm' role='status'>
+            {t('templateLibrary.loading')}
+          </Typography>
+        ) : (
+          <TemplateTarget
+            members={members}
+            onChange={onTargetChange}
+            projects={projects}
+            target={target}
+            userId={userId}
+          />
+        )}
+        <Typography level='body-xs' textColor='text.tertiary'>
+          {t('templateLibrary.setupNote')}
+        </Typography>
+        {errorAlert}
+      </Stack>
       {footer(
         <Stack {...footerRow}>
           <Button
@@ -700,11 +865,8 @@ export default function TemplateSetup({
             disabled={
               !count ||
               hasNameConflict(setup) ||
-              invalid ||
               workspace.loading ||
-              workspace.failed ||
-              workspace.sectionsLoading ||
-              workspace.sectionsFailed
+              workspace.failed
             }
             sx={{ minHeight: 44 }}
             onClick={start}
@@ -713,19 +875,22 @@ export default function TemplateSetup({
           </Button>
         </Stack>,
       )}
-    </Stack>
+    </>
   )
 }
 
 TemplateSetup.propTypes = {
   entryPoint: PropTypes.string.isRequired,
   footerContainer: PropTypes.object,
+  initialProjectId: PropTypes.string,
   onBack: PropTypes.func.isRequired,
   onBusyChange: PropTypes.func.isRequired,
   onChange: PropTypes.func.isRequired,
   onClose: PropTypes.func.isRequired,
+  onTargetChange: PropTypes.func.isRequired,
   onViewTasks: PropTypes.func,
   setup: PropTypes.object.isRequired,
+  target: PropTypes.object,
   template: PropTypes.object.isRequired,
   workspace: PropTypes.object.isRequired,
 }
