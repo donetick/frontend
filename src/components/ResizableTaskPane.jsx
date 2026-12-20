@@ -43,6 +43,20 @@ export default function ResizableTaskPane({ children }) {
     return () => observer.disconnect()
   }, [])
 
+  // Keep the list's fixed bars clear of the pane, including while resizing.
+  useEffect(() => {
+    const node = root.current
+    const style = document.documentElement.style
+    const observer = new ResizeObserver(() =>
+      style.setProperty('--task-pane-width', `${node.offsetWidth}px`),
+    )
+    observer.observe(node)
+    return () => {
+      observer.disconnect()
+      style.removeProperty('--task-pane-width')
+    }
+  }, [])
+
   const size = getTaskPaneSize(
     availableWidth ?? 1200,
     dragWidth ?? preferredWidth,

@@ -47,7 +47,7 @@ const CaptureBar = ({ onCapture }) => {
         sx={{
           bottom: getSafeBottom(12, 4),
           display: 'flex',
-          insetInlineEnd: 0,
+          insetInlineEnd: 'var(--task-pane-width, 0px)',
           insetInlineStart: 'var(--app-navigation-width, 0px)',
           justifyContent: 'center',
           opacity: hidden ? 0 : 1,
