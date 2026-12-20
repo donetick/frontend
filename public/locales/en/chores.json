@@ -177,6 +177,13 @@
   "calendarView": {
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "rangeLabel": "Calendar range",
+    "month": "Month",
+    "week": "Week",
+    "addTaskOn": "Add a task for {{day}}",
+    "addTaskShort": "Add task",
     "dueToday": "Due today",
     "addTask": "Add a task for this day",
     "taskCount_one": "{{count}} task",

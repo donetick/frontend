@@ -69,6 +69,7 @@ import {
   selectionsToConditions,
 } from './components/FilterBuilderContent'
 import MultiSelectToolbar from './components/MultiSelectToolbar'
+import { useCalendarRange } from './hooks/useCalendarRange'
 import { useChoreActions } from './hooks/useChoreActions'
 import { useChoreFilters } from './hooks/useChoreFilters'
 import { useChoreModals } from './hooks/useChoreModals'
@@ -273,6 +274,7 @@ const MyChores = () => {
   const { toggleViewMode, viewMode } = useChoreViewMode(
     isCustomProjectSelected ? selectedProject.id : null,
   )
+  const [calendarRange, setCalendarRange] = useCalendarRange()
   // Only the calendar has a selected day. Starting with one elsewhere made the
   // reset effect below re-render the whole list right after it mounted.
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(() =>
@@ -1168,7 +1170,12 @@ const MyChores = () => {
     >
       <Container
         maxWidth={
-          viewMode === 'board' && isCustomProjectSelected ? false : 'md'
+          viewMode === 'board' && isCustomProjectSelected
+            ? false
+            : // The week's day columns need the room; phones are unaffected.
+              viewMode === 'calendar' && calendarRange === 'week'
+              ? 'xl'
+              : 'md'
         }
         sx={{ px: 1, pt: { xs: 1, md: 3 }, minWidth: 0 }}
       >
@@ -1454,6 +1461,8 @@ const MyChores = () => {
             chores={getFilteredChores}
             selectedDate={selectedCalendarDate}
             onSelectDate={setSelectedCalendarDate}
+            range={calendarRange}
+            onRangeChange={setCalendarRange}
             onAddTask={date => {
               setAddTaskDueDate(date)
               setAddTaskModalOpen(true)
