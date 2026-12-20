@@ -130,7 +130,6 @@
     }
   },
   "title": {
-    "summary": "Summary",
     "activity": "History"
   },
   "noResults": {
@@ -163,18 +162,22 @@
     "noResultsTitle": "No matching history",
     "noResultsDescription": "Try clearing a filter."
   },
-  "info": {
-    "allCompleted": "Times done",
-    "timesSuffix": "{{count}} times",
-    "averageTiming": "Usually",
-    "onTime": "On time",
-    "longestDelay": "Latest",
-    "neverLate": "Never late",
-    "completedMost": "Does it most",
-    "unknown": "Unknown",
-    "membersInvolved": "People",
-    "membersSuffix": "{{count}} members",
-    "lastCompleted": "Last done"
+  "summary": {
+    "done_one": "Done once",
+    "done_other": "Done {{count}} times",
+    "doneRecently_one": "Done once in the last {{days}} days",
+    "doneRecently_other": "Done {{count}} times in the last {{days}} days",
+    "notDoneRecently_one": "Not done in the last day",
+    "notDoneRecently_other": "Not done in the last {{count}} days",
+    "pace_one": "About every day",
+    "pace_other": "About every {{count}} days",
+    "onTime": "Usually on time",
+    "late_one": "Usually a day late",
+    "late_other": "Usually {{count}} days late",
+    "early_one": "Usually a day early",
+    "early_other": "Usually {{count}} days early",
+    "recent_one": "Last time",
+    "recent_other": "Last {{count}} times"
   },
   "noteViewer": {
     "updatedAt": "Updated at {{date}}"
