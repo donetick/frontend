@@ -21,6 +21,11 @@ import {
   getChoreLeadingActions,
   getChoreTrailingActions,
 } from './components/ChoreSwipeActions'
+import LazyChoreRow from './components/LazyChoreRow'
+
+// Typical rendered heights, so the scrollbar is about right before rows build.
+const COMPACT_ROW_HEIGHT = 62
+const CARD_ROW_HEIGHT = 140
 
 const ChoreListView = ({
   chores,
@@ -64,6 +69,8 @@ const ChoreListView = ({
   // The swipe-action offset below has to follow the card component, not the
   // raw view mode.
   const usesCompactCard = viewMode === 'compact'
+  const estimatedRowHeight =
+    isArchived || usesCompactCard ? COMPACT_ROW_HEIGHT : CARD_ROW_HEIGHT
 
   const renderChoreCard = (chore, key) => {
     if (isArchived) {
@@ -126,33 +133,39 @@ const ChoreListView = ({
         threshold={SWIPE_COMMIT_THRESHOLD}
       >
         {chores.map(chore => (
-          <ChoreSwipeableItem
+          <LazyChoreRow
             key={chore.id}
-            leadingActions={
-              isArchived
-                ? getArchivedLeadingActions(swipeActionArgs(chore))
-                : getChoreLeadingActions(swipeActionArgs(chore))
-            }
-            trailingActions={
-              isArchived
-                ? getArchivedTrailingActions(swipeActionArgs(chore))
-                : getChoreTrailingActions({
-                    ...swipeActionArgs(chore),
-                    navigate,
-                  })
-            }
-            onClick={() => {
-              if (isMultiSelectMode) {
-                toggleChoreSelection(chore.id)
-              } else {
-                navigate(`/chores/${chore.id}`)
-              }
-            }}
-            longPressEnabled={Boolean(onLongPressChore)}
-            onLongPress={() => onLongPressChore?.(chore.id)}
-          >
-            {renderChoreCard(chore)}
-          </ChoreSwipeableItem>
+            estimatedHeight={estimatedRowHeight}
+            renderRow={listProps => (
+              <ChoreSwipeableItem
+                {...listProps}
+                leadingActions={
+                  isArchived
+                    ? getArchivedLeadingActions(swipeActionArgs(chore))
+                    : getChoreLeadingActions(swipeActionArgs(chore))
+                }
+                trailingActions={
+                  isArchived
+                    ? getArchivedTrailingActions(swipeActionArgs(chore))
+                    : getChoreTrailingActions({
+                        ...swipeActionArgs(chore),
+                        navigate,
+                      })
+                }
+                onClick={() => {
+                  if (isMultiSelectMode) {
+                    toggleChoreSelection(chore.id)
+                  } else {
+                    navigate(`/chores/${chore.id}`)
+                  }
+                }}
+                longPressEnabled={Boolean(onLongPressChore)}
+                onLongPress={() => onLongPressChore?.(chore.id)}
+              >
+                {renderChoreCard(chore)}
+              </ChoreSwipeableItem>
+            )}
+          />
         ))}
       </SwipeableList>
     )

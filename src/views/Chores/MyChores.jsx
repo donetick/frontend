@@ -201,7 +201,6 @@ const MyChores = () => {
   const openSectionsInitializedRef = useRef(
     localStorage.getItem('openChoreSections') !== null,
   )
-  const [selectedCalendarDate, setSelectedCalendarDate] = useState(new Date())
   const [confirmModelConfig, setConfirmModelConfig] = useState({})
 
   const { projectsWithDefault, selectedProject, setSelectedProjectWithCache } =
@@ -275,6 +274,11 @@ const MyChores = () => {
   )
   const { toggleViewMode, viewMode } = useChoreViewMode(
     isCustomProjectSelected ? selectedProject.id : null,
+  )
+  // Only the calendar has a selected day. Starting with one elsewhere made the
+  // reset effect below re-render the whole list right after it mounted.
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState(() =>
+    viewMode === 'calendar' ? new Date() : null,
   )
   const { data: multiSelectSections = [] } = useProjectSections(
     isCustomProjectSelected ? selectedProject.id : null,
