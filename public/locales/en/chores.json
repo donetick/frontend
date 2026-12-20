@@ -174,7 +174,16 @@
     "failed": "That didn't work. Refresh and try again.",
     "editTime": "Only the task's creator or assignee can change time records."
   },
-  "tasksForDate": "Tasks for {{date}}",
+  "calendarView": {
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "dueToday": "Due today",
+    "addTask": "Add a task for this day",
+    "taskCount_one": "{{count}} task",
+    "taskCount_other": "{{count}} tasks",
+    "overdueCount_one": "{{count}} overdue task",
+    "overdueCount_other": "{{count}} overdue tasks"
+  },
   "createSuggestion": "Create \"{{value}}\"",
   "allChores": "All Tasks",
   "deleteChore": "Delete Task",

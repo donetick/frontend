@@ -739,14 +739,19 @@ const ChoreToolbar = ({
           justifyContent: 'space-between',
         }}
       >
-        {/* Search takes available space */}
-        <SearchBar
-          value={searchTerm}
-          onChange={onSearchChange}
-          onClose={onSearchClose}
-          showKeyboardShortcuts={showKeyboardShortcuts}
-          inputRef={searchInputRef}
-        />
+        {/* Search takes available space. The calendar finds tasks by date,
+            so it has no search; the spacer keeps the actions at the end. */}
+        {viewMode === 'calendar' ? (
+          <Box sx={{ flex: 1 }} />
+        ) : (
+          <SearchBar
+            value={searchTerm}
+            onChange={onSearchChange}
+            onClose={onSearchClose}
+            showKeyboardShortcuts={showKeyboardShortcuts}
+            inputRef={searchInputRef}
+          />
+        )}
 
         {/* Switching project is not an overflow action — the page header's
             resource switcher owns it on both breakpoints. */}
