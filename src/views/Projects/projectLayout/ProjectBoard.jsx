@@ -256,7 +256,7 @@ const flattenSubtasks = (tasks, parentId = null, level = 0) =>
       ...flattenSubtasks(tasks, task.id, level + 1),
     ])
 
-const TaskCard = memo(function TaskCard({
+export const TaskCard = memo(function TaskCard({
   chore,
   displayMode,
   dragAttributes,
