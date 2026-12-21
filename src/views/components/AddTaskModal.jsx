@@ -1,4 +1,10 @@
-import { FolderOpen, KeyboardArrowDown, Mic } from '@mui/icons-material'
+import {
+  DocumentScanner,
+  FolderOpen,
+  KeyboardArrowDown,
+  Mic,
+  PhotoLibrary,
+} from '@mui/icons-material'
 import { Box, Button, IconButton, Typography } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import moment from 'moment'
@@ -644,6 +650,33 @@ const QuickAddForm = ({
   )
 
   const showForm = !showVoice && !scan
+  const canScan = isNativeScanner && aiAvailable
+  const openScan = () => setScan({ autoCapture: true, photoUrl: null })
+  const selectPhoto = () => photoInputRef.current?.click()
+  // Other ways to start a task, offered until something is typed.
+  const captureActions =
+    showForm && !text
+      ? [
+          canScan && {
+            icon: <PhotoLibrary />,
+            key: 'photo',
+            label: t('smartInput.selectPhoto'),
+            onClick: selectPhoto,
+          },
+          canScan && {
+            icon: <DocumentScanner />,
+            key: 'scan',
+            label: t('smartInput.scanToCreateTask'),
+            onClick: openScan,
+          },
+          voiceAvailable && {
+            icon: <Mic />,
+            key: 'voice',
+            label: t('smartInput.speakToCreateTasks'),
+            onClick: () => setShowVoice(true),
+          },
+        ].filter(Boolean)
+      : []
   const closeScan = () => {
     setScan(null)
     setScanState({ phase: 'idle', primaryAction: null })
@@ -721,19 +754,19 @@ const QuickAddForm = ({
         size='md'
         title={t('addTask.title')}
         headerActions={
-          showForm &&
-          !text &&
-          voiceAvailable && (
+          captureActions.length > 0 &&
+          captureActions.map(({ icon, key, label, onClick }) => (
             <IconButton
+              key={key}
               variant='plain'
               color='neutral'
-              aria-label={t('smartInput.speakToCreateTasks')}
-              title={t('smartInput.speakToCreateTasks')}
-              onClick={() => setShowVoice(true)}
+              aria-label={label}
+              title={label}
+              onClick={onClick}
             >
-              <Mic />
+              {icon}
             </IconButton>
-          )
+          ))
         }
         footer={
           <ModalActions>
@@ -864,16 +897,8 @@ const QuickAddForm = ({
               onAddSubTasks={openSubTasks}
               onOpen={setSheet}
               onOpenFullPage={openFullPage}
-              onScan={
-                isNativeScanner && aiAvailable
-                  ? () => setScan({ autoCapture: true, photoUrl: null })
-                  : undefined
-              }
-              onSelectPhoto={
-                isNativeScanner && aiAvailable
-                  ? () => photoInputRef.current.click()
-                  : undefined
-              }
+              onScan={canScan ? openScan : undefined}
+              onSelectPhoto={canScan ? selectPhoto : undefined}
             />
             <input
               ref={photoInputRef}
