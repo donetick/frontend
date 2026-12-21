@@ -178,9 +178,13 @@ const TaskDraftForm = ({
     const handleKeyUp = event => {
       if (['Control', 'Meta'].includes(event.key)) setShowShortcuts(false)
     }
+    // Switching windows with Cmd/Ctrl held never sends its keyup here.
+    const hideHints = () => setShowShortcuts(false)
+    window.addEventListener('blur', hideHints)
     window.addEventListener('keydown', handleKeyDown)
     window.addEventListener('keyup', handleKeyUp)
     return () => {
+      window.removeEventListener('blur', hideHints)
       window.removeEventListener('keydown', handleKeyDown)
       window.removeEventListener('keyup', handleKeyUp)
     }

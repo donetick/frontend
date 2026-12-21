@@ -10,7 +10,9 @@ import {
 import { Box, Button, ButtonGroup, IconButton, Typography } from '@mui/joy'
 import { useTranslation } from 'react-i18next'
 
+import KeyboardShortcutHint from '../../../components/common/KeyboardShortcutHint'
 import { useThemeSkin } from '../../../contexts/ThemeSkinContext'
+import { usePageShortcuts } from '../../../hooks/usePageShortcuts'
 import { ChoreStatus } from '../../../utils/Chores'
 import ActionBar from './ActionBar'
 
@@ -37,6 +39,18 @@ const TaskActionBar = ({
   const { t } = useTranslation(['chores', 'timer'])
   const { skin } = useThemeSkin()
   const completionColor = skin === 'default' ? 'success' : 'primary'
+
+  const canComplete =
+    chore.isActive !== false &&
+    chore.status !== ChoreStatus.PENDING_APPROVAL &&
+    permissions.complete &&
+    !availableFrom
+  const showHints = usePageShortcuts((event, withCommand) => {
+    if (!withCommand || event.altKey || event.shiftKey) return
+    if (event.key !== 'Enter' || !canComplete || isCompleting) return
+    event.preventDefault()
+    onComplete()
+  })
 
   let message = null
   let actions = null
@@ -120,32 +134,55 @@ const TaskActionBar = ({
             {t('choreView.skip')}
           </Button>
         )}
-        <ButtonGroup
-          size='lg'
-          variant='solid'
-          color={completionColor}
+        <Box
           // Takes nearly all the spare room, and drops to a row of its own when
           // a longer translation leaves none.
-          sx={{ flex: '99 0 auto', maxWidth: '100%' }}
+          sx={{
+            display: 'flex',
+            flex: '99 0 auto',
+            maxWidth: '100%',
+            position: 'relative',
+          }}
         >
-          <Button
-            loading={isCompleting}
-            loadingPosition='start'
-            onClick={onComplete}
-            startDecorator={<Check />}
-            sx={{ flex: 1, minWidth: 0, px: 1.5 }}
+          <ButtonGroup
+            size='lg'
+            variant='solid'
+            color={completionColor}
+            sx={{ flex: 1 }}
           >
-            {t('choreView.markAsDone')}
-          </Button>
-          <IconButton
-            disabled={isCompleting}
-            aria-label={t('choreView.completeWithDetails')}
-            title={t('choreView.completeWithDetails')}
-            onClick={onCompleteWithDetails}
-          >
-            <EditNote />
-          </IconButton>
-        </ButtonGroup>
+            <Button
+              aria-keyshortcuts='Meta+Enter Control+Enter'
+              loading={isCompleting}
+              loadingPosition='start'
+              onClick={onComplete}
+              startDecorator={<Check />}
+              sx={{ flex: 1, minWidth: 0, px: 1.5 }}
+            >
+              {t('choreView.markAsDone')}
+            </Button>
+            <IconButton
+              disabled={isCompleting}
+              aria-label={t('choreView.completeWithDetails')}
+              title={t('choreView.completeWithDetails')}
+              onClick={onCompleteWithDetails}
+            >
+              <EditNote />
+            </IconButton>
+          </ButtonGroup>
+          {/* The leading corner: the trailing one belongs to the details button. */}
+          <KeyboardShortcutHint
+            aria-hidden
+            show={showHints}
+            shortcut='Enter'
+            sx={{
+              insetInlineStart: -8,
+              pointerEvents: 'none',
+              position: 'absolute',
+              top: -8,
+              zIndex: 1,
+            }}
+          />
+        </Box>
       </>
     )
   }

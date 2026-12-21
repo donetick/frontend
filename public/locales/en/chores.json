@@ -1371,7 +1371,11 @@
   "taskPage": {
     "updated": "Task updated",
     "when": {
-      "title": "When is it due?"
+      "title": "When is it due?",
+      "weekend": "This weekend",
+      "noDate": "No date",
+      "time": "Time",
+      "noTime": "No time"
     },
     "repeat": {
       "title": "Repeat",
@@ -1397,7 +1401,8 @@
         "custom": "Custom",
         "adaptive": "Based on your habits",
         "always": "Anytime",
-        "trigger": "When a Thing changes"
+        "trigger": "When a Thing changes",
+        "weekdays": "Every weekday"
       },
       "hints": {
         "adaptive": "Picks the next date from how often you do it.",
@@ -1405,7 +1410,15 @@
       },
       "errInterval": "Enter a number above 0",
       "onDays": "Every {{days}}",
-      "onMonthDays": "{{occurrences}} {{days}} of the month"
+      "onMonthDays": "{{occurrences}} {{days}} of the month",
+      "presets": {
+        "weekly": "Every week on {{day}}",
+        "monthly": "Every month on the {{day}}",
+        "yearly": "Every year on {{date}}"
+      },
+      "customOption": "Custom…",
+      "customTitle": "Custom repeat",
+      "other": "Other ways to schedule"
     },
     "who": {
       "title": "Who does it?",

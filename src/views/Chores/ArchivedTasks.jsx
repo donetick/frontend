@@ -46,6 +46,7 @@ import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { commandQueue, CommandType } from '../../utils/CommandQueue'
 import { DeleteChore, GetArchivedChores } from '../../utils/Fetcher'
+import { isTextField } from '../../utils/keyboardTarget'
 import { offlineDB } from '../../utils/OfflineDB'
 import { isOfflineFeatureEnabled } from '../../utils/OfflineFeatureToggle'
 import Priorities from '../../utils/Priorities'
@@ -356,7 +357,7 @@ const ArchivedTasks = () => {
         isHoldingCmdOrCtrl &&
         !event.shiftKey &&
         event.key === 'a' &&
-        !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)
+        !isTextField(document.activeElement)
       ) {
         event.preventDefault()
         if (!isMultiSelectMode) {

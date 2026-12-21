@@ -20,12 +20,11 @@ import {
 } from '@mui/joy'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
-import Calendar from 'react-calendar'
 import { useTranslation } from 'react-i18next'
 
 import ModalActions from '../../components/common/ModalActions'
-import { useLocalization } from '../../contexts/LocalizationContext'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
+import DueCalendar from './DueCalendar'
 
 // 23:59(:59) is the app-wide "no specific time" stamp — the same one
 // ChoreEdit, AddTaskModal, and the bulk reschedule handler write. Keep this in
@@ -113,7 +112,6 @@ const DueDatePickerModal = ({
 }) => {
   const { t } = useTranslation('chores')
   const { ResponsiveModal } = useResponsiveModal()
-  const { firstDayOfWeek, language } = useLocalization()
 
   // Local buffered state — only committed on Apply
   const [localDueDateOnly, setLocalDueDateOnly] = useState(dueDateOnly)
@@ -128,13 +126,6 @@ const DueDatePickerModal = ({
       setLocalUseCustomTime(useCustomTime)
     }
   }, [open, dueDateOnly, dueTime, useCustomTime])
-
-  const calendarType =
-    firstDayOfWeek === 1
-      ? 'iso8601'
-      : firstDayOfWeek === 6
-        ? 'islamic'
-        : 'gregory'
 
   const pillListSx = {
     '--List-gap': '8px',
@@ -157,11 +148,6 @@ const DueDatePickerModal = ({
     }
     setLocalUseCustomTime(true)
     setLocalDueTime(timeStr)
-  }
-
-  const handleCalendarChange = selected => {
-    if (!selected || Array.isArray(selected)) return
-    setLocalDueDateOnly(moment(selected).format('YYYY-MM-DD'))
   }
 
   const handleLocalTimeInputChange = e => {
@@ -328,166 +314,10 @@ const DueDatePickerModal = ({
           ))}
         </List>
 
-        <Box
-          sx={{
-            mb: 1.5,
-            borderRadius: 'md',
-            border: '1px solid',
-            borderColor: 'neutral.outlinedBorder',
-            bgcolor: 'background.surface',
-            p: 1,
-            // Fix the height so switching views (month/year/decade) doesn't
-            // cause layout shift — month view with 6 rows is the tallest.
-            minHeight: 300,
-            display: 'flex',
-            flexDirection: 'column',
-            '& .react-calendar': {
-              flex: 1,
-              display: 'flex',
-              flexDirection: 'column',
-            },
-            '& .react-calendar__viewContainer': {
-              flex: 1,
-              display: 'flex',
-              flexDirection: 'column',
-            },
-            '& .react-calendar__month-view, & .react-calendar__year-view, & .react-calendar__decade-view, & .react-calendar__century-view':
-              {
-                flex: 1,
-              },
-            // Navigation row
-            '& .react-calendar__navigation': {
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-              mb: 1,
-            },
-            // All nav buttons — large tap targets
-            '& .react-calendar__navigation button': {
-              background: 'none',
-              border: 'none',
-              borderRadius: '8px',
-              color: 'var(--joy-palette-text-primary)',
-              fontFamily: 'var(--joy-fontFamily-body)',
-              fontSize: '0.875rem',
-              fontWeight: 600,
-              cursor: 'pointer',
-              minHeight: '40px',
-              minWidth: '40px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '0 8px',
-              transition: 'background 0.15s',
-              '&:hover': {
-                backgroundColor: 'var(--joy-palette-neutral-softBg)',
-              },
-              '&:disabled': {
-                opacity: 0.35,
-                cursor: 'default',
-              },
-            },
-            // Label button (month/year text) takes remaining space
-            '& .react-calendar__navigation__label': {
-              flex: 1,
-              fontSize: '0.9rem',
-              fontWeight: 700,
-              letterSpacing: '0.01em',
-            },
-            // Prev/next arrow buttons — slightly larger icon feel
-            '& .react-calendar__navigation__prev-button, & .react-calendar__navigation__next-button':
-              {
-                fontSize: '1.75rem',
-              },
-            '& .react-calendar__navigation__prev2-button, & .react-calendar__navigation__next2-button':
-              {
-                fontSize: '1.4rem',
-              },
-            // Weekday headers
-            '& .react-calendar__month-view__weekdays__weekday': {
-              fontSize: '0.7rem',
-              fontWeight: 600,
-              color: 'var(--joy-palette-text-tertiary)',
-              textAlign: 'center',
-              padding: '4px 0',
-              textTransform: 'uppercase',
-              letterSpacing: '0.04em',
-            },
-            '& .react-calendar__month-view__weekdays__weekday abbr': {
-              textDecoration: 'none',
-            },
-            // All tiles — shared base
-            '& .react-calendar__tile': {
-              border: 'none',
-              background: 'none',
-              color: 'var(--joy-palette-text-primary)',
-              fontFamily: 'var(--joy-fontFamily-body)',
-              fontSize: '0.8rem',
-              cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              transition: 'background 0.15s',
-              '&:hover': {
-                background: 'var(--joy-palette-neutral-softBg)',
-              },
-            },
-            // Day tiles only — circular
-            '& .react-calendar__month-view__days .react-calendar__tile': {
-              aspectRatio: '1',
-              borderRadius: '50%',
-            },
-            // Month tiles (year view) — pill shape, no huge circle
-            '& .react-calendar__year-view .react-calendar__tile': {
-              borderRadius: '8px',
-              padding: '10px 4px',
-              fontSize: '0.875rem',
-            },
-            // Year tiles (decade view) — pill shape
-            '& .react-calendar__decade-view .react-calendar__tile': {
-              borderRadius: '8px',
-              padding: '10px 4px',
-              fontSize: '0.875rem',
-            },
-            // Century tiles — pill shape
-            '& .react-calendar__century-view .react-calendar__tile': {
-              borderRadius: '8px',
-              padding: '10px 4px',
-              fontSize: '0.875rem',
-            },
-            '& .react-calendar__tile--now': {
-              border:
-                '1.5px solid var(--joy-palette-primary-solidBg) !important',
-              color: 'var(--joy-palette-primary-solidBg) !important',
-              fontWeight: 700,
-              background: 'none !important',
-            },
-            '& .react-calendar__tile--active, & .react-calendar__tile--active:hover':
-              {
-                background: 'var(--joy-palette-primary-solidBg) !important',
-                color: 'var(--joy-palette-primary-solidColor) !important',
-                fontWeight: 700,
-              },
-            '& .react-calendar__month-view__days__day--neighboringMonth': {
-              color: 'var(--joy-palette-text-tertiary)',
-            },
-            '& .react-calendar__month-view__days': {
-              display: 'grid !important',
-              gridTemplateColumns: 'repeat(7, 1fr) !important',
-            },
-            '& .react-calendar__month-view__weekdays': {
-              display: 'grid !important',
-              gridTemplateColumns: 'repeat(7, 1fr) !important',
-            },
-          }}
-        >
-          <Calendar
-            value={
-              localDueDateOnly ? new Date(`${localDueDateOnly}T00:00:00`) : null
-            }
-            calendarType={calendarType}
-            locale={language}
-            onChange={handleCalendarChange}
+        <Box sx={{ mb: 1.5 }}>
+          <DueCalendar
+            value={localDueDateOnly}
+            onChange={setLocalDueDateOnly}
           />
         </Box>
         <Typography

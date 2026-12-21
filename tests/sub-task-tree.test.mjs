@@ -37,6 +37,20 @@ test('reads in order, children under their parent', () => {
   assert.equal(outline(addSubTask(steps, 'new')).at(-1)[0], -1)
 })
 
+test('adds a child after its siblings, including under a draft parent', () => {
+  const nested = addSubTask(steps, 'child', 2)
+  assert.deepEqual(outline(nested).slice(-3), [
+    [4, 1],
+    [-1, 1],
+    [5, 0],
+  ])
+  assert.deepEqual(outline(addSubTask(nested, 'grandchild', -1)).slice(-3), [
+    [-1, 1],
+    [-2, 2],
+    [5, 0],
+  ])
+})
+
 test('nesting and moving out are visible to the server', () => {
   const nested = nestSubTask(steps, 5)
   assert.deepEqual(outline(nested).at(-1), [5, 1])

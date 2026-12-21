@@ -255,9 +255,12 @@ export const repeatFields = (task, repeat) => {
   }
   if (kind === TASK_KIND.ONCE) return fields
 
-  const day = task.nextDueDate
-    ? moment(task.nextDueDate)
-    : firstMatchingDay(repeat)
+  // A due day the new pattern skips moves to the next one it keeps.
+  const due = task.nextDueDate ? moment(task.nextDueDate) : null
+  const day =
+    due && matchesPattern(due, repeat)
+      ? due
+      : firstMatchingDay(repeat, due || moment())
   if (isCustomFrequency(frequencyType)) {
     const time = moment(frequencyMetadata?.time || initialRepeatTime(task))
     const dateOnly = time.format('HH:mm') === DATE_ONLY_TIME

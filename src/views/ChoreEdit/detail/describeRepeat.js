@@ -1,5 +1,18 @@
 import { getRecurrentChipText } from '../../../utils/ChoreCardHelpers'
-import { sortWeekdays } from '../../../utils/WeekdayUtils'
+import { getTaskKind, TASK_KIND } from '../../../utils/TaskDetail'
+import { DAYS, sortWeekdays } from '../../../utils/WeekdayUtils'
+
+const WEEKDAYS = DAYS.slice(0, 5)
+
+/** Monday to Friday, every week. Typed repeats capitalise their day names. */
+export const isEveryWeekday = ({
+  frequencyMetadata: metadata,
+  frequencyType: type,
+}) =>
+  type === 'days_of_the_week' &&
+  metadata?.weekPattern !== 'week_of_month' &&
+  sortWeekdays((metadata?.days || []).map(day => day.toLowerCase())).join() ===
+    WEEKDAYS.join()
 
 // Reads as a sentence next to the due date, where the cards' "Tue" would not.
 export const describeRepeat = (chore, t) => {
@@ -7,6 +20,7 @@ export const describeRepeat = (chore, t) => {
   if (['daily', 'weekly', 'monthly', 'yearly', 'adaptive'].includes(type)) {
     return t(`taskPage.repeat.options.${type}`)
   }
+  if (isEveryWeekday(chore)) return t('taskPage.repeat.options.weekdays')
   if (type === 'days_of_the_week' && metadata?.days?.length) {
     const days = sortWeekdays(metadata.days)
       .map(day => t(`repeat.daysShort.${day}`))
@@ -28,3 +42,12 @@ export const describeRepeat = (chore, t) => {
   }
   return getRecurrentChipText(chore)
 }
+
+/** How often a task comes back, whatever kind of task it is. */
+export const describeSchedule = (chore, t) =>
+  ({
+    [TASK_KIND.ALWAYS]: () => t('taskEditor.alwaysAvailable'),
+    [TASK_KIND.ONCE]: () => t('taskPage.repeat.never'),
+    [TASK_KIND.REPEATING]: () => describeRepeat(chore, t),
+    [TASK_KIND.TRIGGER]: () => t('taskEditor.triggeredByAThing'),
+  })[getTaskKind(chore)]()

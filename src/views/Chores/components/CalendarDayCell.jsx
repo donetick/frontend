@@ -12,6 +12,7 @@ const CalendarDayCell = ({
   day,
   inMonth = true,
   isSelected,
+  isTabStop = isSelected,
   onPick,
   today,
 }) => {
@@ -38,7 +39,7 @@ const CalendarDayCell = ({
       aria-label={label}
       aria-pressed={isSelected}
       aria-current={isToday ? 'date' : undefined}
-      tabIndex={isSelected ? 0 : -1}
+      tabIndex={isTabStop ? 0 : -1}
       onClick={onPick}
       sx={{
         alignItems: 'center',
@@ -124,6 +125,7 @@ CalendarDayCell.propTypes = {
   day: PropTypes.object.isRequired,
   inMonth: PropTypes.bool,
   isSelected: PropTypes.bool.isRequired,
+  isTabStop: PropTypes.bool,
   onPick: PropTypes.func.isRequired,
   today: PropTypes.object.isRequired,
 }

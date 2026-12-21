@@ -9,12 +9,6 @@ import {
 } from '../../../utils/ProjectAccess'
 import { getIconComponent } from '../../../utils/ProjectIcons'
 import { withDefaultReminders } from '../../../utils/ReminderDefaults'
-import { getTaskKind, TASK_KIND } from '../../../utils/TaskDetail'
-import { dueDateFields } from '../../../utils/TaskDraft'
-import DueDatePickerModal, {
-  combineDueDate,
-  splitDueDate,
-} from '../../components/DueDatePickerModal'
 import { ProjectAccessIcon } from '../../Projects/ProjectVisibilityField'
 import AvailabilitySheet from './sheets/AvailabilitySheet'
 import ChoiceSheet from './sheets/ChoiceSheet'
@@ -22,6 +16,7 @@ import CompletionSheet from './sheets/CompletionSheet'
 import LabelsSheet from './sheets/LabelsSheet'
 import RemindersSheet from './sheets/RemindersSheet'
 import RepeatSheet from './sheets/RepeatSheet'
+import WhenSheet from './sheets/WhenSheet'
 import WhoSheet from './sheets/WhoSheet'
 
 export const SHEET = Object.freeze({
@@ -85,28 +80,7 @@ const TaskSheets = ({
 
   switch (sheet) {
     case SHEET.WHEN:
-      return (
-        <DueDatePickerModal
-          open
-          title={t('taskPage.when.title')}
-          applyLabel={t('common:done')}
-          {...splitDueDate(task.nextDueDate)}
-          onClose={onClose}
-          onApply={parts => {
-            onClose()
-            saveSchedule(dueDateFields(task, combineDueDate(parts)))
-          }}
-          // A repeating task needs a date to repeat from.
-          onRemove={
-            getTaskKind(task) === TASK_KIND.REPEATING
-              ? undefined
-              : () => {
-                  onClose()
-                  saveWithUndo({ nextDueDate: null })
-                }
-          }
-        />
-      )
+      return <WhenSheet {...common} onSave={saveSchedule} />
     case SHEET.REPEAT:
       return <RepeatSheet {...common} onSave={saveSchedule} />
     case SHEET.WHO:

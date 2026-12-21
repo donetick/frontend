@@ -27,7 +27,7 @@ function savePreferredWidth(width) {
   }
 }
 
-export default function ResizableTaskPane({ children }) {
+export default function ResizableTaskPane({ children, ...props }) {
   const { t } = useTranslation()
   const root = useRef(null)
   const drag = useRef(null)
@@ -77,6 +77,7 @@ export default function ResizableTaskPane({ children }) {
 
   return (
     <Box
+      {...props}
       ref={root}
       component='aside'
       aria-label={t('taskDetails', { defaultValue: 'Task details' })}

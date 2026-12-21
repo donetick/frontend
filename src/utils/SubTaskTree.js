@@ -55,14 +55,14 @@ const place = (subTasks, id, parentId, index) => {
   )
 }
 
-export const addSubTask = (subTasks, name) => [
+export const addSubTask = (subTasks, name, parentId = null) => [
   ...subTasks,
   {
     completedAt: null,
     id: nextSubTaskId(subTasks),
     name,
-    orderId: nextOrder(childrenOf(subTasks, null)),
-    parentId: null,
+    orderId: nextOrder(childrenOf(subTasks, parentId)),
+    parentId,
   },
 ]
 
