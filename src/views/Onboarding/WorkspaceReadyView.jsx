@@ -3,13 +3,14 @@ import { Box, Button, Typography } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 import { track } from '../../analytics'
 import { TEMPLATE_ENTRY_POINT } from '../../data/taskTemplates'
 import Logo from '../../Logo'
 import { useUserProfile } from '../../queries/UserQueries'
 import { isOfficialDonetickInstance } from '../../utils/FeatureToggle'
+import { isPlusAccount } from '../../utils/Helpers'
 import {
   isNativePurchasePlatform,
   NATIVE_PAYWALL_INVOKER,
@@ -35,6 +36,8 @@ const READY_KEYS = [
 const WorkspaceReadyView = () => {
   const { t } = useTranslation('common')
   const navigate = useNavigate()
+  // Set when an admin has just let this user into an existing circle.
+  const { circleName, joinedCircle } = useLocation().state ?? {}
   const queryClient = useQueryClient()
   const { data: userProfile } = useUserProfile()
   const [busy, setBusy] = useState(false)
@@ -57,6 +60,8 @@ const WorkspaceReadyView = () => {
    * and a missing offering or a store hiccup must never trap a new user here.
    */
   const showOnboardingPaywall = async () => {
+    // Joining a Plus circle already gives them Plus.
+    if (isPlusAccount(userProfile)) return
     const isDonetickDotCom = await isOfficialDonetickInstance()
     if (!isDonetickDotCom || !isNativePurchasePlatform() || !userProfile?.id)
       return
@@ -165,7 +170,11 @@ const WorkspaceReadyView = () => {
             level='body-md'
             sx={{ color: 'text.secondary', maxWidth: '30ch' }}
           >
-            {t('workspaceReady.subtitle')}
+            {joinedCircle
+              ? circleName
+                ? t('workspaceReady.joinedNamed', { name: circleName })
+                : t('workspaceReady.joined')
+              : t('workspaceReady.subtitle')}
           </Typography>
         </Box>
 
@@ -228,17 +237,20 @@ const WorkspaceReadyView = () => {
         >
           {t('workspaceReady.continue')}
         </Button>
-        <Button
-          variant='plain'
-          color='neutral'
-          size='lg'
-          fullWidth
-          disabled={busy}
-          onClick={() => handleContinue(enterTemplates)}
-          sx={{ ...authButtonSx, mt: 1 }}
-        >
-          {t('workspaceReady.startFromTemplate')}
-        </Button>
+        {/* The circle they joined already has its tasks. */}
+        {!joinedCircle && (
+          <Button
+            variant='plain'
+            color='neutral'
+            size='lg'
+            fullWidth
+            disabled={busy}
+            onClick={() => handleContinue(enterTemplates)}
+            sx={{ ...authButtonSx, mt: 1 }}
+          >
+            {t('workspaceReady.startFromTemplate')}
+          </Button>
+        )}
       </Box>
     </Box>
   )

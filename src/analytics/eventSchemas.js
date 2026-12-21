@@ -29,8 +29,8 @@ const TEMPLATE_ENTRY_POINT_SCHEMA =
 // completion rather than during signup (official instance only).
 const ONBOARDING_STEP_SCHEMA =
   'enum:slide_problem,slide_capture,slide_circle,slide_reminders,' +
-  'get_started,signup,privacy,starter,starter_review,circle_setup,ready,' +
-  'heard_about'
+  'get_started,signup,privacy,circle_setup,circle_waiting,starter,' +
+  'starter_review,circle_invite,ready,heard_about'
 
 export const EVENT_SCHEMAS = {
   onboarding_started: withCommon({}),

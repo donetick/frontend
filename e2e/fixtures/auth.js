@@ -10,7 +10,7 @@ const atHome = url => new URL(url).pathname === '/'
 /**
  * Fill and submit the signup form through the UI.
  * After successful signup the app auto-logs in and walks through the
- * onboarding flow (/circle-setup, then /ready) before landing on Home.
+ * onboarding flow (/circle-setup, /starter, /circle-invite, then /ready) before landing on Home.
  */
 export async function signUpViaUI(
   page,
@@ -26,9 +26,11 @@ export async function signUpViaUI(
   // Onboarding has gained and lost steps over time (/circle-setup, /ready,
   // /heard-about). Walk whatever is in front of us rather than hard-coding the
   // sequence, so adding a step doesn't break every signup test.
-  for (let step = 0; step < 6; step++) {
+  for (let step = 0; step < 8; step++) {
     if (atHome(page.url())) break
-    const next = page.getByRole('button', { name: /continue/i }).first()
+    const next = page
+      .getByRole('button', { name: /^continue|^start my own|^skip for now/i })
+      .first()
     await next.waitFor({ timeout: 10_000 })
     await next.click()
     await page.waitForTimeout(750)

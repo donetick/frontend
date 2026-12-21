@@ -570,10 +570,16 @@
     "close": "Close"
   },
   "circleSetup": {
+    "chooseTitle": "Your circle",
+    "chooseSubtitle": "A circle is the people you share tasks with. It can be just you.",
+    "startOwn": "Start my own",
+    "startOwnBody": "Set up your tasks now and invite people whenever you like.",
+    "joinExisting": "Join a circle",
+    "joinExistingBody": "Someone already uses Donetick and gave you a code.",
     "inviteTitle": "Bring your people in",
     "inviteSubtitle": "Everyone in your circle sees the same tasks and takes their turn.",
     "joinTitle": "Join a circle",
-    "joinSubtitle": "Enter the code you were given. The circle owner will let you in.",
+    "joinSubtitle": "Enter the code or paste the link you were given.",
     "loadingCode": "Loading…",
     "copyCodeAria": "Copy circle code",
     "shareInvite": "Share invite link",
@@ -582,16 +588,34 @@
     "shareTextNamed": "I set up {{name}} on Donetick so we can share chores and take turns. Tap to join:",
     "shareDialogTitle": "Share invite",
     "continue": "Continue",
-    "joinInstead": "Join someone else's circle",
-    "codePlaceholder": "Enter code",
+    "codePlaceholder": "Code or invite link",
     "joinButton": "Join circle",
     "back": "Back",
     "codeCopied": "Code copied",
     "linkCopied": "Link copied",
-    "requestSentTitle": "Request sent",
-    "requestSentBody": "We'll let you know once the circle owner lets you in.",
     "alreadyMember": "You're already in this circle",
-    "joinFailed": "Couldn't join circle"
+    "joinFailed": "Couldn't join the circle. Check your connection and try again.",
+    "codeNotFound": "That code didn't work. Check it and try again.",
+    "codeUnavailable": "Couldn't load your code. You'll find it in Settings."
+  },
+  "circleWaiting": {
+    "title": "Ask them to let you in",
+    "body": "We sent your request. A circle admin has to approve it before you can join.",
+    "bodyNamed": "We sent your request to join {{name}}. A circle admin has to approve it before you can join.",
+    "remind": "Message the admin",
+    "check": "I've been approved",
+    "autoCheck": "This page moves on by itself once you're approved.",
+    "notYet": "Not approved yet. The admin can do it in Settings, under Your circle.",
+    "checkFailed": "Couldn't check. Check your connection and try again.",
+    "differentCode": "Use a different code",
+    "lookAround": "Look around while you wait",
+    "lookAroundHint": "Tasks you add now won't move to the circle.",
+    "shareTitle": "Approve my request",
+    "shareText": "I asked to join your circle on Donetick. Can you approve me here?",
+    "shareTextNamed": "I asked to join {{name}} on Donetick. Can you approve me here?",
+    "linkCopied": "Link copied. Send it to the circle admin.",
+    "declinedTitle": "Your request wasn't approved",
+    "declinedBody": "You can start your own circle, or try another code."
   },
   "joinCircle": {
     "title": "You're invited to a circle",
@@ -647,7 +671,9 @@
     "readyShared": "Share tasks with everyone at home",
     "readyRecurring": "Repeats that survive real life",
     "readyCapture": "Add by voice, photo or typing",
-    "readyReminders": "Reminders and home screen widgets"
+    "readyReminders": "Reminders and home screen widgets",
+    "joined": "You've joined the circle. Here's what you can do.",
+    "joinedNamed": "You've joined {{name}}. Here's what you can do."
   },
   "home": {
     "customize": {

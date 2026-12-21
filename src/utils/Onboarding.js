@@ -11,7 +11,9 @@ export const ONBOARDING_ROUTES = [
   '/get-started',
   '/heard-about',
   '/circle-setup',
+  '/circle-waiting',
   '/starter',
+  '/circle-invite',
   '/ready',
 ]
 

@@ -29,6 +29,7 @@ import {
   starterImportText,
 } from '../../data/starterTasks'
 import { useCreateChore } from '../../queries/ChoreQueries'
+import { useResource } from '../../queries/ResourceQueries'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { haptic } from '../../utils/Onboarding'
@@ -190,16 +191,17 @@ const Tick = ({ active }) => (
 const capitalize = text => text.charAt(0).toUpperCase() + text.slice(1)
 
 /**
- * Between signup and circle setup: turns "what do you want remembered" into a
+ * For someone starting their own circle: turns "what do you want remembered" into a
  * handful of real, recurring tasks, so the first visit to the task list is not
  * an empty page. Two beats: the questions, then the suggestions to tick.
- * Skippable throughout; skipping keeps today's flow.
+ * Skippable throughout.
  */
 const StarterTasksView = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { showError } = useNotification()
   const { data: userProfile } = useUserProfile()
+  const { data: resource } = useResource()
   const createChore = useCreateChore()
 
   const [stage, setStage] = useState('questions')
@@ -214,9 +216,12 @@ const StarterTasksView = () => {
     })
   }, [stage])
 
-  // A solo household has nobody to invite: skip that screen. An unanswered
-  // question keeps it, as before this step existed.
-  const nextPath = household === 'solo' ? '/ready' : '/circle-setup'
+  // A solo household has nobody to invite, and a single-circle server has no
+  // invites: skip that screen. An unanswered question keeps it.
+  const nextPath =
+    household === 'solo' || resource?.single_circle_instance
+      ? '/ready'
+      : '/circle-invite'
   const goNext = () => navigate(nextPath, { replace: true })
 
   const toggleInterest = interest => {

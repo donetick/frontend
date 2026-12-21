@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
+import { getJoinRequest } from '../utils/JoinRequest'
 import { hasSeenOnboarding, isNativeApp } from '../utils/Onboarding'
 import { setPendingInvite } from '../utils/PendingInvite'
 
@@ -21,8 +22,13 @@ const ALLOWED_PATHS = [
 const isAllowed = pathname =>
   ALLOWED_PATHS.includes(pathname) || pathname.startsWith('/auth/')
 
+// Where the app opens by default. Any other URL was asked for on purpose.
+const LAUNCH_PATHS = ['/', '/home', '/chores']
+
 /**
- * Sends first-launch native users to the onboarding flow. Runs on every
+ * Sends first-launch native users to the onboarding flow, and someone who
+ * closed the app while waiting to be let into a circle back to that screen
+ * rather than to an empty task list. Runs on every
  * navigation because an expired session hard-redirects to /login through
  * `window.location`, which remounts the app.
  */
@@ -35,6 +41,21 @@ const useOnboardingGate = () => {
     !localStorage.getItem('token') &&
     !isAllowed(pathname)
 
+  // Decided once per launch, so the app is never pulled out from under someone
+  // who is already using it.
+  const [isResumingJoin, setIsResumingJoin] = useState(
+    () =>
+      LAUNCH_PATHS.includes(pathname) &&
+      Boolean(localStorage.getItem('token')) &&
+      Boolean(getJoinRequest()),
+  )
+
+  useEffect(() => {
+    if (!isResumingJoin) return
+    navigate('/circle-waiting', { replace: true })
+    setIsResumingJoin(false)
+  }, [isResumingJoin, navigate])
+
   useEffect(() => {
     if (!isRedirecting) return
 
@@ -45,7 +66,7 @@ const useOnboardingGate = () => {
     navigate('/onboarding', { replace: true })
   }, [isRedirecting, pathname, search, navigate])
 
-  return isRedirecting
+  return isRedirecting || isResumingJoin
 }
 
 export default useOnboardingGate

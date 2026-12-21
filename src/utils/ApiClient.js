@@ -199,6 +199,13 @@ class ApiClient {
     }
 
     try {
+      const { clearJoinRequest } = await import('./JoinRequest')
+      clearJoinRequest()
+    } catch (e) {
+      console.error('Error clearing join request on logout', e)
+    }
+
+    try {
       await clearSession()
     } catch (e) {
       console.error('Error clearing session on logout', e)

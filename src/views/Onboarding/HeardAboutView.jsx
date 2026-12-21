@@ -309,7 +309,7 @@ const PrivacyPreferences = ({ onDone }) => {
  * asks for privacy consent here, before anything is sent. The official
  * instance asks nothing: its attribution question waits for the first
  * completed task, so it is only flagged as owed and the user moves straight on
- * to the starter tasks.
+ * to circle setup.
  */
 const HeardAboutView = () => {
   const navigate = useNavigate()
@@ -328,13 +328,13 @@ const HeardAboutView = () => {
   useEffect(() => {
     if (isOfficial === true) {
       markAcquisitionSurveyPending()
-      navigate('/starter', { replace: true })
+      navigate('/circle-setup', { replace: true })
     } else if (isOfficial === false) {
       track('onboarding_step_viewed', { step: 'privacy' })
     }
   }, [isOfficial, navigate])
 
-  const onDone = () => navigate('/starter', { replace: true })
+  const onDone = () => navigate('/circle-setup', { replace: true })
 
   // Nothing to render mid-check, or while the official instance moves on: the
   // read is a local preferences lookup, so this resolves before the entrance
