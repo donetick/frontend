@@ -31,6 +31,7 @@ import PropTypes from 'prop-types'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { BRIDGE_SIGNUP_URL, BRIDGE_WEB_URL } from '../../constants/bridge'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import {
@@ -44,8 +45,6 @@ import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import SettingsLayout from './SettingsLayout'
 
 const DEFAULT_BASE_URL = 'https://bridge.donetick.com'
-const BRIDGE_WEB_URL =
-  import.meta.env.VITE_BRIDGE_WEB_URL || 'https://connect.donetick.com'
 
 const ERROR_CODE_KEYS = {
   REVOKED_TOKEN: 'revokedToken',
@@ -325,7 +324,7 @@ const BridgeIntro = ({ connected, loading, t }) => (
         {!connected && !loading && (
           <Button
             component='a'
-            href={`${BRIDGE_WEB_URL}/signup`}
+            href={BRIDGE_SIGNUP_URL}
             target='_blank'
             rel='noreferrer'
             endDecorator={<LaunchRounded />}
@@ -839,7 +838,7 @@ const BridgeSettings = () => {
 
             <Button
               component='a'
-              href={`${BRIDGE_WEB_URL}/signup`}
+              href={BRIDGE_SIGNUP_URL}
               target='_blank'
               rel='noreferrer'
               variant='plain'

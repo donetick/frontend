@@ -14,6 +14,7 @@ export const ONBOARDING_ROUTES = [
   '/circle-waiting',
   '/starter',
   '/circle-invite',
+  '/bridge-intro',
   '/ready',
 ]
 
