@@ -184,3 +184,51 @@ export const upcomingDates = (task, repeat, count = 3) => {
   }
   return dates
 }
+
+// Where the server goes next from a date picked in each month. It starts from
+// the month it was done in unless that is the month it was due, so a date
+// already gone by this month can still come up.
+const nextMonthDate = ({ frequency, frequencyMetadata }, due, done) => {
+  const base = done.isAfter(due) ? done : due
+  const start = base.month() === due.month() ? 1 : 0
+  for (let i = start; i < start + 12; i++) {
+    const probe = base.toDate()
+    probe.setMonth(probe.getMonth() + i)
+    const month = (base.month() + i) % 12
+    if (!frequencyMetadata.months.includes(MONTHS[month])) continue
+    const day = moment(base).set({ date: 1, month, year: probe.getFullYear() })
+    return day.date(Math.min(Number(frequency), day.daysInMonth()))
+  }
+  return null
+}
+
+/** When a task is due next, once the one due on `due` is done on `done`. */
+export const nextAfterDone = (repeat, due, done) => {
+  if (!repeat.isRolling) return nextOccurrence(repeat, due)
+  return repeat.frequencyType === 'day_of_the_month'
+    ? nextMonthDate(repeat, moment(due), moment(done))
+    : nextOccurrence(repeat, done)
+}
+
+/**
+ * What being late does, by example: a task due on `due` misses its next date
+ * too and is done on `done`, which makes it due on `next`. The first two don't
+ * change with how late tasks are handled, so the ways can be compared.
+ */
+export const lateExample = (task, form, anchor) => {
+  const onTime = fromRepeatForm(
+    { ...form, afterDone: false, skipMissed: true },
+    anchor,
+  )
+  const [due, missed, third] = upcomingDates(task, onTime, 3)
+  const dayAfter = moment(missed).add(1, 'day')
+  // Late enough that skipping gets past the missed date.
+  const done =
+    [dayAfter, moment(third).subtract(1, 'day'), third].find(
+      day =>
+        day.isAfter(missed, 'day') &&
+        !nextAfterDone(onTime, due, day).isBefore(day, 'day'),
+    ) || dayAfter
+  const next = nextAfterDone(fromRepeatForm(form, anchor), due, done)
+  return { done, due, missed, next }
+}

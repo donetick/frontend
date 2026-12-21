@@ -5,6 +5,7 @@ import moment from 'moment'
 
 import {
   fromRepeatForm,
+  lateExample,
   MONTHS,
   toRepeatForm,
   upcomingDates,
@@ -123,4 +124,25 @@ test('upcoming dates follow the server', () => {
     upcoming({ date: 4, months: ['may'], someMonths: true, unit: 'months' }),
     ['2027-05-04', '2028-05-04', '2029-05-04'],
   )
+})
+
+// Expected dates come from running the server's own scheduler.
+test('the late example shows what each choice does', () => {
+  const task = { frequencyType: 'once', nextDueDate: due }
+  const example = changes => {
+    const form = { ...toRepeatForm(task, due), ...changes }
+    const { done, missed, next } = lateExample(task, form, anchor)
+    return days([missed, done, next])
+  }
+  const weekly = ['2027-01-11', '2027-01-12']
+  assert.deepEqual(example({}), [...weekly, '2027-01-11'])
+  assert.deepEqual(example({ skipMissed: true }), [...weekly, '2027-01-18'])
+  assert.deepEqual(example({ afterDone: true }), [...weekly, '2027-01-19'])
+  // The month it is done in is tried first, so it has to be before the date.
+  const monthly = ['2027-02-04', '2027-03-03']
+  assert.deepEqual(example({ unit: 'months' }), [...monthly, '2027-02-04'])
+  assert.deepEqual(example({ skipMissed: true, unit: 'months' }), [
+    ...monthly,
+    '2027-03-04',
+  ])
 })

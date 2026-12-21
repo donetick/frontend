@@ -1434,7 +1434,6 @@
         "someMonths": "Some months",
         "shortMonths": "Shorter months use their last day.",
         "next": "Next: {{dates}}",
-        "doneToday": "Done today, it's due again {{date}}",
         "nextDate": "Next date",
         "nextFrom": {
           "schedule": "Stays on schedule",
@@ -1445,6 +1444,18 @@
           "schedule": "Even if this one is done late.",
           "skip": "When this one is done late.",
           "done": "The wait starts once you finish."
+        },
+        "restDepend": "The rest depend on when it's done.",
+        "late": {
+          "title": "For example, if it's done late:",
+          "due": "Due",
+          "done": "Done",
+          "next": "Next due",
+          "why": {
+            "schedule": "{{date}} was missed, so it's still to do.",
+            "skip": "{{date}} was missed, so it's skipped.",
+            "done": "The wait starts from the day it's done."
+          }
         }
       }
     },

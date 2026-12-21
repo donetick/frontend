@@ -1,4 +1,9 @@
-import { AllInclusive, AutoMode, Webhook } from '@mui/icons-material'
+import {
+  AllInclusive,
+  ArrowForward,
+  AutoMode,
+  Webhook,
+} from '@mui/icons-material'
 import { Box, FormHelperText, Typography } from '@mui/joy'
 import moment from 'moment'
 import { useState } from 'react'
@@ -10,7 +15,7 @@ import { PAYWALL_REASON, usePaywall } from '../../../../contexts/PaywallContext'
 import {
   fromRepeatForm,
   isSimpleFrequency,
-  nextOccurrence,
+  lateExample,
   toRepeatForm,
   upcomingDates,
 } from '../../../../utils/CustomRepeat'
@@ -29,6 +34,7 @@ import {
 } from '../describeRepeat'
 import { useThings } from '../useThings'
 import ChoiceSheet from './ChoiceSheet'
+import DateTile from './DateTile'
 import FormSheet from './FormSheet'
 import RepeatForm from './RepeatForm'
 
@@ -60,61 +66,159 @@ const plainRepeat = frequencyType => ({
   isRolling: false,
 })
 
-// Room for both lines, so the form below stays put when there is only one.
-const summarySx = { color: 'text.secondary', display: 'block', minHeight: 48 }
+// Sizes in px as text: a plain 1 means 100% here.
+const visuallyHidden = {
+  clipPath: 'inset(50%)',
+  height: '1px',
+  overflow: 'hidden',
+  position: 'absolute',
+  whiteSpace: 'nowrap',
+  width: '1px',
+}
+
+const formatDate = (date, language) =>
+  new Intl.DateTimeFormat(language, {
+    day: 'numeric',
+    month: 'short',
+    weekday: 'short',
+  }).format(date.toDate())
 
 /** The repeat in words with its next dates, or what is still missing. */
 const RepeatSummary = ({ error, form, repeat, showError, task }) => {
   const { t } = useTranslation('chores')
   const { language } = useLocalization()
-  const formatDate = day =>
-    new Intl.DateTimeFormat(language, {
-      day: 'numeric',
-      month: 'short',
-      weekday: 'short',
-      // Without a year, a date reads as the next one there is.
-      ...(day.diff(moment(), 'months') >= 11 && { year: 'numeric' }),
-    }).format(day.toDate())
+  // Only the first date is known when the others wait for it to be done.
+  const dates =
+    // Within a day, dates say nothing.
+    error || form.unit === 'hours'
+      ? []
+      : upcomingDates(task, repeat, form.afterDone ? 1 : 4)
+  const isAlert = Boolean(error) && showError
 
-  if (error) {
-    return (
-      <Box
-        component='span'
-        // Remounted so that it is read out when Done is refused.
-        key={showError ? 'alert' : 'status'}
-        role={showError ? 'alert' : 'status'}
-        sx={{
-          ...summarySx,
-          color: showError ? 'danger.plainColor' : 'text.secondary',
-        }}
-      >
-        {t(error)}
-      </Box>
-    )
-  }
-  const dates = () =>
-    form.afterDone
-      ? t('taskPage.repeat.form.doneToday', {
-          date: formatDate(nextOccurrence(repeat, moment())),
-        })
-      : t('taskPage.repeat.form.next', {
-          dates: upcomingDates(task, repeat, 2).map(formatDate).join(' · '),
-        })
   return (
-    <Box component='span' role='status' sx={summarySx}>
+    <Box
+      component='span'
+      // Remounted so that it is read out when Done is refused.
+      key={isAlert ? 'alert' : 'status'}
+      role={isAlert ? 'alert' : 'status'}
+      sx={{
+        color: 'text.secondary',
+        display: 'block',
+        // Keeps the form in place while its last day is being swapped.
+        minHeight: form.unit === 'hours' ? undefined : 97,
+      }}
+    >
       <Box
         component='span'
         sx={{
-          color: 'text.primary',
+          color: isAlert
+            ? 'danger.plainColor'
+            : error
+              ? 'text.secondary'
+              : 'text.primary',
           display: 'block',
           fontSize: 'md',
           fontWeight: 'md',
         }}
       >
-        {describeRepeat(repeat, t)}
+        {error ? t(error) : describeRepeat(repeat, t)}
       </Box>
-      {/* Within a day, dates say nothing. */}
-      {form.unit !== 'hours' && dates()}
+      {dates.length > 0 && (
+        <Box
+          component='span'
+          sx={{ alignItems: 'center', display: 'flex', gap: 1, mt: 1 }}
+        >
+          <Box component='span' sx={visuallyHidden}>
+            {t('taskPage.repeat.form.next', {
+              dates: dates.map(date => formatDate(date, language)).join(', '),
+            })}
+          </Box>
+          <Box
+            component='span'
+            aria-hidden
+            sx={{ display: 'flex', flexShrink: 0, gap: 1 }}
+          >
+            {dates.map(date => (
+              <DateTile key={date.valueOf()} date={date} />
+            ))}
+          </Box>
+          {form.afterDone && t('taskPage.repeat.form.restDepend')}
+        </Box>
+      )}
+    </Box>
+  )
+}
+
+/** What the "Next date" choice means, played out for a task done late. */
+const LateExample = ({ anchor, form, task }) => {
+  const { t } = useTranslation('chores')
+  const { language } = useLocalization()
+  const { done, due, missed, next } = lateExample(task, form, anchor)
+  const way = form.afterDone ? 'done' : form.skipMissed ? 'skip' : 'schedule'
+  const steps = [
+    { date: due, name: 'due' },
+    { date: done, name: 'done' },
+    { date: next, name: 'next' },
+  ]
+  return (
+    <Box sx={{ pt: 0.5 }}>
+      <Typography level='body-sm' sx={{ color: 'text.secondary', mb: 1 }}>
+        {t('taskPage.repeat.form.late.title')}
+      </Typography>
+      <Box
+        component='ol'
+        sx={{ alignItems: 'flex-end', display: 'flex', gap: 1, m: 0, p: 0 }}
+      >
+        {steps.map(({ date, name }, index) => (
+          <Box
+            key={name}
+            component='li'
+            sx={{
+              alignItems: 'flex-end',
+              display: 'flex',
+              gap: 1,
+              listStyle: 'none',
+            }}
+          >
+            {index > 0 && (
+              <ArrowForward
+                aria-hidden
+                className='rtl-flip'
+                sx={{ color: 'text.tertiary', fontSize: 18, mb: 2.75 }}
+              />
+            )}
+            <Box
+              sx={{
+                alignItems: 'center',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 0.5,
+              }}
+            >
+              <Typography
+                level='body-xs'
+                sx={{
+                  color: name === 'next' ? 'text.primary' : 'text.secondary',
+                  fontWeight: name === 'next' ? 'lg' : 'md',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {t(`taskPage.repeat.form.late.${name}`)}
+              </Typography>
+              <DateTile date={date} marked={name === 'next'} />
+            </Box>
+          </Box>
+        ))}
+      </Box>
+      <Typography
+        aria-live='polite'
+        level='body-sm'
+        sx={{ color: 'text.secondary', mt: 1 }}
+      >
+        {t(`taskPage.repeat.form.late.why.${way}`, {
+          date: formatDate(missed, language),
+        })}
+      </Typography>
     </Box>
   )
 }
@@ -123,13 +227,17 @@ const CustomRepeat = ({ onBack, onClose, onSave, task }) => {
   const { t } = useTranslation('chores')
   const [start] = useState(() => toRepeatForm(task, task.nextDueDate))
   const [form, setForm] = useState(start)
+  // The example keeps to the last complete answers while a day is swapped.
+  const [complete, setComplete] = useState(start)
   const [showError, setShowError] = useState(false)
 
-  const repeat = fromRepeatForm(form, {
-    // The time of day is the due date's, set from When.
-    time: initialRepeatTime(task),
-    timezone: timezone(),
-  })
+  // The time of day is the due date's, set from When.
+  const anchor = { time: initialRepeatTime(task), timezone: timezone() }
+  const change = next => {
+    setForm(next)
+    if (!getRepeatError(fromRepeatForm(next, anchor))) setComplete(next)
+  }
+  const repeat = fromRepeatForm(form, anchor)
   const error = getRepeatError(repeat)
   const isUnchanged =
     (isSimpleFrequency(task.frequencyType) ||
@@ -159,7 +267,11 @@ const CustomRepeat = ({ onBack, onClose, onSave, task }) => {
         if (!isUnchanged) onSave(repeatFields(task, repeat))
       }}
     >
-      <RepeatForm form={form} onChange={setForm} />
+      <RepeatForm form={form} onChange={change} />
+      {complete.unit !== 'hours' &&
+        !getRepeatError(fromRepeatForm(complete, anchor)) && (
+          <LateExample anchor={anchor} form={complete} task={task} />
+        )}
     </FormSheet>
   )
 }
