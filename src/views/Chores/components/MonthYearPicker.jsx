@@ -17,9 +17,17 @@ const MONTH_KEY = 'YYYY-MM'
  * twelve months, so a date far away is two taps, not a dozen arrow presses.
  * A dot marks months that have something due.
  */
-const MonthYearPicker = ({ busyMonths, label, onPick, shown, today }) => {
+const MonthYearPicker = ({
+  asModal = false,
+  busyMonths,
+  label,
+  onPick,
+  shown,
+  today,
+}) => {
   const { t } = useTranslation(['chores', 'common'])
-  const isMobile = useResponsiveQuery('mobile')
+  // Inside another modal a popup would open behind it.
+  const inModal = useResponsiveQuery('mobile') || asModal
   const triggerRef = useRef(null)
   const gridId = useId()
   const [open, setOpen] = useState(false)
@@ -51,7 +59,7 @@ const MonthYearPicker = ({ busyMonths, label, onPick, shown, today }) => {
           close()
         }
       }}
-      sx={{ width: isMobile ? '100%' : 280 }}
+      sx={{ width: inModal ? '100%' : 280 }}
     >
       <Box
         sx={{
@@ -192,7 +200,7 @@ const MonthYearPicker = ({ busyMonths, label, onPick, shown, today }) => {
         </Box>
       </Button>
 
-      {isMobile ? (
+      {inModal ? (
         <AppModal
           open={open}
           onClose={() => setOpen(false)}
@@ -237,6 +245,7 @@ const MonthYearPicker = ({ busyMonths, label, onPick, shown, today }) => {
 }
 
 MonthYearPicker.propTypes = {
+  asModal: PropTypes.bool,
   busyMonths: PropTypes.instanceOf(Set).isRequired,
   label: PropTypes.string.isRequired,
   onPick: PropTypes.func.isRequired,
