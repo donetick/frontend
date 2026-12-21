@@ -4,6 +4,17 @@ import { Capacitor } from '@capacitor/core'
 // chose to visit a URL, so we drop them straight on the auth screens.
 const STORAGE_KEY = 'onboardingCompletedAt'
 
+// Every full-screen step before and after signup. The app shell (nav bar,
+// bottom bar, quick add) stays off these, so add new steps here.
+export const ONBOARDING_ROUTES = [
+  '/onboarding',
+  '/get-started',
+  '/heard-about',
+  '/circle-setup',
+  '/starter',
+  '/ready',
+]
+
 export const isNativeApp = () => {
   try {
     return Capacitor.isNativePlatform()

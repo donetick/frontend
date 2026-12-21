@@ -16,6 +16,7 @@ import {
   isMobileBottomNavEligible,
   isNavItemActive,
 } from '../../utils/BottomNavConfig'
+import { ONBOARDING_ROUTES } from '../../utils/Onboarding'
 
 const HIDDEN_ROUTES = [
   '/signup',
@@ -24,10 +25,7 @@ const HIDDEN_ROUTES = [
   '/forgot-password',
   '/password/update',
   '/welcome',
-  '/onboarding',
-  '/get-started',
-  '/ready',
-  '/starter',
+  ...ONBOARDING_ROUTES,
   '/circle/join',
   '/landing',
   '/privacy',
