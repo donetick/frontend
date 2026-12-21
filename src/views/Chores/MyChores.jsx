@@ -49,6 +49,7 @@ import {
 } from '../../utils/Chores'
 import Priorities from '../../utils/Priorities'
 import { getSafeBottom } from '../../utils/SafeAreaUtils.js'
+import AcquisitionSurveyPrompt from '../components/AcquisitionSurveyPrompt'
 import TaskInput from '../components/AddTaskModal'
 import CalendarDual from '../components/CalendarDual'
 import CalendarMonthly from '../components/CalendarMonthly.jsx'
@@ -1735,9 +1736,14 @@ const MyChores = () => {
             shortcut='J'
           />
         </ScrollHideFab>
-        <NotificationAccessSnackbar />
+        <NotificationAccessSnackbar
+          hasDueTask={Boolean(
+            choresData?.res?.some(chore => Boolean(chore.nextDueDate)),
+          )}
+        />
         <PolicyUpdatePrompt />
         <FeedbackPrompt />
+        <AcquisitionSurveyPrompt />
         {addTaskModalOpen && (
           <TaskInput
             key={initialShare?.id || 'quick-add'}

@@ -7,9 +7,16 @@ import { useTranslation } from 'react-i18next'
 
 import { registerPushNotifications } from '../../CapacitorListener'
 
-const NotificationAccessSnackbar = () => {
+/**
+ * `hasDueTask` holds the ask back until there is something to be reminded
+ * about: a permission prompt on an empty list has no reason behind it, and a
+ * "no" from the OS is hard to undo.
+ */
+const NotificationAccessSnackbar = ({ hasDueTask = true }) => {
   const { t } = useTranslation('chores')
-  const [open, setOpen] = useState(false)
+  const [eligible, setEligible] = useState(false)
+  const [dismissed, setDismissed] = useState(false)
+  const open = eligible && hasDueTask && !dismissed
 
   // Define the function outside of useEffect
   const readPreferences = async key => {
@@ -56,7 +63,7 @@ const NotificationAccessSnackbar = () => {
 
       // if optOut is true then don't show the snackbar
       if (localPrefs?.optOut === true || localPrefs?.granted === true) return
-      setOpen(true)
+      setEligible(true)
     }
 
     run()
@@ -75,7 +82,7 @@ const NotificationAccessSnackbar = () => {
       size='lg'
       invertedColors
       open={open}
-      onClose={() => setOpen(false)}
+      onClose={() => setDismissed(true)}
       anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       sx={theme => ({
         background: `linear-gradient(45deg, ${theme.palette.primary[600]} 30%, ${theme.palette.primary[500]} 90%})`,
@@ -114,7 +121,7 @@ const NotificationAccessSnackbar = () => {
                 key: 'notificationPreferences',
                 value: JSON.stringify(notificationPreferences),
               })
-              setOpen(false)
+              setDismissed(true)
             }}
           >
             {t('common:yes')}
@@ -128,7 +135,7 @@ const NotificationAccessSnackbar = () => {
                 key: 'notificationPreferences',
                 value: JSON.stringify(notificationPreferences),
               })
-              setOpen(false)
+              setDismissed(true)
             }}
           >
             {t('notifications.keepDisabled')}

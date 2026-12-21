@@ -1,6 +1,6 @@
 import { Capacitor } from '@capacitor/core'
 
-import { track } from '../analytics'
+import { captureException, track } from '../analytics'
 import statusBarManager from './StatusBarManager'
 
 export const NATIVE_PAYWALL_INVOKER = {
@@ -89,11 +89,58 @@ export const prepareNativePaywall = async appUserID => {
   await Purchases.getOfferings()
 }
 
+// The presentation currently in flight, if any. RevenueCat's Android plugin
+// allows one at a time and rejects any other with "A paywall presentation is
+// already in progress" until the first reports a result, so a double click or
+// two gates firing for one action used to surface as a failed paywall.
+let inFlight = null
+
+// iOS does not block a second presentation, and one that is lost (presented
+// while another native sheet was closing) never resolves. Holding every later
+// request behind it would hide the paywall for the rest of the session, so on
+// iOS only a burst is collapsed into one.
+const IOS_DUPLICATE_WINDOW_MS = 2000
+
+const shouldIgnoreRequest = () => {
+  if (!inFlight) return false
+  if (Capacitor.getPlatform() === 'android') return true
+  return Date.now() - inFlight.startedAt < IOS_DUPLICATE_WINDOW_MS
+}
+
+// Plugin rejections carry a code ("PAYWALL_ERROR", a store error) and a
+// message; both are SDK text, not user content. Capped, and stripped of the
+// characters the analytics sanitizer rejects, so the event is never dropped.
+const describeError = error => ({
+  error_code: String(error?.code ?? error?.name ?? 'unknown').slice(0, 60),
+  error_message: String(error?.message ?? error ?? '')
+    .replace(/[?&=]/g, ' ')
+    .slice(0, 160),
+})
+
 /** Present RevenueCat on iOS/Android and report the outcome with its source. */
 export const presentNativePaywall = async ({ appUserID, invoker }) => {
   if (!isNativePurchasePlatform()) return null
 
   const paywallInvoker = invoker ?? 'unknown'
+  if (shouldIgnoreRequest()) {
+    track('paywall_request_ignored', {
+      invoker: paywallInvoker,
+      reason: 'already_presenting',
+    })
+    return inFlight.promise
+  }
+
+  const promise = runPresentation(appUserID, paywallInvoker)
+  const current = { promise, startedAt: Date.now() }
+  inFlight = current
+  try {
+    return await promise
+  } finally {
+    if (inFlight === current) inFlight = null
+  }
+}
+
+const runPresentation = async (appUserID, paywallInvoker) => {
   track('paywall_shown', {
     provider: 'revenuecat',
     invoker: paywallInvoker,
@@ -124,7 +171,17 @@ export const presentNativePaywall = async ({ appUserID, invoker }) => {
     track('paywall_result', { invoker: paywallInvoker, result })
     return result
   } catch (error) {
-    track('paywall_result', { invoker: paywallInvoker, result: 'ERROR' })
+    track('paywall_result', {
+      invoker: paywallInvoker,
+      result: 'ERROR',
+      ...describeError(error),
+    })
+    captureException(
+      error instanceof Error
+        ? error
+        : new Error(describeError(error).error_message),
+      { source: 'paywall' },
+    )
     throw error
   }
 }

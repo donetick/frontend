@@ -29,7 +29,7 @@ import AppModal from './common/AppModal'
 
 // Do not interrupt sign-in, onboarding, or someone already editing their profile.
 const excludedRoute = pathname =>
-  /^\/(onboarding|get-started|login|signup|auth|circle-setup|ready|heard-about|settings)(\/|$)/.test(
+  /^\/(onboarding|get-started|login|signup|auth|circle-setup|ready|heard-about|starter|settings)(\/|$)/.test(
     pathname,
   )
 

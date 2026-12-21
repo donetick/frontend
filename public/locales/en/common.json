@@ -499,14 +499,13 @@
       "ariaLabel": "What you can do with Donetick",
       "goToStep": "Go to step {{number}}",
       "slidePosition": "{{index}} of {{total}}",
-      "turnOnReminders": "Turn on reminders",
-      "notNow": "Not now",
       "next": "Next"
     },
     "getStarted": {
       "subtitleSignupEnabled": "Create an account to sync everywhere, or sign in and pick up where you left off.",
       "subtitleSignupDisabled": "Sign in to your account to pick up where you left off.",
       "createAccount": "Create an account",
+      "signUpWithEmail": "Sign up with email",
       "alreadyHaveAccount": "I already have an account",
       "signIn": "Sign in",
       "connectSelfHosted": "Connect to a self-hosted server"
@@ -574,7 +573,11 @@
     "joinSubtitle": "Enter the code you were given and we'll send a request to join — the circle owner just needs to approve it.",
     "loadingCode": "Loading…",
     "copyCodeAria": "Copy circle code",
-    "copyLinkInstead": "Copy invite link instead",
+    "shareInvite": "Share invite link",
+    "shareTitle": "Join me on Donetick",
+    "shareText": "I set us up on Donetick so we can share chores and take turns. Tap to join:",
+    "shareTextNamed": "I set up {{name}} on Donetick so we can share chores and take turns. Tap to join:",
+    "shareDialogTitle": "Share invite",
     "continue": "Continue",
     "joinInstead": "Join an existing circle instead",
     "codePlaceholder": "Enter code",
@@ -635,12 +638,12 @@
   "workspaceReady": {
     "allSetNamed": "You're all set, {{name}}",
     "allSet": "You're all set",
-    "subtitle": "Your workspace is ready. Here's what's waiting inside.",
+    "subtitle": "Your account is ready, and everything below is included.",
     "continue": "Continue",
-    "readyShared": "Shared chores for the whole house",
-    "readyRecurring": "Recurring schedules that survive real life",
-    "readyCapture": "Capture by voice, photo or text",
-    "readyReminders": "Reminders and home-screen widgets"
+    "readyShared": "Share chores with your household",
+    "readyRecurring": "Set schedules that repeat on their own",
+    "readyCapture": "Add tasks by voice, photo or text",
+    "readyReminders": "Get reminders and home-screen widgets"
   },
   "home": {
     "customize": {
@@ -743,5 +746,43 @@
       "voice": "Capture by voice",
       "scan": "Scan to task"
     }
+  },
+  "starterTasks": {
+    "title": "What should Donetick remember?",
+    "subtitle": "Pick what you'd like kept on track, and we'll suggest a few tasks to start with.",
+    "householdLabel": "Who's it for?",
+    "household": {
+      "solo": "Just me",
+      "partner": "Me + partner",
+      "roommates": "Roommates",
+      "family": "Family"
+    },
+    "interestsLabel": "Keep track of",
+    "interests": {
+      "cleaning": "Cleaning",
+      "kitchen": "Kitchen",
+      "pets": "Pets",
+      "money": "Bills & money",
+      "car": "Car",
+      "homeMaintenance": "Home maintenance",
+      "appliances": "Appliances",
+      "tech": "Tech & backups",
+      "documents": "Documents & renewals",
+      "todos": "Just my to-dos"
+    },
+    "showSuggestions": "Show suggestions",
+    "continue": "Continue",
+    "skip": "Skip for now",
+    "reviewTitle": "Here's a start",
+    "reviewSubtitle": "They repeat on their own, so you only set them up once. Untick anything that doesn't fit.",
+    "dueToday": "first due today",
+    "dueTomorrow": "first due tomorrow",
+    "dueInDays_one": "first due in {{count}} day",
+    "dueInDays_other": "first due in {{count}} days",
+    "addTasks_one": "Add {{count}} task",
+    "addTasks_other": "Add {{count}} tasks",
+    "back": "Back",
+    "failedTitle": "Couldn't add your tasks",
+    "failedBody": "Check your connection and try again, or skip and add them later."
   }
 }

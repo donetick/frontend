@@ -24,6 +24,7 @@ const BLOCKED_ROUTES = [
   '/onboarding',
   '/get-started',
   '/ready',
+  '/starter',
 ]
 
 const unwrap = value => (Array.isArray(value) ? value : value?.res || [])

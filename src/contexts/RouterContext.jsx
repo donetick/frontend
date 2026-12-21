@@ -37,6 +37,7 @@ import CircleSetupView from '../views/Onboarding/CircleSetupView'
 import GetStartedView from '../views/Onboarding/GetStartedView'
 import HeardAboutView from '../views/Onboarding/HeardAboutView'
 import OnboardingView from '../views/Onboarding/OnboardingView'
+import StarterTasksView from '../views/Onboarding/StarterTasksView'
 import WorkspaceReadyView from '../views/Onboarding/WorkspaceReadyView'
 import PaymentCancelledView from '../views/Payments/PaymentFailView'
 import PaymentSuccessView from '../views/Payments/PaymentSuccessView'
@@ -270,6 +271,10 @@ const Router = createBrowserRouter([
       {
         path: '/heard-about',
         element: <HeardAboutView />,
+      },
+      {
+        path: '/starter',
+        element: <StarterTasksView />,
       },
 
       {

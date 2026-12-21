@@ -64,6 +64,7 @@ const SHELL_FREE_PAGES = [
   '/onboarding',
   '/get-started',
   '/ready',
+  '/starter',
   '/circle/join',
 ]
 

@@ -1,4 +1,5 @@
 import { apiClient } from './ApiClient'
+import { TASK_COMPLETED_EVENT } from './Onboarding'
 
 // Migration helpers to maintain compatibility with existing code
 const Fetch = async (endpoint, options = {}) => {
@@ -191,6 +192,10 @@ const MarkChoreComplete = (id, body, completedDate, performer) => {
       import('../service/FeedbackService')
         .then(({ recordTaskCompleted }) => recordTaskCompleted())
         .catch(() => {})
+      import('../analytics')
+        .then(({ track }) => track('chore_completed'))
+        .catch(() => {})
+      window.dispatchEvent(new CustomEvent(TASK_COMPLETED_EVENT))
     }
     return response
   })

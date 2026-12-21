@@ -203,6 +203,12 @@ class ApiClient {
       console.error('Error clearing session on logout', e)
     }
     try {
+      const { resetIdentity } = await import('../analytics')
+      await resetIdentity()
+    } catch (e) {
+      console.error('Error resetting analytics identity on logout', e)
+    }
+    try {
       // Dynamic import sidesteps the ApiClient <-> ImageCache module cycle
       const { clearImageCache } = await import('./ImageCache')
       await clearImageCache()

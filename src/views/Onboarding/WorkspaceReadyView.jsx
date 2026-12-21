@@ -1,7 +1,7 @@
 import { CheckRounded } from '@mui/icons-material'
 import { Box, Button, Typography } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
@@ -39,6 +39,10 @@ const WorkspaceReadyView = () => {
   const [busy, setBusy] = useState(false)
 
   const enterApp = () => navigate('/', { replace: true })
+
+  useEffect(() => {
+    track('onboarding_step_viewed', { step: 'ready' })
+  }, [])
 
   /**
    * Shows the configured RevenueCat offering, then continues into the app

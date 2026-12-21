@@ -1,17 +1,19 @@
 import {
   ContentCopyRounded,
   GroupAddRounded,
-  LinkRounded,
+  IosShareRounded,
 } from '@mui/icons-material'
 import { Box, Button, IconButton, Input, Link, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
+import { track } from '../../analytics'
 import useAcknowledgmentModal from '../../hooks/useAcknowledgmentModal'
 import { useNotification } from '../../service/NotificationProvider'
 import { copyText } from '../../utils/Clipboard'
 import { GetUserCircle, JoinCircle } from '../../utils/Fetcher'
+import { buildInviteLink, shareInviteLink } from '../../utils/InviteLink'
 import { haptic } from '../../utils/Onboarding'
 import { clearPendingInvite, getPendingInvite } from '../../utils/PendingInvite'
 import { authButtonSx } from '../Authorization/authStyles'
@@ -90,13 +92,22 @@ const CircleSetupView = () => {
 
   const [mode, setMode] = useState(pendingInvite ? 'join' : 'invite')
   const [inviteCode, setInviteCode] = useState(null)
+  const [circleName, setCircleName] = useState(null)
+  const [isSharing, setIsSharing] = useState(false)
   const [joinCode, setJoinCode] = useState(pendingInvite ?? '')
   const [isJoining, setIsJoining] = useState(false)
 
   useEffect(() => {
+    track('onboarding_step_viewed', { step: 'circle_setup' })
+  }, [])
+
+  useEffect(() => {
     GetUserCircle()
       .then(resp => resp.json())
-      .then(data => setInviteCode(data.res?.[0]?.invite_code ?? null))
+      .then(data => {
+        setInviteCode(data.res?.[0]?.invite_code ?? null)
+        setCircleName(data.res?.[0]?.name ?? null)
+      })
       .catch(() => setInviteCode(null))
   }, [])
 
@@ -110,17 +121,30 @@ const CircleSetupView = () => {
     })
   }
 
-  const copyLink = async () => {
-    if (
-      !(await copyText(
-        `${window.location.protocol}//${window.location.host}/circle/join?code=${inviteCode}`,
-      ))
-    )
-      return
-    showNotification({
-      type: 'success',
-      message: t('circleSetup.linkCopied'),
-    })
+  const shareInvite = async () => {
+    setIsSharing(true)
+    haptic()
+    try {
+      const outcome = await shareInviteLink({
+        url: buildInviteLink(inviteCode),
+        title: t('circleSetup.shareTitle'),
+        text: circleName
+          ? t('circleSetup.shareTextNamed', { name: circleName })
+          : t('circleSetup.shareText'),
+        dialogTitle: t('circleSetup.shareDialogTitle'),
+      })
+      if (outcome === 'shared' || outcome === 'copied') {
+        track('invite_shared', { source: 'onboarding', method: outcome })
+      }
+      if (outcome === 'copied') {
+        showNotification({
+          type: 'success',
+          message: t('circleSetup.linkCopied'),
+        })
+      }
+    } finally {
+      setIsSharing(false)
+    }
   }
 
   const joinCircle = async () => {
@@ -260,23 +284,29 @@ const CircleSetupView = () => {
               </IconButton>
             </Box>
 
-            <Box sx={{ textAlign: 'center', ...enter(150) }}>
-              <Link
-                component='button'
-                type='button'
-                level='body-sm'
-                color='neutral'
-                underline='hover'
-                startDecorator={<LinkRounded fontSize='small' />}
+            <Box sx={{ mt: 1, ...enter(150) }}>
+              <Button
+                size='lg'
+                fullWidth
+                loading={isSharing}
                 disabled={!inviteCode}
-                onClick={copyLink}
+                onClick={shareInvite}
+                startDecorator={<IosShareRounded />}
+                sx={authButtonSx}
               >
-                {t('circleSetup.copyLinkInstead')}
-              </Link>
+                {t('circleSetup.shareInvite')}
+              </Button>
             </Box>
 
-            <Box sx={{ mt: 1, ...enter(190) }}>
-              <Button size='lg' fullWidth onClick={finish} sx={authButtonSx}>
+            <Box sx={{ ...enter(190) }}>
+              <Button
+                size='lg'
+                variant='plain'
+                color='neutral'
+                fullWidth
+                onClick={finish}
+                sx={authButtonSx}
+              >
                 {t('circleSetup.continue')}
               </Button>
             </Box>
