@@ -4,7 +4,7 @@ import test from 'node:test'
 import vm from 'node:vm'
 
 // Runs src/analytics/index.js against a fake posthog-js and stubbed imports.
-const setup = ({ deployment = 'cloud', consent = 'unknown' } = {}) => {
+const setup = ({ consent = 'unknown', deployment = 'cloud' } = {}) => {
   const calls = []
   let distinctId = 'anon-posthog-id'
   const posthog = {

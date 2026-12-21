@@ -61,7 +61,7 @@ const setup = ({ platform = 'android', present } = {}) => {
 
 test('a second request while one is presenting is ignored, not failed', async () => {
   let resolve
-  const { paywall, events, presentCalls } = setup({
+  const { events, paywall, presentCalls } = setup({
     present: () =>
       new Promise(r => {
         resolve = r
@@ -91,7 +91,7 @@ test('after one finishes, the next request presents normally', async () => {
 })
 
 test('errors report the plugin code and message', async () => {
-  const { paywall, events, exceptions } = setup({
+  const { events, exceptions, paywall } = setup({
     present: async () => {
       throw Object.assign(
         new Error('A paywall presentation is already in progress'),
