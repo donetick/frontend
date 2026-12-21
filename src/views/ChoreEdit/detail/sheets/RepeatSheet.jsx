@@ -1,5 +1,5 @@
 import { AllInclusive, AutoMode, Webhook } from '@mui/icons-material'
-import { Box, FormHelperText, Radio, RadioGroup, Typography } from '@mui/joy'
+import { Box, FormHelperText, Typography } from '@mui/joy'
 import moment from 'moment'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,13 +8,19 @@ import ModalActions from '../../../../components/common/ModalActions'
 import { useLocalization } from '../../../../contexts/LocalizationContext'
 import { PAYWALL_REASON, usePaywall } from '../../../../contexts/PaywallContext'
 import {
+  fromRepeatForm,
+  isSimpleFrequency,
+  nextOccurrence,
+  toRepeatForm,
+  upcomingDates,
+} from '../../../../utils/CustomRepeat'
+import {
   getRepeatError,
   initialRepeatTime,
   isCustomFrequency,
   repeatFields,
 } from '../../../../utils/TaskDraft'
 import { DAYS } from '../../../../utils/WeekdayUtils'
-import { RepeatOnSections, RepeatOnTypePicker } from '../../RepeatSection'
 import ThingTriggerSection from '../../ThingTriggerSection'
 import {
   describeRepeat,
@@ -24,19 +30,9 @@ import {
 import { useThings } from '../useThings'
 import ChoiceSheet from './ChoiceSheet'
 import FormSheet from './FormSheet'
+import RepeatForm from './RepeatForm'
 
-const SIMPLE = ['daily', 'weekly', 'monthly', 'yearly']
 const OTHER = ['adaptive', 'always', 'trigger']
-// "Every 1 week" is just "every week", which reads better and is set in a tap.
-const SIMPLE_BY_UNIT = {
-  days: 'daily',
-  months: 'monthly',
-  weeks: 'weekly',
-  years: 'yearly',
-}
-const UNIT_BY_SIMPLE = Object.fromEntries(
-  Object.entries(SIMPLE_BY_UNIT).map(([unit, type]) => [type, unit]),
-)
 
 const VIEW = Object.freeze({
   CUSTOM: 'custom',
@@ -51,7 +47,7 @@ const timezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
 const choiceOf = task => {
   const type = task.frequencyType
   if (!type || type === 'once' || type === 'no_repeat') return 'once'
-  if (SIMPLE.includes(type)) return type
+  if (isSimpleFrequency(type)) return type
   if (isEveryWeekday(task)) return 'weekdays'
   if (isCustomFrequency(type)) return VIEW.CUSTOM
   return VIEW.OTHER
@@ -64,63 +60,95 @@ const plainRepeat = frequencyType => ({
   isRolling: false,
 })
 
-/** What a custom repeat starts from: the task's own, or its simple one spelled out. */
-const startingCustom = task => {
-  const anchor = { time: initialRepeatTime(task), timezone: timezone() }
-  if (isCustomFrequency(task.frequencyType)) {
-    return {
-      frequency: task.frequency || 1,
-      // A deep copy: the day and month pickers edit their lists in place.
-      frequencyMetadata: {
-        ...structuredClone(task.frequencyMetadata || {}),
-        ...anchor,
-      },
-      frequencyType: task.frequencyType,
-    }
-  }
-  return {
-    frequency: 1,
-    frequencyMetadata: {
-      ...anchor,
-      unit: UNIT_BY_SIMPLE[task.frequencyType] || 'days',
-    },
-    frequencyType: 'interval',
-  }
-}
+// Room for both lines, so the form below stays put when there is only one.
+const summarySx = { color: 'text.secondary', display: 'block', minHeight: 48 }
 
-/** A custom repeat that is really a simple one is saved as that. */
-const simplified = repeat => {
-  const simple =
-    repeat.frequencyType === 'interval' &&
-    Number(repeat.frequency) === 1 &&
-    SIMPLE_BY_UNIT[repeat.frequencyMetadata?.unit]
-  return simple
-    ? { ...plainRepeat(simple), isRolling: repeat.isRolling }
-    : repeat
+/** The repeat in words with its next dates, or what is still missing. */
+const RepeatSummary = ({ error, form, repeat, showError, task }) => {
+  const { t } = useTranslation('chores')
+  const { language } = useLocalization()
+  const formatDate = day =>
+    new Intl.DateTimeFormat(language, {
+      day: 'numeric',
+      month: 'short',
+      weekday: 'short',
+      // Without a year, a date reads as the next one there is.
+      ...(day.diff(moment(), 'months') >= 11 && { year: 'numeric' }),
+    }).format(day.toDate())
+
+  if (error) {
+    return (
+      <Box
+        component='span'
+        // Remounted so that it is read out when Done is refused.
+        key={showError ? 'alert' : 'status'}
+        role={showError ? 'alert' : 'status'}
+        sx={{
+          ...summarySx,
+          color: showError ? 'danger.plainColor' : 'text.secondary',
+        }}
+      >
+        {t(error)}
+      </Box>
+    )
+  }
+  const dates = () =>
+    form.afterDone
+      ? t('taskPage.repeat.form.doneToday', {
+          date: formatDate(nextOccurrence(repeat, moment())),
+        })
+      : t('taskPage.repeat.form.next', {
+          dates: upcomingDates(task, repeat, 2).map(formatDate).join(' · '),
+        })
+  return (
+    <Box component='span' role='status' sx={summarySx}>
+      <Box
+        component='span'
+        sx={{
+          color: 'text.primary',
+          display: 'block',
+          fontSize: 'md',
+          fontWeight: 'md',
+        }}
+      >
+        {describeRepeat(repeat, t)}
+      </Box>
+      {/* Within a day, dates say nothing. */}
+      {form.unit !== 'hours' && dates()}
+    </Box>
+  )
 }
 
 const CustomRepeat = ({ onBack, onClose, onSave, task }) => {
   const { t } = useTranslation('chores')
-  const [start] = useState(() => startingCustom(task))
-  const [type, setType] = useState(start.frequencyType)
-  const [frequency, setFrequency] = useState(start.frequency)
-  const [metadata, setMetadata] = useState(start.frequencyMetadata)
-  const [isRolling, setIsRolling] = useState(Boolean(task.isRolling))
+  const [start] = useState(() => toRepeatForm(task, task.nextDueDate))
+  const [form, setForm] = useState(start)
   const [showError, setShowError] = useState(false)
 
-  const repeat = {
-    frequency,
-    frequencyMetadata: metadata,
-    frequencyType: type,
-    isRolling,
-  }
+  const repeat = fromRepeatForm(form, {
+    // The time of day is the due date's, set from When.
+    time: initialRepeatTime(task),
+    timezone: timezone(),
+  })
   const error = getRepeatError(repeat)
+  const isUnchanged =
+    (isSimpleFrequency(task.frequencyType) ||
+      isCustomFrequency(task.frequencyType)) &&
+    JSON.stringify(form) === JSON.stringify(start)
 
   return (
     <FormSheet
       title={t('taskPage.repeat.customTitle')}
-      size='md'
-      tertiary={{ label: t('common:back'), onClick: onBack }}
+      description={
+        <RepeatSummary
+          error={error}
+          form={form}
+          repeat={repeat}
+          showError={showError}
+          task={task}
+        />
+      }
+      onBack={onBack}
       onClose={onClose}
       onDone={() => {
         if (error) {
@@ -128,63 +156,10 @@ const CustomRepeat = ({ onBack, onClose, onSave, task }) => {
           return
         }
         onClose()
-        onSave(repeatFields(task, simplified(repeat)))
+        if (!isUnchanged) onSave(repeatFields(task, repeat))
       }}
     >
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-        <RepeatOnTypePicker
-          frequencyMetadata={metadata}
-          frequencyType={type}
-          onFrequencyMetadataUpdate={setMetadata}
-          onFrequencyTypeUpdate={setType}
-          onFrequencyUpdate={setFrequency}
-        />
-        {/* The time of day is the due date's, set from When. */}
-        <RepeatOnSections
-          frequency={frequency}
-          frequencyMetadata={metadata}
-          frequencyType={type}
-          onFrequencyMetadataUpdate={setMetadata}
-          onFrequencyUpdate={setFrequency}
-        />
-        <Box>
-          <Typography level='title-sm' id='repeat-from' sx={{ mb: 1 }}>
-            {t('taskPage.repeat.countFrom')}
-          </Typography>
-          <RadioGroup
-            aria-labelledby='repeat-from'
-            value={isRolling ? 'done' : 'due'}
-            onChange={event => setIsRolling(event.target.value === 'done')}
-            sx={{ gap: 1, m: 0 }}
-          >
-            {['due', 'done'].map(value => (
-              <Radio
-                key={value}
-                value={value}
-                label={
-                  <>
-                    {t(`taskPage.repeat.from.${value}`)}
-                    <Typography
-                      level='body-sm'
-                      sx={{ color: 'text.secondary', display: 'block' }}
-                    >
-                      {t(`taskPage.repeat.fromHint.${value}`)}
-                    </Typography>
-                  </>
-                }
-              />
-            ))}
-          </RadioGroup>
-        </Box>
-        {showError && error && (
-          <FormHelperText
-            role='alert'
-            sx={{ color: 'danger.plainColor', m: 0 }}
-          >
-            {t(error)}
-          </FormHelperText>
-        )}
-      </Box>
+      <RepeatForm form={form} onChange={setForm} />
     </FormSheet>
   )
 }
@@ -200,7 +175,7 @@ const ThingTrigger = ({ onBack, onClose, onSave, task }) => {
     <FormSheet
       title={t('taskPage.repeat.options.trigger')}
       size='md'
-      tertiary={{ label: t('common:back'), onClick: onBack }}
+      onBack={onBack}
       onClose={onClose}
       onDone={() => {
         if (!valid) {

@@ -1382,15 +1382,6 @@
       "never": "Doesn't repeat",
       "afterDone": "Counted from when it's done",
       "noSchedule": "Without a fixed schedule",
-      "countFrom": "Count the next date from",
-      "from": {
-        "due": "The due date",
-        "done": "The day it's done"
-      },
-      "fromHint": {
-        "due": "Finishing late does not move the schedule.",
-        "done": "Finishing late moves the next date too."
-      },
       "options": {
         "once": "Doesn't repeat",
         "daily": "Every day",
@@ -1417,7 +1408,45 @@
       },
       "customOption": "Custom…",
       "customTitle": "Custom repeat",
-      "other": "Other ways to schedule"
+      "other": "Other ways to schedule",
+      "form": {
+        "every": "Every",
+        "less": "Decrease",
+        "more": "Increase",
+        "units": {
+          "hours_one": "hour",
+          "hours_other": "hours",
+          "days_one": "day",
+          "days_other": "days",
+          "weeks_one": "week",
+          "weeks_other": "weeks",
+          "months_one": "month",
+          "months_other": "months",
+          "years_one": "year",
+          "years_other": "years"
+        },
+        "on": "On",
+        "monthBy": {
+          "date": "Day of the month",
+          "weekday": "Day of the week"
+        },
+        "everyMonth": "Every month",
+        "someMonths": "Some months",
+        "shortMonths": "Shorter months use their last day.",
+        "next": "Next: {{dates}}",
+        "doneToday": "Done today, it's due again {{date}}",
+        "nextDate": "Next date",
+        "nextFrom": {
+          "schedule": "Stays on schedule",
+          "skip": "Skips missed dates",
+          "done": "Counts from when it's done"
+        },
+        "nextFromHint": {
+          "schedule": "Even if this one is done late.",
+          "skip": "When this one is done late.",
+          "done": "The wait starts once you finish."
+        }
+      }
     },
     "who": {
       "title": "Who does it?",
