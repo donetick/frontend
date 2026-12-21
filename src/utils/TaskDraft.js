@@ -165,14 +165,25 @@ export const dueDateFields = (task, date) => {
   }
 }
 
-// The time a custom repeat starts from: the task's own, unless it is only due
-// "sometime that day".
+/**
+ * Moves only this occurrence. A custom repeat keeps its own time of day, so
+ * putting one off until tonight doesn't move all the ones after it.
+ */
+export const rescheduleFields = (task, date) => {
+  const fields = dueDateFields(task, date)
+  return isCustomFrequency(task.frequencyType) && task.frequencyMetadata?.time
+    ? { nextDueDate: fields.nextDueDate }
+    : fields
+}
+
+// The time a custom repeat starts from: the one it already has, as this
+// occurrence may have been moved, or else the due date's.
 export const initialRepeatTime = task => {
-  const due = task.nextDueDate ? moment(task.nextDueDate) : null
-  if (due && due.format('HH:mm') !== DATE_ONLY_TIME) return due.format()
   if (task.frequencyMetadata?.time && isCustomFrequency(task.frequencyType)) {
     return task.frequencyMetadata.time
   }
+  const due = task.nextDueDate ? moment(task.nextDueDate) : null
+  if (due && due.format('HH:mm') !== DATE_ONLY_TIME) return due.format()
   return moment(
     `${moment().format(DAY_ONLY)}T${due ? DATE_ONLY_TIME : DEFAULT_TIME}`,
   ).format()

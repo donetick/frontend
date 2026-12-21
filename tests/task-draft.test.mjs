@@ -10,6 +10,7 @@ import {
   firstMatchingDay,
   getRepeatError,
   repeatFields,
+  rescheduleFields,
   toTaskRequest,
 } from '../src/utils/TaskDraft.js'
 
@@ -188,4 +189,24 @@ test('a time set after "every weekday" is the time it repeats at', () => {
     request.nextDueDate,
   )
   assert.equal(request.frequencyMetadata.days.length, 5)
+})
+
+test('rescheduling moves one occurrence, not the time it repeats at', () => {
+  const time = moment('2026-12-21T09:00').format()
+  const task = {
+    ...base,
+    frequencyMetadata: { days: ['monday', 'tuesday'], time },
+    frequencyType: 'days_of_the_week',
+    nextDueDate: moment(time).toISOString(),
+  }
+  const tonight = moment('2026-12-21T20:00').toDate()
+  const moved = { ...task, ...rescheduleFields(task, tonight) }
+  assert.equal(moved.nextDueDate, tonight.toISOString())
+  assert.equal(moved.frequencyMetadata.time, time)
+  // Nor does changing its days afterwards.
+  const edited = repeatFields(moved, {
+    ...task,
+    frequencyMetadata: { days: ['monday'] },
+  })
+  assert.equal(moment(edited.frequencyMetadata.time).format('HH:mm'), '09:00')
 })
