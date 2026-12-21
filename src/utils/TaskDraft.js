@@ -146,14 +146,19 @@ export const toTaskRequest = (task, { isPlus = false } = {}) => {
 
 const currentTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
 
-/** A due date and, for custom repeats, the time of day they are anchored to. */
+/**
+ * A due date and what later occurrences need from it: the timezone, so their
+ * time of day survives daylight saving, and for custom repeats that time.
+ */
 export const dueDateFields = (task, date) => {
   const nextDueDate = date ? new Date(date).toISOString() : null
-  if (!date || !isCustomFrequency(task.frequencyType)) return { nextDueDate }
+  if (!date || getTaskKind(task) !== TASK_KIND.REPEATING) return { nextDueDate }
   return {
     frequencyMetadata: {
       ...task.frequencyMetadata,
-      time: moment(date).format(),
+      ...(isCustomFrequency(task.frequencyType) && {
+        time: moment(date).format(),
+      }),
       timezone: currentTimezone(),
     },
     nextDueDate,
@@ -274,9 +279,10 @@ export const repeatFields = (task, repeat) => {
   }
   return {
     ...fields,
-    nextDueDate:
-      task.nextDueDate ||
-      moment(`${day.format(DAY_ONLY)}T23:59:59`).toISOString(),
+    ...dueDateFields(
+      { ...task, ...fields },
+      task.nextDueDate || moment(`${day.format(DAY_ONLY)}T23:59:59`).toDate(),
+    ),
   }
 }
 

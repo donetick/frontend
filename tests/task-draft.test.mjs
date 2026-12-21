@@ -163,3 +163,29 @@ test('undo covers everything that changed', () => {
   const after = { ...base, name: 'New', priority: 2 }
   assert.deepEqual(changedFields(base, after), { name: 'Bins', priority: null })
 })
+
+test('repeats keep the timezone, so daylight saving does not move them', () => {
+  const { timeZone } = Intl.DateTimeFormat().resolvedOptions()
+  const daily = repeatFields(base, { frequency: 1, frequencyType: 'daily' })
+  assert.deepEqual(daily.frequencyMetadata, { timezone: timeZone })
+  const moved = dueDateFields({ ...base, ...daily }, new Date())
+  assert.deepEqual(moved.frequencyMetadata, { timezone: timeZone })
+})
+
+test('a time set after "every weekday" is the time it repeats at', () => {
+  const weekdays = repeatFields(base, {
+    frequency: 1,
+    frequencyMetadata: {
+      days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
+    },
+    frequencyType: 'days_of_the_week',
+  })
+  const date = moment('2026-12-22T09:00').toDate()
+  const task = { ...base, ...weekdays }
+  const request = toTaskRequest({ ...task, ...dueDateFields(task, date) })
+  assert.equal(
+    moment(request.frequencyMetadata.time).toISOString(),
+    request.nextDueDate,
+  )
+  assert.equal(request.frequencyMetadata.days.length, 5)
+})

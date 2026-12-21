@@ -865,10 +865,12 @@
   "agenda": {
     "tomorrow": "Tomorrow",
     "overdue": "Overdue",
+    "overdueEarlier_one": "{{count}} overdue from earlier",
+    "overdueEarlier_other": "{{count}} overdue from earlier",
     "today": "Today",
     "emptyToday": {
       "title": "Nothing left for today",
-      "description": "Tasks assigned to you or to nobody show up here when they’re due today or overdue."
+      "description": "Tasks assigned to you or to nobody show up here when they’re due today."
     },
     "emptyUpcoming": {
       "title": "Nothing due in the next 7 days",

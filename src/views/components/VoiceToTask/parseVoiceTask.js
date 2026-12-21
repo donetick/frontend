@@ -3,7 +3,11 @@ import moment from 'moment'
 
 import { sanitizeRemindersForPlan } from '../../../utils/entitlements'
 import { isPlusAccount } from '../../../utils/Helpers'
-import { isUsableRepeat, normalizeRepeat } from '../../../utils/QuickAddDraft'
+import {
+  isUsableRepeat,
+  normalizeRepeat,
+  parsedSchedule,
+} from '../../../utils/QuickAddDraft'
 import { generateUUID } from '../../../utils/UUID'
 import {
   parseAssignees,
@@ -23,6 +27,17 @@ const parseRepeat = sentence => {
     ? repeat
     : { highlight: [], result: null }
 }
+
+// The days of "every monday and friday at 9am" say how it repeats, not when it
+// is due. Blanked rather than cut, so highlights keep their place.
+const withoutRepeatDays = (sentence, { highlight, result }) =>
+  result?.frequencyType === 'days_of_the_week'
+    ? highlight.reduce(
+        (text, { end, start }) =>
+          text.slice(0, start) + ' '.repeat(end - start) + text.slice(end),
+        sentence,
+      )
+    : sentence
 
 const mapMembersForParsing = members =>
   members.map(member => ({
@@ -78,7 +93,10 @@ export const parseVoiceTask = (
   const labels = parseLabels(sentence, userLabels)
   const assigneesResult = parseAssignees(sentence, assigneesForParsing)
   const repeat = parseRepeat(sentence)
-  const dueDateParsed = parseDueDate(sentence, chrono)
+  const dueDateParsed = parseDueDate(
+    withoutRepeatDays(sentence, repeat),
+    chrono,
+  )
 
   // Sequential cleanup: each step works on what the previous one left.
   let cleaned = sentence
@@ -106,7 +124,13 @@ export const parseVoiceTask = (
 
   let dueDate = null
   if (dueDateParsed.result) {
-    dueDate = moment(dueDateParsed.result).format('YYYY-MM-DDTHH:mm:ss')
+    const due = moment(dueDateParsed.result)
+    // "15th of every month at 9am": the repeat has the day, the rest the time.
+    if (repeat.dueDate && dueDateParsed.isTimeOnly) {
+      const day = moment(repeat.dueDate)
+      due.set({ date: day.date(), month: day.month(), year: day.year() })
+    }
+    dueDate = due.format('YYYY-MM-DDTHH:mm:ss')
   } else if (repeat.dueDate) {
     dueDate = moment(repeat.dueDate).format('YYYY-MM-DDTHH:mm:ss')
   }
@@ -137,6 +161,7 @@ export const parseVoiceTask = (
     frequency: repeat.result,
     frequencyName: repeat.name,
     dueDate,
+    dueDateText: dueDateParsed.result ? dueDateParsed.highlight[0].text : '',
     highlights: resolveHighlights({
       repeat: repeat.highlight,
       priority: priority.highlight,
@@ -167,11 +192,15 @@ export const buildChorePayload = (
     finalAssignedTo = finalAssignees[0].userId
   }
 
+  const { thingChore: _thing, ...schedule } = parsedSchedule(
+    { frequencyType: 'once', nextDueDate: null },
+    parsed,
+  )
+
   const chore = {
     name: parsed.title,
     description: null,
     assignees: finalAssignees,
-    dueDate: parsed.dueDate ? new Date(parsed.dueDate).toISOString() : null,
     assignedTo: finalAssignedTo,
     assignStrategy: finalAssignStrategy,
     isRolling: false,
@@ -191,6 +220,10 @@ export const buildChorePayload = (
     projectId: projectId === 'default' ? null : projectId,
     sectionId: projectId === 'default' ? null : (sectionId ?? null),
     draftId: generateUUID(),
+    ...schedule,
+    // The server reads nextDueDate; dueDate is what older code shows.
+    dueDate: schedule.nextDueDate ?? null,
+    nextDueDate: schedule.nextDueDate ?? null,
   }
 
   // A per-task override from the voice card wins over the account default;
@@ -206,15 +239,7 @@ export const buildChorePayload = (
   )
   const hasReminders = planReminders.length > 0
 
-  if (parsed.frequency) {
-    chore.frequencyType = parsed.frequency.frequencyType
-    chore.frequencyMetadata = parsed.frequency.frequencyMetadata
-    chore.frequency = parsed.frequency.frequency
-  }
-  if (!parsed.frequency && parsed.dueDate) {
-    chore.nextDueDate = new Date(parsed.dueDate).toISOString()
-  }
-  if (hasReminders && (parsed.frequency || parsed.dueDate)) {
+  if (hasReminders && chore.nextDueDate) {
     chore.notification = true
     chore.notificationMetadata = { templates: planReminders }
   }

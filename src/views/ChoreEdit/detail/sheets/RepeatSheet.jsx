@@ -357,7 +357,15 @@ const RepeatSheet = ({ onClose, onSave, task }) => {
       title={t('taskPage.repeat.title')}
       value={current}
       onClose={onClose}
-      onSelect={choice => onSave(repeatFields(task, presets[choice]()))}
+      onSelect={choice =>
+        onSave(
+          repeatFields(task, {
+            ...presets[choice](),
+            // Counting from when it was done isn't up to the pattern.
+            isRolling: task.isRolling,
+          }),
+        )
+      }
       options={[
         ...['once', 'daily', 'weekdays', 'weekly', 'monthly', 'yearly'].map(
           choice => ({

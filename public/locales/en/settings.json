@@ -987,6 +987,14 @@
           "name": "Home",
           "description": "What needs you today"
         },
+        "today": {
+          "name": "Today",
+          "description": "Your tasks due today"
+        },
+        "upcoming": {
+          "name": "Next 7 days",
+          "description": "Your tasks for the week ahead"
+        },
         "tasks": {
           "name": "Tasks",
           "description": "Your full list"

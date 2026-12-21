@@ -1,5 +1,4 @@
 import { applyFilter } from './FilterEngine.js'
-import { isOverdue } from './TaskDates.js'
 
 // Work the user could pick up: theirs or nobody's, and not already handed in
 // for approval.
@@ -15,22 +14,23 @@ const startOfDay = (date, offset = 0) =>
   new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset)
 
 /**
- * The user's own overdue tasks, then what is still due on each of the next
- * `days` calendar days, today included. Days with nothing due are left out.
+ * The user's own tasks left over from earlier days, then what is due on each of
+ * the next `days` calendar days. A task due earlier today stays under today, so
+ * it doesn't disappear the minute it is late. Days with nothing due are left out.
  */
 export const buildAgenda = (chores, { days, now = new Date(), userId }) => {
   const due = applyFilter(chores, ACTIONABLE, { userId })
     .filter(chore => chore.nextDueDate)
     .sort((a, b) => new Date(a.nextDueDate) - new Date(b.nextDueDate))
 
-  const upcoming = due.filter(chore => !isOverdue(chore, now))
+  const today = startOfDay(now)
   return {
-    overdue: due.filter(chore => isOverdue(chore, now)),
+    overdue: due.filter(chore => new Date(chore.nextDueDate) < today),
     days: Array.from({ length: days }, (_, offset) => {
       const date = startOfDay(now, offset)
       const end = startOfDay(now, offset + 1)
       return {
-        chores: upcoming.filter(chore => {
+        chores: due.filter(chore => {
           const dueDate = new Date(chore.nextDueDate)
           return dueDate >= date && dueDate < end
         }),
