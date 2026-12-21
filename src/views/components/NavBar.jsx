@@ -24,6 +24,7 @@ import { usePageHeaderConfig } from '../../hooks/usePageHeaderConfig'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useScrollDirection } from '../../hooks/useScrollDirection'
 import { useGlobalSearch } from '../../search/GlobalSearchContext'
+import { ONBOARDING_ROUTES } from '../../utils/Onboarding'
 import NavBarLink from './NavBarLink'
 import NavBarResourceSwitcher from './NavBarResourceSwitcher'
 import SyncStatusIndicator from './SyncStatusIndicator'
@@ -41,9 +42,7 @@ const SHELL_FREE_PAGES = [
   '/password/update',
   '/login/settings',
   '/welcome',
-  '/onboarding',
-  '/get-started',
-  '/ready',
+  ...ONBOARDING_ROUTES,
   '/circle/join',
 ]
 

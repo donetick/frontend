@@ -38,10 +38,13 @@ import LabelDetailView from '../views/Labels/LabelDetailView'
 import LabelView from '../views/Labels/LabelView'
 import Landing from '../views/Landing/Landing'
 import MoreView from '../views/More/MoreView'
+import CircleInviteView from '../views/Onboarding/CircleInviteView'
 import CircleSetupView from '../views/Onboarding/CircleSetupView'
+import CircleWaitingView from '../views/Onboarding/CircleWaitingView'
 import GetStartedView from '../views/Onboarding/GetStartedView'
 import HeardAboutView from '../views/Onboarding/HeardAboutView'
 import OnboardingView from '../views/Onboarding/OnboardingView'
+import StarterTasksView from '../views/Onboarding/StarterTasksView'
 import WorkspaceReadyView from '../views/Onboarding/WorkspaceReadyView'
 import PaymentCancelledView from '../views/Payments/PaymentFailView'
 import PaymentSuccessView from '../views/Payments/PaymentSuccessView'
@@ -285,8 +288,20 @@ const routes = [
         element: <CircleSetupView />,
       },
       {
+        path: '/circle-waiting',
+        element: <CircleWaitingView />,
+      },
+      {
+        path: '/circle-invite',
+        element: <CircleInviteView />,
+      },
+      {
         path: '/heard-about',
         element: <HeardAboutView />,
+      },
+      {
+        path: '/starter',
+        element: <StarterTasksView />,
       },
 
       {

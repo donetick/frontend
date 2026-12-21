@@ -1,4 +1,3 @@
-import { Share } from '@capacitor/share'
 import {
   CloseRounded,
   ContentCopyRounded,
@@ -28,11 +27,11 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
+import { track } from '../../analytics'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
-import { apiClient } from '../../utils/ApiClient'
 import { copyText } from '../../utils/Clipboard'
 import {
   canAddCircleMember,
@@ -50,6 +49,7 @@ import {
   UpdateMemberRole,
 } from '../../utils/Fetcher'
 import { resolvePhotoURL } from '../../utils/Helpers'
+import { buildInviteLink, shareInviteLink } from '../../utils/InviteLink'
 import LoadingComponent from '../components/Loading'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import SettingsLayout from './SettingsLayout'
@@ -211,14 +211,7 @@ const CircleSettings = () => {
   const isPendingApproval =
     circle?.userRole === 'member' && myMembership && !myMembership.isActive
   const inviteCode = circle?.invite_code || ''
-  const apiURL = new URL(apiClient.getApiURL(), window.location.origin)
-  const inviteOrigin =
-    apiURL.hostname === 'api.donetick.com'
-      ? 'https://app.donetick.com'
-      : `${apiURL.origin}${apiURL.pathname.replace(/\/api\/v1\/?$/, '')}`
-  const inviteLink = inviteCode
-    ? `${inviteOrigin.replace(/\/$/, '')}/circle/join?code=${encodeURIComponent(inviteCode)}`
-    : ''
+  const inviteLink = buildInviteLink(inviteCode)
 
   const copyInviteCode = async () => {
     if (!inviteCode) return
@@ -231,16 +224,16 @@ const CircleSettings = () => {
 
   const shareInvite = async () => {
     const circleName = circle?.name || t('circleSettings.myCircle')
-    try {
-      await Share.share({
-        title: t('circleSettings.shareTitle', { name: circleName }),
-        text: t('circleSettings.shareText', { name: circleName }),
-        url: inviteLink,
-        dialogTitle: t('circleSettings.shareDialogTitle'),
-      })
-    } catch (error) {
-      if (error?.message?.toLowerCase().includes('cancel')) return
-      if (!(await copyText(inviteLink))) return
+    const outcome = await shareInviteLink({
+      url: inviteLink,
+      title: t('circleSettings.shareTitle', { name: circleName }),
+      text: t('circleSettings.shareText', { name: circleName }),
+      dialogTitle: t('circleSettings.shareDialogTitle'),
+    })
+    if (outcome === 'shared' || outcome === 'copied') {
+      track('invite_shared', { source: 'circle_settings', method: outcome })
+    }
+    if (outcome === 'copied') {
       showNotification({
         type: 'success',
         message: t('circleSettings.linkCopied'),

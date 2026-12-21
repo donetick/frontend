@@ -49,6 +49,7 @@ import {
   filterByProject,
 } from '../../utils/Chores'
 import Priorities from '../../utils/Priorities'
+import AcquisitionSurveyPrompt from '../components/AcquisitionSurveyPrompt'
 import TaskInput from '../components/AddTaskModal'
 import FeedbackPrompt from '../components/FeedbackPrompt.jsx'
 import LoadingComponent from '../components/Loading'
@@ -1715,9 +1716,14 @@ const MyChores = () => {
             />
           </IconButton>
         </ScrollHideFab>
-        <NotificationAccessSnackbar />
+        <NotificationAccessSnackbar
+          hasDueTask={Boolean(
+            choresData?.res?.some(chore => Boolean(chore.nextDueDate)),
+          )}
+        />
         <PolicyUpdatePrompt />
         <FeedbackPrompt />
+        <AcquisitionSurveyPrompt />
         {addTaskModalOpen && (
           <TaskInput
             key={initialShare?.id || 'quick-add'}

@@ -1,29 +1,20 @@
-import { Browser } from '@capacitor/browser'
 import { Capacitor } from '@capacitor/core'
-import { Device } from '@capacitor/device'
-// import { GoogleAuth } from '@codetrix-studio/capacitor-google-auth'
-import { SocialLogin } from '@capgo/capacitor-social-login'
 import { SettingsOutlined } from '@mui/icons-material'
-import AppleIcon from '@mui/icons-material/Apple'
-import GoogleIcon from '@mui/icons-material/Google'
 import { Avatar, Box, Button, IconButton, Link, Typography } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import Cookies from 'js-cookie'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { LoginSocialGoogle } from 'reactjs-social-login'
 
-import { GOOGLE_CLIENT_ID, REDIRECT_URL } from '../../Config'
 import { useAuth } from '../../hooks/useAuth.jsx'
 import { useResource } from '../../queries/ResourceQueries'
 import { useUserProfile } from '../../queries/UserQueries.jsx'
 import { useNotification } from '../../service/NotificationProvider'
 import { apiClient } from '../../utils/ApiClient'
-import { SessionStorageError, startSession } from '../../utils/AuthSession'
-import { absoluteAppUrl } from '../../utils/BasePath'
+import { startSession } from '../../utils/AuthSession'
 import { getPendingInvite } from '../../utils/PendingInvite'
-import statusBarManager from '../../utils/StatusBarManager'
+import { pathAfterLogin } from '../../utils/PostAuth'
 import { buildChildUsername, getUserDisplayInfo } from '../../utils/UserHelpers'
 import {
   AuthDivider,
@@ -31,11 +22,11 @@ import {
   AuthSubmitButton,
   AuthTextField,
   LegalLinks,
-  SocialButton,
 } from './AuthFields'
 import AuthShell from './AuthShell'
 import { authButtonSx } from './authStyles'
 import MFAVerificationModal from './MFAVerificationModal'
+import SocialAuthButtons, { hasSocialProviders } from './SocialAuthButtons'
 
 const SegmentedControl = ({ onChange, options, value }) => (
   <Box
@@ -95,7 +86,6 @@ const LoginView = () => {
   const [password, setPassword] = useState('')
   const [mfaModalOpen, setMfaModalOpen] = useState(false)
   const [mfaSessionToken, setMfaSessionToken] = useState('')
-  const [isAppleSignInSupported, setIsAppleSignInSupported] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   // Child login state
@@ -115,33 +105,6 @@ const LoginView = () => {
   const { showError } = useNotification()
   const { isAuthenticated, login: authLogin, user } = useAuth()
   const Navigate = useNavigate()
-  useEffect(() => {
-    const initializeSocialLogin = async () => {
-      await SocialLogin.initialize({
-        google: {
-          webClientId: import.meta.env.VITE_APP_GOOGLE_CLIENT_ID,
-          iOSClientId: import.meta.env.VITE_APP_IOS_CLIENT_ID,
-          mode: 'online', // replaces grantOfflineAccess
-        },
-      })
-
-      // Check if Apple Sign In is supported (iOS 13+)
-      if (Capacitor.isNativePlatform()) {
-        try {
-          const deviceInfo = await Device.getInfo()
-          if (deviceInfo.platform === 'ios') {
-            const majorVersion = parseInt(deviceInfo.osVersion.split('.')[0])
-            setIsAppleSignInSupported(majorVersion >= 13)
-          }
-        } catch (error) {
-          console.log(
-            'Could not determine device info for Apple Sign In support',
-          )
-        }
-      }
-    }
-    initializeSocialLogin()
-  }, [])
   useEffect(() => {
     if (isAuthenticated && user) {
       // An already-signed-in visitor who lands here from a deep link (a circle
@@ -237,97 +200,9 @@ const LoginView = () => {
     }
   }
 
-  const loggedWithProvider = async function (provider, data) {
-    const getAccessToken = data => {
-      if (data['access_token']) {
-        return data['access_token']
-      } else if (data['accessToken']) {
-        return data['accessToken']['token']
-      } else if (data['response'] && data['response']['id_token']) {
-        return data['response']['id_token']
-      } else if (data['id_token']) {
-        return data['id_token']
-      }
-    }
-
-    try {
-      const response = await apiClient.post(
-        `/auth/${provider}/callback`,
-        JSON.stringify({
-          provider: provider,
-          token: getAccessToken(data),
-          data: data,
-        }),
-        {
-          headers: {
-            'Content-Type': 'application/json',
-          },
-        },
-      )
-
-      if (response.ok) {
-        const responseData = await response.json()
-
-        // Check if MFA is required for OAuth login
-        if (responseData.mfaRequired) {
-          setMfaSessionToken(responseData.sessionToken)
-          setMfaModalOpen(true)
-          return
-        }
-
-        // Use new auth system to handle token storage
-        if (responseData.token || responseData.access_token) {
-          const token = responseData.token || responseData.access_token
-          const expiry = responseData.expire || responseData.access_token_expiry
-
-          // Save all tokens including refresh tokens
-          await startSession({
-            accessToken: token,
-            accessTokenExpiry: expiry,
-            refreshToken: responseData.refresh_token,
-            refreshTokenExpiry: responseData.refresh_token_expiry,
-          })
-
-          // Refetch user profile after successful OAuth login
-          queryClient.invalidateQueries({ queryKey: ['userProfile'] })
-
-          const redirectUrl = Cookies.get('ca_redirect')
-          if (redirectUrl) {
-            Cookies.remove('ca_redirect')
-            Navigate(redirectUrl)
-          } else {
-            getUserProfileAndNavigateToHome()
-          }
-        }
-      } else {
-        const providerName = provider === 'apple' ? 'Apple' : 'Google'
-        showError({
-          title: t('providerLoginFailed', { provider: providerName }),
-          message: t('providerLoginFailedMsg', { provider: providerName }),
-        })
-      }
-    } catch (error) {
-      const providerName = provider === 'apple' ? 'Apple' : 'Google'
-      showError({
-        title: t('providerLoginError', { provider: providerName }),
-        message:
-          error instanceof SessionStorageError
-            ? error.message
-            : t('networkError'),
-      })
-    }
-  }
-  const getUserProfileAndNavigateToHome = () => {
-    // Refetch user profile after login using React Query
+  const continueAsCurrentUser = () => {
     queryClient.invalidateQueries({ queryKey: ['userProfile'] }).then(() => {
-      // check if redirect url is set in cookie:
-      const redirectUrl = Cookies.get('ca_redirect')
-      if (redirectUrl) {
-        Cookies.remove('ca_redirect')
-        Navigate(redirectUrl)
-      } else {
-        Navigate('/')
-      }
+      Navigate(pathAfterLogin())
     })
   }
 
@@ -370,88 +245,9 @@ const LoginView = () => {
   const handleForgotPassword = () => {
     Navigate('/forgot-password')
   }
-  // Unpadded base64url (RFC 4648 §5), as required by RFC 7636 for PKCE
-  const toBase64Url = bytes =>
-    btoa(String.fromCharCode(...bytes))
-      .replace(/\+/g, '-')
-      .replace(/\//g, '_')
-      .replace(/=+$/, '')
-
-  const generateRandomString = entropyLen => {
-    const data = new Uint8Array(entropyLen)
-    crypto.getRandomValues(data)
-    return toBase64Url(data)
-  }
-
-  const handleAuthentikLogin = async () => {
-    const authentikAuthorizeUrl = resource?.identity_provider?.auth_url
-    const state = generateRandomString(16)
-    localStorage.setItem('authState', state)
-
-    const scopes = resource?.identity_provider?.scopes ?? [
-      'openid',
-      'profile',
-      'email',
-    ]
-
-    const params = new URLSearchParams({
-      response_type: 'code',
-      client_id: resource?.identity_provider?.client_id,
-      scope: scopes.join(' '),
-      state: state,
-    })
-
-    if (resource?.identity_provider?.pkce) {
-      const verifier = generateRandomString(32)
-      localStorage.setItem('authVerifier', verifier)
-
-      const challengeDigest = new Uint8Array(
-        await crypto.subtle.digest(
-          'SHA-256',
-          new TextEncoder().encode(verifier),
-        ),
-      )
-      const challenge = toBase64Url(challengeDigest)
-
-      params.set('code_challenge', challenge)
-      params.set('code_challenge_method', 'S256')
-    } else {
-      localStorage.removeItem('authVerifier')
-    }
-
-    if (Capacitor.isNativePlatform()) {
-      params.set('redirect_uri', 'donetick://auth/oauth2')
-
-      const authUrl = `${authentikAuthorizeUrl}?${params.toString()}`
-      console.log('Opening OAuth in browser:', authUrl)
-
-      try {
-        // Open OAuth flow in system browser
-        await Browser.open({ url: authUrl })
-
-        // Note: The OAuth callback will be handled by deep link handling
-        // You'll need to implement deep link handling to catch the redirect
-        // and extract the authorization code
-      } catch (error) {
-        console.error('Failed to open OAuth browser:', error)
-        showError({
-          title: t('oauthError'),
-          message: t('oauthBrowserFailed'),
-        })
-      }
-    } else {
-      // For web platforms, use the current approach
-      params.set('redirect_uri', absoluteAppUrl('/auth/oauth2'))
-
-      console.log('redirect', `${authentikAuthorizeUrl}?${params.toString()}`)
-      window.location.href = `${authentikAuthorizeUrl}?${params.toString()}`
-    }
-  }
-
   const displayName = userProfile?.displayName || userProfile?.username
-  const showSocialLogin = import.meta.env.VITE_IS_SELF_HOSTED !== 'true'
   const hasSocialOptions =
-    showSocialLogin || Boolean(resource?.identity_provider?.client_id)
+    hasSocialProviders() || Boolean(resource?.identity_provider?.client_id)
 
   return (
     <AuthShell
@@ -505,7 +301,7 @@ const LoginView = () => {
             fullWidth
             size='lg'
             sx={{ ...authButtonSx, mt: 1 }}
-            onClick={getUserProfileAndNavigateToHome}
+            onClick={continueAsCurrentUser}
           >
             {t('continueAs', { name: displayName })}
           </Button>
@@ -602,102 +398,7 @@ const LoginView = () => {
 
       {hasSocialOptions && <AuthDivider>{t('orContinueWith')}</AuthDivider>}
 
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-        {showSocialLogin && !Capacitor.isNativePlatform() && (
-          <LoginSocialGoogle
-            client_id={GOOGLE_CLIENT_ID}
-            redirect_uri={REDIRECT_URL}
-            scope='openid profile email'
-            discoveryDocs='claims_supported'
-            access_type='online'
-            isOnlyGetToken={true}
-            onResolve={({ data, provider }) => {
-              loggedWithProvider(provider, data)
-            }}
-            onReject={() => {
-              showError({
-                title: t('googleLoginFailed'),
-                message: t('providerLoginFailedMsg', { provider: 'Google' }),
-              })
-            }}
-          >
-            <SocialButton icon={<GoogleIcon />}>Google</SocialButton>
-          </LoginSocialGoogle>
-        )}
-
-        {showSocialLogin && Capacitor.isNativePlatform() && (
-          <>
-            <SocialButton
-              icon={<GoogleIcon />}
-              onClick={async () => {
-                try {
-                  const user = await SocialLogin.login({
-                    provider: 'google',
-                    options: { scopes: ['profile', 'email', 'openid'] },
-                  })
-                  console.log('Google user', user)
-                  loggedWithProvider('google', user.result)
-                } catch (error) {
-                  console.error('Google login error:', error)
-                  showError({
-                    title: t('googleLoginFailed'),
-                    message: `${t('providerLoginFailedMsg', { provider: 'Google' })}${
-                      error?.message ? `: ${error.message}` : ''
-                    }`,
-                  })
-                } finally {
-                  // Google's flow goes through a full-screen native sheet on
-                  // iOS, which can leave the WebView laid out under the
-                  // status bar once dismissed — same as
-                  // SFSafariViewController.
-                  void statusBarManager.restoreAfterNativeOverlayDismissal()
-                }
-              }}
-            >
-              Google
-            </SocialButton>
-
-            {isAppleSignInSupported && (
-              <SocialButton
-                icon={<AppleIcon />}
-                onClick={() => {
-                  SocialLogin.login({
-                    provider: 'apple',
-                    options: {
-                      scopes: ['email', 'name'],
-                      state: 'random_string',
-                    },
-                  })
-                    .then(user => {
-                      console.log('Apple user', user)
-                      loggedWithProvider('apple', user)
-                    })
-                    .catch(error => {
-                      console.error('Apple login error:', error)
-                      showError({
-                        title: t('appleLoginFailed'),
-                        message: t('providerLoginFailedMsg', {
-                          provider: 'Apple',
-                        }),
-                      })
-                    })
-                    .finally(() => {
-                      void statusBarManager.restoreAfterNativeOverlayDismissal()
-                    })
-                }}
-              >
-                Apple
-              </SocialButton>
-            )}
-          </>
-        )}
-
-        {resource?.identity_provider?.client_id && (
-          <SocialButton onClick={handleAuthentikLogin}>
-            {resource?.identity_provider?.name}
-          </SocialButton>
-        )}
-      </Box>
+      {hasSocialOptions && <SocialAuthButtons />}
 
       {!userProfile && !resource?.is_user_creation_disabled && (
         <Typography

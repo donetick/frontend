@@ -17,6 +17,7 @@ import { useLocation } from 'react-router-dom'
 import { useUserProfile } from '../queries/UserQueries'
 import { useNotification } from '../service/NotificationProvider'
 import { UpdateUserDetails } from '../utils/Fetcher'
+import { ONBOARDING_ROUTES } from '../utils/Onboarding'
 import {
   detectTimezone,
   getTimezones,
@@ -30,9 +31,8 @@ import AppModal from './common/AppModal'
 
 // Do not interrupt sign-in, onboarding, or someone already editing their profile.
 const excludedRoute = pathname =>
-  /^\/(onboarding|get-started|login|signup|auth|circle-setup|ready|heard-about|settings)(\/|$)/.test(
-    pathname,
-  )
+  ONBOARDING_ROUTES.includes(pathname) ||
+  /^\/(login|signup|auth|settings)(\/|$)/.test(pathname)
 
 // Its own component so the zone list, which validates every zone through Intl,
 // is only built while the modal is showing and not on every navigation.

@@ -47,12 +47,21 @@ const startPosthog = async () => {
   const posthog = await getClient()
   if (!posthog) return null
 
-  const { distinctId } = await resolveIdentity({
-    deploymentType: state.deploymentType,
-    userId: null,
-  })
-  state.distinctId = distinctId
-  posthog.identify(distinctId)
+  if (state.deploymentType === 'cloud') {
+    // Cloud stays on posthog-js's own anonymous id until identify(userId).
+    // Calling identify() here with a random id would mark the install as an
+    // *identified* person, and posthog-js only merges anonymous persons into
+    // the real user: everything sent before login (onboarding, signup) would
+    // be stranded on a person that never joins the account.
+    state.distinctId = posthog.get_distinct_id()
+  } else {
+    const { distinctId } = await resolveIdentity({
+      deploymentType: state.deploymentType,
+      userId: null,
+    })
+    state.distinctId = distinctId
+    posthog.identify(distinctId)
+  }
   posthog.opt_in_capturing()
   await attachBaseProperties(posthog)
   return posthog
@@ -85,6 +94,7 @@ export const initialize = async () => {
     }
 
     state.initialized = true
+    flushPending()
   })()
   return state.initializing
 }
@@ -128,7 +138,13 @@ const canSend = kind =>
   resolveEffectiveConsent(state.consent[kind], state.deploymentType) ===
     'enabled'
 
-export const track = (eventName, properties = {}) => {
+// Events tracked while initialize() is still resolving consent and the
+// deployment type. Without this, anything fired on first render (the first
+// onboarding screen, a cold-start deep link) is silently lost.
+const MAX_PENDING = 50
+let pending = []
+
+const capture = (eventName, properties, timestamp) => {
   if (!canSend('analytics')) return
   const posthog = getClientSync()
   if (!posthog) return
@@ -139,7 +155,44 @@ export const track = (eventName, properties = {}) => {
   })
   if (!sanitized) return
 
-  posthog.capture(eventName, sanitized)
+  posthog.capture(eventName, sanitized, timestamp ? { timestamp } : undefined)
+}
+
+const flushPending = () => {
+  const queued = pending
+  pending = []
+  // capture() re-checks consent, so a self-hosted user who never opted in
+  // drops the backlog here rather than sending it.
+  queued.forEach(({ eventName, properties, timestamp }) =>
+    capture(eventName, properties, timestamp),
+  )
+}
+
+export const track = (eventName, properties = {}) => {
+  if (!state.initialized) {
+    if (pending.length < MAX_PENDING) {
+      pending.push({ eventName, properties, timestamp: new Date() })
+    }
+    return
+  }
+  capture(eventName, properties)
+}
+
+/**
+ * Detaches this device from the signed-out user, so the next person to sign
+ * up here starts anonymous and merges into their own account, not the last
+ * one. Cloud only: self-hosted never identifies by user.
+ */
+export const resetIdentity = async () => {
+  if (state.deploymentType !== 'cloud') return
+  const posthog = getClientSync()
+  if (!posthog) return
+  // reset() also drops super-properties, so the base ones go back on.
+  posthog.reset()
+  state.distinctId = posthog.get_distinct_id()
+  state.common = { is_plus_account: false, circle_member_count: 0 }
+  await attachBaseProperties(posthog)
+  posthog.register({ ...state.common })
 }
 
 /**

@@ -4,6 +4,19 @@ import { Capacitor } from '@capacitor/core'
 // chose to visit a URL, so we drop them straight on the auth screens.
 const STORAGE_KEY = 'onboardingCompletedAt'
 
+// Every full-screen step before and after signup. The app shell (nav bar,
+// bottom bar, quick add) stays off these, so add new steps here.
+export const ONBOARDING_ROUTES = [
+  '/onboarding',
+  '/get-started',
+  '/heard-about',
+  '/circle-setup',
+  '/circle-waiting',
+  '/starter',
+  '/circle-invite',
+  '/ready',
+]
+
 export const isNativeApp = () => {
   try {
     return Capacitor.isNativePlatform()
@@ -38,6 +51,40 @@ export const resetOnboarding = () => {
 }
 
 const ACQUISITION_SOURCE_KEY = 'acquisitionSource'
+const ACQUISITION_SURVEY_PENDING_KEY = 'acquisitionSurveyPending'
+
+/**
+ * The "where did you hear about us" question waits for the user's first
+ * completed task instead of sitting between signup and any value. These flag
+ * a fresh signup as still owing it (see AcquisitionSurveyPrompt).
+ */
+export const markAcquisitionSurveyPending = () => {
+  try {
+    localStorage.setItem(ACQUISITION_SURVEY_PENDING_KEY, '1')
+  } catch {
+    // ignore, worst case the question is never asked
+  }
+}
+
+export const isAcquisitionSurveyPending = () => {
+  try {
+    return localStorage.getItem(ACQUISITION_SURVEY_PENDING_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+export const clearAcquisitionSurveyPending = () => {
+  try {
+    localStorage.removeItem(ACQUISITION_SURVEY_PENDING_KEY)
+  } catch {
+    // ignore
+  }
+}
+
+// Fired from the completion choke point (MarkChoreComplete in Fetcher) once
+// the server has accepted a completion.
+export const TASK_COMPLETED_EVENT = 'donetick:task-completed'
 
 /**
  * Stashes the "where'd you hear about us" answer locally for now. No
@@ -67,36 +114,6 @@ export const recordPrivacyPreferences = async ({ analytics, crashReports }) => {
   await setConsent('crash', crashReports ? 'enabled' : 'disabled', {
     source: 'onboarding',
   })
-}
-
-/**
- * Asks the OS for notification permission during onboarding and records the
- * answer under the same `notificationPreferences` key NotificationAccessSnackbar
- * reads, so a user who says yes here is never asked again after signing in.
- *
- * Only the permission is requested: registering the push token needs a session,
- * and there isn't one yet. The snackbar picks that up once the user is in.
- */
-export const requestNotificationPermission = async () => {
-  if (!isNativeApp()) return false
-  try {
-    const { LocalNotifications } =
-      await import('@capacitor/local-notifications')
-    const { Preferences } = await import('@capacitor/preferences')
-
-    const result = await LocalNotifications.requestPermissions()
-    const granted = result?.display === 'granted'
-
-    await Preferences.set({
-      key: 'notificationPreferences',
-      value: JSON.stringify({ optOut: false, granted }),
-    })
-    return granted
-  } catch {
-    // Permission plugins are missing or the prompt was dismissed: carry on,
-    // the in-app snackbar can still ask later.
-    return false
-  }
 }
 
 export const haptic = async (kind = 'light') => {
