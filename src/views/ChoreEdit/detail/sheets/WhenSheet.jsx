@@ -16,6 +16,7 @@ import { useTranslation } from 'react-i18next'
 import AppModal from '../../../../components/common/AppModal'
 import ModalActions from '../../../../components/common/ModalActions'
 import { useLocalization } from '../../../../contexts/LocalizationContext'
+import { useResponsiveQuery } from '../../../../hooks/useResponsiveQuery'
 import { getTaskKind, TASK_KIND } from '../../../../utils/TaskDetail'
 import { dueDateFields, repeatFields } from '../../../../utils/TaskDraft'
 import { dayKey } from '../../../Chores/components/calendarUtils'
@@ -30,6 +31,8 @@ import { ChoiceList } from './ChoiceSheet'
 import Pills from './Pills'
 import RepeatSheet from './RepeatSheet'
 
+// Too short for the options as rows with everything else still in view.
+const SHORT_SCREEN = '(max-height: 799px)'
 const NO_DATE = 'none'
 const NO_TIME = ''
 const QUICK_TIMES = ['09:00', '12:00', '15:00', '18:00', '22:00']
@@ -37,13 +40,18 @@ const QUICK_TIMES = ['09:00', '12:00', '15:00', '18:00', '22:00']
 const QUICK_DATES = [
   { icon: <Today />, key: 'today', label: 'duePicker.today' },
   { icon: <WbSunny />, key: 'tomorrow', label: 'duePicker.tomorrow' },
-  { icon: <Weekend />, key: 'weekend', label: 'taskPage.when.weekend' },
+  {
+    chipLabel: 'duePicker.weekend',
+    icon: <Weekend />,
+    key: 'weekend',
+    label: 'taskPage.when.weekend',
+  },
   { icon: <NextWeek />, key: 'next-week', label: 'duePicker.nextWeek' },
 ]
 
 const getQuickDates = t => {
   const seen = new Set()
-  return QUICK_DATES.map(({ icon, key, label }) => {
+  return QUICK_DATES.map(({ chipLabel, icon, key, label }) => {
     const date = moment(getQuickScheduleDate(key))
     const isNextWeek = key === 'next-week'
     // On a Sunday, next Monday is already there as tomorrow.
@@ -56,6 +64,7 @@ const getQuickDates = t => {
         detail: date.format(isNextWeek ? 'ddd D MMM' : 'ddd'),
         icon,
         key,
+        chipLabel: t(chipLabel ?? label),
         label: t(label),
         value,
       }
@@ -109,6 +118,7 @@ const WhenSheet = ({ onClose, onSave, task }) => {
   const { t } = useTranslation(['chores', 'common'])
   const { fmt } = useLocalization()
   const timeId = useId()
+  const isShort = useResponsiveQuery(SHORT_SCREEN)
   const [changes, setChanges] = useState({})
   const [editingTime, setEditingTime] = useState(false)
   const [repeatOpen, setRepeatOpen] = useState(false)
@@ -147,6 +157,15 @@ const WhenSheet = ({ onClose, onSave, task }) => {
   }
 
   const selected = day ?? (isScheduled ? NO_DATE : undefined)
+  const quickOptions = [
+    ...getQuickDates(t),
+    // A repeating task needs a date to repeat from.
+    !isRepeating && {
+      icon: <EventBusy />,
+      label: t('taskPage.when.noDate'),
+      value: NO_DATE,
+    },
+  ].filter(Boolean)
   const pick = option => {
     if (option === selected) save()
     else if (option === NO_DATE) save(dueChanges(null, NO_TIME))
@@ -170,23 +189,22 @@ const WhenSheet = ({ onClose, onSave, task }) => {
           />
         }
       >
-        <ChoiceList
-          options={[
-            ...getQuickDates(t),
-            // A repeating task needs a date to repeat from.
-            ...(isRepeating
-              ? []
-              : [
-                  {
-                    icon: <EventBusy />,
-                    label: t('taskPage.when.noDate'),
-                    value: NO_DATE,
-                  },
-                ]),
-          ]}
-          value={selected}
-          onSelect={pick}
-        />
+        {isShort ? (
+          <Box sx={{ px: 2 }}>
+            <Pills
+              aria-label={t('taskPage.when.title')}
+              options={quickOptions.map(option => ({
+                ...option,
+                label: option.chipLabel ?? option.label,
+              }))}
+              size='sm'
+              value={selected}
+              onChange={pick}
+            />
+          </Box>
+        ) : (
+          <ChoiceList options={quickOptions} value={selected} onSelect={pick} />
+        )}
 
         <Box sx={{ px: 2, py: 1 }}>
           <DateField value={day} onChange={picked => setDue(picked, time)} />
