@@ -215,9 +215,10 @@ const MonthDays = ({ change, form }) => {
 /**
  * How a task repeats, asked the way you would say it: every so many weeks, on
  * these days. Only questions the answers so far lead to are shown. `form` is
- * from `toRepeatForm`; `onChange` gets the whole next one.
+ * from `toRepeatForm`; `onChange` gets the whole next one. `preview` goes under
+ * the choices that set the dates.
  */
-const RepeatForm = ({ form, onChange }) => {
+const RepeatForm = ({ form, onChange, preview }) => {
   const { t } = useTranslation('chores')
   const change = fields => onChange({ ...form, ...fields })
   const canPickDays = picksDays(form)
@@ -240,6 +241,8 @@ const RepeatForm = ({ form, onChange }) => {
       <Reveal open={canPickDays && form.unit === 'months'}>
         <MonthDays change={change} form={form} />
       </Reveal>
+
+      {preview}
 
       <Divider sx={{ mb: 0.5, mt: 1 }} />
 

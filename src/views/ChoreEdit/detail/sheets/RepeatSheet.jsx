@@ -79,18 +79,10 @@ const formatDate = (date, language) =>
     weekday: 'short',
   }).format(date.toDate())
 
-/** The repeat in words with its next dates, or what is still missing. */
-const RepeatSummary = ({ error, form, repeat, showError, task }) => {
+/** The repeat in words, or what is still missing from it. */
+const RepeatSummary = ({ error, repeat, showError }) => {
   const { t } = useTranslation('chores')
-  const { language } = useLocalization()
-  // Only the first date is known when the others wait for it to be done.
-  const dates =
-    // Within a day, dates say nothing.
-    error || form.unit === 'hours'
-      ? []
-      : upcomingDates(task, repeat, form.afterDone ? 1 : 4)
   const isAlert = Boolean(error) && showError
-
   return (
     <Box
       component='span'
@@ -98,49 +90,51 @@ const RepeatSummary = ({ error, form, repeat, showError, task }) => {
       key={isAlert ? 'alert' : 'status'}
       role={isAlert ? 'alert' : 'status'}
       sx={{
-        color: 'text.secondary',
+        color: isAlert
+          ? 'danger.plainColor'
+          : error
+            ? 'text.secondary'
+            : 'text.primary',
         display: 'block',
-        // Keeps the form in place while its last day is being swapped.
-        minHeight: form.unit === 'hours' ? undefined : 97,
+        fontSize: 'md',
+        fontWeight: 'md',
       }}
     >
-      <Box
-        component='span'
-        sx={{
-          color: isAlert
-            ? 'danger.plainColor'
-            : error
-              ? 'text.secondary'
-              : 'text.primary',
-          display: 'block',
-          fontSize: 'md',
-          fontWeight: 'md',
-        }}
-      >
-        {error ? t(error) : describeRepeat(repeat, t)}
-      </Box>
-      {dates.length > 0 && (
-        <Box
-          component='span'
-          sx={{ alignItems: 'center', display: 'flex', gap: 1, mt: 1 }}
-        >
-          <Box component='span' sx={visuallyHidden}>
-            {t('taskPage.repeat.form.next', {
-              dates: dates.map(date => formatDate(date, language)).join(', '),
-            })}
-          </Box>
-          <Box
-            component='span'
-            aria-hidden
-            sx={{ display: 'flex', flexShrink: 0, gap: 1 }}
-          >
-            {dates.map(date => (
-              <DateTile key={date.valueOf()} date={date} />
-            ))}
-          </Box>
-          {form.afterDone && t('taskPage.repeat.form.restDepend')}
+      {error ? t(error) : describeRepeat(repeat, t)}
+    </Box>
+  )
+}
+
+/** The dates that the choices above it lead to. */
+const UpcomingDates = ({ anchor, form, task }) => {
+  const { t } = useTranslation('chores')
+  const { language } = useLocalization()
+  // Only the first date is known when the others wait for it to be done.
+  const dates = upcomingDates(
+    task,
+    fromRepeatForm(form, anchor),
+    form.afterDone ? 1 : 4,
+  )
+  return (
+    <Box sx={{ pb: 1, pt: 1.5 }}>
+      <Typography level='body-sm' sx={{ color: 'text.secondary', mb: 1 }}>
+        {t('taskPage.repeat.form.comingUp')}
+      </Typography>
+      <Box sx={{ alignItems: 'center', display: 'flex', gap: 1 }}>
+        <Box component='span' sx={visuallyHidden}>
+          {dates.map(date => formatDate(date, language)).join(', ')}
         </Box>
-      )}
+        <Box aria-hidden sx={{ display: 'flex', flexShrink: 0, gap: 1 }}>
+          {dates.map(date => (
+            <DateTile key={date.valueOf()} date={date} />
+          ))}
+        </Box>
+        {form.afterDone && (
+          <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
+            {t('taskPage.repeat.form.restDepend')}
+          </Typography>
+        )}
+      </Box>
     </Box>
   )
 }
@@ -172,7 +166,7 @@ const CustomRepeat = ({ onBack, onClose, onSave, task }) => {
   const { t } = useTranslation('chores')
   const [start] = useState(() => toRepeatForm(task, task.nextDueDate))
   const [form, setForm] = useState(start)
-  // The example keeps to the last complete answers while a day is swapped.
+  // The dates keep to the last complete answers while a day is swapped.
   const [complete, setComplete] = useState(start)
   const [showError, setShowError] = useState(false)
 
@@ -184,6 +178,10 @@ const CustomRepeat = ({ onBack, onClose, onSave, task }) => {
   }
   const repeat = fromRepeatForm(form, anchor)
   const error = getRepeatError(repeat)
+  // Within a day, dates say nothing.
+  const showsDates =
+    complete.unit !== 'hours' &&
+    !getRepeatError(fromRepeatForm(complete, anchor))
   const isUnchanged =
     (isSimpleFrequency(task.frequencyType) ||
       isCustomFrequency(task.frequencyType)) &&
@@ -193,13 +191,7 @@ const CustomRepeat = ({ onBack, onClose, onSave, task }) => {
     <FormSheet
       title={t('taskPage.repeat.customTitle')}
       description={
-        <RepeatSummary
-          error={error}
-          form={form}
-          repeat={repeat}
-          showError={showError}
-          task={task}
-        />
+        <RepeatSummary error={error} repeat={repeat} showError={showError} />
       }
       onBack={onBack}
       onClose={onClose}
@@ -212,11 +204,18 @@ const CustomRepeat = ({ onBack, onClose, onSave, task }) => {
         if (!isUnchanged) onSave(repeatFields(task, repeat))
       }}
     >
-      <RepeatForm form={form} onChange={change} />
-      {complete.unit !== 'hours' &&
-        !getRepeatError(fromRepeatForm(complete, anchor)) && (
-          <LateExample anchor={anchor} form={complete} task={task} />
-        )}
+      <RepeatForm
+        form={form}
+        preview={
+          showsDates && (
+            <UpcomingDates anchor={anchor} form={complete} task={task} />
+          )
+        }
+        onChange={change}
+      />
+      {showsDates && (
+        <LateExample anchor={anchor} form={complete} task={task} />
+      )}
     </FormSheet>
   )
 }

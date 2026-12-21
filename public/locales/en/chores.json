@@ -1433,7 +1433,6 @@
         "everyMonth": "Every month",
         "someMonths": "Some months",
         "shortMonths": "Shorter months use their last day.",
-        "next": "Next: {{dates}}",
         "nextDate": "Next date",
         "nextFrom": {
           "schedule": "Stays on schedule",
@@ -1456,7 +1455,8 @@
             "skip": "{{date}} was missed, so it's skipped.",
             "done": "The wait starts from the day it's done."
           }
-        }
+        },
+        "comingUp": "Coming up"
       }
     },
     "who": {
