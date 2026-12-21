@@ -2,7 +2,8 @@ import {
   closestCenter,
   DndContext,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useSensor,
   useSensors,
 } from '@dnd-kit/core'
@@ -39,6 +40,8 @@ import PropTypes from 'prop-types'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { hapticLight } from '../../utils/Haptics'
+
 const LayoutItem = ({ item, name, onRemove, onToggle, preview }) => {
   const { t } = useTranslation('settings')
   const {
@@ -70,8 +73,10 @@ const LayoutItem = ({ item, name, onRemove, onToggle, preview }) => {
         position: 'relative',
         zIndex: isDragging ? 1 : 'auto',
         boxShadow: isDragging ? 'lg' : 'none',
-        touchAction: 'none',
         cursor: isDragging ? 'grabbing' : 'grab',
+        // Holding a card picks it up, so it must not also select its text.
+        userSelect: 'none',
+        WebkitTouchCallout: 'none',
       }}
     >
       <Box
@@ -91,7 +96,6 @@ const LayoutItem = ({ item, name, onRemove, onToggle, preview }) => {
             gap: 1,
             px: 'var(--Button-paddingInline, 1rem)',
             py: 1,
-            userSelect: 'none',
           }}
         >
           <DragIndicator sx={{ color: 'neutral.500' }} />
@@ -101,7 +105,8 @@ const LayoutItem = ({ item, name, onRemove, onToggle, preview }) => {
         </Box>
         <Box
           sx={{ display: 'flex', alignItems: 'center', gap: 0.5, p: 0.5 }}
-          onPointerDown={event => event.stopPropagation()}
+          onMouseDown={event => event.stopPropagation()}
+          onTouchStart={event => event.stopPropagation()}
         >
           <Tooltip title={visibilityLabel}>
             <IconButton
@@ -170,7 +175,12 @@ const InlineLayoutEditor = ({
   const { t } = useTranslation('settings')
   const addButton = useRef(null)
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+    // Cards fill the screen on a phone, so a swipe has to scroll the page.
+    // Only a finger that holds still first picks a card up.
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 250, tolerance: 6 },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     }),
@@ -211,6 +221,7 @@ const InlineLayoutEditor = ({
       <DndContext
         sensors={sensors}
         collisionDetection={closestCenter}
+        onDragStart={hapticLight}
         onDragEnd={handleDragEnd}
       >
         <SortableContext
