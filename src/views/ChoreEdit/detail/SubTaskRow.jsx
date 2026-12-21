@@ -13,8 +13,8 @@ import { useLocalization } from '../../../contexts/LocalizationContext'
 import { useThemeSkin } from '../../../contexts/ThemeSkinContext'
 import { pasteAsSingleLine, toSingleLine } from './plainText'
 
-const INDENT = 28
-const MAX_INDENT_LEVEL = 4
+export const INDENT = 28
+export const MAX_INDENT_LEVEL = 4
 
 /** Lines up with the icons of the rows above it. */
 export const LEADING_SX = {
@@ -37,8 +37,10 @@ const SubTaskRow = ({
   canTick,
   depth,
   doneBy,
+  onAddChild,
   onChange,
   onDelete,
+  onNavigate,
   onRename,
   onToggle,
   step,
@@ -84,7 +86,10 @@ const SubTaskRow = ({
     if (event.nativeEvent.isComposing || event.ctrlKey || event.metaKey) return
     if (event.key === 'Enter') {
       event.preventDefault()
-      if (typed()) textRef.current.blur()
+      if (event.shiftKey) {
+        event.stopPropagation()
+        onAddChild()
+      } else if (typed()) textRef.current.blur()
       else onDelete({ refocus: true })
     } else if (event.key === 'Escape') {
       event.preventDefault()
@@ -97,9 +102,15 @@ const SubTaskRow = ({
     ) {
       event.preventDefault()
       onDelete({ refocus: true })
-    } else if (event.altKey && ['ArrowDown', 'ArrowUp'].includes(event.key)) {
-      event.preventDefault()
-      change(event.key === 'ArrowUp' ? 'up' : 'down')
+    } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      if (event.altKey) {
+        event.preventDefault()
+        change(event.key === 'ArrowUp' ? 'up' : 'down')
+      } else if (!event.shiftKey) {
+        event.preventDefault()
+        event.stopPropagation()
+        onNavigate(event.key === 'ArrowUp' ? -1 : 1)
+      }
     }
   }
 

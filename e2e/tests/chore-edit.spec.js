@@ -211,6 +211,64 @@ test.describe('ChoreEdit', () => {
     await expect(title).toHaveText(`Re: ${words}${link}`)
   })
 
+  test('navigates and adds subtasks with the keyboard', async ({ page }) => {
+    const name = `Keyboard subtasks ${Date.now()}`
+    await page.goto('/chores/create')
+    await page.getByRole('textbox', { name: 'Task name' }).fill(name)
+    const add = page.getByRole('textbox', { name: 'Add subtask' })
+    const steps = page.getByRole('textbox', { name: 'Edit subtask' })
+    await add.fill('First')
+    await add.press('Shift+Enter')
+    await expect(add).toBeFocused()
+    await expect(add).toHaveValue('')
+    await page.keyboard.type('Child')
+    await page.keyboard.press('Shift+Enter')
+    await expect(add).toBeFocused()
+    await page.keyboard.press('Shift+Enter') // Cancel the empty grandchild.
+    await expect(steps.nth(1)).toBeFocused()
+    await add.fill('Second')
+    await add.press('Enter')
+
+    await page.keyboard.press('ArrowUp')
+    await expect(steps.nth(2)).toBeFocused()
+    await page.keyboard.press('ArrowUp')
+    await expect(steps.nth(1)).toBeFocused()
+    await page.keyboard.press('ArrowUp')
+    await expect(steps.nth(0)).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(steps.nth(1)).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(steps.nth(2)).toBeFocused()
+    await page.keyboard.press('ArrowDown')
+    await expect(add).toBeFocused()
+
+    await steps.nth(0).fill('First, renamed')
+    await page.keyboard.press('Shift+Enter')
+    await expect(add).toBeFocused()
+    await expect(steps).toHaveText(['First, renamed', 'Child', 'Second'])
+    await page.keyboard.type('Discard this')
+    await page.keyboard.press('Escape')
+    await expect(steps.nth(0)).toBeFocused()
+    await page.keyboard.press('Shift+Enter')
+    await expect(add).toBeFocused()
+    await page.getByRole('button', { name: 'Create', exact: true }).click()
+    await page.waitForURL('**/chores')
+
+    const token = await page.evaluate(() => localStorage.getItem('token'))
+    const get = async path => {
+      const response = await fetch(`${API_URL}/api/v1/chores/${path}`, {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+      return (await response.json()).res
+    }
+    const { id } = (await get('')).find(task => task.name === name)
+    const { subTasks } = await get(id)
+    expect(subTasks).toHaveLength(3)
+    expect(subTasks.find(step => step.name === 'Child').parentId).toBe(
+      subTasks.find(step => step.name === 'First, renamed').id,
+    )
+  })
+
   test('subtasks are worked on where they are read', async ({ page }) => {
     const name = `Clean the kitchen ${Date.now()}`
     await page.goto('/chores/create')
@@ -301,5 +359,22 @@ test.describe('ChoreEdit', () => {
     await expect(steps).toHaveText(['Dishes', 'Floors', 'Counters'])
     await page.reload()
     await expect(steps).toHaveText(['Dishes', 'Floors', 'Counters'])
+
+    // A nested draft keeps its focus when the new parent gets its server ID.
+    await add.fill('Cabinets')
+    await add.press('Shift+Enter')
+    await expect.poll(async () => (await stored()).length).toBe(4)
+    await expect(add).toBeFocused()
+    await add.fill('Handles')
+    await add.press('Enter')
+    await expect.poll(stored).toContainEqual(['Handles', 'Cabinets', false])
+    await steps.first().focus()
+    await expect(steps).toHaveText([
+      'Dishes',
+      'Floors',
+      'Counters',
+      'Cabinets',
+      'Handles',
+    ])
   })
 })
