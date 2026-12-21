@@ -916,7 +916,6 @@
   },
   "addTask": {
     "descriptionLabel": "Description:",
-    "title": "New task",
     "defaultProject": "Default Project",
     "selectSection": "Select section",
     "date": "Date",

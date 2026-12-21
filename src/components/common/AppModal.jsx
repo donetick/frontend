@@ -191,6 +191,8 @@ const AppModal = forwardRef(
                 alignItems: 'flex-start',
                 gap: 1,
                 flexShrink: 0,
+                minHeight:
+                  !title && !description && showCloseButton ? 52 : undefined,
                 px: { xs: 2, sm: 3 },
                 pt: isSheet && showHandle ? 1.25 : { xs: 2, sm: 2.5 },
                 pb: description ? 1.5 : 2,

@@ -789,7 +789,6 @@
     "notifyForTaskUnavailable": "Les notifications ne sont pas disponibles pour les tâches basées sur une condition ou toujours disponibles"
   },
   "addTask": {
-    "title": "Create new task",
     "defaultProject": "Default Project",
     "anyone": "Anyone",
     "taskPlaceholder": "Type your task...",

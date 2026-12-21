@@ -752,7 +752,7 @@ const QuickAddForm = ({
         open
         onClose={() => onClose()}
         size='md'
-        title={t('addTask.title')}
+        aria-label={t('empty.createTask')}
         headerActions={
           captureActions.length > 0 &&
           captureActions.map(({ icon, key, label, onClick }) => (
