@@ -1,10 +1,7 @@
-import { Add, Remove } from '@mui/icons-material'
-import { Box, Divider, IconButton, Option, Select, Typography } from '@mui/joy'
+import { Box, Divider, Option, Select, Typography } from '@mui/joy'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import NumberInput from '../../../../components/common/NumberInput'
-import { MOTION } from '../../../../constants/motion'
 import { useLocalization } from '../../../../contexts/LocalizationContext'
 import {
   MONTHS,
@@ -17,6 +14,7 @@ import {
   normalizeWeekStart,
   weekdayNames,
 } from '../../../Chores/components/calendarUtils'
+import { Reveal, Row, Stepper } from './FormParts'
 import ToggleGrid from './ToggleGrid'
 
 const MAX_EVERY = 999
@@ -27,43 +25,6 @@ const DATES = Array.from({ length: 31 }, (_, index) => ({
 
 const toggled = (list, value) =>
   list.includes(value) ? list.filter(item => item !== value) : [...list, value]
-
-/** Opens and closes in place, so the sheet doesn't jump under your finger. */
-const Reveal = ({ children, open }) => (
-  <Box
-    sx={{
-      display: 'grid',
-      gridTemplateRows: open ? '1fr' : '0fr',
-      opacity: open ? 1 : 0,
-      transition: ['grid-template-rows', 'opacity']
-        .map(name => `${name} ${MOTION.modal}ms ${MOTION.easeOut}`)
-        .join(', '),
-      // Inherited, as visible would show through a closed one around it.
-      visibility: open ? 'inherit' : 'hidden',
-      '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
-    }}
-  >
-    <Box sx={{ minHeight: 0, minWidth: 0, overflow: 'hidden' }}>{children}</Box>
-  </Box>
-)
-
-/** A setting on one line: what it is, and its value at the end. */
-const Row = ({ children, label, labelId }) => (
-  <Box
-    sx={{
-      alignItems: 'center',
-      display: 'flex',
-      gap: 1.5,
-      justifyContent: 'space-between',
-      minHeight: 52,
-    }}
-  >
-    <Typography id={labelId} level='body-md' sx={{ color: 'text.primary' }}>
-      {label}
-    </Typography>
-    {children}
-  </Box>
-)
 
 /** A row whose value is picked from a short menu. */
 const ChoiceRow = ({ label, onChange, options, value }) => {
@@ -117,67 +78,19 @@ const HowOften = ({ change, form }) => {
   const { t } = useTranslation('chores')
   const labelId = useId()
   const every = Number(form.every) || 0
-  const step = by =>
-    change({ every: Math.min(MAX_EVERY, Math.max(1, every + by)) })
-  const stepButton = { borderRadius: 'inherit', minHeight: 44, minWidth: 44 }
 
   return (
     <Row label={t('taskPage.repeat.form.every')} labelId={labelId}>
       <Box sx={{ display: 'flex', gap: 1 }}>
-        <Box
-          sx={{
-            alignItems: 'center',
-            bgcolor: 'neutral.softBg',
-            borderRadius: 'md',
-            display: 'flex',
-          }}
-        >
-          <IconButton
-            aria-label={t('taskPage.repeat.form.less')}
-            color='neutral'
-            disabled={every <= 1}
-            size='sm'
-            variant='plain'
-            onClick={() => step(-1)}
-            sx={stepButton}
-          >
-            <Remove />
-          </IconButton>
-          <NumberInput
-            max={MAX_EVERY}
-            min={1}
-            selectOnFocus
-            value={form.every}
-            variant='plain'
-            onValueChange={value => change({ every: value })}
-            slotProps={{
-              input: {
-                'aria-labelledby': labelId,
-                inputMode: 'numeric',
-                sx: {
-                  appearance: 'textfield',
-                  fontVariantNumeric: 'tabular-nums',
-                  fontWeight: 'lg',
-                  textAlign: 'center',
-                  '&::-webkit-inner-spin-button, &::-webkit-outer-spin-button':
-                    { appearance: 'none', m: 0 },
-                },
-              },
-            }}
-            sx={{ bgcolor: 'transparent', minHeight: 44, px: 0, width: 36 }}
-          />
-          <IconButton
-            aria-label={t('taskPage.repeat.form.more')}
-            color='neutral'
-            disabled={every >= MAX_EVERY}
-            size='sm'
-            variant='plain'
-            onClick={() => step(1)}
-            sx={stepButton}
-          >
-            <Add />
-          </IconButton>
-        </Box>
+        <Stepper
+          labelId={labelId}
+          lessLabel={t('taskPage.repeat.form.less')}
+          max={MAX_EVERY}
+          min={1}
+          moreLabel={t('taskPage.repeat.form.more')}
+          value={form.every}
+          onChange={value => change({ every: value })}
+        />
         <Select
           color='neutral'
           value={form.unit}

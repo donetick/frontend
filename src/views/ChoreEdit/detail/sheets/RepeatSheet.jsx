@@ -1,9 +1,4 @@
-import {
-  AllInclusive,
-  ArrowForward,
-  AutoMode,
-  Webhook,
-} from '@mui/icons-material'
+import { AllInclusive, AutoMode, Webhook } from '@mui/icons-material'
 import { Box, FormHelperText, Typography } from '@mui/joy'
 import moment from 'moment'
 import { useState } from 'react'
@@ -35,6 +30,7 @@ import {
 import { useThings } from '../useThings'
 import ChoiceSheet from './ChoiceSheet'
 import DateTile from './DateTile'
+import ExampleSteps from './ExampleSteps'
 import FormSheet from './FormSheet'
 import RepeatForm from './RepeatForm'
 
@@ -155,71 +151,20 @@ const LateExample = ({ anchor, form, task }) => {
   const { language } = useLocalization()
   const { done, due, missed, next } = lateExample(task, form, anchor)
   const way = form.afterDone ? 'done' : form.skipMissed ? 'skip' : 'schedule'
-  const steps = [
-    { date: due, name: 'due' },
-    { date: done, name: 'done' },
-    { date: next, name: 'next' },
-  ]
+  const steps = { done, due, next }
   return (
-    <Box sx={{ pt: 0.5 }}>
-      <Typography level='body-sm' sx={{ color: 'text.secondary', mb: 1 }}>
-        {t('taskPage.repeat.form.late.title')}
-      </Typography>
-      <Box
-        component='ol'
-        sx={{ alignItems: 'flex-end', display: 'flex', gap: 1, m: 0, p: 0 }}
-      >
-        {steps.map(({ date, name }, index) => (
-          <Box
-            key={name}
-            component='li'
-            sx={{
-              alignItems: 'flex-end',
-              display: 'flex',
-              gap: 1,
-              listStyle: 'none',
-            }}
-          >
-            {index > 0 && (
-              <ArrowForward
-                aria-hidden
-                className='rtl-flip'
-                sx={{ color: 'text.tertiary', fontSize: 18, mb: 2.75 }}
-              />
-            )}
-            <Box
-              sx={{
-                alignItems: 'center',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 0.5,
-              }}
-            >
-              <Typography
-                level='body-xs'
-                sx={{
-                  color: name === 'next' ? 'text.primary' : 'text.secondary',
-                  fontWeight: name === 'next' ? 'lg' : 'md',
-                  whiteSpace: 'nowrap',
-                }}
-              >
-                {t(`taskPage.repeat.form.late.${name}`)}
-              </Typography>
-              <DateTile date={date} marked={name === 'next'} />
-            </Box>
-          </Box>
-        ))}
-      </Box>
-      <Typography
-        aria-live='polite'
-        level='body-sm'
-        sx={{ color: 'text.secondary', mt: 1 }}
-      >
-        {t(`taskPage.repeat.form.late.why.${way}`, {
-          date: formatDate(missed, language),
-        })}
-      </Typography>
-    </Box>
+    <ExampleSteps
+      title={t('taskPage.repeat.form.late.title')}
+      steps={['due', 'done', 'next'].map(name => ({
+        label: t(`taskPage.repeat.form.late.${name}`),
+        name,
+        tile: <DateTile date={steps[name]} marked={name === 'next'} />,
+      }))}
+    >
+      {t(`taskPage.repeat.form.late.why.${way}`, {
+        date: formatDate(missed, language),
+      })}
+    </ExampleSteps>
   )
 }
 
