@@ -290,7 +290,7 @@ const ChoreWeek = ({
 
       {/* Pinned under the app bar, which itself slides away on scroll-down;
           `--app-header-offset` follows it so the strip never hides under it
-          or leaves a gap above. */}
+          or the status bar, or leaves a gap above. */}
       <Box
         ref={stripRef}
         onKeyDown={handleKeyDown}

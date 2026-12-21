@@ -14,7 +14,7 @@ const readSource = name =>
 test('header, sidebar, drawer and bottom navigation use the themed canvas', () => {
   const navbar = readSource('NavBar')
   const bottomNav = readSource('MobileBottomNav')
-  assert.equal((navbar.match(/bgcolor: 'background.body'/g) || []).length, 3)
+  assert.equal((navbar.match(/bgcolor: 'background.body'/g) || []).length, 4)
   assert.match(bottomNav, /bgcolor: 'background.body'/)
   assert.doesNotMatch(navbar, /background-surfaceChannel|backdropFilter/)
 })
