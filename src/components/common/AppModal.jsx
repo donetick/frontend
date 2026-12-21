@@ -4,6 +4,7 @@ import { forwardRef, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { MOTION } from '../../constants/motion'
+import { useHoldPageShortcuts } from '../../contexts/KeyboardShortcutScopeContext'
 import { useKeyboardViewport } from '../../hooks/useKeyboardViewport'
 import { useMotionPresence } from '../../hooks/useMotionPresence'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
@@ -50,6 +51,7 @@ const AppModal = forwardRef(
     ref,
   ) => {
     const { t } = useTranslation('common')
+    useHoldPageShortcuts(Boolean(open))
     const generatedId = useId()
     const detectedMobile = useResponsiveQuery('mobile')
     const isMobile = isMobileProp ?? detectedMobile

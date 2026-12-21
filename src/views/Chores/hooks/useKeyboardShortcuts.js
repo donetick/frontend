@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { usePageShortcutScope } from '../../../contexts/KeyboardShortcutScopeContext'
+import { isTextField } from '../../../utils/keyboardTarget'
 
 export const useKeyboardShortcuts = ({
   choreSections,
@@ -36,8 +37,9 @@ export const useKeyboardShortcuts = ({
       // Cmd/Ctrl + J and K are handled globally by GlobalQuickAdd and
       // GlobalSearchContext, respectively.
       if (isHoldingCmdOrCtrl && event.key === 'x') {
-        event.preventDefault()
+        // Without a search to close, this stays the browser's Cut.
         if (searchTerm?.length > 0) {
+          event.preventDefault()
           handlers.onCloseSearch()
         }
       } else if (isHoldingCmdOrCtrl && event.key === 's') {
@@ -48,7 +50,7 @@ export const useKeyboardShortcuts = ({
         isHoldingCmdOrCtrl &&
         !event.shiftKey &&
         event.key === 'a' &&
-        !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)
+        !isTextField(document.activeElement)
       ) {
         event.preventDefault()
         if (!isMultiSelectMode) {
@@ -144,7 +146,7 @@ export const useKeyboardShortcuts = ({
           isHoldingCmdOrCtrl &&
           (event.key === 'x' || event.key === 'X') &&
           selectedChores.size > 0 &&
-          !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)
+          !isTextField(document.activeElement)
         ) {
           event.preventDefault()
           handlers.onBulkArchive()
@@ -156,7 +158,7 @@ export const useKeyboardShortcuts = ({
         isHoldingCmdOrCtrl &&
         (event.key === 'e' || event.key === 'E') &&
         selectedChores.size > 0 &&
-        !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)
+        !isTextField(document.activeElement)
       ) {
         event.preventDefault()
         if (isMultiSelectMode && selectedChores.size > 0) {
@@ -178,10 +180,14 @@ export const useKeyboardShortcuts = ({
       }
     }
 
+    // Switching windows with Cmd/Ctrl held never sends its keyup here.
+    const hideHints = () => setShowKeyboardShortcuts(false)
+    window.addEventListener('blur', hideHints)
     document.addEventListener('keydown', handleKeyDown)
     document.addEventListener('keyup', handleKeyUp)
 
     return () => {
+      window.removeEventListener('blur', hideHints)
       document.removeEventListener('keydown', handleKeyDown)
       document.removeEventListener('keyup', handleKeyUp)
     }

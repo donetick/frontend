@@ -46,8 +46,9 @@ function KeyboardShortcutHint({
         fontWeight: '500',
         letterSpacing: '0.025em',
         border: '1px solid',
-        borderColor: 'neutral.300',
-        // backgroundColor: 'background.surface',
+        borderColor: 'neutral.outlinedBorder',
+        // Opaque, as it often sits over a button's edge or color.
+        bgcolor: 'background.surface',
         color: 'text.secondary',
         borderRadius: '8px',
         px: 0.5,
