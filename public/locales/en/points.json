@@ -1,28 +1,28 @@
 {
-  "redeem": "Deduct points",
+  "redeem": "Use points",
   "sections": {
     "overview": "Overview"
   },
   "redeemModal": {
-    "redeemButton": "Deduct",
+    "redeemButton": "Use points",
     "pointsAvailable": "{{count}} points available",
-    "pointsToRedeem": "Points to deduct",
-    "placeholder": "Enter points...",
-    "cannotExceed": "Cannot exceed available points",
-    "quickAdd": "Quick add:",
-    "aboutToRedeem": "You are about to deduct",
+    "pointsToRedeem": "How many?",
+    "placeholder": "Points",
+    "cannotExceed": "That's more than the points available",
+    "quickAdd": "Quick add",
+    "aboutToRedeem": "You're using",
     "amount": "{{count}} points",
-    "remaining": "Remaining: {{count}} points"
+    "remaining": "{{count}} points left"
   },
   "leaderboard": {
-    "titlePoints": "Points Leaderboard",
-    "titleTasks": "Tasks Leaderboard",
-    "subtitlePoints": "Rankings based on points earned during the selected time period",
-    "subtitleTasks": "Rankings based on tasks completed during the selected time period",
+    "titlePoints": "Who has the most points",
+    "titleTasks": "Who did the most tasks",
+    "subtitlePoints": "Points earned in this period",
+    "subtitleTasks": "Tasks done in this period",
     "modePoints": "Points",
     "modeTasks": "Tasks",
     "you": "You",
-    "tasksAndAvg": "{{tasks}} tasks • {{avg}} avg per task",
+    "tasksAndAvg": "{{tasks}} tasks • about {{avg}} each",
     "available": "{{count}} available",
     "points_one": "{{count}} point",
     "points_other": "{{count}} points"
@@ -31,25 +31,20 @@
     "short7d": "7D",
     "short6m": "6M",
     "shortAll": "All",
-    "days7": "7 Days",
-    "months6": "6 Months",
     "allTime": "All Time",
-    "short30d": "30D",
-    "days30": "30 Days"
+    "short30d": "30D"
   },
   "filter": {
-    "analysisTitle": "Filter & Analysis",
     "title": "Filter Points",
-    "showFor": "Show points for:",
     "timePeriod": "Time period:"
   },
   "cards": {
     "available": {
       "title": "Available",
-      "subtext": "Ready to redeem"
+      "subtext": "Ready to use"
     },
     "redeemed": {
-      "title": "Redeemed",
+      "title": "Used",
       "subtext": "Previously used"
     },
     "total": {
@@ -57,7 +52,7 @@
       "subtext": "All time earned"
     },
     "period": {
-      "title": "Period Points",
+      "title": "This period",
       "allTime": "All time",
       "last6Months": "Last 6 months",
       "lastDays_one": "Last {{count}} day",
@@ -65,16 +60,14 @@
     }
   },
   "summary": {
-    "showingFor": "Showing points for",
     "selectUser": "Select member to view points for",
     "unknownUser": "Unknown User",
-    "overThe": "over the",
     "allTime": "All Time",
     "last6Months": "Last 6 Months",
     "lastDays_one": "Last {{count}} Day",
     "lastDays_other": "Last {{count}} Days"
   },
   "trend": {
-    "title": "Points Trend"
+    "title": "Points over time"
   }
 }

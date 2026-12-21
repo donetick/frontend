@@ -362,14 +362,6 @@ const CircleSettings = () => {
   return (
     <SettingsLayout title={t('circleSettings.title')}>
       <Box sx={{ maxWidth: 760, pb: 4 }}>
-        <Typography
-          level='body-md'
-          textColor='text.secondary'
-          sx={{ maxWidth: 640, mb: 3, mt: -1, textWrap: 'pretty' }}
-        >
-          {t('circleSettings.description')}
-        </Typography>
-
         <Sheet
           sx={{
             ...surfaceSx,
@@ -478,7 +470,7 @@ const CircleSettings = () => {
           <Box
             component='section'
             ref={requestsSectionRef}
-            sx={{ mt: 3.5, scrollMarginTop: 16 }}
+            sx={{ mt: 2.5, scrollMarginTop: 16 }}
           >
             <Box
               sx={{
@@ -614,7 +606,7 @@ const CircleSettings = () => {
           </Box>
         )}
 
-        <Box component='section' sx={{ mt: 3.5 }}>
+        <Box component='section' sx={{ mt: 2.5 }}>
           <Typography level='title-md' sx={{ ...sectionTitleSx, mb: 1.25 }}>
             {t('circleSettings.circleMembers')}
             <Chip size='sm' variant='soft' sx={{ ml: 1 }}>
@@ -792,7 +784,7 @@ const CircleSettings = () => {
           </Sheet>
         </Box>
 
-        <Box component='section' sx={{ mt: 3.5 }}>
+        <Box component='section' sx={{ mt: 2.5 }}>
           <Sheet
             variant='soft'
             sx={{ borderRadius: 'xl', p: { xs: 2, sm: 2.5 } }}
@@ -847,7 +839,7 @@ const CircleSettings = () => {
         {circle && circle.userRole === 'member' && !isPendingApproval && (
           <Box
             sx={{
-              mt: 3.5,
+              mt: 2.5,
               pt: 2.5,
               borderTop: '1px solid',
               borderColor: 'divider',

@@ -83,8 +83,8 @@ export const parsePriority = inputSentence => {
           })
           .filter(term => term.start !== -1),
 
-        cleanedSentence: sentence.replace(
-          new RegExp(`(${terms.join('|')})`, 'g'),
+        cleanedSentence: inputSentence.replace(
+          new RegExp(`(${terms.join('|')})`, 'gi'),
           '',
         ),
       }

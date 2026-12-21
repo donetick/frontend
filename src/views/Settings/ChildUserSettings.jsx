@@ -194,32 +194,15 @@ const ChildUserSettings = () => {
   return (
     <SettingsLayout title={t('subaccounts.title')}>
       <Box sx={{ maxWidth: 760, pb: 4 }}>
-        <Box
-          sx={{
-            alignItems: { xs: 'flex-start', sm: 'center' },
-            display: 'flex',
-            flexDirection: { xs: 'column', sm: 'row' },
-            gap: 2,
-            justifyContent: 'space-between',
-            mb: 3,
-            mt: -1,
-          }}
-        >
-          <Typography
-            level='body-md'
-            textColor='text.secondary'
-            sx={{ maxWidth: 560, textWrap: 'pretty' }}
-          >
-            {t('subaccounts.description')}
-          </Typography>
+        {children.length > 0 && (
           <Button
             startDecorator={<PersonAddRounded />}
             onClick={openCreateModal}
-            sx={{ flexShrink: 0, width: { xs: '100%', sm: 'auto' } }}
+            sx={{ mb: 2, width: { xs: '100%', sm: 'auto' } }}
           >
             {t('subaccounts.add')}
           </Button>
-        </Box>
+        )}
 
         <Box component='section'>
           <Typography
@@ -254,7 +237,7 @@ const ChildUserSettings = () => {
                 flexDirection: 'column',
                 alignItems: 'center',
                 px: 2,
-                py: 4.5,
+                py: 3,
                 textAlign: 'center',
               }}
             >

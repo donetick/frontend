@@ -1,0 +1,453 @@
+import {
+  ArrowForward,
+  Check,
+  ChevronRight,
+  Clear,
+  ExpandMore,
+  Search,
+} from '@mui/icons-material'
+import {
+  Box,
+  Button,
+  IconButton,
+  Input,
+  Option,
+  Select,
+  Stack,
+  Typography,
+} from '@mui/joy'
+import PropTypes from 'prop-types'
+import { useEffect, useId, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
+
+import { track } from '../../analytics'
+import {
+  filterTaskTemplates,
+  starterTemplates,
+  taskTemplates,
+  templateCategories,
+  templateTaskTitle,
+  visibleTaskIndexes,
+} from '../../data/taskTemplates'
+import { templateIcon } from './templateIcons'
+
+// Long enough that a pause mid-word is not reported as a failed search.
+const EMPTY_SEARCH_DELAY = 1000
+const [featuredTemplate, ...otherStarters] = starterTemplates
+const FeaturedIcon = templateIcon(featuredTemplate.id)
+const remainingTemplates = taskTemplates.filter(
+  template => !starterTemplates.includes(template),
+)
+
+// Scrolls the modal body only. scrollIntoView would also scroll the modal's
+// clipped outer layers and push its header off screen.
+function centerInScroller(element) {
+  let scroller = element.parentElement
+  while (
+    scroller &&
+    !(
+      scroller.scrollHeight > scroller.clientHeight &&
+      /auto|scroll/.test(getComputedStyle(scroller).overflowY)
+    )
+  )
+    scroller = scroller.parentElement
+  if (!scroller) return
+  const row = element.getBoundingClientRect()
+  const view = scroller.getBoundingClientRect()
+  scroller.scrollTop += row.top + row.height / 2 - (view.top + view.height / 2)
+}
+
+function FeaturedTemplate({ onSelect }) {
+  const { t } = useTranslation('chores')
+  const titleId = useId()
+  const previewId = useId()
+  const rowKey = `featured:${featuredTemplate.id}`
+  const taskIndexes = visibleTaskIndexes(featuredTemplate)
+
+  return (
+    <Box
+      component='section'
+      aria-labelledby={titleId}
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+        alignItems: 'center',
+        gap: { xs: 1.5, sm: 3 },
+        p: { xs: 2, sm: 3 },
+        border: '1px solid',
+        borderColor: 'divider',
+        borderRadius: 'lg',
+        bgcolor: 'background.level1',
+      }}
+    >
+      <Stack spacing={1}>
+        <Stack direction='row' spacing={1} sx={{ alignItems: 'center' }}>
+          <FeaturedIcon aria-hidden sx={{ color: 'text.secondary' }} />
+          <Typography id={titleId} level='h3' component='h2'>
+            {featuredTemplate.name}
+          </Typography>
+        </Stack>
+        <Typography level='body-sm'>
+          {t('templateLibrary.taskCount', { count: taskIndexes.length })}
+        </Typography>
+      </Stack>
+      <Stack
+        component='ul'
+        spacing={0.75}
+        sx={{
+          p: 0,
+          m: 0,
+          listStyle: 'none',
+          gridColumn: { sm: 2 },
+          gridRow: { sm: '1 / span 2' },
+        }}
+      >
+        {taskIndexes.slice(0, 3).map(index => (
+          <Typography
+            key={index}
+            component='li'
+            level='body-sm'
+            startDecorator={<Check aria-hidden sx={{ fontSize: 16 }} />}
+            sx={{ alignItems: 'baseline' }}
+          >
+            {templateTaskTitle(featuredTemplate.document.tasks[index])}
+          </Typography>
+        ))}
+      </Stack>
+      <Button
+        id={previewId}
+        data-template-row={rowKey}
+        aria-labelledby={`${previewId} ${titleId}`}
+        onClick={() => onSelect(featuredTemplate, rowKey)}
+        endDecorator={
+          <ArrowForward sx={{ '[dir="rtl"] &': { transform: 'scaleX(-1)' } }} />
+        }
+        sx={{ minHeight: 44, justifySelf: { xs: 'stretch', sm: 'start' } }}
+      >
+        {t('templateLibrary.view')}
+      </Button>
+    </Box>
+  )
+}
+
+FeaturedTemplate.propTypes = { onSelect: PropTypes.func.isRequired }
+
+function TemplateRows({ onSelect, section, templates }) {
+  const { t } = useTranslation('chores')
+  return (
+    <Box
+      component='ul'
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))' },
+        columnGap: 2,
+        listStyle: 'none',
+        p: 0,
+        m: 0,
+      }}
+    >
+      {templates.map(template => {
+        const Icon = templateIcon(template.id)
+        const rowKey = `${section}:${template.id}`
+        return (
+          <Box component='li' key={template.id} sx={{ minWidth: 0 }}>
+            <Box
+              component='button'
+              type='button'
+              data-template-row={rowKey}
+              onClick={() => onSelect(template, rowKey)}
+              sx={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 1.5,
+                width: '100%',
+                minHeight: 48,
+                px: 1,
+                py: 0.75,
+                border: 'none',
+                borderRadius: 'sm',
+                bgcolor: 'transparent',
+                color: 'text.primary',
+                font: 'inherit',
+                textAlign: 'start',
+                cursor: 'pointer',
+                '&:hover': { bgcolor: 'background.level1' },
+                '&:active': { bgcolor: 'background.level2' },
+                '&:focus-visible': {
+                  outline: '2px solid',
+                  outlineColor: 'primary.500',
+                  outlineOffset: -2,
+                },
+              }}
+            >
+              <Icon
+                aria-hidden
+                sx={{ fontSize: 22, color: 'text.secondary', flexShrink: 0 }}
+              />
+              <Typography level='title-sm' sx={{ flex: 1, minWidth: 0 }}>
+                {template.name}
+              </Typography>
+              <Typography
+                level='body-xs'
+                textColor='text.secondary'
+                sx={{ flexShrink: 0 }}
+              >
+                {t('templateLibrary.taskCount', {
+                  count: visibleTaskIndexes(template).length,
+                })}
+              </Typography>
+              <ChevronRight
+                aria-hidden
+                sx={{
+                  fontSize: 18,
+                  color: 'text.tertiary',
+                  flexShrink: 0,
+                  '[dir="rtl"] &': { transform: 'scaleX(-1)' },
+                }}
+              />
+            </Box>
+          </Box>
+        )
+      })}
+    </Box>
+  )
+}
+
+TemplateRows.propTypes = {
+  onSelect: PropTypes.func.isRequired,
+  section: PropTypes.string.isRequired,
+  templates: PropTypes.array.isRequired,
+}
+
+function TemplateSection({ onSelect, section, templates, title }) {
+  const headingId = useId()
+  return (
+    <Box component='section' aria-labelledby={headingId}>
+      <Typography
+        id={headingId}
+        component='h3'
+        level='title-sm'
+        textColor='text.secondary'
+        sx={{ px: 1, mb: 0.5, fontWeight: 600 }}
+      >
+        {title}
+      </Typography>
+      <TemplateRows
+        section={section}
+        templates={templates}
+        onSelect={onSelect}
+      />
+    </Box>
+  )
+}
+
+TemplateSection.propTypes = {
+  onSelect: PropTypes.func.isRequired,
+  section: PropTypes.string.isRequired,
+  templates: PropTypes.array.isRequired,
+  title: PropTypes.string.isRequired,
+}
+
+/**
+ * Search and category selection go straight to matching templates.
+ */
+export default function TemplateBrowser({
+  browsingMore,
+  category,
+  entryPoint,
+  onCategoryChange,
+  onQueryChange,
+  onSelect,
+  onToggleBrowse,
+  query,
+  returnTo,
+}) {
+  const { t } = useTranslation('chores')
+  const catalogId = useId()
+  const rootRef = useRef(null)
+  const searchRef = useRef(null)
+  const filtering = Boolean(query.trim()) || category !== 'all'
+  const results = filtering ? filterTaskTemplates(query, category) : []
+  const searchFailed = Boolean(query.trim()) && !results.length
+
+  // Mount only: put people back on the template they opened.
+  useEffect(() => {
+    const root = rootRef.current
+    const row = returnTo
+      ? root?.querySelector(`[data-template-row="${returnTo}"]`)
+      : null
+    if (!row) return
+    row.focus({ preventScroll: true })
+    centerInScroller(row)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  useEffect(() => {
+    if (!searchFailed) return undefined
+    const timer = setTimeout(
+      () =>
+        track('template_search_empty', { entry_point: entryPoint, category }),
+      EMPTY_SEARCH_DELAY,
+    )
+    return () => clearTimeout(timer)
+  }, [searchFailed, query, category, entryPoint])
+
+  return (
+    <Stack ref={rootRef} spacing={2}>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: '1fr', sm: 'minmax(0, 1fr) auto' },
+          gap: 1,
+        }}
+      >
+        <Input
+          value={query}
+          onChange={event => onQueryChange(event.target.value)}
+          placeholder={t('templateLibrary.search')}
+          startDecorator={<Search />}
+          size='lg'
+          slotProps={{
+            input: {
+              ref: searchRef,
+              'aria-label': t('templateLibrary.search'),
+            },
+          }}
+          endDecorator={
+            query ? (
+              <IconButton
+                size='sm'
+                variant='plain'
+                aria-label={t('templateLibrary.clearSearch')}
+                onClick={() => {
+                  onQueryChange('')
+                  searchRef.current?.focus()
+                }}
+              >
+                <Clear />
+              </IconButton>
+            ) : null
+          }
+        />
+        <Select
+          aria-label={t('templateLibrary.category')}
+          value={category}
+          onChange={(_, value) => {
+            if (value) onCategoryChange(value)
+          }}
+          sx={{ minHeight: 44 }}
+        >
+          {templateCategories.map(value => (
+            <Option key={value} value={value} sx={{ minHeight: 44 }}>
+              {t(`templateLibrary.categories.${value}`)}
+            </Option>
+          ))}
+        </Select>
+      </Box>
+      {/* Always mounted: a live region only announces changes to itself. */}
+      <Typography
+        level='body-sm'
+        textColor='text.secondary'
+        aria-live='polite'
+        sx={filtering && results.length ? { px: 1 } : visuallyHidden}
+      >
+        {filtering && t('templateLibrary.results', { count: results.length })}
+      </Typography>
+      {filtering && results.length > 0 && (
+        <TemplateRows
+          section='results'
+          templates={results}
+          onSelect={onSelect}
+        />
+      )}
+      {filtering && !results.length && (
+        <Stack
+          spacing={1.5}
+          sx={{ alignItems: 'center', py: 3, textAlign: 'center' }}
+        >
+          <Typography level='title-md'>{t('templateLibrary.empty')}</Typography>
+          <Button
+            variant='outlined'
+            color='neutral'
+            onClick={() => {
+              onQueryChange('')
+              onCategoryChange('all')
+              searchRef.current?.focus()
+            }}
+          >
+            {t('templateLibrary.clear')}
+          </Button>
+        </Stack>
+      )}
+      {!filtering && (
+        <>
+          <FeaturedTemplate onSelect={onSelect} />
+          <TemplateSection
+            section='starters'
+            title={t('templateLibrary.starters')}
+            templates={otherStarters}
+            onSelect={onSelect}
+          />
+          <Button
+            variant='outlined'
+            color='neutral'
+            aria-expanded={browsingMore}
+            aria-controls={catalogId}
+            endDecorator={
+              <ExpandMore
+                sx={{ transform: browsingMore ? 'rotate(180deg)' : undefined }}
+              />
+            }
+            onClick={onToggleBrowse}
+            sx={{ minHeight: 44 }}
+          >
+            {t('templateLibrary.moreTemplates')}
+          </Button>
+          <Box id={catalogId} hidden={!browsingMore}>
+            {browsingMore && (
+              <Stack spacing={2}>
+                {templateCategories.map(value => {
+                  const templates = remainingTemplates.filter(
+                    template => template.category === value,
+                  )
+                  return (
+                    templates.length > 0 && (
+                      <TemplateSection
+                        key={value}
+                        section={value}
+                        title={t(`templateLibrary.categories.${value}`)}
+                        templates={templates}
+                        onSelect={onSelect}
+                      />
+                    )
+                  )
+                })}
+              </Stack>
+            )}
+          </Box>
+        </>
+      )}
+    </Stack>
+  )
+}
+
+const visuallyHidden = {
+  position: 'absolute',
+  width: 1,
+  height: 1,
+  overflow: 'hidden',
+  clipPath: 'inset(50%)',
+  whiteSpace: 'nowrap',
+}
+
+TemplateBrowser.propTypes = {
+  browsingMore: PropTypes.bool.isRequired,
+  category: PropTypes.string.isRequired,
+  entryPoint: PropTypes.string.isRequired,
+  onCategoryChange: PropTypes.func.isRequired,
+  onQueryChange: PropTypes.func.isRequired,
+  onSelect: PropTypes.func.isRequired,
+  onToggleBrowse: PropTypes.func.isRequired,
+  query: PropTypes.string.isRequired,
+  returnTo: PropTypes.string,
+}

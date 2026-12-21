@@ -398,7 +398,7 @@ const DeveloperSettings = () => {
     await refreshFeedbackEligibility()
     showNotification({
       type: 'success',
-      message: 'Next visit to My Chores will show the prompt after ~4s',
+      message: 'Next visit to Tasks will show the prompt after ~4s',
     })
   }
 
@@ -406,8 +406,7 @@ const DeveloperSettings = () => {
     await resetPolicyUpdate()
     showNotification({
       type: 'success',
-      message:
-        'Next visit to My Chores will show the policy notice after ~1.5s',
+      message: 'Next visit to Tasks will show the policy notice after ~1.5s',
     })
   }
 

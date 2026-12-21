@@ -62,6 +62,7 @@ const RosterRow = ({
     transform,
     transition,
   } = useSortable({ id, disabled: !draggable })
+  const onTap = onAdd || onPick
 
   return (
     <Box
@@ -101,11 +102,15 @@ const RosterRow = ({
         </IconButton>
       )}
       <Box
-        component={onPick ? 'button' : 'div'}
-        type={onPick ? 'button' : undefined}
-        onClick={onPick}
+        component={onTap ? 'button' : 'div'}
+        type={onTap ? 'button' : undefined}
+        onClick={onTap}
         aria-label={
-          onPick ? t('assignmentRotation.makeCurrent', { name }) : undefined
+          onAdd
+            ? t('assignmentRotation.add', { name })
+            : onPick
+              ? t('assignmentRotation.makeCurrent', { name })
+              : undefined
         }
         aria-pressed={onPick ? badge === 'now' : undefined}
         sx={{
@@ -122,7 +127,7 @@ const RosterRow = ({
           font: 'inherit',
           textAlign: 'start',
           borderRadius: 'sm',
-          cursor: onPick ? 'pointer' : 'default',
+          cursor: onTap ? 'pointer' : 'default',
           '&:focus-visible': {
             outline: '2px solid',
             outlineColor: 'focusVisible',
@@ -151,10 +156,11 @@ const RosterRow = ({
         variant='plain'
         color='neutral'
         aria-label={
-          onAdd
-            ? t('assignmentRotation.add', { name })
-            : t('assignmentRotation.remove', { name })
+          onAdd ? undefined : t('assignmentRotation.remove', { name })
         }
+        // The rest of the row already adds them.
+        aria-hidden={onAdd ? true : undefined}
+        tabIndex={onAdd ? -1 : undefined}
         onClick={onAdd || onRemove}
       >
         {onAdd ? <Add fontSize='small' /> : <Close fontSize='small' />}
@@ -166,13 +172,11 @@ const RosterRow = ({
 /**
  * One control for who can be assigned, who has it now, and (for Round robin)
  * the rotation order. Selected people are listed as rows at the top; everyone
- * else sits below a divider as rows too, so dragging someone up past the
- * divider adds them and dragging a selected row down past it removes them —
- * one list, one gesture, instead of a separate "+ add" affordance.
+ * else sits below a divider and joins with a tap anywhere on their row.
  *
- * The caller only mounts this for the "take turns" assignment mode — picking
- * "Anyone" or a single fixed person is handled above it, so this component
- * doesn't need to know about either.
+ * The caller only mounts this for sharing a task between several people —
+ * picking "Anyone" or a single fixed person is handled above it, so this
+ * component doesn't need to know about either.
  */
 const AssigneeRoster = ({
   assignedTo,
@@ -181,6 +185,8 @@ const AssigneeRoster = ({
   onSelectedChange,
   orderable,
   people,
+  poolLabel,
+  restLabel,
   rotation,
   selected,
   showNow,
@@ -300,7 +306,7 @@ const AssigneeRoster = ({
                     }}
                   >
                     <Typography level='body-xs' textColor='text.tertiary'>
-                      {t('assignmentRotation.restOfRotation')}
+                      {restLabel || t('assignmentRotation.restOfRotation')}
                     </Typography>
                   </Box>
                 )}
@@ -337,7 +343,7 @@ const AssigneeRoster = ({
                 }}
               >
                 <Typography level='body-xs' textColor='text.tertiary'>
-                  {t('assignmentRotation.notInRotation')}
+                  {poolLabel || t('assignmentRotation.notInRotation')}
                 </Typography>
               </Box>
             )}
@@ -347,7 +353,7 @@ const AssigneeRoster = ({
                 id={person.userId}
                 name={person.displayName}
                 person={person}
-                draggable
+                draggable={false}
                 onAdd={() => add(person.userId)}
               />
             ))}
@@ -355,7 +361,7 @@ const AssigneeRoster = ({
         </SortableContext>
       </DndContext>
 
-      {(showNow || hasCustomOrder || hasPool) && (
+      {(showNow || hasCustomOrder) && (
         <Box
           sx={{
             display: 'flex',
@@ -365,14 +371,12 @@ const AssigneeRoster = ({
           }}
         >
           <Typography level='body-xs' textColor='text.tertiary'>
-            {hasPool
-              ? t('assignmentRotation.notInRotationHint')
-              : showNow &&
-                t(
-                  orderable
-                    ? 'assignmentRotation.rosterHintOrder'
-                    : 'assignmentRotation.rosterHintNow',
-                )}
+            {showNow &&
+              t(
+                orderable
+                  ? 'assignmentRotation.rosterHintOrder'
+                  : 'assignmentRotation.rosterHintNow',
+              )}
           </Typography>
           {hasCustomOrder && (
             <Button

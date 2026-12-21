@@ -1,4 +1,4 @@
-import { Check } from '@mui/icons-material'
+import { RadioButtonChecked, RadioButtonUnchecked } from '@mui/icons-material'
 import {
   Avatar,
   List,
@@ -56,7 +56,14 @@ function AssigneeModal({
                   </Avatar>
                 </ListItemDecorator>
                 <ListItemContent>{member.displayName}</ListItemContent>
-                {isCurrent && <Check color='success' fontSize='small' />}
+                {isCurrent ? (
+                  <RadioButtonChecked color='success' fontSize='small' />
+                ) : (
+                  <RadioButtonUnchecked
+                    fontSize='small'
+                    sx={{ color: 'text.tertiary' }}
+                  />
+                )}
               </ListItemButton>
             </ListItem>
           )

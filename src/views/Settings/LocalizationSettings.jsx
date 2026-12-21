@@ -1,16 +1,5 @@
 import { OpenInNewRounded } from '@mui/icons-material'
-import {
-  Box,
-  FormControl,
-  FormHelperText,
-  Link,
-  Option,
-  Radio,
-  RadioGroup,
-  Select,
-  Sheet,
-  Typography,
-} from '@mui/joy'
+import { Link, Option, Select, Typography } from '@mui/joy'
 import moment from 'moment'
 import { useTranslation } from 'react-i18next'
 
@@ -22,22 +11,11 @@ import {
 
 import { track } from '../../analytics'
 import SettingsLayout from './SettingsLayout'
-import SettingsSection from './SettingsSection'
+import SettingsRow, { SettingsRows } from './SettingsRow'
+import SettingsSegmented from './SettingsSegmented'
 
-const choiceSx = selected => ({
-  position: 'relative',
-  minWidth: 0,
-  p: 1.5,
-  border: '1px solid',
-  borderColor: selected ? 'primary.outlinedColor' : 'divider',
-  bgcolor: selected ? 'primary.softBg' : 'background.surface',
-  borderRadius: 'lg',
-  '&:focus-within': {
-    outline: '2px solid',
-    outlineColor: 'focusVisible',
-    outlineOffset: 2,
-  },
-})
+const selectSx = { maxWidth: '100%', minWidth: 160 }
+const listbox = { sx: { maxHeight: 320, maxWidth: 'calc(100vw - 32px)' } }
 
 const LocalizationSettings = () => {
   const { t } = useTranslation('settings')
@@ -45,7 +23,6 @@ const LocalizationSettings = () => {
     availableLanguages,
     dateFormat,
     firstDayOfWeek,
-    isRTL,
     language,
     setDateFormat,
     setFirstDayOfWeek,
@@ -72,249 +49,140 @@ const LocalizationSettings = () => {
 
   return (
     <SettingsLayout title={t('localization.title')}>
-      <Box sx={{ maxWidth: 680, pb: 4 }}>
-        <Typography
-          level='body-md'
-          textColor='text.secondary'
-          sx={{ maxWidth: 560, mb: 3, mt: -1, textWrap: 'pretty' }}
-        >
-          {t('localization.description')}
-        </Typography>
-        <Box sx={{ display: 'grid', gap: 2 }}>
-          <SettingsSection
-            title={t('localization.language')}
-            description={t('localization.languageDescription')}
+      <SettingsRows>
+        <SettingsRow title={t('localization.language')}>
+          <Select
+            name='language'
+            value={language}
+            slotProps={{
+              button: { 'aria-label': t('localization.language') },
+              listbox,
+            }}
+            onChange={(_, value) => {
+              if (!value) return
+              setLanguage(value)
+              track('localization_setting_changed', {
+                setting: 'language',
+                value,
+              })
+            }}
+            renderValue={() =>
+              availableLanguages.find(({ code }) => code === language)
+                ?.nativeName
+            }
+            sx={selectSx}
           >
-            <FormControl>
-              <Select
-                value={language}
-                slotProps={{
-                  button: { 'aria-label': t('localization.language') },
-                  listbox: {
-                    sx: { maxHeight: 320, maxWidth: 'calc(100vw - 32px)' },
-                  },
-                }}
-                onChange={(_, value) => {
-                  if (!value) return
-                  setLanguage(value)
-                  track('localization_setting_changed', {
-                    setting: 'language',
-                    value,
-                  })
-                }}
-                sx={{
-                  minHeight: 48,
-                  '& .MuiSelect-button': { whiteSpace: 'normal' },
-                }}
-              >
-                {availableLanguages.map(lang => (
-                  <Option
-                    key={lang.code}
-                    value={lang.code}
-                    sx={{ minHeight: 44 }}
-                  >
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        gap: 1,
-                        flexWrap: 'wrap',
-                        alignItems: 'baseline',
-                        minWidth: 0,
-                      }}
-                    >
-                      <Typography component='span' lang={lang.code} dir='auto'>
-                        {lang.nativeName}
-                      </Typography>
-                      {lang.nativeName !== lang.name && (
-                        <Typography
-                          component='span'
-                          level='body-sm'
-                          textColor='text.secondary'
-                        >
-                          ({lang.name})
-                        </Typography>
-                      )}
-                    </Box>
-                  </Option>
-                ))}
-              </Select>
-              <FormHelperText>
-                {t('localization.languageDefaultsHint')}
-              </FormHelperText>
-              {isRTL && (
-                <FormHelperText>{t('localization.rtlNotice')}</FormHelperText>
-              )}
-            </FormControl>
-            {language !== 'en' && (
-              <Link
-                href={`https://crowdin.com/project/donetick/${language}`}
-                target='_blank'
-                rel='noopener noreferrer'
-                endDecorator={<OpenInNewRounded sx={{ fontSize: 16 }} />}
-                onClick={() =>
-                  track('localization_help_translate_clicked', { language })
-                }
-                sx={{ mt: 1.5, fontSize: 'sm' }}
-              >
-                {t('localization.helpTranslate')}
-              </Link>
-            )}
-          </SettingsSection>
-
-          <SettingsSection
-            title={t('localization.dateFormat')}
-            description={t('localization.dateFormatDescription')}
-          >
-            <RadioGroup
-              aria-label={t('localization.dateFormat')}
-              name='date-format'
-              value={dateFormat}
-              onChange={event => {
-                const value = event.target.value
-                setDateFormat(value)
-                track('localization_setting_changed', {
-                  setting: 'date_format',
-                  value,
-                })
-              }}
-              sx={{ gap: 1 }}
-            >
-              {dateFormatOptions.map(option => (
-                <Sheet
-                  key={option.value}
-                  sx={choiceSx(dateFormat === option.value)}
-                >
-                  <Radio
-                    overlay
-                    value={option.value}
-                    label={
-                      <Box sx={{ minWidth: 0, display: 'grid', gap: 0.25 }}>
-                        <Typography level='title-sm'>
-                          {sampleDate.format(option.value)}
-                        </Typography>
-                        <Typography
-                          level='body-sm'
-                          textColor='text.secondary'
-                          sx={{ mt: 0.25, overflowWrap: 'anywhere' }}
-                        >
-                          {option.label}
-                        </Typography>
-                      </Box>
-                    }
-                    sx={{
-                      alignItems: 'flex-start',
-                      '& .MuiRadio-radio': { mt: 0.25 },
-                    }}
-                  />
-                </Sheet>
-              ))}
-            </RadioGroup>
-          </SettingsSection>
-
-          <SettingsSection
-            title={t('localization.timeFormat')}
-            description={t('localization.timeFormatDescription')}
-          >
-            <RadioGroup
-              aria-label={t('localization.timeFormat')}
-              name='time-format'
-              value={timeFormat}
-              onChange={event => {
-                const value = event.target.value
-                setTimeFormat(value)
-                track('localization_setting_changed', {
-                  setting: 'time_format',
-                  value,
-                })
-              }}
-              sx={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-                gap: 1.5,
-              }}
-            >
-              {[TIME_FORMATS.HOUR_12, TIME_FORMATS.HOUR_24].map(value => (
-                <Sheet key={value} sx={choiceSx(timeFormat === value)}>
+            {availableLanguages.map(lang => (
+              <Option key={lang.code} value={lang.code} sx={{ minHeight: 44 }}>
+                <Typography component='span' lang={lang.code} dir='auto'>
+                  {lang.nativeName}
+                </Typography>
+                {lang.nativeName !== lang.name && (
                   <Typography
-                    aria-hidden='true'
-                    level='title-lg'
-                    sx={{
-                      mb: 1.5,
-                      overflowWrap: 'anywhere',
-                      fontVariantNumeric: 'tabular-nums',
-                    }}
+                    component='span'
+                    level='body-sm'
+                    textColor='text.secondary'
                   >
-                    {sampleDate.format(value)}
+                    ({lang.name})
                   </Typography>
-                  <Radio
-                    overlay
-                    value={value}
-                    label={t(
-                      value === TIME_FORMATS.HOUR_12
-                        ? 'localization.12hour'
-                        : 'localization.24hour',
-                    )}
-                    sx={{
-                      alignItems: 'flex-start',
-                      '& .MuiRadio-label': { overflowWrap: 'anywhere' },
-                    }}
-                  />
-                </Sheet>
-              ))}
-            </RadioGroup>
-          </SettingsSection>
-
-          <SettingsSection
-            title={t('localization.firstDayOfWeek')}
-            description={t('localization.firstDayOfWeekDescription')}
+                )}
+              </Option>
+            ))}
+          </Select>
+        </SettingsRow>
+        <SettingsRow title={t('localization.dateFormat')}>
+          <Select
+            name='date-format'
+            value={dateFormat}
+            slotProps={{
+              button: { 'aria-label': t('localization.dateFormat') },
+              listbox,
+            }}
+            onChange={(_, value) => {
+              if (!value) return
+              setDateFormat(value)
+              track('localization_setting_changed', {
+                setting: 'date_format',
+                value,
+              })
+            }}
+            renderValue={option => option && sampleDate.format(option.value)}
+            sx={selectSx}
           >
-            <RadioGroup
-              aria-label={t('localization.firstDayOfWeek')}
-              name='week-start'
-              value={String(firstDayOfWeek)}
-              onChange={event => {
-                const value = Number(event.target.value)
-                setFirstDayOfWeek(value)
-                track('localization_setting_changed', {
-                  setting: 'first_day_of_week',
-                  value: weekStarts.find(day => day.value === value).name,
-                })
-              }}
-              sx={{
-                display: 'grid',
-                gridTemplateColumns: {
-                  xs: '1fr',
-                  sm: 'repeat(3, minmax(0, 1fr))',
-                },
-                gap: 1,
-              }}
-            >
-              {weekStarts.map(day => (
-                <Sheet
-                  key={day.value}
-                  sx={choiceSx(firstDayOfWeek === day.value)}
+            {dateFormatOptions.map(option => (
+              <Option
+                key={option.value}
+                value={option.value}
+                sx={{ minHeight: 44 }}
+              >
+                {sampleDate.format(option.value)}
+                <Typography
+                  component='span'
+                  level='body-sm'
+                  textColor='text.secondary'
                 >
-                  <Radio
-                    overlay
-                    value={String(day.value)}
-                    label={t(`localization.${day.name}`)}
-                    sx={{
-                      display: 'flex',
-                      justifyContent: { xs: 'flex-start', sm: 'center' },
-                      alignItems: 'center',
-                      textAlign: { xs: 'start', sm: 'center' },
-                      '& .MuiRadio-label': { overflowWrap: 'anywhere' },
-                    }}
-                  />
-                </Sheet>
-              ))}
-            </RadioGroup>
-          </SettingsSection>
-        </Box>
-        <Typography level='body-xs' textColor='text.tertiary' sx={{ mt: 2 }}>
-          {t('layout.savedOnDevice')}
-        </Typography>
-      </Box>
+                  {option.label}
+                </Typography>
+              </Option>
+            ))}
+          </Select>
+        </SettingsRow>
+        <SettingsRow title={t('localization.timeFormat')}>
+          <SettingsSegmented
+            label={t('localization.timeFormat')}
+            name='time-format'
+            value={timeFormat}
+            onChange={value => {
+              setTimeFormat(value)
+              track('localization_setting_changed', {
+                setting: 'time_format',
+                value,
+              })
+            }}
+            options={[TIME_FORMATS.HOUR_12, TIME_FORMATS.HOUR_24].map(
+              value => ({ value, label: sampleDate.format(value) }),
+            )}
+          />
+        </SettingsRow>
+        <SettingsRow title={t('localization.firstDayOfWeek')}>
+          <Select
+            name='week-start'
+            value={firstDayOfWeek}
+            slotProps={{
+              button: { 'aria-label': t('localization.firstDayOfWeek') },
+            }}
+            onChange={(_, value) => {
+              if (value === null) return
+              setFirstDayOfWeek(value)
+              track('localization_setting_changed', {
+                setting: 'first_day_of_week',
+                value: weekStarts.find(day => day.value === value).name,
+              })
+            }}
+            sx={selectSx}
+          >
+            {weekStarts.map(day => (
+              <Option key={day.value} value={day.value} sx={{ minHeight: 44 }}>
+                {t(`localization.${day.name}`)}
+              </Option>
+            ))}
+          </Select>
+        </SettingsRow>
+      </SettingsRows>
+      {language !== 'en' && (
+        <Link
+          href={`https://crowdin.com/project/donetick/${language}`}
+          target='_blank'
+          rel='noopener noreferrer'
+          endDecorator={<OpenInNewRounded sx={{ fontSize: 16 }} />}
+          onClick={() =>
+            track('localization_help_translate_clicked', { language })
+          }
+          sx={{ mt: 1.5, fontSize: 'sm' }}
+        >
+          {t('localization.helpTranslate')}
+        </Link>
+      )}
     </SettingsLayout>
   )
 }

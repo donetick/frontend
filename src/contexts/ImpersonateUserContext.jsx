@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
 } from 'react'
 
@@ -110,25 +111,9 @@ export const ImpersonateUserProvider = ({ children }) => {
     }
   }, [])
 
-  const value = {
-    // State
-    ...impersonationState,
-
-    // Actions
-    startImpersonation,
-    stopImpersonation,
-
-    getEffectiveUser,
-    getImpersonationHeaders,
-    canImpersonate,
-
-    // Computed properties
-    isImpersonating: impersonationState.isImpersonating,
-    impersonatedUser: impersonationState.impersonatedUser,
-    originalUser: impersonationState.originalUser,
-
-    // Legacy support
-    setImpersonatedUser: user => {
+  // Legacy support
+  const setImpersonatedUser = useCallback(
+    user => {
       if (user) {
         // If setting a user, assume we're starting impersonation
         // Note: This won't have originalUser, so it's for backward compatibility only
@@ -141,7 +126,31 @@ export const ImpersonateUserProvider = ({ children }) => {
         stopImpersonation()
       }
     },
-  }
+    [stopImpersonation],
+  )
+
+  // Every task card reads this context and the provider re-renders on each
+  // navigation, so an unstable value would re-render the whole task list.
+  const value = useMemo(
+    () => ({
+      ...impersonationState,
+      startImpersonation,
+      stopImpersonation,
+      getEffectiveUser,
+      getImpersonationHeaders,
+      canImpersonate,
+      setImpersonatedUser,
+    }),
+    [
+      impersonationState,
+      startImpersonation,
+      stopImpersonation,
+      getEffectiveUser,
+      getImpersonationHeaders,
+      canImpersonate,
+      setImpersonatedUser,
+    ],
+  )
 
   return (
     <ImpersonateUserContext.Provider value={value}>

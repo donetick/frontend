@@ -1,3 +1,5 @@
+import { TEMPLATE_ENTRY_POINT } from '../data/taskTemplates'
+
 const MARKETING_HOSTNAMES = ['www.donetick.com', 'donetick.com']
 
 // Eligibility is shared by navigation and settings; visibility also depends
@@ -7,9 +9,9 @@ export const isMobileBottomNavEligible = (
   hostname = typeof window === 'undefined' ? '' : window.location.hostname,
 ) => isMobile && !MARKETING_HOSTNAMES.includes(hostname)
 
-// Pool of destinations the mobile bottom nav can be configured to show.
-// `to` matches the routes used by the desktop NavBar drawer; `action`
-// marks slots with special behavior instead of a route (search, more).
+// Every navigation destination. The sidebar, the mobile More page and the
+// bottom bar all read from here. `action` marks entries with special behavior
+// instead of a route.
 export const BOTTOM_NAV_ITEM_POOL = [
   {
     id: 'home',
@@ -17,6 +19,13 @@ export const BOTTOM_NAV_ITEM_POOL = [
     iconName: 'SpaceDashboard',
     translationKey: 'navigation.home',
     translationDefault: 'Home',
+  },
+  {
+    id: 'today',
+    to: '/today',
+    iconName: 'Today',
+    translationKey: 'navigation.today',
+    translationDefault: 'Today',
   },
   {
     id: 'tasks',
@@ -33,6 +42,13 @@ export const BOTTOM_NAV_ITEM_POOL = [
     translationDefault: 'Search',
   },
   {
+    id: 'upcoming',
+    to: '/upcoming',
+    iconName: 'DateRange',
+    translationKey: 'navigation.upcoming',
+    translationDefault: 'Next 7 days',
+  },
+  {
     id: 'archived',
     to: '/archived',
     iconName: 'Archive',
@@ -41,42 +57,49 @@ export const BOTTOM_NAV_ITEM_POOL = [
   },
   {
     id: 'things',
-    to: 'things',
+    to: '/things',
     iconName: 'Widgets',
     translationKey: 'navigation.things',
     translationDefault: 'Things',
   },
   {
     id: 'labels',
-    to: 'labels',
+    to: '/labels',
     iconName: 'ListAlt',
     translationKey: 'navigation.labels',
     translationDefault: 'Labels',
   },
   {
     id: 'projects',
-    to: 'projects',
+    to: '/projects',
     iconName: 'FolderOpen',
     translationKey: 'navigation.projects',
     translationDefault: 'Projects',
   },
   {
     id: 'filters',
-    to: 'filters',
+    to: '/filters',
     iconName: 'FilterAlt',
     translationKey: 'navigation.filters',
     translationDefault: 'Filters',
   },
   {
+    id: 'templates',
+    to: `/templates?from=${TEMPLATE_ENTRY_POINT.NAVIGATION}`,
+    iconName: 'AutoAwesomeMotion',
+    translationKey: 'navigation.templates',
+    translationDefault: 'Routines',
+  },
+  {
     id: 'activities',
-    to: 'activities',
+    to: '/activities',
     iconName: 'History',
     translationKey: 'navigation.activities',
     translationDefault: 'Activities',
   },
   {
     id: 'points',
-    to: 'points',
+    to: '/points',
     iconName: 'Toll',
     translationKey: 'navigation.points',
     translationDefault: 'Points',
@@ -90,11 +113,30 @@ export const BOTTOM_NAV_ITEM_POOL = [
   },
 ]
 
-// The nav has a fixed 4th slot for "More" (opens the full drawer), so only
-// this many slots are user-configurable.
+// What the sidebar and the More page list, in order; read it through
+// useNavGroups, which hides Things until the circle has one. Destinations
+// missing here (upcoming, archived) are still available as bottom bar
+// shortcuts; Archived is also linked at the end of the task list.
+export const NAV_GROUPS = [
+  ['search', 'home', 'today', 'tasks'],
+  ['projects', 'filters', 'labels', 'templates', 'things'],
+  ['activities', 'points'],
+  ['settings'],
+].map(ids => ids.map(id => BOTTOM_NAV_ITEM_POOL.find(item => item.id === id)))
+
+export const isNavItemActive = (item, pathname) => {
+  if (!item.to) return false
+  // A single task can be opened from any list, so it belongs to none of them.
+  if (item.id === 'tasks') return /^\/(my\/)?chores\/?$/.test(pathname)
+  const path = item.to.split('?')[0]
+  return pathname === path || pathname.startsWith(`${path}/`)
+}
+
+// The nav has a fixed last slot for "More", so only this many slots are
+// user-configurable.
 export const MAX_BOTTOM_NAV_ITEMS = 4
 
-const DEFAULT_ENABLED_IDS = ['home', 'tasks', 'search']
+const DEFAULT_ENABLED_IDS = ['home', 'today', 'tasks', 'search']
 
 export const DEFAULT_BOTTOM_NAV_CONFIG = BOTTOM_NAV_ITEM_POOL.map(
   (item, index) => ({
@@ -122,12 +164,18 @@ export const getBottomNavConfig = () => {
     }
   }
 
-  // Merge saved config with default config so new pool items added later
-  // show up (disabled) for existing users instead of being unreachable.
-  return DEFAULT_BOTTOM_NAV_CONFIG.map(defaultItem => {
-    const savedItem = savedConfig.find(item => item.id === defaultItem.id)
-    return savedItem || defaultItem
-  })
+  if (!savedConfig.length) return DEFAULT_BOTTOM_NAV_CONFIG
+
+  // New pool items added later show up last and disabled for people who have
+  // already arranged their bar, so it neither changes nor overflows.
+  return DEFAULT_BOTTOM_NAV_CONFIG.map(
+    (defaultItem, index) =>
+      savedConfig.find(item => item.id === defaultItem.id) || {
+        ...defaultItem,
+        enabled: false,
+        order: savedConfig.length + index,
+      },
+  )
 }
 
 export const saveBottomNavConfig = config => {

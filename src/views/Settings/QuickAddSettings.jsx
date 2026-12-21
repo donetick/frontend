@@ -1,4 +1,4 @@
-import { Box, Switch, Typography } from '@mui/joy'
+import { Switch } from '@mui/joy'
 import { useTranslation } from 'react-i18next'
 
 import {
@@ -7,6 +7,7 @@ import {
   useQuickAddMoreFields,
 } from '../../utils/QuickAddFieldsPreference'
 import SettingsLayout from './SettingsLayout'
+import SettingsRow, { SettingsRows } from './SettingsRow'
 import SettingsSection from './SettingsSection'
 
 const QuickAddSettings = () => {
@@ -15,42 +16,20 @@ const QuickAddSettings = () => {
 
   return (
     <SettingsLayout title={t('layout.quickAddSettings.title')}>
-      <Box sx={{ maxWidth: 680, pb: 4 }}>
-        <Typography
-          level='body-md'
-          textColor='text.secondary'
-          sx={{ maxWidth: 560, mb: 3, mt: -1, textWrap: 'pretty' }}
-        >
-          {t('layout.quickAddSettings.description')}
-        </Typography>
-        <SettingsSection
-          title={t('layout.quickAddSettings.fieldsTitle')}
-          description={t('layout.quickAddSettings.helper')}
-        >
+      {/* Off does not remove a field, and the switch alone cannot say so. */}
+      <SettingsSection
+        title={t('layout.quickAddSettings.fieldsTitle')}
+        description={t('layout.quickAddSettings.helper')}
+      >
+        <SettingsRows flush>
           {QUICK_ADD_FIELDS.map(field => {
             const inMore = moreFields.includes(field.id)
-            const label = t(field.labelKey)
-            const description = t(
-              `layout.quickAddSettings.fieldDescriptions.${field.id}`,
-            )
             return (
-              <Box
+              <SettingsRow
                 key={field.id}
-                sx={{ display: 'flex', alignItems: 'center', gap: 2, py: 1 }}
+                id={`quick-add-${field.id}`}
+                title={t(field.labelKey)}
               >
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography level='title-sm' id={`quick-add-${field.id}`}>
-                    {label}
-                  </Typography>
-                  <Typography level='body-sm' textColor='text.secondary'>
-                    {t(
-                      inMore
-                        ? 'layout.quickAddSettings.inMore'
-                        : 'layout.quickAddSettings.inQuickAdd',
-                    )}
-                    {description ? ` · ${description}` : ''}
-                  </Typography>
-                </Box>
                 <Switch
                   checked={!inMore}
                   onChange={event => {
@@ -65,16 +44,12 @@ const QuickAddSettings = () => {
                   slotProps={{
                     input: { 'aria-labelledby': `quick-add-${field.id}` },
                   }}
-                  sx={{ flexShrink: 0 }}
                 />
-              </Box>
+              </SettingsRow>
             )
           })}
-        </SettingsSection>
-        <Typography level='body-xs' textColor='text.tertiary' sx={{ mt: 2 }}>
-          {t('layout.savedOnDevice')}
-        </Typography>
-      </Box>
+        </SettingsRows>
+      </SettingsSection>
     </SettingsLayout>
   )
 }

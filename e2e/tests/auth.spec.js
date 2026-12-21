@@ -75,7 +75,7 @@ test.describe('Auth – Login', () => {
 
     // The notification snackbar / error message should appear
     await expect(
-      page.getByText(/Login Failed|invalid|incorrect/i).first(),
+      page.getByText(/Couldn't sign in|invalid|incorrect/i).first(),
     ).toBeVisible({ timeout: 5_000 })
   })
 })

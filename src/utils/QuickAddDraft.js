@@ -1,0 +1,197 @@
+import moment from 'moment'
+
+import { withDefaultReminders } from './ReminderDefaults.js'
+import {
+  applyTaskRules,
+  dueDateFields,
+  firstMatchingDay,
+  getRepeatError,
+  repeatFields,
+} from './TaskDraft.js'
+
+// Turns what was typed or spoken in Quick Add into fields of a task draft.
+
+const SIMPLE_REPEATS = {
+  days: 'daily',
+  months: 'monthly',
+  weeks: 'weekly',
+  years: 'yearly',
+}
+
+/** A typed repeat, written the way the repeat picker would save it. */
+export const normalizeRepeat = repeat => {
+  if (!repeat) return null
+  // The parser stamps the current time, which nobody asked for.
+  const { time: _time, ...metadata } = repeat.frequencyMetadata || {}
+  if (metadata.unit) metadata.unit = `${metadata.unit.replace(/s$/, '')}s`
+  if (metadata.days) metadata.days = metadata.days.map(d => d.toLowerCase())
+  if (metadata.months) {
+    metadata.months = metadata.months.map(month => month.toLowerCase())
+  }
+  const simple =
+    repeat.frequencyType === 'interval' &&
+    Number(repeat.frequency) === 1 &&
+    SIMPLE_REPEATS[metadata.unit]
+  return simple
+    ? { frequency: 1, frequencyMetadata: {}, frequencyType: simple }
+    : { ...repeat, frequencyMetadata: metadata }
+}
+
+/** Words like "2 of those" look like a repeat but don't amount to one. */
+export const isUsableRepeat = repeat =>
+  Boolean(repeat) && !getRepeatError(repeat)
+
+const scheduleFields = (task, { dueDate, frequency }, { isPlus }) => {
+  const repeat = normalizeRepeat(frequency)
+  let due = dueDate ? moment(dueDate) : null
+  if (repeat && !due && !task.nextDueDate) {
+    due = firstMatchingDay(repeat).endOf('day').milliseconds(0)
+  }
+  const fields = due ? dueDateFields(task, due.toDate()) : {}
+  return withDefaultReminders(
+    task,
+    repeat
+      ? { ...fields, ...repeatFields({ ...task, ...fields }, repeat) }
+      : fields,
+    { isPlus },
+  )
+}
+
+const assigneeFields = ({ assignees, isAnyone }, { project }) => ({
+  assignedTo: isAnyone ? null : assignees[0].userId,
+  assignees: isAnyone ? [] : assignees,
+  assignmentRotation: null,
+  assignStrategy: isAnyone ? 'no_assignee' : 'keep_last_assigned',
+  // Whoever picks it up has to be able to see it.
+  ...(isAnyone && { isPrivate: Boolean(project?.isPrivate) }),
+})
+
+// `key` identifies what the text says about a group of fields; '' is nothing.
+const GROUPS = {
+  schedule: {
+    fields: scheduleFields,
+    key: ({ highlights, raw }) =>
+      highlights
+        .filter(({ type }) => type === 'repeat' || type === 'dueDate')
+        .map(({ end, start }) => raw.slice(start, end).toLowerCase())
+        .join('|'),
+  },
+  assignees: {
+    fields: (_task, parsed, context) => assigneeFields(parsed, context),
+    key: ({ assignees, isAnyone }) =>
+      isAnyone ? 'anyone' : assignees.map(({ userId }) => userId).join(),
+  },
+  labels: {
+    fields: (task, { labelIds }, { labels }) => {
+      const current = task.labelsV2 || []
+      const added = labels.filter(
+        ({ id }) =>
+          labelIds.includes(id) && !current.some(label => label.id === id),
+      )
+      return { labelsV2: [...current, ...added] }
+    },
+    key: ({ labelIds }) => labelIds.join(),
+  },
+  points: {
+    fields: (_task, { points }) => ({ points }),
+    key: ({ points }) => (points > 0 ? String(points) : ''),
+  },
+  priority: {
+    fields: (_task, { priority }) => ({ priority }),
+    key: ({ priority }) => (priority > 0 ? String(priority) : ''),
+  },
+}
+
+const pick = (task, keys) =>
+  Object.fromEntries(keys.map(key => [key, task[key]]))
+
+const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
+
+// Puts back what a piece of text had set, except where it was changed since.
+const undo = (task, { after, before }) => ({
+  ...task,
+  ...pick(
+    before,
+    Object.keys(before).filter(key => same(task[key], after[key])),
+  ),
+})
+
+/**
+ * Brings a draft in line with its text. `applied` is what the previous call
+ * returned, so words that didn't change leave later choices from the pickers
+ * alone, and deleting a word takes back what it had set.
+ */
+export const applyParsedText = (task, parsed, applied, context) => {
+  let next = { ...task, name: parsed.title }
+  const nextApplied = {}
+  for (const [group, { fields, key }] of Object.entries(GROUPS)) {
+    const previous = applied[group]
+    const text = key(parsed)
+    if (text === (previous?.key ?? '')) {
+      if (previous) nextApplied[group] = previous
+      continue
+    }
+    if (previous) next = undo(next, previous)
+    if (text) {
+      const change = fields(next, parsed, context)
+      const keys = Object.keys(change)
+      const changed = applyTaskRules({ ...next, ...change })
+      nextApplied[group] = {
+        after: pick(changed, keys),
+        before: pick(next, keys),
+        key: text,
+      }
+      next = changed
+    }
+  }
+  return { applied: nextApplied, task: applyTaskRules(next) }
+}
+
+/** Choices made on a voice card, which win over what was said. */
+export const voiceOverrideFields = (task, overrides, context) => {
+  const fields = {}
+  if ('priority' in overrides) fields.priority = overrides.priority || 0
+  if ('labelIds' in overrides) {
+    fields.labelsV2 = context.labels.filter(({ id }) =>
+      overrides.labelIds?.includes(id),
+    )
+  }
+  if ('assignees' in overrides || 'isAnyone' in overrides) {
+    const { assignees, isAnyone } = overrides
+    if (isAnyone || assignees?.length) {
+      Object.assign(fields, assigneeFields({ assignees, isAnyone }, context))
+    }
+  }
+  if ('dueDate' in overrides) {
+    Object.assign(
+      fields,
+      withDefaultReminders(
+        task,
+        dueDateFields(
+          task,
+          overrides.dueDate ? moment(overrides.dueDate).toDate() : null,
+        ),
+        context,
+      ),
+    )
+  }
+  if ('frequency' in overrides) {
+    const repeat = normalizeRepeat(overrides.frequency) || {
+      frequencyType: 'once',
+    }
+    Object.assign(
+      fields,
+      withDefaultReminders(
+        task,
+        repeatFields({ ...task, ...fields }, repeat),
+        context,
+      ),
+    )
+  }
+  if ('notificationMetadata' in overrides) {
+    fields.notificationMetadata = overrides.notificationMetadata || {
+      templates: [],
+    }
+  }
+  return fields
+}

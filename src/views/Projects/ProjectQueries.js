@@ -504,6 +504,7 @@ const VIEW_MODE_TO_PROJECT_VIEW = {
   default: 'default',
   compact: 'compact',
   calendar: 'calendar',
+  week: 'week',
   'project-list': 'list',
   board: 'board',
 }
@@ -512,6 +513,7 @@ const PROJECT_VIEW_TO_VIEW_MODE = {
   default: 'default',
   compact: 'compact',
   calendar: 'calendar',
+  week: 'week',
   list: 'project-list',
   board: 'board',
 }

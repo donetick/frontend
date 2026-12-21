@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import { track } from '../../analytics'
+import { TEMPLATE_ENTRY_POINT } from '../../data/taskTemplates'
 import Logo from '../../Logo'
 import { useUserProfile } from '../../queries/UserQueries'
 import { isOfficialDonetickInstance } from '../../utils/FeatureToggle'
@@ -39,6 +40,12 @@ const WorkspaceReadyView = () => {
   const [busy, setBusy] = useState(false)
 
   const enterApp = () => navigate('/', { replace: true })
+  // This screen is replaced, so the library has to be told where closing goes.
+  const enterTemplates = () =>
+    navigate(`/templates?from=${TEMPLATE_ENTRY_POINT.ONBOARDING}`, {
+      replace: true,
+      state: { closeTo: '/' },
+    })
 
   useEffect(() => {
     track('onboarding_step_viewed', { step: 'ready' })
@@ -67,7 +74,7 @@ const WorkspaceReadyView = () => {
     }
   }
 
-  const handleContinue = async () => {
+  const handleContinue = async enter => {
     setBusy(true)
     haptic('medium')
     try {
@@ -77,7 +84,7 @@ const WorkspaceReadyView = () => {
     } finally {
       setBusy(false)
       track('onboarding_completed')
-      enterApp()
+      enter()
     }
   }
 
@@ -216,10 +223,21 @@ const WorkspaceReadyView = () => {
           size='lg'
           fullWidth
           loading={busy}
-          onClick={handleContinue}
+          onClick={() => handleContinue(enterApp)}
           sx={authButtonSx}
         >
           {t('workspaceReady.continue')}
+        </Button>
+        <Button
+          variant='plain'
+          color='neutral'
+          size='lg'
+          fullWidth
+          disabled={busy}
+          onClick={() => handleContinue(enterTemplates)}
+          sx={{ ...authButtonSx, mt: 1 }}
+        >
+          {t('workspaceReady.startFromTemplate')}
         </Button>
       </Box>
     </Box>

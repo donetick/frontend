@@ -3,6 +3,7 @@ import moment from 'moment'
 
 import { sanitizeRemindersForPlan } from '../../../utils/entitlements'
 import { isPlusAccount } from '../../../utils/Helpers'
+import { isUsableRepeat, normalizeRepeat } from '../../../utils/QuickAddDraft'
 import { generateUUID } from '../../../utils/UUID'
 import {
   parseAssignees,
@@ -13,9 +14,15 @@ import {
   parseRepeatV2,
 } from '../CustomParsers'
 
-// Pure equivalent of AddTaskModal.processText — parses one sentence into a
-// structured task (no state setters), preserving the same parser order and
-// sequential-cleanup behavior so voice and typed input stay consistent.
+// Parses one sentence into a structured task. Typed (AddTaskModal) and spoken
+// input both go through here, so they stay consistent.
+
+const parseRepeat = sentence => {
+  const repeat = parseRepeatV2(sentence)
+  return isUsableRepeat(normalizeRepeat(repeat.result))
+    ? repeat
+    : { highlight: [], result: null }
+}
 
 const mapMembersForParsing = members =>
   members.map(member => ({
@@ -27,8 +34,7 @@ const mapMembersForParsing = members =>
     id: member.userId,
   }))
 
-// Merge overlapping highlight ranges, higher parser priority wins — same
-// resolution rules as AddTaskModal.renderHighlightedSentence.
+// Merge overlapping highlight ranges, higher parser priority wins.
 const resolveHighlights = ({
   assignees,
   dueDate,
@@ -71,10 +77,10 @@ export const parseVoiceTask = (
   const points = parsePoints(sentence)
   const labels = parseLabels(sentence, userLabels)
   const assigneesResult = parseAssignees(sentence, assigneesForParsing)
-  const repeat = parseRepeatV2(sentence)
+  const repeat = parseRepeat(sentence)
   const dueDateParsed = parseDueDate(sentence, chrono)
 
-  // Sequential cleanup — identical chain to AddTaskModal.processText
+  // Sequential cleanup: each step works on what the previous one left.
   let cleaned = sentence
   if (priority.result) cleaned = priority.cleanedSentence
   if (points.result) {
@@ -90,7 +96,7 @@ export const parseVoiceTask = (
     if (reparse.result) cleaned = reparse.cleanedSentence
   }
   if (repeat.result) {
-    const reparse = parseRepeatV2(cleaned)
+    const reparse = parseRepeat(cleaned)
     if (reparse.result) cleaned = reparse.cleanedSentence
   }
   if (dueDateParsed.result) {
@@ -142,7 +148,7 @@ export const parseVoiceTask = (
   }
 }
 
-// Builds the same chore payload shape AddTaskModal.createChore submits.
+// Builds the request for a task created straight from its voice card.
 export const buildChorePayload = (
   parsed,
   { notificationTemplates, projectId, sectionId, userProfile },

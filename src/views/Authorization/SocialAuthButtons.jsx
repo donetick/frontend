@@ -16,6 +16,7 @@ import { useResource } from '../../queries/ResourceQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { apiClient } from '../../utils/ApiClient'
 import { SessionStorageError, startSession } from '../../utils/AuthSession'
+import { absoluteAppUrl } from '../../utils/BasePath'
 import { pathAfterLogin, pathAfterProviderAuth } from '../../utils/PostAuth'
 import statusBarManager from '../../utils/StatusBarManager'
 import { SocialButton } from './AuthFields'
@@ -250,7 +251,7 @@ const SocialAuthButtons = ({ includeOidc = true, variant = 'short' }) => {
         })
       }
     } else {
-      params.set('redirect_uri', `${window.location.origin}/auth/oauth2`)
+      params.set('redirect_uri', absoluteAppUrl('/auth/oauth2'))
       window.location.href = `${authorizeUrl}?${params.toString()}`
     }
   }

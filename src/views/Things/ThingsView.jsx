@@ -8,14 +8,17 @@ import {
 } from '@meauxt/react-swipeable-list'
 import {
   Add,
+  AllInclusive,
   Close,
   Delete,
   Edit,
   Flip,
   MoreVert,
   PlusOne,
+  Schedule,
   Search,
   SearchOff,
+  Sort,
   ToggleOff,
   ToggleOn,
   Widgets,
@@ -29,6 +32,7 @@ import {
   Input,
   Typography,
 } from '@mui/joy'
+import { useQueryClient } from '@tanstack/react-query'
 import Fuse from 'fuse.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -40,7 +44,7 @@ import SortAndFilterPageActions from '../../components/common/SortAndFilterPageA
 import SwipeListItem, {
   SWIPE_COMMIT_THRESHOLD,
 } from '../../components/common/SwipeListItem'
-import { viewportMedia } from '../../constants/responsive'
+import { useManualRefresh } from '../../hooks/useManualRefresh'
 import { useNotification } from '../../service/NotificationProvider'
 import {
   CreateThing,
@@ -49,7 +53,6 @@ import {
   SaveThing,
   UpdateThingState,
 } from '../../utils/Fetcher'
-import { getSafeBottom, getSafeBottomStyles } from '../../utils/SafeAreaUtils'
 import ScrollHideFab from '../components/ScrollHideFab'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import CreateThingModal from '../Modals/Inputs/CreateThingModal'
@@ -221,6 +224,7 @@ const ThingCardContent = ({ onCardClick, onToggleActions, thing }) => {
 const ThingsView = () => {
   const { t } = useTranslation('things')
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [things, setThings] = useState([])
   const [isShowCreateThingModal, setIsShowCreateThingModal] = useState(false)
   const [isShowEditThingStateModal, setIsShowEditStateModal] = useState(false)
@@ -299,14 +303,16 @@ const ThingsView = () => {
     searchInputRef.current?.blur()
   }
 
+  const loadThings = async () => {
+    const result = await GetThings()
+    const data = await result.json()
+    if (data?.res) setThings(data.res)
+  }
+
   useEffect(() => {
-    // fetch things
-    GetThings().then(result => {
-      result.json().then(data => {
-        setThings(data.res)
-      })
-    })
+    loadThings()
   }, [])
+  useManualRefresh(loadThings)
 
   const handleSaveThing = thing => {
     let saveFunc = CreateThing
@@ -334,12 +340,13 @@ const ThingsView = () => {
             const currentThings = [...things]
             currentThings.push(data.res)
             setThings(currentThings)
+            // The menu lists Things once the circle has one.
+            queryClient.invalidateQueries({ queryKey: ['things'] })
             track('thing_created', {})
           }
           showNotification({
             type: 'success',
             title: t('notify.savedTitle'),
-            message: t('notify.savedMessage'),
           })
         })
       })
@@ -379,6 +386,7 @@ const ThingsView = () => {
                 )
                 currentThings.splice(thingIndex, 1)
                 setThings(currentThings)
+                queryClient.invalidateQueries({ queryKey: ['things'] })
               } else if (response.status === 405) {
                 showError({
                   title: t('notify.deleteBlockedTitle'),
@@ -437,7 +445,6 @@ const ThingsView = () => {
           showNotification({
             type: 'success',
             title: t('notify.updatedTitle'),
-            message: t('notify.updatedMessage'),
           })
         })
       })
@@ -476,7 +483,6 @@ const ThingsView = () => {
           showNotification({
             type: 'success',
             title: t('notify.updatedTitle'),
-            message: t('notify.updatedMessage'),
           })
         })
       })
@@ -522,10 +528,18 @@ const ThingsView = () => {
           />
           <SortAndFilterPageActions
             sortOptions={[
-              { name: t('view.sortName'), value: 'name' },
-              { name: t('view.sortType'), value: 'type' },
-              { name: t('view.sortState'), value: 'state' },
-              { name: t('view.sortUpdated'), value: 'updated' },
+              { name: t('view.sortName'), value: 'name', icon: <Sort /> },
+              { name: t('view.sortType'), value: 'type', icon: <Widgets /> },
+              {
+                name: t('view.sortState'),
+                value: 'state',
+                icon: <ToggleOn />,
+              },
+              {
+                name: t('view.sortUpdated'),
+                value: 'updated',
+                icon: <Schedule />,
+              },
             ]}
             selectedSort={sortBy}
             onSortChange={setSortBy}
@@ -533,10 +547,18 @@ const ThingsView = () => {
             onSortDirectionChange={setSortDirection}
             filterTitle={t('view.filterTitle')}
             filterOptions={[
-              { name: t('view.filterAll'), value: 'all' },
-              { name: t('types.text'), value: 'text' },
-              { name: t('types.number'), value: 'number' },
-              { name: t('types.boolean'), value: 'boolean' },
+              {
+                name: t('view.filterAll'),
+                value: 'all',
+                icon: <AllInclusive />,
+              },
+              { name: t('types.text'), value: 'text', icon: <Flip /> },
+              { name: t('types.number'), value: 'number', icon: <PlusOne /> },
+              {
+                name: t('types.boolean'),
+                value: 'boolean',
+                icon: <ToggleOn />,
+              },
             ]}
             selectedFilter={typeFilter}
             onFilterChange={value => {
@@ -713,14 +735,7 @@ const ThingsView = () => {
           ))}
         </SwipeableList>
       </Box>
-      <ScrollHideFab
-        sx={{
-          ...getSafeBottomStyles({ bottom: 0, padding: 16 }),
-          [viewportMedia.mobile]: {
-            bottom: getSafeBottom(56, 16),
-          },
-        }}
-      >
+      <ScrollHideFab>
         <IconButton
           color='primary'
           variant='solid'

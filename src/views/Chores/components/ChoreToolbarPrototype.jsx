@@ -19,6 +19,7 @@
  */
 
 import {
+  Archive,
   ArrowDownward,
   ArrowDropDown,
   ArrowUpward,
@@ -37,6 +38,8 @@ import {
   Label,
   People,
   Person,
+  RadioButtonChecked,
+  RadioButtonUnchecked,
   Save,
   Schedule,
   Settings,
@@ -46,6 +49,7 @@ import {
   ViewAgenda,
   ViewComfy,
   ViewKanban,
+  ViewWeek,
 } from '@mui/icons-material'
 import {
   Box,
@@ -63,6 +67,7 @@ import {
 } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 
 import AppModal from '../../../components/common/AppModal'
 import ActiveFilterChips from '../../../components/common/filter/ActiveFilterChips'
@@ -126,7 +131,7 @@ import SearchBar from './SearchBar'
  *  onSortChange      – (value) => void
  *  sortDirection     – 'asc' | 'desc'
  *  onSortDirectionChange – (value) => void
- *  viewMode          – 'default' | 'compact' | 'calendar'
+ *  viewMode          – 'default' | 'compact' | 'calendar' | 'week'
  *  onToggleViewMode  – (value?) => void
  *
  *  -- Multi-select --
@@ -188,6 +193,7 @@ const ChoreToolbar = ({
   viewMode = 'default',
 }) => {
   const { t } = useTranslation('chores')
+  const navigate = useNavigate()
   const { isPlus, showPaywall } = usePaywall()
   const [projectSettingsOpen, setProjectSettingsOpen] = useState(false)
   const [filterSheetOpen, setFilterSheetOpen] = useState(false)
@@ -640,6 +646,11 @@ const ChoreToolbar = ({
       label: t('toolbar.calendar'),
       icon: <CalendarMonth sx={{ fontSize: 16 }} />,
     },
+    {
+      value: 'week',
+      label: t('toolbar.week'),
+      icon: <ViewWeek sx={{ fontSize: 16 }} />,
+    },
     ...(enableBoard
       ? [
           {
@@ -662,14 +673,21 @@ const ChoreToolbar = ({
   // staying open for a second pick the way a combined sort+direction panel
   // would need to.
 
-  // Each option here carries its own identifying icon (a calendar for due
-  // date, a flag for priority, …), so selection is shown via the row's
-  // `selected` highlight rather than displacing that icon with a check mark —
-  // same convention as viewOptions below.
+  // Each option keeps its own identifying icon on the left (a calendar for
+  // due date, a flag for priority, …); the radio mark on the right carries
+  // selection state instead of displacing that icon.
+  const selectionMark = isSelected =>
+    isSelected ? (
+      <RadioButtonChecked sx={{ fontSize: 18, color: 'primary.500' }} />
+    ) : (
+      <RadioButtonUnchecked sx={{ fontSize: 18, color: 'text.tertiary' }} />
+    )
+
   const sortByPanelItems = sortOptions.map(option => ({
     key: `sort-${option.value}`,
     label: option.name,
     icon: option.icon,
+    endDecorator: selectionMark(selectedSort === option.value),
     onClick: () => onSortChange(option.value),
     selected: selectedSort === option.value,
   }))
@@ -678,6 +696,7 @@ const ChoreToolbar = ({
     key: `order-${option.value}`,
     label: option.label,
     icon: option.icon,
+    endDecorator: selectionMark(sortDirection === option.value),
     onClick: () => onSortDirectionChange(option.value),
     selected: sortDirection === option.value,
   }))
@@ -686,6 +705,7 @@ const ChoreToolbar = ({
     key: `group-${option.value}`,
     label: option.name,
     icon: option.icon,
+    endDecorator: selectionMark(selectedGroupBy === option.value),
     onClick: () => onGroupBySelect(option.value),
     selected: selectedGroupBy === option.value,
   }))
@@ -697,9 +717,9 @@ const ChoreToolbar = ({
       label: option.label,
       keepOpen: true,
       onClick: () => onToggleViewMode?.(option.value),
-      // The view's own icon is what identifies it; a check would displace it.
       selected: viewMode === option.value,
       icon: option.icon,
+      endDecorator: selectionMark(viewMode === option.value),
     })),
     { key: 'assignee-divider', type: 'divider' },
     { key: 'assignee', type: 'header', label: t('toolbar.showTasksFor') },
@@ -710,6 +730,7 @@ const ChoreToolbar = ({
       keepOpen: true,
       onClick: () => onAssigneeFilterChange?.(option.value),
       selected: selectedAssigneeFilter === option.value,
+      endDecorator: selectionMark(selectedAssigneeFilter === option.value),
     })),
   ]
 
@@ -724,14 +745,19 @@ const ChoreToolbar = ({
           justifyContent: 'space-between',
         }}
       >
-        {/* Search takes available space */}
-        <SearchBar
-          value={searchTerm}
-          onChange={onSearchChange}
-          onClose={onSearchClose}
-          showKeyboardShortcuts={showKeyboardShortcuts}
-          inputRef={searchInputRef}
-        />
+        {/* Search takes available space. The calendar finds tasks by date,
+            so it has no search; the spacer keeps the actions at the end. */}
+        {viewMode === 'calendar' || viewMode === 'week' ? (
+          <Box sx={{ flex: 1 }} />
+        ) : (
+          <SearchBar
+            value={searchTerm}
+            onChange={onSearchChange}
+            onClose={onSearchClose}
+            showKeyboardShortcuts={showKeyboardShortcuts}
+            inputRef={searchInputRef}
+          />
+        )}
 
         {/* Switching project is not an overflow action — the page header's
             resource switcher owns it on both breakpoints. */}
@@ -793,6 +819,12 @@ const ChoreToolbar = ({
               onClick: onToggleMultiSelect,
             },
             { key: 'divider-context', type: 'divider' },
+            {
+              key: 'archived',
+              icon: <Archive />,
+              label: t('archived.heading'),
+              onClick: () => navigate('/archived'),
+            },
             activeFilterId && {
               key: 'editFilter',
               icon: <Edit />,

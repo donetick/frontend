@@ -60,6 +60,23 @@ const PROJECT_VIEW_OPTIONS = [
   { value: 'board', labelKey: 'chores:toolbar.board', icon: ViewKanban },
 ]
 
+// A new project starts on whichever layout this user picked for the last
+// project they created, so making several in a row doesn't mean re-picking.
+const NEW_PROJECT_VIEW_KEY = 'newProjectView'
+const FALLBACK_NEW_PROJECT_VIEW = 'compact'
+
+const getNewProjectView = () => {
+  const saved = localStorage.getItem(NEW_PROJECT_VIEW_KEY)
+  return PROJECT_VIEW_OPTIONS.some(option => option.value === saved)
+    ? saved
+    : FALLBACK_NEW_PROJECT_VIEW
+}
+
+const saveNewProjectView = view => {
+  if (PROJECT_VIEW_OPTIONS.some(option => option.value === view))
+    localStorage.setItem(NEW_PROJECT_VIEW_KEY, view)
+}
+
 const ProjectModal = ({ isOpen, onClose, onSave, project }) => {
   const { t } = useTranslation('projects')
   const { ResponsiveModal } = useResponsiveModal()
@@ -316,14 +333,7 @@ const ProjectModal = ({ isOpen, onClose, onSave, project }) => {
             />
           </FormControl>
 
-          <Box
-            sx={{
-              border: '1px solid',
-              borderColor: 'divider',
-              borderRadius: 'lg',
-              overflow: 'hidden',
-            }}
-          >
+          <Box>
             <EditorSection
               title={t('modal.descriptionLabel')}
               icon={DescriptionOutlined}

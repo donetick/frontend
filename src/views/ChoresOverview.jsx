@@ -200,7 +200,7 @@ const ChoresOverview = () => {
               </td>
               <td
                 onClick={() => {
-                  Navigate(`/chores/${chore.id}/edit`)
+                  Navigate(`/chores/${chore.id}`)
                 }}
               >
                 {chore.name || '--'}
@@ -305,7 +305,7 @@ const ChoresOverview = () => {
                     //   borderRadius: '50%',
                     // }}
                     onClick={() => {
-                      Navigate(`/chores/${chore.id}/edit`)
+                      Navigate(`/chores/${chore.id}`)
                     }}
                   >
                     <Edit />

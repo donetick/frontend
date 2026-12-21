@@ -1,10 +1,10 @@
 {
   "builder": {
-    "errorName": "Please enter a filter name",
-    "errorConditions": "Please configure at least one filter condition",
+    "errorName": "Give your filter a name",
+    "errorConditions": "Choose at least one condition",
     "editTitle": "Edit Filter",
     "newTitle": "New Filter",
-    "addConditions": "Add conditions to preview",
+    "addConditions": "Choose a condition to see matches",
     "save": "Save Filter",
     "name": "Filter Name",
     "namePlaceholder": "e.g. Overdue tasks for Alice",
@@ -12,11 +12,11 @@
     "sharing": "Sharing",
     "shared": "Shared with your circle",
     "private": "Only you",
-    "conditions": "Filter conditions",
-    "conditionsHint": "Expand a section to refine your filter. Tasks must match every configured section; multiple choices within a section match any of them.",
+    "conditions": "Show tasks with",
+    "conditionsHint": "Tasks must match every section you set. Within a section, any choice counts.",
     "anyValue": "Any"
   },
-  "nameExists": "A filter with this name already exists",
+  "nameExists": "You already have a filter with this name",
   "tasks_one": "{{count}} task",
   "tasks_other": "{{count}} tasks",
   "overdue": "{{count}} overdue",
@@ -25,16 +25,16 @@
   "condition_other": "{{count}} conditions",
   "usedCount": "Used {{count}}x",
   "delete": {
-    "title": "Delete Filter",
-    "message": "Are you sure you want to delete \"{{name}}\"? This cannot be undone."
+    "title": "Delete filter?",
+    "message": "\"{{name}}\" will be gone for good."
   },
   "empty": {
     "title": "No saved filters yet",
-    "description": "Save a set of conditions once, like \"overdue and assigned to me\", and jump straight back to it from anywhere.",
+    "description": "Save a view you use often, like \"late and mine\", and open it in one tap.",
     "createFilter": "Create a filter",
-    "noResultsTitle": "No filters match",
-    "noResultsWithSearch": "No saved filter matches \"{{search}}\".",
-    "noResultsDefault": "No saved filter matches the current filter.",
+    "noResultsTitle": "No matching filters",
+    "noResultsWithSearch": "Nothing matches \"{{search}}\".",
+    "noResultsDefault": "Try showing all filters.",
     "clearSearch": "Clear search",
     "showAllFilters": "Show all filters"
   },
@@ -46,9 +46,9 @@
   "sort": {
     "smart": "Smart",
     "name": "Name",
-    "usage": "Usage count",
+    "usage": "Most used",
     "lastUsed": "Last used",
-    "created": "Created date"
+    "created": "Date created"
   },
   "show": {
     "title": "Show",
@@ -57,5 +57,8 @@
     "unpinned": "Not pinned"
   },
   "pin": "Pin",
-  "unpin": "Unpin"
+  "unpin": "Unpin",
+  "selector": {
+    "createNew": "New filter"
+  }
 }

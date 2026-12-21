@@ -27,8 +27,6 @@ import { useTranslation } from 'react-i18next'
 import ExternalLinkChip from '../../components/common/ExternalLinkChip'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useThemeSkin } from '../../contexts/ThemeSkinContext'
-import { useChorePermissions } from '../../hooks/useChorePermissions'
-import { usePendingCommands } from '../../hooks/usePendingCommands'
 import {
   getDueDateChipColor,
   getDueDateChipText,
@@ -42,11 +40,11 @@ import {
 } from '../../utils/ExternalLinks.js'
 import { visibleLabels } from '../../utils/Labels'
 import Priorities from '../../utils/Priorities'
-import ChoreActionMenu, {
-  ChoreActionMenuTrigger,
-} from '../components/ChoreActionMenu'
+import { ChoreActionMenuTrigger } from '../components/ChoreActionMenu'
 import ChoreStatusChip from '../components/ChoreStatusChip'
 import PendingBadge from '../components/PendingBadge'
+
+const NO_PERMISSIONS = {}
 
 // Hoisted so emotion isn't re-serializing an identical object for every row
 const ACTION_MENU_SX = {
@@ -66,22 +64,22 @@ const ChoreCard = ({
   isSelected = false,
   onAction,
   onChipClick,
-  // When given, the row renders only a trigger and the list owns one shared
-  // action menu; without it the card falls back to carrying its own.
+  // The card renders only a trigger; the list owns one shared action menu.
   onOpenActionMenu,
   onSelectionToggle,
+  // Permissions and pending commands come from the list: subscribing to them
+  // in every card means several query observers per row.
+  pendingCommands,
   performers,
-  // Multi-select props
+  permissions = NO_PERMISSIONS,
   showActions = true,
   sx,
   viewOnly,
 }) => {
   const { t } = useTranslation('chores')
-  const permissions = useChorePermissions(chore)
   const { skin } = useThemeSkin()
   const completionColor = skin === 'default' ? 'success' : 'primary'
   const { timeFormat } = useLocalization()
-  const { data: pendingCmds } = usePendingCommands(chore.id)
 
   const canApproveReject = () => permissions.approve
 
@@ -159,9 +157,11 @@ const ChoreCard = ({
         </Chip>
       )}
 
-      <Box sx={{ position: 'absolute', top: 10, right: 10, zIndex: 3 }}>
-        <PendingBadge commands={pendingCmds} />
-      </Box>
+      {pendingCommands?.length > 0 && (
+        <Box sx={{ position: 'absolute', top: 10, right: 10, zIndex: 3 }}>
+          <PendingBadge commands={pendingCommands} />
+        </Box>
+      )}
       <Box
         sx={{
           position: 'relative',
@@ -180,7 +180,6 @@ const ChoreCard = ({
             p: 2,
             boxShadow: 'sm',
             borderRadius: 20,
-            key: `${chore.id}-card`,
             position: 'relative',
             backgroundColor: 'background.surface',
             border: '1px solid',
@@ -542,36 +541,14 @@ const ChoreCard = ({
                       </div>
                     </IconButton>
                   )}
-                  {onOpenActionMenu ? (
-                    <ChoreActionMenuTrigger
-                      variant='plain'
-                      onClick={event => {
-                        event.stopPropagation()
-                        onOpenActionMenu(event.currentTarget, chore)
-                      }}
-                      sx={ACTION_MENU_SX}
-                    />
-                  ) : (
-                    <ChoreActionMenu
-                      variant='plain'
-                      chore={chore}
-                      onCompleteWithNote={() =>
-                        onAction('completeWithNote', chore)
-                      }
-                      onCompleteWithPastDate={() =>
-                        onAction('completeWithPastDate', chore)
-                      }
-                      onAction={(type, chore, extraData) =>
-                        onAction(type, chore, extraData)
-                      }
-                      onChangeAssignee={() => onAction('changeAssignee', chore)}
-                      onChangeDueDate={() => onAction('changeDueDate', chore)}
-                      onWriteNFC={() => onAction('writeNFC', chore)}
-                      onNudge={() => onAction('nudge', chore)}
-                      onDelete={() => onAction('delete', chore)}
-                      sx={ACTION_MENU_SX}
-                    />
-                  )}
+                  <ChoreActionMenuTrigger
+                    variant='plain'
+                    onClick={event => {
+                      event.stopPropagation()
+                      onOpenActionMenu(event.currentTarget, chore)
+                    }}
+                    sx={ACTION_MENU_SX}
+                  />
                 </Box>
               )}
             </Grid>

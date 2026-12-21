@@ -1,4 +1,4 @@
-import { Check, PaletteOutlined, Save } from '@mui/icons-material'
+import { Check, PaletteOutlined } from '@mui/icons-material'
 import {
   Alert,
   Box,
@@ -18,6 +18,7 @@ import ModalActions from '../../../components/common/ModalActions'
 import { FILTER_COLORS } from '../../../utils/Colors'
 import { customDueDateBounds } from '../../../utils/CustomDueDate'
 import { applyFilter } from '../../../utils/FilterEngine'
+import { countOverdue } from '../../../utils/TaskDates'
 import EditorSection from '../../ChoreEdit/EditorSection'
 import FilterBuilderContent, {
   conditionsToSelections,
@@ -85,9 +86,7 @@ const AdvancedFilterBuilder = ({
   }, [conditions, allChores, userProfile, members, labels, projects])
 
   const previewCount = previewChores.length
-  const previewOverdueCount = previewChores.filter(
-    c => c.nextDueDate && new Date(c.nextDueDate) < new Date(),
-  ).length
+  const previewOverdueCount = countOverdue(previewChores)
 
   const activeConditionCount = conditions.length
 
@@ -178,12 +177,7 @@ const AdvancedFilterBuilder = ({
             <Button variant='outlined' color='neutral' onClick={onClose}>
               {t('common:cancel')}
             </Button>
-            <Button
-              variant='solid'
-              color='primary'
-              startDecorator={<Save sx={{ fontSize: 16 }} />}
-              onClick={handleSave}
-            >
+            <Button variant='solid' color='primary' onClick={handleSave}>
               {t('builder.save')}
             </Button>
           </ModalActions>
@@ -210,14 +204,7 @@ const AdvancedFilterBuilder = ({
           </Alert>
         )}
 
-        <Box
-          sx={{
-            border: '1px solid',
-            borderColor: 'divider',
-            borderRadius: 'lg',
-            overflow: 'hidden',
-          }}
-        >
+        <Box>
           <EditorSection
             title={t('builder.color')}
             icon={PaletteOutlined}
@@ -289,14 +276,7 @@ const AdvancedFilterBuilder = ({
             {t('builder.conditionsHint')}
           </Typography>
         </Box>
-        <Box
-          sx={{
-            border: '1px solid',
-            borderColor: 'divider',
-            borderRadius: 'lg',
-            overflow: 'hidden',
-          }}
-        >
+        <Box>
           <FilterBuilderContent
             selections={selections}
             onSelectionsChange={next => {

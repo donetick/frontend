@@ -11,6 +11,7 @@ import { useScrollDirection } from '../../../hooks/useScrollDirection'
 import { localAIService } from '../../../service/LocalAIService'
 import { voiceInputService } from '../../../service/VoiceInputService'
 import { getSafeBottom } from '../../../utils/SafeAreaUtils'
+import { createTaskPaneInsetRef } from '../../../utils/taskPaneInset'
 
 /**
  * Home answers "what's next" and "I just thought of something" with the same
@@ -20,6 +21,7 @@ import { getSafeBottom } from '../../../utils/SafeAreaUtils'
  */
 const CaptureBar = ({ onCapture }) => {
   const { t } = useTranslation('common')
+  const [paneInsetRef] = useState(createTaskPaneInsetRef)
   const [voiceReady, setVoiceReady] = useState(false)
   const [scanReady, setScanReady] = useState(false)
   const isMobile = useResponsiveQuery('mobile')
@@ -44,6 +46,7 @@ const CaptureBar = ({ onCapture }) => {
   return (
     <Portal>
       <Box
+        ref={paneInsetRef}
         sx={{
           bottom: getSafeBottom(12, 4),
           display: 'flex',

@@ -8,7 +8,7 @@ import {
   Upcoming,
   WavingHand,
 } from '@mui/icons-material'
-import { Box, Button, Option, Select, Typography } from '@mui/joy'
+import { Box, Button, Option, Select } from '@mui/joy'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -21,6 +21,7 @@ import {
 } from '../../utils/HomeSectionsConfig'
 import SettingsLayout from './SettingsLayout'
 import SettingsReorderList from './SettingsReorderList'
+import SettingsRow, { SettingsRows } from './SettingsRow'
 import SettingsSection from './SettingsSection'
 
 const ICONS = {
@@ -47,28 +48,12 @@ const HomeSectionsSettings = () => {
 
   return (
     <SettingsLayout title={t('homeSections.title')}>
-      <Box sx={{ maxWidth: 680, pb: 4 }}>
-        <Typography
-          level='body-md'
-          textColor='text.secondary'
-          sx={{ maxWidth: 560, mb: 3, mt: -1, textWrap: 'pretty' }}
-        >
-          {t('homeSections.description')}
-        </Typography>
-        <SettingsSection title={t('homeSections.taskScope.title')}>
-          <Box sx={{ display: 'grid', gap: 1.5 }}>
-            <Box sx={{ flex: 1 }}>
-              <Typography id='home-task-scope-label' level='title-sm'>
-                {t('homeSections.taskScope.label')}
-              </Typography>
-              <Typography
-                id='home-task-scope-description'
-                level='body-sm'
-                textColor='text.secondary'
-              >
-                {t('homeSections.taskScope.description')}
-              </Typography>
-            </Box>
+      <Box sx={{ display: 'grid', gap: 2 }}>
+        <SettingsRows>
+          <SettingsRow
+            id='home-task-scope'
+            title={t('homeSections.taskScope.label')}
+          >
             <Select
               value={taskScope}
               onChange={(_, scope) => {
@@ -76,9 +61,9 @@ const HomeSectionsSettings = () => {
                 setTaskScope(scope)
                 saveHomeTaskScope(scope)
               }}
-              aria-labelledby='home-task-scope-label'
-              aria-describedby='home-task-scope-description'
-              sx={{ maxWidth: 320 }}
+              slotProps={{
+                button: { 'aria-label': t('homeSections.taskScope.label') },
+              }}
             >
               <Option value='mine'>
                 {t('homeSections.taskScope.myTasks')}
@@ -87,27 +72,38 @@ const HomeSectionsSettings = () => {
                 {t('homeSections.taskScope.allCircleTasks')}
               </Option>
             </Select>
-          </Box>
-        </SettingsSection>
-        <SettingsSection title={t('homeSections.sectionsTitle')}>
-          <Typography level='body-xs' textColor='text.tertiary' sx={{ mb: 1 }}>
-            {t('layout.reorderHint')}
-          </Typography>
+          </SettingsRow>
+        </SettingsRows>
+        <SettingsSection
+          title={t('homeSections.sectionsTitle')}
+          action={
+            <Button
+              variant='plain'
+              color='neutral'
+              size='sm'
+              onClick={() => saveConfig(DEFAULT_HOME_SECTIONS_CONFIG)}
+            >
+              {t('homeSections.resetToDefaults')}
+            </Button>
+          }
+        >
           <SettingsReorderList
             id='home-sections'
             items={config.map(item => ({
               ...item,
               label: t(`homeSections.sections.${item.id}.name`, item.name),
-              description: t(
-                `homeSections.sections.${item.id}.description`,
-                item.description,
-              ),
               icon: ICONS[item.iconName] || <Groups />,
             }))}
             onToggle={(id, enabled) =>
               saveConfig(
                 config.map(item =>
-                  item.id === id ? { ...item, enabled } : item,
+                  item.id === id
+                    ? {
+                        ...item,
+                        enabled,
+                        ...(item.removed && { removed: false }),
+                      }
+                    : item,
                 ),
               )
             }
@@ -120,26 +116,7 @@ const HomeSectionsSettings = () => {
               )
             }
           />
-          <Button
-            variant='plain'
-            color='neutral'
-            size='sm'
-            onClick={() => saveConfig(DEFAULT_HOME_SECTIONS_CONFIG)}
-            sx={{ mt: 2 }}
-          >
-            {t('homeSections.resetToDefaults')}
-          </Button>
-          <Typography
-            level='body-xs'
-            textColor='text.secondary'
-            sx={{ mt: 0.5 }}
-          >
-            {t('homeSections.resetHelper')}
-          </Typography>
         </SettingsSection>
-        <Typography level='body-xs' textColor='text.tertiary' sx={{ mt: 2 }}>
-          {t('layout.savedOnDevice')}
-        </Typography>
       </Box>
     </SettingsLayout>
   )

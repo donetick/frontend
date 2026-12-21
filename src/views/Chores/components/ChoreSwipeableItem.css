@@ -1,0 +1,7 @@
+/* Offscreen rows skip layout and paint, so opening or resizing the task pane
+ * only reflows the rows in view. Rows already clip their overflow, so nothing
+ * extra is cut off. `auto` reuses each row's last real height. */
+.task-swipe-list .swipeable-list-item {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 72px;
+}

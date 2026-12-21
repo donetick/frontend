@@ -11,12 +11,11 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { TASK_COLOR } from '../../utils/Colors'
+import { isOverdue } from '../../utils/TaskDates'
+import { homeOverdueFilter } from '../../utils/TaskScope'
 
-// Home's triage tiles (overdue / due-today / coming-up) only count chores
-// that are "mine" — unassigned or assigned to me — and exclude anything
-// already awaiting approval, since a finished-but-unapproved task isn't
-// actionable the same way. These insight filters have to apply the same two
-// conditions, or clicking a tile opens a wider set than the number it showed.
+// Legacy insights use available-to-me scope. Home overdue links below carry
+// Home's explicit mine/everyone scope instead.
 const MINE_NOT_PENDING_APPROVAL = [
   { type: 'assignee', operator: 'is', value: 'available_for_me' },
   { type: 'status', operator: 'isNot', value: 3 },
@@ -120,6 +119,14 @@ export const INSIGHT_FILTER_DEFS = {
   },
 }
 
+// Home links carry their own scope instead of inheriting the list's last filters.
+for (const scope of ['mine', 'everyone']) {
+  INSIGHT_FILTER_DEFS[`home-overdue-${scope}`] = {
+    name: 'Overdue',
+    filter: homeOverdueFilter(scope),
+  }
+}
+
 const SmartInsightsCard = ({
   applyTempFilter,
   chores,
@@ -141,9 +148,7 @@ const SmartInsightsCard = ({
     const detectedInsights = []
 
     // 1. Overdue tasks (Highest Priority)
-    const overdueTasks = chores.filter(
-      chore => chore.nextDueDate && new Date(chore.nextDueDate) < now,
-    )
+    const overdueTasks = chores.filter(chore => isOverdue(chore, now))
     if (overdueTasks.length > 0) {
       detectedInsights.push({
         id: 'overdue',

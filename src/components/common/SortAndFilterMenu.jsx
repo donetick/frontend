@@ -1,4 +1,10 @@
-import { ArrowDownward, ArrowUpward, Check, Sort } from '@mui/icons-material'
+import {
+  ArrowDownward,
+  ArrowUpward,
+  RadioButtonChecked,
+  RadioButtonUnchecked,
+  Sort,
+} from '@mui/icons-material'
 import {
   Box,
   Divider,
@@ -159,11 +165,18 @@ const SortAndFilterMenu = ({
                 >
                   {option.name}
                 </Typography>
-                {selectedSort === option.value && (
-                  <Check
+                {selectedSort === option.value ? (
+                  <RadioButtonChecked
                     sx={{
                       fontSize: '16px',
                       color: 'var(--joy-palette-primary-500)',
+                    }}
+                  />
+                ) : (
+                  <RadioButtonUnchecked
+                    sx={{
+                      fontSize: '16px',
+                      color: 'var(--joy-palette-neutral-400)',
                     }}
                   />
                 )}

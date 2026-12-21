@@ -98,7 +98,7 @@ const ChoreActionMenu = ({
       ? ['skip']
       : []),
     ...(!permissions.edit
-      ? ['edit', 'schedule', 'priority', 'moveToProject', 'moveToSection']
+      ? ['schedule', 'priority', 'moveToProject', 'moveToSection']
       : []),
     ...(!permissions.edit ? ['delete'] : []),
     ...(!permissions.archive ? ['archive'] : []),
@@ -278,16 +278,11 @@ const ChoreActionMenu = ({
       ? [{ key: 'divider-page', type: 'divider' }]
       : []),
     {
+      // One page shows the task and edits it.
       key: 'view',
-      icon: <ViewCarousel />,
-      label: t('actionMenu.view'),
+      icon: permissions.edit ? <Edit /> : <ViewCarousel />,
+      label: t(permissions.edit ? 'choreView.edit' : 'actionMenu.view'),
       onClick: () => navigate(`/chores/${chore.id}`),
-    },
-    {
-      key: 'edit',
-      icon: <Edit />,
-      label: t('choreView.edit'),
-      onClick: () => navigate(`/chores/${chore.id}/edit`),
     },
     { key: 'divider-primary', type: 'divider' },
     ...[
@@ -386,7 +381,7 @@ const ChoreActionMenu = ({
       key: 'clone',
       icon: <CopyAll />,
       label: t('actionMenu.clone'),
-      onClick: () => navigate(`/chores/${chore.id}/edit?clone=true`),
+      onClick: () => navigate(`/chores/create?from=${chore.id}`),
     },
     {
       key: 'writeNfc',

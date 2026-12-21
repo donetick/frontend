@@ -184,7 +184,6 @@ const TimerEditModal = ({ choreId, isOpen, onClose, onTimerUpdate }) => {
           onSuccess: () => {
             showSuccess({
               title: t('toast.sessionUpdatedTitle'),
-              message: t('toast.sessionUpdatedMessage'),
             })
             refetchTimer()
             cancelEditingSession(sessionId)
@@ -216,7 +215,6 @@ const TimerEditModal = ({ choreId, isOpen, onClose, onTimerUpdate }) => {
         onSuccess: () => {
           showSuccess({
             title: t('toast.sessionDeletedTitle'),
-            message: t('toast.sessionDeletedMessage'),
           })
           refetchTimer()
           onTimerUpdate?.()

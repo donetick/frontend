@@ -32,7 +32,11 @@ export default async function globalSetup() {
   const signupRes = await fetch(`${API_URL}/api/v1/auth/`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(TEST_USER),
+    body: JSON.stringify({
+      ...TEST_USER,
+      // As the signup page does; without it the app asks on first load.
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    }),
   })
   if (!signupRes.ok) {
     const body = await signupRes.text()

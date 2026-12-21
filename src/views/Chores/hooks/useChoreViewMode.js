@@ -7,7 +7,7 @@ import {
   viewModeToProjectView,
 } from '../../Projects/ProjectQueries'
 
-const SHARED_VIEW_MODES = ['default', 'compact', 'calendar']
+const SHARED_VIEW_MODES = ['default', 'compact', 'calendar', 'week']
 
 const readSharedViewMode = () => {
   const stored = localStorage.getItem('choreCardViewMode')
