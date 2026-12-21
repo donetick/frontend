@@ -132,12 +132,6 @@ const ChoreCalendar = ({
     selected.isSame(today, 'day') && month.isSame(today, 'month')
 
   const dayChores = choresByDay.get(selectedKey) || []
-  const isTodaySelected = selected.isSame(today, 'day')
-  const overdue = isTodaySelected
-    ? chores.filter(
-        chore => chore.nextDueDate && moment(chore.nextDueDate).isBefore(today),
-      )
-    : []
 
   const relativeName = relativeDayName(selected, today, t)
 
@@ -270,50 +264,13 @@ const ChoreCalendar = ({
           </Typography>
         </Box>
 
-        {overdue.length > 0 && (
-          <Box sx={{ mb: 3 }}>
-            <Typography
-              component='h3'
-              level='title-sm'
-              textColor='danger.plainColor'
-              endDecorator={
-                <Typography level='body-xs' textColor='text.tertiary'>
-                  {overdue.length}
-                </Typography>
-              }
-              sx={{ mb: 1 }}
-            >
-              {t('common:agenda.overdue')}
-            </Typography>
-            {renderTasks(overdue)}
-          </Box>
-        )}
-
-        {overdue.length > 0 && dayChores.length > 0 && (
-          <Typography
-            component='h3'
-            level='title-sm'
-            endDecorator={
-              <Typography level='body-xs' textColor='text.tertiary'>
-                {dayChores.length}
-              </Typography>
-            }
-            sx={{ mb: 1 }}
-          >
-            {t('calendarView.dueToday')}
+        {dayChores.length > 0 ? (
+          renderTasks(dayChores)
+        ) : (
+          <Typography level='body-md' sx={{ color: 'text.secondary', py: 1 }}>
+            {t('list.nothingScheduled')}
           </Typography>
         )}
-
-        {dayChores.length > 0
-          ? renderTasks(dayChores)
-          : overdue.length === 0 && (
-              <Typography
-                level='body-md'
-                sx={{ color: 'text.secondary', py: 1 }}
-              >
-                {t('list.nothingScheduled')}
-              </Typography>
-            )}
 
         {onAddTask && (
           <Button

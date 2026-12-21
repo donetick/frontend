@@ -7,12 +7,14 @@ import {
   IconButton,
   Typography,
 } from '@mui/joy'
-import moment from 'moment'
 import { useTranslation } from 'react-i18next'
+
+import { photoDueDay } from '../../../utils/QuickAddDraft'
 
 /** What was found in a scanned or shared photo, offered but not forced. */
 const PhotoAnalysis = ({ analysis, onApply, onDismiss, removingPhoto }) => {
   const { t } = useTranslation('chores')
+  const dueDay = photoDueDay(analysis.suggestion?.dueDate)
   return (
     <Alert
       variant='soft'
@@ -60,10 +62,10 @@ const PhotoAnalysis = ({ analysis, onApply, onDismiss, removingPhoto }) => {
             <Typography level='body-sm' sx={{ fontWeight: 'lg' }}>
               {analysis.suggestion?.taskName}
             </Typography>
-            {analysis.suggestion?.dueDate && (
+            {dueDay && (
               <Typography level='body-xs' sx={{ mt: 0.25 }}>
                 {t('addTask.suggestedDue', {
-                  date: moment(analysis.suggestion.dueDate).format('LL'),
+                  date: dueDay.format('LL'),
                 })}
               </Typography>
             )}
@@ -86,8 +88,11 @@ const PhotoAnalysis = ({ analysis, onApply, onDismiss, removingPhoto }) => {
             <Button
               size='sm'
               variant='solid'
-              loading={removingPhoto}
-              disabled={analysis.hasAttachment && !analysis.attachmentPath}
+              // This removes the photo, which has to be stored first.
+              loading={
+                removingPhoto ||
+                (analysis.hasAttachment && !analysis.attachment)
+              }
               onClick={() => onApply(analysis.hasAttachment)}
               sx={{ borderRadius: '128px', px: 1.5 }}
             >

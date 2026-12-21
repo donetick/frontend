@@ -98,16 +98,6 @@ const ChoreWeek = ({
   const weekEnd = days[6]
   const weekHasToday = today.isBetween(weekStartDay, weekEnd, 'day', '[]')
 
-  // Overdue from before this week has no day here to sit under, so it
-  // gathers first — only while looking at the current week.
-  const overdue = weekHasToday
-    ? shownChores.filter(
-        chore =>
-          chore.nextDueDate &&
-          moment(chore.nextDueDate).isBefore(weekStartDay, 'day'),
-      )
-    : []
-
   const select = date => onSelectDate(moment(date).toDate())
 
   // Which way the last page went, for the slide. 0 = no slide (first paint,
@@ -274,7 +264,6 @@ const ChoreWeek = ({
             membersData={membersData}
             onAddTask={onAddTask}
             onMoveTask={moveTask}
-            overdue={overdue}
             selectedChores={selectedChores}
             today={today}
             toggleChoreSelection={toggleChoreSelection}
@@ -344,7 +333,6 @@ const ChoreWeek = ({
           choresByDay={choresByDay}
           days={days}
           onAddTask={onAddTask}
-          overdue={overdue}
           renderTasks={renderTasks}
           today={today}
         />

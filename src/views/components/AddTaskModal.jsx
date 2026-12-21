@@ -33,7 +33,11 @@ import {
 } from '../../utils/NewTaskDefaults'
 import { filterMembersForProject } from '../../utils/ProjectAccess'
 import { getIconComponent } from '../../utils/ProjectIcons'
-import { applyParsedText, voiceOverrideFields } from '../../utils/QuickAddDraft'
+import {
+  applyParsedText,
+  photoDueDay,
+  voiceOverrideFields,
+} from '../../utils/QuickAddDraft'
 import {
   getDefaultReminders,
   withDefaultReminders,
@@ -276,9 +280,16 @@ const QuickAddForm = ({
     if (taskName) fillText(taskName)
     if (description) save({ description })
     // Photos give a day, never a time.
-    if (dueDate && moment(new Date(dueDate)).isValid()) {
-      setDueDay(new Date(dueDate))
-    }
+    const dueDay = photoDueDay(dueDate)
+    if (dueDay) setDueDay(dueDay)
+  }
+
+  /** Fills the form from a photo unless that would replace something. */
+  const fillEmptyForm = found => {
+    const { description, nextDueDate } = latest.current
+    if (text.trim() || description || nextDueDate) return false
+    fillFromPhoto(found)
+    return true
   }
 
   const dismissAnalysis = useCallback(() => {
@@ -310,6 +321,17 @@ const QuickAddForm = ({
         const url = photo instanceof File ? await fileToDataUrl(photo) : photo
         const result = await extractTaskFromImage(url)
         const found = result.status === 'found'
+        // Scanning asks for the details, so there is nothing to confirm. A
+        // shared photo, or a form already in use, only gets a suggestion.
+        if (
+          found &&
+          from === 'scan' &&
+          analysisRun.current === run &&
+          handlers.current.fillEmptyForm(result.task)
+        ) {
+          dismissAnalysis()
+          return
+        }
         update({
           status: found ? 'found' : 'empty',
           suggestion: found ? result.task : null,
@@ -552,6 +574,7 @@ const QuickAddForm = ({
   }
   handlers.current = {
     applyShare,
+    fillEmptyForm,
     openSubTasks,
     readText,
     setDueDay,

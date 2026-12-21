@@ -147,6 +147,19 @@ export const applyParsedText = (task, parsed, applied, context) => {
   return { applied: nextApplied, task: applyTaskRules(next) }
 }
 
+/**
+ * The day read from a photo, or null. Only the calendar day counts: parsed as
+ * a Date, "2030-05-02" is midnight UTC, the day before in western timezones.
+ */
+export const photoDueDay = value => {
+  if (!value) return null
+  const [isoDay] = String(value).match(/^\d{4}-\d{2}-\d{2}/) || []
+  const day = isoDay
+    ? moment(isoDay, 'YYYY-MM-DD', true)
+    : moment(new Date(value))
+  return day.isValid() ? day : null
+}
+
 /** Choices made on a voice card, which win over what was said. */
 export const voiceOverrideFields = (task, overrides, context) => {
   const fields = {}

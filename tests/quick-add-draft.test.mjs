@@ -7,6 +7,7 @@ import {
   applyParsedText,
   isUsableRepeat,
   normalizeRepeat,
+  photoDueDay,
   voiceOverrideFields,
 } from '../src/utils/QuickAddDraft.js'
 import { newTask } from '../src/utils/TaskDraft.js'
@@ -175,4 +176,14 @@ test('usual people who cannot see the project are left out', () => {
     userId: 1,
   })
   assert.deepEqual(task.assignees, [{ userId: 1 }])
+})
+
+test('a date read from a photo keeps its calendar day', () => {
+  const read = value => photoDueDay(value)?.format('YYYY-MM-DD')
+  assert.equal(read('2030-05-02'), '2030-05-02')
+  assert.equal(read('2030-05-02T00:00:00Z'), '2030-05-02')
+  assert.equal(read('May 2, 2030'), '2030-05-02')
+  assert.equal(photoDueDay('2030-13-45'), null)
+  assert.equal(photoDueDay('soon'), null)
+  assert.equal(photoDueDay(null), null)
 })
