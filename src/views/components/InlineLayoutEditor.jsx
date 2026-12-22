@@ -134,6 +134,7 @@ const LayoutItem = ({ item, name, onRemove, onToggle, preview }) => {
             inert=''
             sx={{
               '& > .MuiSheet-root': { maxWidth: '100%', mx: 0 },
+              '& > section': { mt: 0 },
               '&:empty': { display: 'none' },
               '&:not(:empty) + *': { display: 'none' },
             }}

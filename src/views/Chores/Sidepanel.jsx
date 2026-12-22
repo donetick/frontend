@@ -1,19 +1,12 @@
 import { MoreVert, VisibilityOff } from '@mui/icons-material'
-import {
-  Box,
-  Dropdown,
-  IconButton,
-  Menu,
-  MenuButton,
-  MenuItem,
-  Sheet,
-} from '@mui/joy'
+import { Box, Dropdown, IconButton, Menu, MenuButton, MenuItem } from '@mui/joy'
 import { useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useImpersonateUser } from '../../contexts/ImpersonateUserContext'
 import { TaskSidePaneContext } from '../../contexts/TaskSidePaneContext'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
-import { useChoresHistory } from '../../queries/ChoreQueries'
+import { useUserProfile } from '../../queries/UserQueries'
 import {
   DEFAULT_SIDEPANEL_CONFIG,
   getSidepanelConfig,
@@ -29,6 +22,8 @@ import SmartInsightsCard from './SmartInsightsCard'
 import TasksByAssigneeCard from './TasksByAssigneeCard'
 import UserSwitcher from './UserSwitcher'
 
+const PANEL_WIDTH = 320
+
 const Sidepanel = ({
   allChores,
   applyTempFilter,
@@ -39,10 +34,12 @@ const Sidepanel = ({
   const isLargeScreen = useResponsiveQuery('largeUp')
   const taskPaneOpen = useContext(TaskSidePaneContext)
   const { t } = useTranslation('settings')
+  const { data: userProfile } = useUserProfile()
+  const { impersonatedUser } = useImpersonateUser()
+  const currentUserId = impersonatedUser?.userId || userProfile?.id
   const [editingLayout, setEditingLayout] = useState(false)
   const [sidepanelConfig, setSidepanelConfig] = useState(getSidepanelConfig)
   const [sidepanelHidden, setSidepanelHidden] = useState(getSidepanelHidden)
-  const { data: choresHistory } = useChoresHistory(7, true)
 
   useEffect(() => {
     const handleConfigChange = () => {
@@ -56,56 +53,31 @@ const Sidepanel = ({
     }
   }, [])
 
-  const renderCard = cardConfig => {
-    switch (cardConfig.id) {
-      case 'welcome':
-        return <UserSwitcher key='welcome' chores={chores} />
-      case 'smartInsights':
-        return (
-          <SmartInsightsCard
-            key='smartInsights'
-            chores={allChores || chores}
-            applyTempFilter={applyTempFilter}
-            clearTempFilter={clearTempFilter}
-            tempFilter={tempFilter}
-          />
-        )
-      case 'assignees':
-        return <TasksByAssigneeCard key='assignees' chores={chores} />
-      case 'calendar':
-        return (
-          <Sheet
-            key='calendar'
-            variant='plain'
-            sx={{
-              my: 1,
-              p: 2,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              mr: 10,
-              justifyContent: 'space-between',
-              boxShadow: 'sm',
-              borderRadius: 20,
-              width: '315px',
-            }}
-          >
-            <Box
-              sx={{ width: '100%', overflowY: 'hidden', overflowX: 'hidden' }}
-            >
-              <CalendarCard chores={chores} />
-            </Box>
-          </Sheet>
-        )
-      case 'activities':
-        return (
-          <ActivitiesCard
-            key='activities'
-            chores={chores}
-            choreHistory={choresHistory}
-          />
-        )
+  const isFilterActive = filter =>
+    JSON.stringify(tempFilter?.conditions) === JSON.stringify(filter.conditions)
+  // Rows that filter the list; pressing the active one clears it again.
+  const filterProps = {
+    chores: allChores,
+    currentUserId,
+    isFilterActive,
+    onToggleFilter: (filter, meta) =>
+      isFilterActive(filter)
+        ? clearTempFilter()
+        : applyTempFilter(filter, meta),
+  }
 
+  const renderCard = ({ id }) => {
+    switch (id) {
+      case 'welcome':
+        return <UserSwitcher key={id} />
+      case 'smartInsights':
+        return <SmartInsightsCard key={id} {...filterProps} />
+      case 'assignees':
+        return <TasksByAssigneeCard key={id} {...filterProps} />
+      case 'calendar':
+        return <CalendarCard key={id} chores={chores} />
+      case 'activities':
+        return <ActivitiesCard key={id} />
       default:
         return null
     }
@@ -120,7 +92,31 @@ const Sidepanel = ({
     .sort((a, b) => a.order - b.order)
 
   return (
-    <Box sx={{ width: 315, flexShrink: 0, mr: 10 }}>
+    <Box
+      component='aside'
+      aria-label={t('layout.sidepanel.title')}
+      sx={{
+        alignSelf: 'flex-start',
+        boxSizing: 'border-box',
+        flexShrink: 0,
+        // Stays in view next to a long list, and scrolls on its own when it
+        // is taller than the window.
+        maxHeight: '100dvh',
+        overflowY: 'auto',
+        overscrollBehavior: 'contain',
+        pb: 3,
+        position: 'sticky',
+        // Room for the rows' hover background, which the scroll box would clip.
+        px: 2,
+        me: 2,
+        pt: 3,
+        scrollbarWidth: 'thin',
+        top: 0,
+        width: PANEL_WIDTH + 32,
+        // The first one lines up with the list's search bar.
+        '& > section:first-of-type': { mt: 0 },
+      }}
+    >
       {editingLayout ? (
         <InlineLayoutEditor
           title={t('layout.inline.editSidepanel')}
@@ -140,7 +136,7 @@ const Sidepanel = ({
         />
       ) : (
         <>
-          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 0.5 }}>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 3 }}>
             <Dropdown>
               <MenuButton
                 slots={{ root: IconButton }}

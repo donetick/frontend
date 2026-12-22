@@ -721,7 +721,7 @@ const MyChores = () => {
         },
         {
           id: filterId,
-          name: memberName ? `Assigned to ${memberName}` : 'Assigned to',
+          name: memberName || t('assigneeCard.title'),
           icon: <Person sx={{ fontSize: '2rem', color: 'primary.main' }} />,
         },
       )
@@ -1756,8 +1756,7 @@ const MyChores = () => {
 
       <Sidepanel
         chores={customFilteredChores}
-        allChores={chores}
-        performers={membersData?.res || []}
+        allChores={nonProjectFilteredChores}
         applyTempFilter={applyTempFilter}
         clearTempFilter={clearTempFilterAndUrl}
         tempFilter={tempFilter}

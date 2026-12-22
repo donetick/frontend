@@ -12,7 +12,7 @@ export const DEFAULT_SIDEPANEL_CONFIG = [
     name: 'Smart Insights',
     description: 'Quick actions based on your tasks',
     iconName: 'TrendingUp',
-    enabled: false,
+    enabled: true,
     order: 1,
   },
   {
