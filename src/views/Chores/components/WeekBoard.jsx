@@ -156,6 +156,7 @@ const WeekBoard = ({
   isMultiSelectMode,
   membersData,
   onAddTask,
+  onModifierClickChore,
   onMoveTask,
   onOpenBulkMenu,
   selectedChores,
@@ -225,6 +226,7 @@ const WeekBoard = ({
         membersData={membersData}
         onAction={handleChoreAction}
         onChipClick={handleLabelFiltering}
+        onModifierClick={isRange => onModifierClickChore(chore.id, isRange)}
         onOpenActionMenu={isMultiSelectMode ? onOpenBulkMenu : openActionMenu}
         onSelectionToggle={() => toggleChoreSelection(chore.id)}
       />
@@ -356,6 +358,7 @@ WeekBoard.propTypes = {
   isMultiSelectMode: PropTypes.bool,
   membersData: PropTypes.object,
   onAddTask: PropTypes.func,
+  onModifierClickChore: PropTypes.func.isRequired,
   onMoveTask: PropTypes.func.isRequired,
   onOpenBulkMenu: PropTypes.func,
   selectedChores: PropTypes.instanceOf(Set).isRequired,

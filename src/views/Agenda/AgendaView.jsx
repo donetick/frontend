@@ -160,7 +160,6 @@ const AgendaView = ({ days }) => {
   const visibleChores = sections.flatMap(section => section.chores)
 
   const { showKeyboardShortcuts } = useKeyboardShortcuts({
-    canSelectByClick: true,
     choreSections: sections.map(section => ({ content: section.chores })),
     filteredChores: visibleChores,
     handlers: {

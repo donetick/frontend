@@ -8,6 +8,10 @@ import { useRef } from 'react'
 import { useLongPress } from '../../../hooks/useLongPress'
 import { openAtPointer } from '../../../utils/contextMenuAnchor'
 import { hapticLight } from '../../../utils/Haptics'
+import {
+  captureModifierClick,
+  preventRangeHighlight,
+} from '../../../utils/modifierClick'
 import { canCommitSwipe } from '../../../utils/SwipeActions'
 
 // The point past which releasing commits the full-swipe action. Exported so
@@ -64,19 +68,9 @@ const ChoreSwipeableItem = ({
     }
   }
 
-  // Captured, so holding a key selects the task wherever it is clicked, even on
-  // its buttons. Links keep the browser's own Cmd/Ctrl+click.
   const handleClickCapture = event => {
     longPressHandlers.onClickCapture(event)
-    if (event.isPropagationStopped() || !onModifierClick) return
-    if (!event.ctrlKey && !event.metaKey && !event.shiftKey) return
-    if (event.target.closest('a[href]')) return
-    event.preventDefault()
-    event.stopPropagation()
-    const isRange = event.shiftKey
-    // The browser restores a checkbox after a cancelled click. Selecting before
-    // that would leave it showing the old state.
-    setTimeout(() => onModifierClick(isRange))
+    captureModifierClick(event, onModifierClick)
   }
 
   const handleContextMenu = event => {
@@ -102,10 +96,7 @@ const ChoreSwipeableItem = ({
         {...longPressHandlers}
         onClickCapture={handleClickCapture}
         onContextMenu={handleContextMenu}
-        // Shift+click would also highlight the text in between.
-        onMouseDown={event => {
-          if (onModifierClick && event.shiftKey) event.preventDefault()
-        }}
+        onMouseDown={event => preventRangeHighlight(event, onModifierClick)}
         sx={{
           width: '100%',
           // Keep a long press from selecting the task text / popping the

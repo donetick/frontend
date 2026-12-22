@@ -1,4 +1,8 @@
 import { openAtPointer } from '../../../utils/contextMenuAnchor.js'
+import {
+  captureModifierClick,
+  preventRangeHighlight,
+} from '../../../utils/modifierClick.js'
 
 const controlSelector =
   'button, input, textarea, select, a, [role="button"], [role="checkbox"], [role="menuitem"], [contenteditable="true"]'
@@ -18,6 +22,7 @@ export const boardCardInteractions = ({
   isDragging,
   isMultiSelectMode,
   listeners,
+  onModifierClick,
   onOpen,
   onOpenContextMenu,
   onSelectionToggle,
@@ -25,11 +30,14 @@ export const boardCardInteractions = ({
   onMouseDown: event => {
     if (!isMultiSelectMode && !isNestedCardControl(event))
       listeners?.onMouseDown?.(event)
+    // After the drag listener, which skips events already prevented.
+    preventRangeHighlight(event, onModifierClick)
   },
   onTouchStart: event => {
     if (!isMultiSelectMode && !isNestedCardControl(event))
       listeners?.onTouchStart?.(event)
   },
+  onClickCapture: event => captureModifierClick(event, onModifierClick),
   onClick: event => {
     if (isDragging || isNestedCardControl(event)) return
     if (isMultiSelectMode) onSelectionToggle?.()
@@ -37,6 +45,8 @@ export const boardCardInteractions = ({
   },
   onKeyDown: event => {
     if (event.target !== event.currentTarget) return
+    // Cmd/Ctrl+Enter completes the whole selection, this card included.
+    if (isMultiSelectMode && (event.ctrlKey || event.metaKey)) return
     if (event.key === 'Enter' || (isMultiSelectMode && event.key === ' ')) {
       event.preventDefault()
       if (isDragging) return

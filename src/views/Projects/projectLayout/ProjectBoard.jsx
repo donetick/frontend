@@ -268,6 +268,7 @@ export const TaskCard = memo(function TaskCard({
   membersData,
   onAction,
   onChipClick,
+  onModifierClick,
   onOpenActionMenu,
   onSelectionToggle,
   onSubtasksExpandedChange,
@@ -315,6 +316,7 @@ export const TaskCard = memo(function TaskCard({
         isDragging,
         isMultiSelectMode,
         listeners: isOverlay ? undefined : dragListeners,
+        onModifierClick,
         onOpen: () => navigate(`/chores/${chore.id}`),
         onOpenContextMenu:
           onOpenActionMenu && (anchor => onOpenActionMenu(anchor, chore)),
@@ -487,12 +489,15 @@ const BoardColumn = ({
   canDelete,
   chores,
   displayMode,
+  isCollapsed,
   isMultiSelectMode,
   membersData,
   onAction,
   onAddTask,
   onChipClick,
+  onCollapsedChange,
   onDelete,
+  onModifierClickChore,
   onOpenActionMenu,
   onQuickAdd,
   onRename,
@@ -505,7 +510,6 @@ const BoardColumn = ({
   userProfile,
 }) => {
   const { t } = useTranslation('chores')
-  const [isCollapsed, setIsCollapsed] = useState(false)
   const isExpanded = displayMode !== 'list' || !isCollapsed
   const [isEditing, setIsEditing] = useState(false)
   const [name, setName] = useState(section.name)
@@ -531,7 +535,7 @@ const BoardColumn = ({
         active.data.current?.type === 'task' &&
         over?.data.current?.sectionId === section.id
       ) {
-        setIsCollapsed(false)
+        onCollapsedChange(false)
       }
     },
   })
@@ -568,7 +572,7 @@ const BoardColumn = ({
         <ColumnDragSurface
           isMultiSelectMode={isMultiSelectMode}
           onActivate={() => {
-            if (displayMode === 'list') setIsCollapsed(value => !value)
+            if (displayMode === 'list') onCollapsedChange(!isCollapsed)
           }}
           sx={{
             display: 'flex',
@@ -608,7 +612,7 @@ const BoardColumn = ({
               aria-controls={`project-section-${section.id}`}
               size='sm'
               variant='plain'
-              onClick={() => setIsCollapsed(value => !value)}
+              onClick={() => onCollapsedChange(!isCollapsed)}
             >
               {isCollapsed ? <ChevronRight /> : <ExpandMore />}
             </IconButton>
@@ -738,6 +742,9 @@ const BoardColumn = ({
                 membersData={membersData}
                 onAction={onAction}
                 onChipClick={onChipClick}
+                onModifierClick={isRange =>
+                  onModifierClickChore(chore.id, isRange)
+                }
                 onOpenActionMenu={onOpenActionMenu}
                 onSelectionToggle={() => toggleChoreSelection(chore.id)}
                 sections={sections}
@@ -768,6 +775,8 @@ const ProjectBoard = ({
   isMultiSelectMode = false,
   membersData,
   onAddTask,
+  // Cmd/Ctrl or Shift+click: (choreId, isRange, chores in shown order)
+  onModifierClickChore,
   onOpenBulkMenu,
   onTaskCreated,
   projectId,
@@ -908,6 +917,28 @@ const ProjectBoard = ({
         : choresBySection,
     [choresBySection, dragTaskOrder, projectId],
   )
+
+  // List sections that are folded away. Kept here so a range can skip them.
+  const [collapsedSections, setCollapsedSections] = useState(() => new Set())
+  const setSectionCollapsed = (sectionId, isCollapsed) =>
+    setCollapsedSections(prev => {
+      const next = new Set(prev)
+      if (isCollapsed) next.add(sectionId)
+      else next.delete(sectionId)
+      return next
+    })
+
+  // A range runs down each section and on into the next one.
+  const handleModifierClick = (choreId, isRange) =>
+    onModifierClickChore?.(
+      choreId,
+      isRange,
+      displayedSections
+        .filter(
+          ({ id }) => displayMode !== 'list' || !collapsedSections.has(id),
+        )
+        .flatMap(({ id }) => displayedChoresBySection[id] || []),
+    )
 
   const handleAction = (action, chore, extraData) => {
     if (action === 'moveToSection') {
@@ -1137,6 +1168,11 @@ const ProjectBoard = ({
                 chores={displayedChoresBySection[section.id] || []}
                 canDelete={sections.length > 1}
                 displayMode={displayMode}
+                isCollapsed={collapsedSections.has(section.id)}
+                onCollapsedChange={isCollapsed =>
+                  setSectionCollapsed(section.id, isCollapsed)
+                }
+                onModifierClickChore={handleModifierClick}
                 isMultiSelectMode={isMultiSelectMode}
                 membersData={membersData}
                 onAction={handleAction}

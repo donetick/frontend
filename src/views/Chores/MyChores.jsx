@@ -889,8 +889,6 @@ const MyChores = () => {
   )
 
   const { showKeyboardShortcuts } = useKeyboardShortcuts({
-    // The boards have their own cards.
-    canSelectByClick: !isProjectWorkflowView && viewMode !== 'week',
     isMultiSelectMode,
     selectedChores,
     searchTerm,
@@ -1135,8 +1133,9 @@ const MyChores = () => {
     clearQuickFilters()
   }
 
-  // Both date views list a day's tasks as compact rows.
-  const renderDateViewTasks = dayChores => (
+  // Both date views list a day's tasks as compact rows. Shift+click ranges run
+  // over `rangeChores`, which may cover more days.
+  const renderDateViewTasks = (dayChores, rangeChores = dayChores) => (
     <ChoreListView
       chores={dayChores}
       viewMode='compact'
@@ -1149,7 +1148,9 @@ const MyChores = () => {
       toggleChoreSelection={toggleChoreSelection}
       onOpenBulkMenu={openBulkMenu}
       onLongPressChore={enterMultiSelectWithChore}
-      onModifierClickChore={selectChoreByClick}
+      onModifierClickChore={(choreId, isRange) =>
+        selectChoreByClick(choreId, isRange, rangeChores)
+      }
     />
   )
 
@@ -1476,6 +1477,7 @@ const MyChores = () => {
             toggleChoreSelection={toggleChoreSelection}
             onOpenBulkMenu={openBulkMenu}
             toggleSectionSelection={toggleSectionSelection}
+            onModifierClickChore={selectChoreByClick}
             onLongPressChore={enterMultiSelectWithChore}
             onTaskCreated={updateChores}
             userLabels={userLabels || []}
@@ -1518,6 +1520,7 @@ const MyChores = () => {
             selectedChores={selectedChores}
             toggleChoreSelection={toggleChoreSelection}
             onOpenBulkMenu={openBulkMenu}
+            onModifierClickChore={selectChoreByClick}
           />
         )}
         {searchTerm.length === 0 && isListView && (

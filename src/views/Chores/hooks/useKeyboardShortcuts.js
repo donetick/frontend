@@ -9,7 +9,6 @@ import {
 import { isKeyClaimed, isTextField } from '../../../utils/keyboardTarget'
 
 export const useKeyboardShortcuts = ({
-  canSelectByClick,
   choreSections,
   filteredChores,
   handlers,
@@ -31,7 +30,7 @@ export const useKeyboardShortcuts = ({
     () => [
       { label: t('multiSelect.title'), shortcut: 'S' },
       { label: t('multiToolbar.selectAll'), shortcut: 'A' },
-      ...(canSelectByClick ? getClickSelectionTips(t) : []),
+      ...getClickSelectionTips(t),
       ...(hasSelection
         ? [
             { label: t('multiToolbar.complete'), shortcut: 'Enter' },
