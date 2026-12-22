@@ -23,6 +23,16 @@
     "sharedHint": "Everyone in your circle can see this. Only you can edit it.",
     "labelHint": "This only hides the label, not its tasks."
   },
+  "shortcutTips": {
+    "title": "Keyboard shortcuts",
+    "hide": "Hide for now",
+    "search": "Search",
+    "goTo": "Go to a page",
+    "addTask": "Add a task",
+    "addTaskFull": "Add a task with all options",
+    "closeTask": "Close task",
+    "show": "Show this list"
+  },
   "save": "Save",
   "cancel": "Cancel",
   "delete": "Delete",

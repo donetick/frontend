@@ -25,6 +25,7 @@ const ChoreSwipeableItem = ({
   longPressEnabled,
   onClick,
   onLongPress,
+  onModifierClick,
   trailingActions,
   // SwipeableList clones its children to inject list-level config
   // (listType, fullSwipe, thresholds…), so it has to be passed through.
@@ -60,6 +61,21 @@ const ChoreSwipeableItem = ({
     }
   }
 
+  // Captured, so holding a key selects the task wherever it is clicked, even on
+  // its buttons. Links keep the browser's own Cmd/Ctrl+click.
+  const handleClickCapture = event => {
+    longPressHandlers.onClickCapture(event)
+    if (event.isPropagationStopped() || !onModifierClick) return
+    if (!event.ctrlKey && !event.metaKey && !event.shiftKey) return
+    if (event.target.closest('a[href]')) return
+    event.preventDefault()
+    event.stopPropagation()
+    const isRange = event.shiftKey
+    // The browser restores a checkbox after a cancelled click. Selecting before
+    // that would leave it showing the old state.
+    setTimeout(() => onModifierClick(isRange))
+  }
+
   return (
     <SwipeableListItem
       {...listProps}
@@ -72,6 +88,11 @@ const ChoreSwipeableItem = ({
     >
       <Box
         {...longPressHandlers}
+        onClickCapture={handleClickCapture}
+        // Shift+click would also highlight the text in between.
+        onMouseDown={event => {
+          if (onModifierClick && event.shiftKey) event.preventDefault()
+        }}
         sx={{
           width: '100%',
           // Keep a long press from selecting the task text / popping the
@@ -93,6 +114,7 @@ ChoreSwipeableItem.propTypes = {
   longPressEnabled: PropTypes.bool,
   onClick: PropTypes.func,
   onLongPress: PropTypes.func,
+  onModifierClick: PropTypes.func,
   trailingActions: PropTypes.node,
 }
 

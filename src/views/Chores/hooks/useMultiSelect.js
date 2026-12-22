@@ -88,6 +88,16 @@ export const useMultiSelect = () => {
     [toggleChoreSelection],
   )
 
+  // Cmd/Ctrl+click picks one task, Shift+click everything since the last one.
+  // Either also turns multi-select on.
+  const selectChoreByClick = useCallback(
+    (choreId, isRange, orderedChores) => {
+      if (isRange && isMultiSelectMode) selectChoreRange(choreId, orderedChores)
+      else enterMultiSelectWithChore(choreId)
+    },
+    [enterMultiSelectWithChore, isMultiSelectMode, selectChoreRange],
+  )
+
   const selectAllVisibleChores = useCallback(
     (visibleChores, choreSections = [], openChoreSections = {}) => {
       let choresToSelect = []
@@ -218,7 +228,7 @@ export const useMultiSelect = () => {
     selectedChores,
     toggleMultiSelectMode,
     toggleChoreSelection,
-    selectChoreRange,
+    selectChoreByClick,
     enterMultiSelectWithChore,
     selectAllVisibleChores,
     toggleSectionSelection,

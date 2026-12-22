@@ -657,18 +657,8 @@
     "delete": "Delete filter"
   },
   "multiSelect": {
-    "showShortcuts": "Show keyboard shortcuts",
     "title": "Select several",
-    "selection": "Selection",
-    "selectAll": "Select all visible tasks",
-    "clearOrExit": "Clear selection or exit selecting",
-    "actions": "Actions",
-    "markCompleted": "Mark selected tasks as completed",
-    "deleteSelected": "Delete selected tasks",
-    "interface": "Interface",
-    "quickAdd": "Quick add new task",
-    "helpDescription": "Use these keyboard shortcuts to work more efficiently.",
-    "gotIt": "Got it"
+    "clearOrExit": "Clear selection or exit selecting"
   },
   "notifications": {
     "needTitle": "Turn on notifications?",
@@ -779,6 +769,14 @@
     "scanFailedTitle": "Couldn't scan",
     "couldNotScanDocument": "Try again.",
     "couldNotReadScannedImage": "Couldn't read the scan. Try again."
+  },
+  "shortcutTips": {
+    "description": "Write a description",
+    "addSubtask": "Add a subtask",
+    "dueTomorrow": "Due tomorrow",
+    "selectOne": "Select a task",
+    "selectRange": "Select the tasks in between",
+    "click": "Click"
   },
   "searchBar": {
     "placeholder": "Search Donetick",

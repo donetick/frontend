@@ -426,10 +426,13 @@ const MultiSelectToolbar = ({
     .filter(Boolean)
     .join(' · ')
 
-  const shortcut = (key, props = {}) =>
-    showKeyboardShortcuts ? (
-      <KeyboardShortcutHint shortcut={key} {...props} />
-    ) : null
+  const shortcut = (key, props = { reserveSpace: true }) => (
+    <KeyboardShortcutHint
+      shortcut={key}
+      show={showKeyboardShortcuts}
+      {...props}
+    />
+  )
 
   const isPriorityCurrent = value =>
     !summary.priority?.isMixed && summary.priority?.value === value
@@ -697,11 +700,11 @@ const MultiSelectToolbar = ({
               onClick={onSelectAll}
               disabled={selectAllDisabled}
               startDecorator={<SelectAll />}
-              endDecorator={shortcut('A')}
               sx={{ borderRadius: '999px', flexShrink: 0 }}
               title={t('archived.selectAllTitle')}
             >
               {t('multiToolbar.selectAll')}
+              {shortcut('A', { corner: true })}
             </Button>
           ) : (
             <>
@@ -711,11 +714,11 @@ const MultiSelectToolbar = ({
                 color={completionColor}
                 onClick={onComplete}
                 startDecorator={<Done />}
-                endDecorator={shortcut('Enter')}
                 sx={{ borderRadius: '999px', flexShrink: 0 }}
                 title={t('multiToolbar.completeTitle')}
               >
                 {t('multiToolbar.complete')}
+                {shortcut('Enter', { corner: true })}
               </Button>
 
               {onSetDueDate && (
@@ -1016,7 +1019,6 @@ const MultiSelectToolbar = ({
               <SheetRow
                 icon={<SkipNext />}
                 label={t('multiToolbar.skip')}
-                hint={shortcut('/')}
                 onClick={runAndClose(onSkip)}
               />
               {onMoveToProject && (
@@ -1041,7 +1043,6 @@ const MultiSelectToolbar = ({
               <SheetRow
                 icon={<Archive />}
                 label={t('multiToolbar.archive')}
-                hint={shortcut('X')}
                 onClick={runAndClose(onArchive)}
               />
               <Divider sx={{ my: 1 }} />
@@ -1049,7 +1050,7 @@ const MultiSelectToolbar = ({
                 color='danger'
                 icon={<Delete />}
                 label={t('archived.delete')}
-                hint={shortcut('E')}
+                hint={shortcut('Delete')}
                 onClick={runAndClose(onDelete)}
               />
             </Box>
@@ -1139,7 +1140,6 @@ const MultiSelectToolbar = ({
               <SkipNext />
             </ListItemDecorator>
             <ListItemContent>{t('multiToolbar.skip')}</ListItemContent>
-            {shortcut('/')}
           </MenuItem>
 
           {onMoveToProject && (
@@ -1178,7 +1178,6 @@ const MultiSelectToolbar = ({
               <Archive />
             </ListItemDecorator>
             <ListItemContent>{t('multiToolbar.archive')}</ListItemContent>
-            {shortcut('X')}
           </MenuItem>
 
           <Divider />
@@ -1188,7 +1187,7 @@ const MultiSelectToolbar = ({
               <Delete />
             </ListItemDecorator>
             <ListItemContent>{t('archived.delete')}</ListItemContent>
-            {shortcut('E')}
+            {shortcut('Delete')}
           </MenuItem>
         </Menu>
       )}
