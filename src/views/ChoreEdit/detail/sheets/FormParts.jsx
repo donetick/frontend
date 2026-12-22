@@ -1,5 +1,6 @@
 import { Add, Remove } from '@mui/icons-material'
-import { Box, IconButton, Typography } from '@mui/joy'
+import { Box, IconButton, Option, Select, Typography } from '@mui/joy'
+import { useId } from 'react'
 
 import NumberInput from '../../../../components/common/NumberInput'
 import { MOTION } from '../../../../constants/motion'
@@ -73,6 +74,54 @@ export const Row = ({ children, hint, label, labelId }) => (
     {children}
   </Box>
 )
+
+/** A row whose value is picked from a short menu. */
+export const ChoiceRow = ({ label, onChange, options, value }) => {
+  const labelId = useId()
+  return (
+    <Row label={label} labelId={labelId}>
+      <Select
+        color='neutral'
+        value={value}
+        variant='plain'
+        onChange={(_, next) => next !== null && onChange(next)}
+        renderValue={selected => selected?.label}
+        slotProps={{
+          button: { 'aria-labelledby': labelId },
+          listbox: { placement: 'bottom-end', sx: { maxWidth: 320 } },
+        }}
+        sx={{
+          bgcolor: 'transparent',
+          color: 'text.secondary',
+          fontSize: 'sm',
+          minHeight: 44,
+          minWidth: 0,
+          // Lines its arrow up with the edge of the rows.
+          mr: -1,
+          px: 1,
+        }}
+      >
+        {options.map(option => (
+          <Option
+            key={String(option.value)}
+            label={option.label}
+            value={option.value}
+            sx={{ minHeight: 44 }}
+          >
+            <Box>
+              {option.label}
+              {option.hint && (
+                <Typography level='body-xs' sx={{ color: 'text.secondary' }}>
+                  {option.hint}
+                </Typography>
+              )}
+            </Box>
+          </Option>
+        ))}
+      </Select>
+    </Row>
+  )
+}
 
 const stepButton = { borderRadius: 'inherit', minHeight: 44, minWidth: 44 }
 

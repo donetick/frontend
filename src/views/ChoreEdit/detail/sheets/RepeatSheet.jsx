@@ -14,6 +14,7 @@ import {
   toRepeatForm,
   upcomingDates,
 } from '../../../../utils/CustomRepeat'
+import { supportsBounds } from '../../../../utils/RepeatBounds'
 import {
   getRepeatError,
   initialRepeatTime,
@@ -23,6 +24,7 @@ import {
 import { isValidTrigger } from '../../../../utils/ThingTrigger'
 import { DAYS } from '../../../../utils/WeekdayUtils'
 import ThingTriggerSection from '../../ThingTriggerSection'
+import { describeBounds } from '../describeBounds'
 import {
   describeRepeat,
   describeSchedule,
@@ -35,11 +37,13 @@ import DateTile from './DateTile'
 import ExampleSteps from './ExampleSteps'
 import { SheetSummary } from './FormParts'
 import FormSheet from './FormSheet'
+import RepeatBoundsSheet from './RepeatBoundsSheet'
 import RepeatForm from './RepeatForm'
 
 const OTHER = ['adaptive', 'always', 'trigger']
 
 const VIEW = Object.freeze({
+  BOUNDS: 'bounds',
   CUSTOM: 'custom',
   OTHER: 'other',
   PRESETS: 'presets',
@@ -275,9 +279,10 @@ const ThingTrigger = ({ onBack, onClose, onSave, task }) => {
 /**
  * How a task repeats. The usual ones are a single tap, worded from the due
  * date ("Every week on Monday"). Custom patterns and the kinds without a fixed
- * schedule are one step further in.
+ * schedule are one step further in, and so is when it all ends. `showBounds` is
+ * off where that has a row of its own.
  */
-const RepeatSheet = ({ onClose, onSave, task }) => {
+const RepeatSheet = ({ onClose, onSave, showBounds = true, task }) => {
   const { t } = useTranslation('chores')
   const { language } = useLocalization()
   const { isPlus, showPaywall } = usePaywall()
@@ -291,6 +296,16 @@ const RepeatSheet = ({ onClose, onSave, task }) => {
   if (view === VIEW.CUSTOM) {
     return (
       <CustomRepeat
+        task={task}
+        onBack={() => setView(VIEW.PRESETS)}
+        onClose={onClose}
+        onSave={onSave}
+      />
+    )
+  }
+  if (view === VIEW.BOUNDS) {
+    return (
+      <RepeatBoundsSheet
         task={task}
         onBack={() => setView(VIEW.PRESETS)}
         onClose={onClose}
@@ -429,7 +444,16 @@ const RepeatSheet = ({ onClose, onSave, task }) => {
           selected: current === VIEW.OTHER,
           value: VIEW.OTHER,
         },
-      ]}
+        showBounds &&
+          supportsBounds(task) && {
+            detail:
+              describeBounds(task, t, language) || t('taskPage.bounds.none'),
+            label: t('taskPage.bounds.title'),
+            onClick: () => setView(VIEW.BOUNDS),
+            selected: false,
+            value: VIEW.BOUNDS,
+          },
+      ].filter(Boolean)}
     />
   )
 }

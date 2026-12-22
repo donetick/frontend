@@ -1,4 +1,5 @@
 import {
+  DateRange,
   EventBusy,
   ExpandMore,
   NextWeek,
@@ -37,12 +38,14 @@ import {
   getQuickScheduleDate,
   splitDueDate,
 } from '../../../components/DueDatePickerModal'
+import { describeBounds } from '../describeBounds'
 import { describeSchedule } from '../describeRepeat'
 import { useTriggerText } from '../describeTrigger'
 import { ChoiceList } from './ChoiceSheet'
 import { Reveal, Row, SheetSummary } from './FormParts'
 import FormSheet from './FormSheet'
 import Pills from './Pills'
+import RepeatBoundsSheet from './RepeatBoundsSheet'
 import RepeatSheet from './RepeatSheet'
 
 const NO_DATE = 'none'
@@ -171,8 +174,9 @@ const TimeField = ({ hasDay, onChange, value }) => {
  */
 const WhenSheet = ({ onClose, onSave, task }) => {
   const { t } = useTranslation('chores')
-  const { timeFormat } = useLocalization()
+  const { language, timeFormat } = useLocalization()
   const [changes, setChanges] = useState({})
+  const [boundsOpen, setBoundsOpen] = useState(false)
   const [repeatOpen, setRepeatOpen] = useState(false)
 
   const draft = { ...task, ...changes }
@@ -268,15 +272,32 @@ const WhenSheet = ({ onClose, onSave, task }) => {
               label: t('taskPage.repeat.title'),
               onClick: () => setRepeatOpen(true),
             },
-          ]}
+            isRepeating && {
+              detail:
+                describeBounds(draft, t, language) || t('taskPage.bounds.none'),
+              icon: <DateRange />,
+              key: 'bounds',
+              label: t('taskPage.bounds.title'),
+              onClick: () => setBoundsOpen(true),
+            },
+          ].filter(Boolean)}
           sx={{ px: { xs: 1, sm: 2 }, py: 0 }}
         />
       </FormSheet>
 
       {repeatOpen && (
         <RepeatSheet
+          showBounds={false}
           task={draft}
           onClose={() => setRepeatOpen(false)}
+          onSave={change}
+        />
+      )}
+      {boundsOpen && (
+        <RepeatBoundsSheet
+          task={draft}
+          onBack={() => setBoundsOpen(false)}
+          onClose={() => setBoundsOpen(false)}
           onSave={change}
         />
       )}

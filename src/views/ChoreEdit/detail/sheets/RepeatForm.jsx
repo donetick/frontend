@@ -14,7 +14,7 @@ import {
   normalizeWeekStart,
   weekdayNames,
 } from '../../../Chores/components/calendarUtils'
-import { Reveal, Row, Stepper } from './FormParts'
+import { ChoiceRow, Reveal, Row, Stepper } from './FormParts'
 import ToggleGrid from './ToggleGrid'
 
 const MAX_EVERY = 999
@@ -25,54 +25,6 @@ const DATES = Array.from({ length: 31 }, (_, index) => ({
 
 const toggled = (list, value) =>
   list.includes(value) ? list.filter(item => item !== value) : [...list, value]
-
-/** A row whose value is picked from a short menu. */
-const ChoiceRow = ({ label, onChange, options, value }) => {
-  const labelId = useId()
-  return (
-    <Row label={label} labelId={labelId}>
-      <Select
-        color='neutral'
-        value={value}
-        variant='plain'
-        onChange={(_, next) => next !== null && onChange(next)}
-        renderValue={selected => selected?.label}
-        slotProps={{
-          button: { 'aria-labelledby': labelId },
-          listbox: { placement: 'bottom-end', sx: { maxWidth: 320 } },
-        }}
-        sx={{
-          bgcolor: 'transparent',
-          color: 'text.secondary',
-          fontSize: 'sm',
-          minHeight: 44,
-          minWidth: 0,
-          // Lines its arrow up with the edge of the rows.
-          mr: -1,
-          px: 1,
-        }}
-      >
-        {options.map(option => (
-          <Option
-            key={String(option.value)}
-            label={option.label}
-            value={option.value}
-            sx={{ minHeight: 44 }}
-          >
-            <Box>
-              {option.label}
-              {option.hint && (
-                <Typography level='body-xs' sx={{ color: 'text.secondary' }}>
-                  {option.hint}
-                </Typography>
-              )}
-            </Box>
-          </Option>
-        ))}
-      </Select>
-    </Row>
-  )
-}
 
 const HowOften = ({ change, form }) => {
   const { t } = useTranslation('chores')

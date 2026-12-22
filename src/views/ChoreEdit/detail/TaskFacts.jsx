@@ -31,6 +31,7 @@ import {
   getUsualPaceDays,
   TASK_KIND,
 } from '../../../utils/TaskDetail'
+import { describeBounds } from './describeBounds'
 import { describeCompletion } from './describeCompletion'
 import { describeRepeat } from './describeRepeat'
 import { useTriggerText } from './describeTrigger'
@@ -59,7 +60,7 @@ const TaskFacts = ({
   showProject = false,
 }) => {
   const { t } = useTranslation('chores')
-  const { timeFormat } = useLocalization()
+  const { language, timeFormat } = useLocalization()
   const triggerText = useTriggerText(chore)
   const kind = getTaskKind(chore)
   const findPerson = id => performers.find(p => p.userId === id)
@@ -167,7 +168,12 @@ const TaskFacts = ({
       [TASK_KIND.REPEATING]: {
         icon: <Repeat />,
         primary: describeRepeat(chore, t),
-        secondary: chore.isRolling ? t('taskPage.repeat.afterDone') : null,
+        secondary: [
+          describeBounds(chore, t, language),
+          chore.isRolling && t('taskPage.repeat.afterDone'),
+        ]
+          .filter(Boolean)
+          .join(' · '),
       },
       [TASK_KIND.TRIGGER]: {
         icon: <Webhook />,
