@@ -316,6 +316,8 @@ export const TaskCard = memo(function TaskCard({
         isMultiSelectMode,
         listeners: isOverlay ? undefined : dragListeners,
         onOpen: () => navigate(`/chores/${chore.id}`),
+        onOpenContextMenu:
+          onOpenActionMenu && (anchor => onOpenActionMenu(anchor, chore)),
         onSelectionToggle,
       })}
       ref={isMultiSelectMode || isOverlay ? undefined : setActivatorNodeRef}
@@ -766,6 +768,7 @@ const ProjectBoard = ({
   isMultiSelectMode = false,
   membersData,
   onAddTask,
+  onOpenBulkMenu,
   onTaskCreated,
   projectId,
   selectedChores = new Set(),
@@ -1139,7 +1142,9 @@ const ProjectBoard = ({
                 onAction={handleAction}
                 onAddTask={text => onAddTask?.(section.id, text)}
                 onChipClick={handleLabelFiltering}
-                onOpenActionMenu={openActionMenu}
+                onOpenActionMenu={
+                  isMultiSelectMode ? onOpenBulkMenu : openActionMenu
+                }
                 onQuickAdd={effective => quickAddTask(section.id, effective)}
                 sections={sections}
                 selectedChores={selectedChores}

@@ -82,11 +82,14 @@ const AgendaView = ({ days }) => {
   }, [])
 
   const {
+    bulkMenuAnchor,
     clearSelection,
+    closeBulkMenu,
     enterMultiSelectWithChore,
     getSelectedChoresData,
     getSelectionSummary,
     isMultiSelectMode,
+    openBulkMenu,
     selectAllVisibleChores,
     selectChoreByClick,
     selectedChores,
@@ -274,6 +277,7 @@ const AgendaView = ({ days }) => {
               // Shift+click reaches across days, not just within one.
               onModifierClickChore: (choreId, isRange) =>
                 selectChoreByClick(choreId, isRange, visibleChores),
+              onOpenBulkMenu: openBulkMenu,
               selectedChores,
               toggleChoreSelection,
             }}
@@ -285,6 +289,8 @@ const AgendaView = ({ days }) => {
 
       <MultiSelectToolbar
         isVisible={isMultiSelectMode}
+        menuAnchor={bulkMenuAnchor}
+        onMenuClose={closeBulkMenu}
         selectedCount={selectedChores.size}
         onSelectAll={() => selectAllVisibleChores(visibleChores)}
         selectAllDisabled={selectedChores.size === visibleChores.length}

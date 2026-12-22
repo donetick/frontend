@@ -5,6 +5,7 @@ export default defineConfig({
   testDir: './tests',
   testMatch: [
     'click-selection.spec.js',
+    'context-menu.spec.js',
     'motion.spec.js',
     'motion-theme.spec.js',
     'page-transition.spec.js',

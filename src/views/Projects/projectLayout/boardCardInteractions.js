@@ -1,3 +1,5 @@
+import { openAtPointer } from '../../../utils/contextMenuAnchor.js'
+
 const controlSelector =
   'button, input, textarea, select, a, [role="button"], [role="checkbox"], [role="menuitem"], [contenteditable="true"]'
 
@@ -17,6 +19,7 @@ export const boardCardInteractions = ({
   isMultiSelectMode,
   listeners,
   onOpen,
+  onOpenContextMenu,
   onSelectionToggle,
 }) => ({
   onMouseDown: event => {
@@ -46,5 +49,7 @@ export const boardCardInteractions = ({
   onContextMenu: event => {
     if (!isMultiSelectMode && !isNestedCardControl(event))
       event.preventDefault()
+    if (onOpenContextMenu && !isDragging)
+      openAtPointer(event, onOpenContextMenu)
   },
 })

@@ -49,6 +49,7 @@ const ChoreWeek = ({
   isMultiSelectMode = false,
   membersData,
   onAddTask,
+  onOpenBulkMenu,
   onSelectDate,
   renderTasks,
   selectedChores,
@@ -229,6 +230,7 @@ const ChoreWeek = ({
             membersData={membersData}
             onAddTask={onAddTask}
             onMoveTask={moveTask}
+            onOpenBulkMenu={onOpenBulkMenu}
             selectedChores={selectedChores}
             today={today}
             toggleChoreSelection={toggleChoreSelection}
@@ -312,6 +314,7 @@ ChoreWeek.propTypes = {
   isMultiSelectMode: PropTypes.bool,
   membersData: PropTypes.object,
   onAddTask: PropTypes.func,
+  onOpenBulkMenu: PropTypes.func,
   onSelectDate: PropTypes.func.isRequired,
   renderTasks: PropTypes.func.isRequired,
   selectedChores: PropTypes.instanceOf(Set).isRequired,

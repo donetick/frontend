@@ -6,6 +6,7 @@ import PropTypes from 'prop-types'
 import { useRef } from 'react'
 
 import { useLongPress } from '../../../hooks/useLongPress'
+import { openAtPointer } from '../../../utils/contextMenuAnchor'
 import { hapticLight } from '../../../utils/Haptics'
 import { canCommitSwipe } from '../../../utils/SwipeActions'
 
@@ -26,6 +27,8 @@ const ChoreSwipeableItem = ({
   onClick,
   onLongPress,
   onModifierClick,
+  // Right-click: gets an anchor at the pointer
+  onOpenContextMenu,
   trailingActions,
   // SwipeableList clones its children to inject list-level config
   // (listType, fullSwipe, thresholds…), so it has to be passed through.
@@ -76,6 +79,15 @@ const ChoreSwipeableItem = ({
     setTimeout(() => onModifierClick(isRange))
   }
 
+  const handleContextMenu = event => {
+    longPressHandlers.onContextMenu(event)
+    if (event.defaultPrevented || !onOpenContextMenu) return
+    openAtPointer(event, onOpenContextMenu)
+    // The swipe list drags on any mouse button. Let go of the row, or moving on
+    // to the menu with the button still down would swipe it.
+    window.dispatchEvent(new MouseEvent('mouseup'))
+  }
+
   return (
     <SwipeableListItem
       {...listProps}
@@ -89,6 +101,7 @@ const ChoreSwipeableItem = ({
       <Box
         {...longPressHandlers}
         onClickCapture={handleClickCapture}
+        onContextMenu={handleContextMenu}
         // Shift+click would also highlight the text in between.
         onMouseDown={event => {
           if (onModifierClick && event.shiftKey) event.preventDefault()
@@ -115,6 +128,7 @@ ChoreSwipeableItem.propTypes = {
   onClick: PropTypes.func,
   onLongPress: PropTypes.func,
   onModifierClick: PropTypes.func,
+  onOpenContextMenu: PropTypes.func,
   trailingActions: PropTypes.node,
 }
 
