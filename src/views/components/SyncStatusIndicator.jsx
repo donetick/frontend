@@ -50,6 +50,7 @@ import {
   isOfficialServer,
 } from '../../utils/ServerInfo'
 import { syncEngine } from '../../utils/SyncEngine'
+import { syncNow } from '../../utils/SyncNow'
 
 const COMMAND_LABEL_KEYS = {
   create_chore: 'createChore',
@@ -436,8 +437,7 @@ function SyncStatusIndicator({ showLabel = false }) {
   }
 
   const handleForceSync = async () => {
-    const didSync = await syncEngine.sync()
-    if (didSync) queryClient.invalidateQueries()
+    await syncNow(queryClient)
     await refreshCommands()
   }
 

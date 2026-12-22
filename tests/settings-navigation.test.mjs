@@ -44,16 +44,70 @@ test('every destination has one home, a translated label, and a working route', 
       )
     assert.ok(locale.overview.sections[section.id]?.title, section.id)
     assert.ok(locale.overview.sections[section.id]?.description, section.id)
-    assert.ok(router.includes(`path: '${section.id}'`), section.id)
+    const path = section.to ? section.to.split('?')[0] : section.id
+    assert.ok(router.includes(`path: '${path}'`), section.id)
   }
   for (const group of groups) assert.ok(locale.overview.groups[group])
+})
+
+const search = {}
+vm.runInNewContext(
+  transformSync(read('src/views/Settings/settingsSearch.js'), {
+    jsc: { parser: { syntax: 'ecmascript' }, target: 'es2022' },
+    module: { type: 'commonjs' },
+  }).code,
+  { exports: search },
+)
+const translate = key =>
+  key.split('.').reduce((node, part) => node?.[part], locale)
+const find = (query, options) =>
+  Array.from(
+    search.searchSettings(visible(options), query, translate),
+    ({ section, title, trail }) => ({ id: section.id, title, trail }),
+  )
+
+test('every searchable control has a real label', () => {
+  for (const section of sections)
+    for (const key of section.contents ?? [])
+      assert.equal(typeof translate(key), 'string', key)
+})
+
+test('settings search finds pages, the controls inside them, and descriptions', () => {
+  assert.equal(find('  SECURITY ')[0].id, 'mfa')
+  assert.deepEqual(find('date format'), [
+    {
+      id: 'localization',
+      title: 'Date format',
+      trail: 'Language & region',
+    },
+  ])
+  assert.ok(find('dark').some(({ id }) => id === 'theme'))
+  assert.equal(find('calendar sync')[0].trail, 'Integrations')
+  assert.deepEqual(find('zzzz'), [])
+  assert.deepEqual(find('   '), [])
+})
+
+test('settings search never offers a page the user cannot open', () => {
+  assert.ok(find('webhooks').some(({ id }) => id === 'webhooks'))
+  assert.ok(
+    !find('webhooks', { isParent: false }).some(({ id }) => id === 'webhooks'),
+  )
 })
 
 test('specialist pages are nested rather than cluttering the overview', () => {
   const parentOf = id => sections.find(section => section.id === id)?.parent
   assert.equal(parentOf('subaccounts'), 'circle')
-  for (const id of ['calendar', 'notification-integrations', 'apitokens']) {
+  for (const id of [
+    'calendar',
+    'notification-integrations',
+    'apitokens',
+    'mcp',
+    'webhooks',
+  ]) {
     assert.equal(parentOf(id), 'integrations')
+  }
+  for (const id of ['connection', 'developer']) {
+    assert.equal(parentOf(id), 'advanced')
   }
   assert.equal(parentOf('developer'), 'advanced')
   assert.equal(parentOf('widgets'), 'layout')

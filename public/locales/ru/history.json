@@ -33,7 +33,17 @@
     "hoursAfterDue_other": "{{count}}ч после срока",
     "assignedTo": "Назначено: {{name}}",
     "points_one": "★ {{count}} балл",
-    "points_other": "★ {{count}} балла"
+    "points_other": "★ {{count}} балла",
+    "daysBeforeDue_few": "{{count}}д до срока",
+    "daysBeforeDue_many": "{{count}}д до срока",
+    "daysAfterDue_few": "{{count}}д после срока",
+    "daysAfterDue_many": "{{count}}д после срока",
+    "hoursBeforeDue_few": "{{count}}ч до срока",
+    "hoursBeforeDue_many": "{{count}}ч до срока",
+    "hoursAfterDue_few": "{{count}}ч после срока",
+    "hoursAfterDue_many": "{{count}}ч после срока",
+    "points_few": "★ {{count}} балла",
+    "points_many": "★ {{count}} баллов"
   },
   "detail": {
     "title": "Подробности записи",
@@ -48,7 +58,9 @@
     "points_other": "{{count}} балла",
     "note": "Заметка",
     "reason": "Причина",
-    "notes": "Заметки"
+    "notes": "Заметки",
+    "points_few": "{{count}} балла",
+    "points_many": "{{count}} баллов"
   },
   "charts": {
     "noData": "Нет данных",
@@ -99,34 +111,36 @@
   "period": {
     "days_one": "{{count}} день",
     "days_other": "{{count}} дня",
-    "allTime": "всё время"
+    "allTime": "всё время",
+    "days_few": "{{count}} дня",
+    "days_many": "{{count}} дней"
   },
   "search": {
-    "placeholder": "",
-    "clear": ""
+    "placeholder": "Поиск по истории…",
+    "clear": "Очистить поиск"
   },
   "sort": {
-    "date": "",
-    "updatedDate": "",
-    "performer": "",
-    "status": "",
-    "points": ""
+    "date": "Дата выполнения",
+    "updatedDate": "Дата изменения",
+    "performer": "Кто выполнил",
+    "status": "Статус",
+    "points": "Баллы"
   },
   "activities": {
     "title": "Активность",
-    "subtitle": "",
-    "emptyTitle": "",
-    "emptyDescriptionEveryone": "",
-    "emptyDescriptionMember": "",
-    "periodSoFar": "",
-    "periodLastDays": "",
-    "unknownMember": "",
-    "searchPlaceholder": "",
+    "subtitle": "Здесь видно, что выполнено, пропущено или осталось невыполненным.",
+    "emptyTitle": "Нет действий за этот период",
+    "emptyDescriptionEveryone": "Никто в круге не выполнил задач {{period}}. Выберите более длинный период или другого участника.",
+    "emptyDescriptionMember": "Нет задач, которые выполнил участник {{name}} {{period}}. Выберите более длинный период или другого участника.",
+    "periodSoFar": "за всё время",
+    "periodLastDays": "за период в {{count}} дн.",
+    "unknownMember": "этот участник",
+    "searchPlaceholder": "Поиск по действиям…",
     "sort": {
-      "date": "",
-      "name": "",
-      "status": "",
-      "points": ""
+      "date": "Дата",
+      "name": "Название задачи",
+      "status": "Статус",
+      "points": "Баллы"
     }
   },
   "title": {
@@ -139,47 +153,47 @@
   "toast": {
     "updateQueued": {
       "title": "Изменение в очереди",
-      "message": ""
+      "message": "Нет связи. Изменения в истории синхронизируются при подключении к сети."
     },
     "updated": {
       "title": "История изменена",
-      "message": ""
+      "message": "Запись в истории обновлена."
     },
     "deleteQueued": {
       "title": "Удаление в очереди",
-      "message": ""
+      "message": "Нет связи. Запись в истории удалится при подключении к сети."
     },
     "deleted": {
       "title": "Запись удалена",
-      "message": ""
+      "message": "Запись удалена из истории."
     }
   },
   "delete": {
-    "title": "",
-    "message": ""
+    "title": "Удалить запись из истории",
+    "message": "Удалить эту запись из истории?"
   },
   "empty": {
-    "title": "",
-    "description": "",
-    "backToTasks": "",
-    "noResultsTitle": "",
-    "noResultsDescription": ""
+    "title": "История пока пуста",
+    "description": "Здесь будут записи о выполнении и пропуске задачи с датой и именем участника.",
+    "backToTasks": "Вернуться к задачам",
+    "noResultsTitle": "Нет записей по выбранным условиям",
+    "noResultsDescription": "Попробуйте изменить условия фильтрации."
   },
   "info": {
-    "allCompleted": "",
-    "timesSuffix": "",
-    "averageTiming": "",
-    "onTime": "",
-    "longestDelay": "",
-    "neverLate": "",
-    "completedMost": "",
-    "unknown": "",
-    "membersInvolved": "",
-    "membersSuffix": "",
-    "lastCompleted": ""
+    "allCompleted": "Всего выполнено",
+    "timesSuffix": "Раз выполнено: {{count}}",
+    "averageTiming": "Среднее отклонение от срока",
+    "onTime": "Вовремя",
+    "longestDelay": "Самое долгое опоздание",
+    "neverLate": "Без опозданий",
+    "completedMost": "Выполнял чаще всех",
+    "unknown": "Неизвестно",
+    "membersInvolved": "Участники",
+    "membersSuffix": "Участников: {{count}}",
+    "lastCompleted": "Последнее выполнение"
   },
   "noteViewer": {
-    "updatedAt": ""
+    "updatedAt": "Дата изменения: {{date}}"
   },
   "plan": {
     "lockedTitle": "На бесплатном тарифе старые записи хранятся {{days}} дней",

@@ -11,11 +11,9 @@ import { Link, useLocation } from 'react-router-dom'
 const NavBarLink = ({ compact = false, link }) => {
   const { exact, icon, label, onClick, to } = link
   const { pathname } = useLocation()
+  const path = to?.split('?')[0]
   const active = Boolean(
-    to &&
-    (exact
-      ? pathname === to
-      : pathname === to || pathname.startsWith(`${to}/`)),
+    path && (pathname === path || (!exact && pathname.startsWith(`${path}/`))),
   )
 
   return (

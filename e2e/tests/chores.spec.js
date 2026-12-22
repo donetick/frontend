@@ -16,21 +16,18 @@ test.describe('Chores – Create', () => {
     await page.goto('/chores/create')
 
     // ── Fill in the chore name ────────────────────────────────────────────
-    // Name input is the first <input> on the page (no id/placeholder)
-    await page.locator('input').first().fill(choreName)
+    await page.getByRole('textbox', { name: 'Task name' }).fill(choreName)
 
-    // ── Enable recurrence ─────────────────────────────────────────────────
-    // Check the "Repeat this task" checkbox to reveal frequency options
-    await page.getByLabel('Repeat this task').click()
-
-    // Select "Daily" from the frequency chips
-    await page.getByLabel('Daily').click()
+    // ── Make it repeat ────────────────────────────────────────────────────
+    await page.getByTitle('Change repeat').click()
+    await page.getByLabel('Every day').click()
+    await page.getByRole('button', { name: 'Done' }).click()
 
     // The due date is auto-populated to today once a repeating type is selected.
     // No manual date entry required unless testing date-specific behaviour.
 
     // ── Save ──────────────────────────────────────────────────────────────
-    await page.getByRole('button', { name: 'Create' }).click()
+    await page.getByRole('button', { name: 'Create', exact: true }).click()
 
     // After save the app navigates back to the chore list
     await page.waitForURL('**/chores', { timeout: 15_000 })

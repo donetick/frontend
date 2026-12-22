@@ -1,5 +1,6 @@
 import { apiClient } from './ApiClient'
 import { applyCustomHeaders } from './CustomHeaders'
+import { TASK_COMPLETED_EVENT } from './Onboarding'
 
 // Migration helpers to maintain compatibility with existing code
 const Fetch = async (endpoint, options = {}) => {
@@ -202,6 +203,10 @@ const MarkChoreComplete = (id, body, completedDate, performer) => {
       import('../service/FeedbackService')
         .then(({ recordTaskCompleted }) => recordTaskCompleted())
         .catch(() => {})
+      import('../analytics')
+        .then(({ track }) => track('chore_completed'))
+        .catch(() => {})
+      window.dispatchEvent(new CustomEvent(TASK_COMPLETED_EVENT))
     }
     return response
   })
@@ -368,7 +373,7 @@ const GetUserCircle = () => {
 }
 
 const JoinCircle = inviteCode => {
-  return Fetch(`/circles/join?invite_code=${inviteCode}`, {
+  return Fetch(`/circles/join?invite_code=${encodeURIComponent(inviteCode)}`, {
     method: 'POST',
     headers: HEADERS(),
   })

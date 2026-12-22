@@ -8,6 +8,7 @@ export const taskTemplates = catalog
 // against it before handing anything to the UI.
 export const templateCategories = [
   'all',
+  'daily',
   'cleaning',
   'kitchen',
   'homeAppliances',
@@ -18,6 +19,19 @@ export const templateCategories = [
   'personal',
 ]
 
+// The short list the library opens with, featured one first. Curated by hand to
+// lead with what people do rather than what they own.
+const STARTER_TEMPLATE_IDS = [
+  'morning-routine',
+  'bedtime-routine',
+  'school-days',
+  'home-reset',
+  'pet-care',
+]
+export const starterTemplates = STARTER_TEMPLATE_IDS.map(id =>
+  taskTemplates.find(template => template.id === id),
+)
+
 export const isTemplateCategory = value => templateCategories.includes(value)
 
 // The surfaces that can open the library. Passed through as the `entry_point`
@@ -27,24 +41,80 @@ export const isTemplateCategory = value => templateCategories.includes(value)
 export const TEMPLATE_ENTRY_POINT = {
   EMPTY_STATE: 'empty_state',
   PROJECT_EMPTY_STATE: 'project_empty_state',
+  HOME_EMPTY_STATE: 'home_empty_state',
+  ONBOARDING: 'onboarding',
+  ADD_TASK: 'add_task',
   SETTINGS: 'settings',
+  NAVIGATION: 'navigation',
   DIRECT_LINK: 'direct_link',
   DEVELOPER: 'developer',
 }
 
+const toWords = text =>
+  text
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean)
+
+const searchIndex = new Map(
+  taskTemplates.map(template => [
+    template,
+    {
+      name: toWords(template.name),
+      keywords: toWords(template.keywords.join(' ')),
+      body: toWords(
+        [
+          template.description,
+          ...template.document.tasks.map(task => task.title),
+        ].join(' '),
+      ),
+    },
+  ]),
+)
+
+// Short prefixes match far too much prose ("cat" starts "catch"), so in task
+// and description text they only count as whole words.
+const MIN_BODY_PREFIX = 4
+
+function scoreTerm({ body, keywords, name }, term) {
+  // "dogs" should find "dog"; the stem is still matched as a prefix.
+  const stem = term.length > 3 ? term.replace(/s$/, '') : term
+  const startsWithStem = word => word.startsWith(stem)
+  if (name.includes(term)) return 5
+  if (name.some(startsWithStem)) return 4
+  if (keywords.includes(term)) return 3
+  if (keywords.some(startsWithStem)) return 2
+  const inBody =
+    stem.length >= MIN_BODY_PREFIX
+      ? body.some(startsWithStem)
+      : body.includes(term)
+  return inBody ? 1 : 0
+}
+
+// Every term has to match the start of a word somewhere. Results are ranked by
+// where: the name first, then keywords, then task and description text. Ties
+// keep catalog order, as does an empty query.
 export function filterTaskTemplates(query, category = 'all') {
-  const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean)
-  return taskTemplates.filter(template => {
-    if (category !== 'all' && template.category !== category) return false
-    const text = [
-      template.name,
-      template.description,
-      ...template.document.tasks.map(task => task.title),
-    ]
-      .join(' ')
-      .toLowerCase()
-    return terms.every(term => text.includes(term))
-  })
+  const terms = toWords(query)
+  // Punctuation alone is a query that matches nothing, not an empty one.
+  if (!terms.length && query.trim()) return []
+  return taskTemplates
+    .filter(template => category === 'all' || template.category === category)
+    .map(template => {
+      const scores = terms.map(term =>
+        scoreTerm(searchIndex.get(template), term),
+      )
+      return {
+        template,
+        matches: scores.every(Boolean),
+        score: scores.reduce((total, score) => total + score, 0),
+      }
+    })
+    .filter(({ matches }) => matches)
+    .sort((a, b) => b.score - a.score)
+    .map(({ template }) => template)
 }
 
 // A capability is a named group of optional tasks ("this vacuum has a mop").
@@ -71,18 +141,4 @@ export function capabilityTaskIndexes(template, capability) {
     .filter(index => index !== -1)
 }
 
-export function templateImportText(template, selectedTasks, extraTasks = []) {
-  return JSON.stringify(
-    {
-      ...template.document,
-      tasks: [
-        ...template.document.tasks
-          .filter((_, index) => selectedTasks.includes(index))
-          .map(({ capability, ...task }) => task),
-        ...extraTasks,
-      ],
-    },
-    null,
-    2,
-  )
-}
+export const templateTaskTitle = task => task.title.replace(' — {{ item }}', '')

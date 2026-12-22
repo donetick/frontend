@@ -14,7 +14,7 @@ export const QUICK_ADD_FIELDS = [
   {
     id: 'priority',
     labelKey: 'layout.quickAddSettings.fields.priority',
-    defaultMore: false,
+    defaultMore: true,
   },
   {
     id: 'assignee',
@@ -24,29 +24,29 @@ export const QUICK_ADD_FIELDS = [
   {
     id: 'labels',
     labelKey: 'layout.quickAddSettings.fields.labels',
-    defaultMore: false,
+    defaultMore: true,
   },
   {
     id: 'attachments',
     labelKey: 'layout.quickAddSettings.fields.attachments',
-    defaultMore: false,
+    defaultMore: true,
   },
   {
     id: 'notifications',
     labelKey: 'layout.quickAddSettings.fields.notifications',
-    defaultMore: false,
+    defaultMore: true,
   },
   {
     id: 'points',
     labelKey: 'layout.quickAddSettings.fields.points',
-    defaultMore: false,
+    defaultMore: true,
   },
 ]
 
 const STORAGE_KEY = 'quickAddMoreFields'
 const CHANGE_EVENT = 'donetick:quick-add-fields-changed'
-// Nothing is hidden by default: every field ships in the Quick Add row as it
-// did before customization existed, and moving one behind "More" is opt-in.
+// When, who and how often fit on one line. The rest starts behind "More", and
+// shows up next to them once it is set.
 const DEFAULT_FIELDS = QUICK_ADD_FIELDS.filter(field => field.defaultMore).map(
   field => field.id,
 )

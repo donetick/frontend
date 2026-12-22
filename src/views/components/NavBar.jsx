@@ -1,58 +1,39 @@
 import { Capacitor } from '@capacitor/core'
-import {
-  Archive,
-  ArrowBack,
-  Checklist,
-  FilterAlt,
-  FolderOpen,
-  History,
-  ListAlt,
-  Logout,
-  MenuOpenRounded,
-  MenuRounded,
-  ReportProblem,
-  SearchRounded,
-  SettingsOutlined,
-  SpaceDashboard,
-  Toll,
-  Widgets,
-} from '@mui/icons-material'
+import { ArrowBack, MenuOpenRounded, MenuRounded } from '@mui/icons-material'
 import {
   Box,
   Divider,
   Drawer,
   IconButton,
   List,
-  ListItemButton,
-  ListItemDecorator,
   Sheet,
   Tooltip,
   Typography,
 } from '@mui/joy'
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 import DoneTickLogo from '../../assets/logo.svg'
 import UserProfileAvatar from '../../components/UserProfileAvatar'
+import { NAV_ICONS } from '../../constants/navigationIcons'
 import { viewportMedia } from '../../constants/responsive'
 import { useNavBarTitleContext } from '../../contexts/NavBarTitleContext'
+import { useNavGroups } from '../../hooks/useNavGroups'
 import { usePageHeaderConfig } from '../../hooks/usePageHeaderConfig'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useScrollDirection } from '../../hooks/useScrollDirection'
 import { useGlobalSearch } from '../../search/GlobalSearchContext'
-import { apiClient } from '../../utils/ApiClient'
-import ErrorReportModal from '../Modals/ErrorReportModal'
+import { ONBOARDING_ROUTES } from '../../utils/Onboarding'
 import NavBarLink from './NavBarLink'
 import NavBarResourceSwitcher from './NavBarResourceSwitcher'
-import { OPEN_NAVIGATION_DRAWER_EVENT } from './navigationEvents'
 import SyncStatusIndicator from './SyncStatusIndicator'
 
 const COMPACT_NAV_WIDTH = 60
 const EXPANDED_NAV_WIDTH = 232
 const PUBLIC_PAGES = ['/landing', '/privacy', '/terms']
 // Entry points of the app: there is no parent to go back to from here.
-const ROOT_PAGES = ['/', '/home', '/chores']
+const ROOT_PAGES = ['/', '/home', '/today', '/upcoming', '/chores', '/more']
 const SHELL_FREE_PAGES = [
   '/signup',
   '/login',
@@ -61,9 +42,7 @@ const SHELL_FREE_PAGES = [
   '/password/update',
   '/login/settings',
   '/welcome',
-  '/onboarding',
-  '/get-started',
-  '/ready',
+  ...ONBOARDING_ROUTES,
   '/circle/join',
 ]
 
@@ -85,7 +64,6 @@ const NavBar = () => {
   const location = useLocation()
   const [searchParams] = useSearchParams()
   const [drawerOpen, setDrawerOpen] = useState(false)
-  const [bugReportOpen, setBugReportOpen] = useState(false)
   const [desktopExpanded, setDesktopExpanded] = useState(
     () => window.localStorage.getItem('desktopNavExpanded') === 'true',
   )
@@ -93,13 +71,6 @@ const NavBar = () => {
   const isDesktop = useResponsiveQuery('desktopNav')
   const headerHidden = useScrollDirection({ enabled: !isDesktop })
   const mobileHeaderRef = useRef(null)
-
-  useEffect(() => {
-    const handleOpenDrawer = () => setDrawerOpen(true)
-    window.addEventListener(OPEN_NAVIGATION_DRAWER_EVENT, handleOpenDrawer)
-    return () =>
-      window.removeEventListener(OPEN_NAVIGATION_DRAWER_EVENT, handleOpenDrawer)
-  }, [])
 
   // Share the visible header height with sticky content below the navigation.
   useEffect(() => {
@@ -137,75 +108,37 @@ const NavBar = () => {
     }
   }, [isDesktop, desktopExpanded])
 
-  const links = [
-    {
-      label: t('navigation.search'),
-      icon: <SearchRounded />,
-      onClick: () => openSearch(),
-    },
-    {
-      to: '/home',
-      label: t('navigation.home'),
-      icon: <SpaceDashboard />,
-      exact: true,
-    },
-    {
-      to: '/chores',
-      label: t('navigation.allTasks'),
-      icon: <Checklist />,
-    },
-    {
-      to: '/archived',
-      label: t('navigation.archived'),
-      icon: <Archive />,
-    },
-    {
-      to: '/things',
-      label: t('navigation.things'),
-      icon: <Widgets />,
-    },
-    {
-      to: '/labels',
-      label: t('navigation.labels'),
-      icon: <ListAlt />,
-    },
-    {
-      to: '/projects',
-      label: t('navigation.projects'),
-      icon: <FolderOpen />,
-    },
-    {
-      to: '/filters',
-      label: t('navigation.filters'),
-      icon: <FilterAlt />,
-    },
-    {
-      to: '/activities',
-      label: t('navigation.activities'),
-      icon: <History />,
-    },
-    {
-      to: '/points',
-      label: t('navigation.points'),
-      icon: <Toll />,
-    },
-    {
-      to: '/settings',
-      label: t('navigation.settings'),
-      icon: <SettingsOutlined />,
-    },
-  ]
+  const navGroups = useNavGroups({
+    enabled:
+      !SHELL_FREE_PAGES.includes(location.pathname) &&
+      !PUBLIC_PAGES.includes(location.pathname),
+  })
+  const linkGroups = navGroups.map(group =>
+    group.map(item => {
+      const Icon = NAV_ICONS[item.iconName]
+      return {
+        exact: item.id === 'home',
+        icon: <Icon />,
+        id: item.id,
+        // The sidebar calls the full list by its page title.
+        label: t(
+          item.id === 'tasks' ? 'navigation.allTasks' : item.translationKey,
+        ),
+        onClick: item.action === 'search' ? () => openSearch() : undefined,
+        to: item.to,
+      }
+    }),
+  )
 
-  const isNative = Capacitor.isNativePlatform()
   // A filtered /chores view is reached from somewhere else, so it is a child
   // page even though its path is a root one.
   const isRootPage =
     ROOT_PAGES.includes(location.pathname) && !searchParams.get('filterId')
   const showBack = !isRootPage
   // Back replaces the menu rather than joining it. A root page has nothing to
-  // go back to, so it shows the menu instead -- except on a native phone,
-  // where the bottom nav's "More" already opens the same drawer.
-  const showMenu = !showBack && !(isNative && isMobile)
+  // go back to, so it shows the menu instead -- except on phones, where the
+  // bottom nav's "More" page already lists everything.
+  const showMenu = !showBack && !isMobile
 
   const navigateBack = () => {
     // Keep the native shortcut out of a filtered task list back to home.
@@ -215,8 +148,10 @@ const NavBar = () => {
     }
     // react-router tracks the entry index; 0 means this is the first entry of
     // the session (deep link, PWA cold start), where going back would leave
-    // the app, so fall back to the task list instead.
+    // the app, so fall back to the parent list instead.
     if (window.history.state?.idx > 0) navigate(-1)
+    else if (location.pathname.startsWith('/settings/'))
+      navigate('/settings', { replace: true })
     else navigate('/chores', { replace: true })
   }
 
@@ -265,16 +200,18 @@ const NavBar = () => {
       sx={{ gap: 0.25, p: compact ? 0.5 : 1 }}
       onClick={closeOnSelect ? () => setDrawerOpen(false) : undefined}
     >
-      {links.map((link, index) => (
-        <Box key={link.to || link.label} sx={{ width: '100%' }}>
-          {index === 3 && <Divider sx={{ my: 1 }} />}
-          <NavBarLink compact={compact} link={link} />
-        </Box>
+      {linkGroups.map((links, index) => (
+        <Fragment key={links[0].id}>
+          {index > 0 && <Divider sx={{ my: 1 }} />}
+          {links.map(link => (
+            <NavBarLink key={link.id} compact={compact} link={link} />
+          ))}
+        </Fragment>
       ))}
     </List>
   )
 
-  const footer = (compact = false, showAccountRow = true) => (
+  const footer = compact => (
     <Box
       sx={{
         borderTop: '1px solid',
@@ -282,37 +219,22 @@ const NavBar = () => {
         p: compact ? 0.5 : 1,
       }}
     >
-      {showAccountRow && (
-        <Box
-          sx={{
-            alignItems: 'center',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: compact ? 0.5 : 0.25,
-            px: compact ? 0 : 0.5,
-            py: compact ? 0.5 : 0,
-          }}
+      <Box
+        sx={{
+          alignItems: 'center',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: compact ? 0.5 : 0.25,
+          px: compact ? 0 : 0.5,
+          py: compact ? 0.5 : 0,
+        }}
+      >
+        <Tooltip
+          title={
+            compact ? t('navigation.profile', { defaultValue: 'Profile' }) : ''
+          }
+          placement='right'
         >
-          <Tooltip
-            title={
-              compact
-                ? t('navigation.profile', { defaultValue: 'Profile' })
-                : ''
-            }
-            placement='right'
-          >
-            <Box
-              sx={{
-                alignItems: 'center',
-                display: 'flex',
-                height: compact ? 48 : 'auto',
-                justifyContent: 'center',
-                width: compact ? 48 : '100%',
-              }}
-            >
-              <UserProfileAvatar showDetails={!compact} />
-            </Box>
-          </Tooltip>
           <Box
             sx={{
               alignItems: 'center',
@@ -322,78 +244,21 @@ const NavBar = () => {
               width: compact ? 48 : '100%',
             }}
           >
-            <SyncStatusIndicator showLabel={!compact} />
+            <UserProfileAvatar showDetails={!compact} />
           </Box>
-        </Box>
-      )}
-      <List size='sm' sx={{ gap: 0.25, p: 0 }}>
-        <Tooltip
-          title={compact ? t('navigation.reportBug') : ''}
-          placement='right'
+        </Tooltip>
+        <Box
+          sx={{
+            alignItems: 'center',
+            display: 'flex',
+            height: compact ? 48 : 'auto',
+            justifyContent: 'center',
+            width: compact ? 48 : '100%',
+          }}
         >
-          <ListItemButton
-            aria-label={t('navigation.reportBug')}
-            onClick={() => {
-              setDrawerOpen(false)
-              setBugReportOpen(true)
-            }}
-            sx={{
-              borderRadius: 'md',
-              gap: compact ? 0 : undefined,
-              justifyContent: compact ? 'center' : 'flex-start',
-              minHeight: 48,
-              mx: compact ? 'auto' : 0,
-              px: compact ? 0 : 1.5,
-              width: compact ? 48 : '100%',
-            }}
-          >
-            <ListItemDecorator
-              sx={
-                compact
-                  ? { marginInlineEnd: '0 !important', minInlineSize: 0 }
-                  : undefined
-              }
-            >
-              <ReportProblem />
-            </ListItemDecorator>
-            {!compact && (
-              <Typography level='body-sm' sx={{ fontWeight: 400 }}>
-                {t('navigation.reportBug')}
-              </Typography>
-            )}
-          </ListItemButton>
-        </Tooltip>
-        <Tooltip title={compact ? t('logout') : ''} placement='right'>
-          <ListItemButton
-            aria-label={t('logout')}
-            onClick={() => apiClient.handleLogout()}
-            sx={{
-              borderRadius: 'md',
-              gap: compact ? 0 : undefined,
-              justifyContent: compact ? 'center' : 'flex-start',
-              minHeight: 48,
-              mx: compact ? 'auto' : 0,
-              px: compact ? 0 : 1.5,
-              width: compact ? 48 : '100%',
-            }}
-          >
-            <ListItemDecorator
-              sx={
-                compact
-                  ? { marginInlineEnd: '0 !important', minInlineSize: 0 }
-                  : undefined
-              }
-            >
-              <Logout />
-            </ListItemDecorator>
-            {!compact && (
-              <Typography level='body-sm' sx={{ fontWeight: 400 }}>
-                {t('logout')}
-              </Typography>
-            )}
-          </ListItemButton>
-        </Tooltip>
-      </List>
+          <SyncStatusIndicator showLabel={!compact} />
+        </Box>
+      </Box>
     </Box>
   )
 
@@ -606,6 +471,8 @@ const NavBar = () => {
                   fontWeight: 'lg',
                   minWidth: 0,
                   overflow: 'hidden',
+                  // With no button before it, line up with the page content.
+                  pl: showBack || showMenu ? 0 : 1,
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
                 }}
@@ -615,8 +482,13 @@ const NavBar = () => {
             ) : (
               <Box sx={{ flex: 1 }} />
             )}
-            <SyncStatusIndicator />
-            <UserProfileAvatar />
+            {/* The More page opens with both of these. */}
+            {location.pathname !== '/more' && (
+              <>
+                <SyncStatusIndicator />
+                <UserProfileAvatar />
+              </>
+            )}
             {!isDesktop && <PageActionsTarget />}
           </Sheet>
 
@@ -646,7 +518,7 @@ const NavBar = () => {
             }}
           >
             <Box
-              className='safe-area-x'
+              className='safe-area-x safe-area-bottom'
               sx={{
                 flex: 1,
                 minHeight: 0,
@@ -656,17 +528,9 @@ const NavBar = () => {
             >
               {navigation(true)}
             </Box>
-            <Box className='safe-area-x safe-area-bottom'>
-              {footer(false, false)}
-            </Box>
           </Drawer>
         </>
       )}
-
-      <ErrorReportModal
-        open={bugReportOpen}
-        onClose={() => setBugReportOpen(false)}
-      />
     </>
   )
 }

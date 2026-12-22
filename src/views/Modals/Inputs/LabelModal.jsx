@@ -149,14 +149,7 @@ function LabelModal({ isOpen, label, onClose }) {
             {error}
           </Alert>
         )}
-        <Box
-          sx={{
-            border: '1px solid',
-            borderColor: 'divider',
-            borderRadius: 'lg',
-            overflow: 'hidden',
-          }}
-        >
+        <Box>
           <EditorSection
             title={t('modal.color')}
             icon={PaletteOutlined}

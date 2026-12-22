@@ -1,48 +1,22 @@
-import {
-  Archive,
-  Checklist,
-  DashboardRounded,
-  FilterAlt,
-  FolderOpen,
-  History,
-  InboxRounded,
-  ListAlt,
-  MenuRounded,
-  SearchRounded,
-  SettingsOutlined,
-  SpaceDashboard,
-  Toll,
-  Widgets,
-} from '@mui/icons-material'
+import { MenuRounded } from '@mui/icons-material'
 import { Box, Sheet, Typography } from '@mui/joy'
 import PropTypes from 'prop-types'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
+import { NAV_ICONS } from '../../constants/navigationIcons'
 import { setMobileBottomNavVisible } from '../../hooks/useMobileBottomNavVisible'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useScrollDirection } from '../../hooks/useScrollDirection'
 import {
+  BOTTOM_NAV_ITEM_POOL,
   getBottomNavHideLabels,
   getEnabledBottomNavItems,
   isMobileBottomNavEligible,
+  isNavItemActive,
 } from '../../utils/BottomNavConfig'
-import { OPEN_NAVIGATION_DRAWER_EVENT } from './navigationEvents'
-
-const ICONS = {
-  SpaceDashboard: <SpaceDashboard />,
-  Checklist: <Checklist />,
-  SearchRounded: <SearchRounded />,
-  Archive: <Archive />,
-  Widgets: <Widgets />,
-  ListAlt: <ListAlt />,
-  FolderOpen: <FolderOpen />,
-  FilterAlt: <FilterAlt />,
-  History: <History />,
-  Toll: <Toll />,
-  SettingsOutlined: <SettingsOutlined />,
-}
+import { ONBOARDING_ROUTES } from '../../utils/Onboarding'
 
 const HIDDEN_ROUTES = [
   '/signup',
@@ -51,9 +25,7 @@ const HIDDEN_ROUTES = [
   '/forgot-password',
   '/password/update',
   '/welcome',
-  '/onboarding',
-  '/get-started',
-  '/ready',
+  ...ONBOARDING_ROUTES,
   '/circle/join',
   '/landing',
   '/privacy',
@@ -61,18 +33,10 @@ const HIDDEN_ROUTES = [
   '/search',
 ]
 
-// The editor owns the bottom edge with its own save/cancel footer. The timer
-// view does not, so it keeps the bar and stays a normal page.
+// The editor and the task view own the bottom edge with their own action bars.
+// The timer and history views do not, so they keep the nav.
 const isTaskDetailRoute = pathname =>
-  /^\/chores\/(create|[^/]+\/edit)$/.test(pathname)
-
-const isItemActive = (item, pathname) => {
-  if (item.id === 'tasks') {
-    return pathname === '/chores' || pathname === '/my/chores'
-  }
-  const to = item.to?.startsWith('/') ? item.to : `/${item.to}`
-  return pathname === to
-}
+  /^\/chores\/[^/]+(\/edit)?$/.test(pathname)
 
 const NavItem = ({ active, hideLabel, icon, label, onClick, to }) => {
   const content = (
@@ -183,6 +147,15 @@ const MobileBottomNav = () => {
 
   if (hidden) return null
 
+  // More stands in for every destination that has no slot of its own.
+  const moreActive =
+    location.pathname === '/more' ||
+    BOTTOM_NAV_ITEM_POOL.some(
+      item =>
+        isNavItemActive(item, location.pathname) &&
+        !items.some(({ id }) => id === item.id),
+    )
+
   const barHeight = hideLabels ? 46 : 56
 
   return (
@@ -211,29 +184,30 @@ const MobileBottomNav = () => {
           '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
         }}
       >
-        {items.map(item => (
-          <NavItem
-            key={item.id}
-            active={isItemActive(item, location.pathname)}
-            hideLabel={hideLabels}
-            icon={ICONS[item.iconName]}
-            label={t(item.translationKey, {
-              defaultValue: item.translationDefault,
-            })}
-            to={item.action ? undefined : item.to}
-            onClick={
-              item.action === 'search' ? () => navigate('/search') : undefined
-            }
-          />
-        ))}
+        {items.map(item => {
+          const Icon = NAV_ICONS[item.iconName]
+          return (
+            <NavItem
+              key={item.id}
+              active={isNavItemActive(item, location.pathname)}
+              hideLabel={hideLabels}
+              icon={<Icon />}
+              label={t(item.translationKey, {
+                defaultValue: item.translationDefault,
+              })}
+              to={item.action ? undefined : item.to}
+              onClick={
+                item.action === 'search' ? () => navigate('/search') : undefined
+              }
+            />
+          )
+        })}
         <NavItem
-          active={false}
+          active={moreActive}
           hideLabel={hideLabels}
           icon={<MenuRounded />}
           label={t('navigation.more', { defaultValue: 'More' })}
-          onClick={() =>
-            window.dispatchEvent(new Event(OPEN_NAVIGATION_DRAWER_EVENT))
-          }
+          to='/more'
         />
       </Sheet>
 

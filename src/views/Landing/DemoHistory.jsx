@@ -60,10 +60,8 @@ const DemoHistory = () => {
                 key={index}
               >
                 <HistoryCard
-                  allHistory={allHistory}
                   historyEntry={historyEntry}
                   key={index}
-                  index={index}
                   performers={performers}
                   pendingCommands={[]}
                 />

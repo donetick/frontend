@@ -21,12 +21,35 @@ const PAYWALL_INVOKER_SCHEMA =
 
 // Keep synchronized with TEMPLATE_ENTRY_POINT in src/data/taskTemplates.js.
 const TEMPLATE_ENTRY_POINT_SCHEMA =
-  'enum:empty_state,project_empty_state,settings,direct_link,developer,unknown'
+  'enum:empty_state,project_empty_state,home_empty_state,onboarding,add_task,' +
+  'settings,navigation,direct_link,developer,unknown'
+
+// Every screen of the first-run flow, in order. slide_* are the carousel;
+// heard_about is the attribution question, now asked after the first
+// completion rather than during signup (official instance only).
+const ONBOARDING_STEP_SCHEMA =
+  'enum:slide_problem,slide_capture,slide_circle,slide_reminders,' +
+  'get_started,signup,privacy,circle_setup,circle_waiting,starter,' +
+  'starter_review,circle_invite,ready,heard_about'
 
 export const EVENT_SCHEMAS = {
   onboarding_started: withCommon({}),
   onboarding_completed: withCommon({}),
-  onboarding_skipped: withCommon({}),
+  onboarding_step_viewed: withCommon({ step: ONBOARDING_STEP_SCHEMA }),
+  onboarding_skipped: withCommon({ step: ONBOARDING_STEP_SCHEMA }),
+  // A new account, however it was made. Google, Apple and OIDC create the
+  // account on first sign-in, so for those this is inferred from the
+  // account's age (see utils/PostAuth.js).
+  signup_completed: withCommon({
+    method: 'enum:email,google,apple,oauth2',
+  }),
+  // `method` is what the device did: the native share sheet, or a copied link
+  // where sharing is unavailable. A share sheet that was opened and then
+  // cancelled is not counted.
+  invite_shared: withCommon({
+    source: 'enum:onboarding,circle_settings',
+    method: 'enum:shared,copied',
+  }),
   onboarding_option_selected: withCommon({
     option: 'string',
     step: 'string',
@@ -34,6 +57,15 @@ export const EVENT_SCHEMAS = {
   paywall_result: withCommon({
     invoker: PAYWALL_INVOKER_SCHEMA,
     result: 'enum:CANCELLED,ERROR,NOT_PRESENTED,PURCHASED,RESTORED',
+    // Only on ERROR: the RevenueCat/plugin code and message (SDK text).
+    error_code: 'string',
+    error_message: 'string',
+  }),
+  // A paywall request dropped because one is already being presented (see
+  // presentNativePaywall). Counted so double-gates stay visible.
+  paywall_request_ignored: withCommon({
+    invoker: PAYWALL_INVOKER_SCHEMA,
+    reason: 'enum:already_presenting',
   }),
 
   chore_created: withCommon({
@@ -46,8 +78,12 @@ export const EVENT_SCHEMAS = {
     priority: 'number',
     // quick_add/voice/scan/share = the AddTaskModal popup; full_page/clone =
     // the dedicated create page (ChoreEdit.jsx with no existing chore id).
-    source: 'enum:quick_add,voice,scan,share,full_page,clone,bulk_import',
+    source:
+      'enum:quick_add,voice,scan,share,full_page,clone,bulk_import,starter',
   }),
+  // Sent once the server accepts a completion, so an offline completion
+  // counts when it syncs, not when it was tapped.
+  chore_completed: withCommon({}),
   chore_updated: withCommon({
     has_due_date: 'boolean',
     has_assignee: 'boolean',
@@ -81,6 +117,19 @@ export const EVENT_SCHEMAS = {
     template_id: 'string',
     task_count: 'number',
     custom_task_count: 'number',
+    reminder_count: 'number',
+  }),
+  // Every task in the import was saved or queued offline. task_count covers all
+  // named items, so it can exceed the count on template_import_started.
+  template_import_completed: withCommon({
+    entry_point: TEMPLATE_ENTRY_POINT_SCHEMA,
+    template_id: 'string',
+    task_count: 'number',
+  }),
+  // A search that settled on nothing. The text itself is never sent.
+  template_search_empty: withCommon({
+    entry_point: TEMPLATE_ENTRY_POINT_SCHEMA,
+    category: 'string',
   }),
 
   localization_setting_changed: withCommon({
@@ -143,7 +192,7 @@ export const ERROR_SCHEMAS = {
   // object passed to posthog.captureException() itself, not from this
   // sanitized properties bag. This schema only classifies how it was caught.
   frontend_error: {
-    source: 'enum:window_error,unhandled_rejection',
+    source: 'enum:window_error,unhandled_rejection,paywall',
   },
 }
 

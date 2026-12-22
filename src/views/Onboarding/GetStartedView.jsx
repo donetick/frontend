@@ -1,13 +1,19 @@
 import { DnsOutlined } from '@mui/icons-material'
 import { Box, Button, Link, Typography } from '@mui/joy'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
+import { track } from '../../analytics'
 import Logo from '../../Logo'
 import { useResource } from '../../queries/ResourceQueries'
+import { isOfficialDonetickInstance } from '../../utils/FeatureToggle'
 import { haptic, isNativeApp, markOnboardingSeen } from '../../utils/Onboarding'
-import { LegalLinks } from '../Authorization/AuthFields'
+import { AuthDivider, LegalLinks } from '../Authorization/AuthFields'
 import { authButtonSx } from '../Authorization/authStyles'
+import SocialAuthButtons, {
+  hasSocialProviders,
+} from '../Authorization/SocialAuthButtons'
 
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 
@@ -31,10 +37,29 @@ const GetStartedView = () => {
   const { data: resource } = useResource()
   const signupDisabled = Boolean(resource?.is_user_creation_disabled)
 
-  const go = path => {
+  const [isOfficial, setIsOfficial] = useState(false)
+
+  useEffect(() => {
     // Reaching this screen means onboarding is done, even if the user came
-    // here from a deep link rather than the carousel.
+    // here from a deep link rather than the carousel, and even if they leave
+    // through a social sign-in rather than one of the buttons below.
     markOnboardingSeen()
+    track('onboarding_step_viewed', { step: 'get_started' })
+
+    let cancelled = false
+    isOfficialDonetickInstance().then(result => {
+      if (!cancelled) setIsOfficial(result)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  // Google and Apple only exist on donetick.com: a self-hosted server picked
+  // from "Connect to a self-hosted server" has its own sign-in screen.
+  const showSocial = isOfficial && hasSocialProviders() && !signupDisabled
+
+  const go = path => {
     haptic()
     navigate(path)
   }
@@ -129,20 +154,33 @@ const GetStartedView = () => {
             ...enter(90),
           }}
         >
+          {showSocial && (
+            <>
+              {/* Google and Apple both sign in and sign up: the account is
+                  created on first use, so this is the shortest way in. */}
+              <SocialAuthButtons variant='continue' includeOidc={false} />
+              <AuthDivider />
+            </>
+          )}
           {!signupDisabled && (
             <Button
               size='lg'
               fullWidth
+              variant={showSocial ? 'soft' : 'solid'}
               onClick={() => go('/signup')}
               sx={authButtonSx}
             >
-              {t('onboarding.getStarted.createAccount')}
+              {showSocial
+                ? t('onboarding.getStarted.signUpWithEmail')
+                : t('onboarding.getStarted.createAccount')}
             </Button>
           )}
           <Button
             size='lg'
             fullWidth
-            variant={signupDisabled ? 'solid' : 'outlined'}
+            variant={
+              signupDisabled ? 'solid' : showSocial ? 'plain' : 'outlined'
+            }
             color={signupDisabled ? 'primary' : 'neutral'}
             onClick={() => go('/login')}
             sx={authButtonSx}

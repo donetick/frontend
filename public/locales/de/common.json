@@ -15,6 +15,14 @@
     "dismiss": "Verstanden",
     "moreActions": "Weitere Aktionen für {{name}}"
   },
+  "itemPrivacy": {
+    "share": "Mit Kreis teilen",
+    "private": "Privat",
+    "shared": "Mit Kreis geteilt",
+    "privateHint": "Nur du kannst diesen Eintrag sehen.",
+    "sharedHint": "Alle in deinem Kreis können diesen Eintrag sehen. Nur du kannst ihn bearbeiten.",
+    "labelHint": "Die Sichtbarkeit eines Labels ändert nicht, wer seine Aufgaben sehen kann."
+  },
   "save": "Speichern",
   "cancel": "Abbrechen",
   "delete": "Löschen",
@@ -26,6 +34,7 @@
   "success": "Erfolg",
   "warning": "Warnung",
   "colors": {
+    "Default": "Standard",
     "Salmon": "Lachs",
     "Teal": "Blaugrün",
     "Sky Blue": "Himmelblau",
@@ -58,6 +67,7 @@
   "yes": "Ja",
   "no": "Nein",
   "back": "Zurück",
+  "actions": "Aktionen",
   "backToCalendar": "Zurück zum Kalender",
   "logout": "Abmelden",
   "version": "Version",
@@ -75,6 +85,7 @@
     "filters": "Filter",
     "activities": "Aktivitäten",
     "points": "Punkte",
+    "rewards": "Belohnungen",
     "settings": "Einstellungen",
     "reportBug": "Fehler melden",
     "openMenu": "Menü öffnen",
@@ -335,7 +346,22 @@
     "hoursAgo": "vor {{count}} Std.",
     "online": "Online",
     "offline": "Offline",
+    "serverUnreachable": "Server nicht erreichbar",
+    "serverDegraded": "Server hat Probleme",
+    "lastSyncFailed": "Letzte Synchronisierung nicht abgeschlossen",
+    "changesWaiting_one": "{{count}} Änderung wartet",
+    "changesWaiting_other": "{{count}} Änderungen warten",
+    "changesFailed_one": "{{count}} Änderung nicht synchronisiert",
+    "changesFailed_other": "{{count}} Änderungen nicht synchronisiert",
+    "serverUnreachableHint": "Der Server antwortet nicht. Möglicherweise ist er ausgefallen, startet gerade neu oder wird von diesem Netzwerk blockiert.",
+    "serverDegradedHint": "Der Server antwortet mit Fehlern. Einige Aktionen können fehlschlagen.",
     "syncing": "Wird synchronisiert...",
+    "metaSynced": "Synchronisiert {{time}}",
+    "metaNeverSynced": "Nie synchronisiert",
+    "metaOfflineFor": "Offline seit {{duration}}",
+    "metaChecking": "wird gerade geprüft",
+    "metaRetrying": "neuer Versuch in {{seconds}} s",
+    "metaNextTry": "nächster Versuch in {{seconds}} s",
     "lastSync": "Letzte Synchronisierung: {{time}}",
     "offlineSince": "Offline seit {{duration}}",
     "errorPrefix": "Fehler: {{message}}",
@@ -351,7 +377,12 @@
     "pendingActionsTitle": "Ausstehende Aktionen",
     "actionsWaitingToSync_one": "{{count}} Aktion wartet auf Synchronisierung.",
     "actionsWaitingToSync_other": "{{count}} Aktionen warten auf Synchronisierung.",
-    "cancelActionAria": "{{label}} abbrechen"
+    "cancelActionAria": "{{label}} abbrechen",
+    "noQueueHint": "Änderungen, die du jetzt vornimmst, werden möglicherweise erst gespeichert, wenn die Verbindung wieder steht.",
+    "checkConnection": "Verbindung prüfen",
+    "connectionDetails": "Verbindungsdetails",
+    "troubleshoot": "Verbindungsprobleme beheben",
+    "donetickStatus": "Donetick-Statusseite"
   },
   "attachments": "Anhänge",
   "fileNumbered": "Datei {{index}}",
@@ -718,5 +749,11 @@
       "voice": "Erfassen per Stimme",
       "scan": "An Aufgabe scannen"
     }
+  },
+  "calendar": {
+    "today": "Heute",
+    "tomorrow": "Morgen",
+    "yesterday": "Gestern",
+    "lastWeekday": "Letzten {{day}}"
   }
 }

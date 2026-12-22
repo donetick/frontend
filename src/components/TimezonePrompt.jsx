@@ -9,13 +9,15 @@ import {
   Typography,
 } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef, useState } from 'react'
+import PropTypes from 'prop-types'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 
 import { useUserProfile } from '../queries/UserQueries'
 import { useNotification } from '../service/NotificationProvider'
 import { UpdateUserDetails } from '../utils/Fetcher'
+import { ONBOARDING_ROUTES } from '../utils/Onboarding'
 import {
   detectTimezone,
   getTimezones,
@@ -29,9 +31,38 @@ import AppModal from './common/AppModal'
 
 // Do not interrupt sign-in, onboarding, or someone already editing their profile.
 const excludedRoute = pathname =>
-  /^\/(onboarding|get-started|login|signup|auth|circle-setup|ready|heard-about|settings)(\/|$)/.test(
-    pathname,
+  ONBOARDING_ROUTES.includes(pathname) ||
+  /^\/(login|signup|auth|settings)(\/|$)/.test(pathname)
+
+// Its own component so the zone list, which validates every zone through Intl,
+// is only built while the modal is showing and not on every navigation.
+const TimezoneSelect = ({ current, detected, disabled, onChange, value }) => {
+  const options = useMemo(
+    () => getTimezones(detected, current),
+    [detected, current],
   )
+
+  return (
+    <Autocomplete
+      value={value}
+      onChange={(_, next) => onChange(next)}
+      options={options}
+      getOptionLabel={timezoneLabel}
+      disabled={disabled}
+      disableClearable
+      size='lg'
+      startDecorator={<AccessTimeRounded />}
+    />
+  )
+}
+
+TimezoneSelect.propTypes = {
+  current: PropTypes.string,
+  detected: PropTypes.string,
+  disabled: PropTypes.bool,
+  onChange: PropTypes.func.isRequired,
+  value: PropTypes.string,
+}
 
 const TimezonePrompt = () => {
   const { t } = useTranslation('settings')
@@ -133,7 +164,6 @@ const TimezonePrompt = () => {
       void queryClient.invalidateQueries({ queryKey: ['userProfile'] })
       showSuccess({
         title: t('timezonePrompt.success'),
-        message: t('timezonePrompt.successMessage'),
       })
     } catch {
       setError(key)
@@ -225,15 +255,12 @@ const TimezonePrompt = () => {
       )}
       <FormControl sx={{ textAlign: 'start', mb: 2 }}>
         <FormLabel>{t('profile.timezone')}</FormLabel>
-        <Autocomplete
-          value={selected}
-          onChange={(_, value) => setSelection({ key, value })}
-          options={getTimezones(detected, profile?.timezone)}
-          getOptionLabel={timezoneLabel}
+        <TimezoneSelect
+          current={profile?.timezone}
+          detected={detected}
           disabled={saving}
-          disableClearable
-          size='lg'
-          startDecorator={<AccessTimeRounded />}
+          onChange={value => setSelection({ key, value })}
+          value={selected}
         />
       </FormControl>
       <Typography level='body-xs' textColor='text.tertiary' sx={{ mb: 3 }}>

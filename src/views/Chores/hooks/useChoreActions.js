@@ -100,10 +100,28 @@ export const useChoreActions = ({
       }
 
       const undoableActions = {
-        completed: 'Task completed',
-        approved: 'Task approved',
-        rejected: 'Task rejected',
-        skipped: 'Task skipped',
+        completed: t('actions.undoable.completed'),
+        approved: t('actions.undoable.approved'),
+        rejected: t('actions.undoable.rejected'),
+        skipped: t('actions.undoable.skipped'),
+      }
+
+      // Archiving hides the task from every list, so offer the way back
+      // right away rather than only from the Archived tasks page.
+      if (event === 'archive') {
+        showSuccess({
+          title: t('actions.archivedTitle'),
+          message: t('actions.archivedMessage'),
+          undoAction: () =>
+            unarchiveChore.mutate(updatedChore.id, {
+              onError: () =>
+                showError({
+                  title: t('choreView.restoreFailed'),
+                  message: t('archived.unexpectedError'),
+                }),
+            }),
+        })
+        return
       }
 
       if (undoableActions[event]) {
@@ -114,15 +132,8 @@ export const useChoreActions = ({
               const undoResponse = await UndoChoreAction(updatedChore.id)
               if (undoResponse.ok) {
                 queryClient.invalidateQueries({ queryKey: ['chores'] })
-                const undoMessages = {
-                  completed: 'Task completion has been undone.',
-                  approved: 'Task approval has been undone.',
-                  rejected: 'Task rejection has been undone.',
-                  skipped: 'Task skip has been undone.',
-                }
                 showUndo({
                   title: t('choreView.undoSuccessful'),
-                  message: undoMessages[event],
                 })
               } else {
                 throw new Error(t('choreView.unableUndo'))
@@ -142,38 +153,26 @@ export const useChoreActions = ({
         rescheduled: {
           type: 'success',
           title: t('actions.rescheduledTitle'),
-          message: t('actions.rescheduledMessage'),
         },
         'due-date-removed': {
           type: 'success',
           title: t('actions.unplannedTitle'),
-          message: t('actions.unplannedMessage'),
         },
         unarchive: {
           type: 'success',
           title: t('archived.restoredTitle'),
-          message: t('archived.restoredMsg'),
-        },
-        archive: {
-          type: 'success',
-          title: t('actions.archivedTitle'),
-          message:
-            'The task has been archived and hidden from the active list.',
         },
         started: {
           type: 'success',
           title: t('actions.startedTitle'),
-          message: t('actions.startedMessage'),
         },
         paused: {
           type: 'warning',
           title: t('actions.pausedTitle'),
-          message: t('actions.pausedMessage'),
         },
         deleted: {
           type: 'success',
           title: t('archived.deletedTitle'),
-          message: t('actions.deletedMessage'),
         },
       }
 
@@ -192,6 +191,7 @@ export const useChoreActions = ({
       showError,
       showWarning,
       showUndo,
+      unarchiveChore,
     ],
   )
 
@@ -227,7 +227,6 @@ export const useChoreActions = ({
                       queryClient.invalidateQueries({ queryKey: ['chores'] })
                       showUndo({
                         title: t('choreView.undoSuccessful'),
-                        message: t('choreView.taskCompletionUndone'),
                       })
                     } else throw new Error(t('choreView.unableUndo'))
                   } catch {
@@ -271,8 +270,7 @@ export const useChoreActions = ({
               queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
               showSuccess({
                 title: t('actions.completionPending'),
-                message:
-                  "You're offline — completion will sync when back online",
+                message: t('actions.offlineQueued'),
                 undoAction: async () => {
                   await commandQueue.cancel(cmdId)
                   queryClient.invalidateQueries({
@@ -283,7 +281,7 @@ export const useChoreActions = ({
             } else {
               showError({
                 title: t('actions.failCompleteTitle'),
-                message: error?.message || 'Unable to complete chore',
+                message: error?.message || "Couldn't complete task",
               })
             }
           }
@@ -304,7 +302,7 @@ export const useChoreActions = ({
               )
               queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
               showSuccess({
-                message: "You're offline — start will sync when back online",
+                message: t('actions.offlineQueued'),
                 undoAction: async () => {
                   await commandQueue.cancel(cmdId)
                   queryClient.invalidateQueries({
@@ -315,7 +313,7 @@ export const useChoreActions = ({
             } else {
               showError({
                 title: t('actions.failStartTitle'),
-                message: error?.message || 'Unable to start chore',
+                message: error?.message || "Couldn't start task",
               })
             }
           }
@@ -337,7 +335,7 @@ export const useChoreActions = ({
               )
               queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
               showSuccess({
-                message: "You're offline — pause will sync when back online",
+                message: t('actions.offlineQueued'),
                 undoAction: async () => {
                   await commandQueue.cancel(cmdId)
                   queryClient.invalidateQueries({
@@ -348,7 +346,7 @@ export const useChoreActions = ({
             } else {
               showError({
                 title: t('actions.failPauseTitle'),
-                message: error?.message || 'Unable to pause chore',
+                message: error?.message || "Couldn't pause task",
               })
             }
           }
@@ -365,7 +363,7 @@ export const useChoreActions = ({
           } catch (error) {
             showError({
               title: t('actions.failApproveTitle'),
-              message: error.message || 'Unable to approve chore',
+              message: error.message || "Couldn't approve task",
             })
           }
           break
@@ -380,7 +378,7 @@ export const useChoreActions = ({
           } catch (error) {
             showError({
               title: t('actions.failRejectTitle'),
-              message: error.message || 'Unable to reject chore',
+              message: error.message || "Couldn't reject task",
             })
           }
           break
@@ -402,7 +400,6 @@ export const useChoreActions = ({
                     queryClient.invalidateQueries({ queryKey: ['chores'] })
                     showSuccess({
                       title: t('archived.deletedTitle'),
-                      message: t('actions.deletedMessageLong'),
                     })
                   }
                 } catch (error) {
@@ -417,8 +414,7 @@ export const useChoreActions = ({
                       queryKey: ['pendingCommands'],
                     })
                     showSuccess({
-                      message:
-                        "You're offline — deletion will sync when back online",
+                      message: t('actions.offlineQueued'),
                       undoAction: async () => {
                         await commandQueue.cancel(cmdId)
                         queryClient.invalidateQueries({
@@ -430,7 +426,7 @@ export const useChoreActions = ({
                   } else {
                     showError({
                       title: t('actions.failDeleteTitle'),
-                      message: error?.message || 'Unable to delete chore',
+                      message: error?.message || "Couldn't delete task",
                     })
                   }
                 }
@@ -463,8 +459,7 @@ export const useChoreActions = ({
                       queryKey: ['pendingCommands'],
                     })
                     showSuccess({
-                      message:
-                        "You're offline — archive will sync when back online",
+                      message: t('actions.offlineQueued'),
                       undoAction: async () => {
                         await commandQueue.cancel(cmdId)
                         await offlineDB.saveChores([
@@ -480,7 +475,7 @@ export const useChoreActions = ({
                   } else {
                     showError({
                       title: t('actions.failArchiveTitle'),
-                      message: error.message || 'Unable to archive chore',
+                      message: error.message || "Couldn't archive task",
                     })
                     reject(error)
                   }
@@ -512,8 +507,7 @@ export const useChoreActions = ({
                       queryKey: ['pendingCommands'],
                     })
                     showSuccess({
-                      message:
-                        "You're offline — restore will sync when back online",
+                      message: t('actions.offlineQueued'),
                       undoAction: async () => {
                         await commandQueue.cancel(cmdId)
                         await offlineDB.saveChores([
@@ -528,7 +522,7 @@ export const useChoreActions = ({
                   } else {
                     showError({
                       title: t('choreView.restoreFailed'),
-                      message: error.message || 'Unable to restore chore',
+                      message: error.message || "Couldn't restore task",
                     })
                     reject(error)
                   }
@@ -558,7 +552,7 @@ export const useChoreActions = ({
               )
               queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
               showSuccess({
-                message: "You're offline — skip will sync when back online",
+                message: t('actions.offlineQueued'),
                 undoAction: async () => {
                   await commandQueue.cancel(cmdId)
                   queryClient.invalidateQueries({
@@ -569,7 +563,7 @@ export const useChoreActions = ({
             } else {
               showError({
                 title: t('actions.failSkipTitle'),
-                message: error?.message || 'Unable to skip chore',
+                message: error?.message || "Couldn't skip task",
               })
             }
           }
@@ -612,8 +606,7 @@ export const useChoreActions = ({
                 )
                 queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
                 showSuccess({
-                  message:
-                    "You're offline — reschedule will sync when back online",
+                  message: t('actions.offlineQueued'),
                   undoAction: async () => {
                     await commandQueue.cancel(cmdId)
                     queryClient.invalidateQueries({
@@ -633,7 +626,7 @@ export const useChoreActions = ({
                     extraData.date === null
                       ? 'Failed to remove due date'
                       : 'Failed to reschedule',
-                  message: error.message || 'Unable to update due date',
+                  message: error.message || t('actions.failRescheduleMessage'),
                 })
               }
             }
@@ -659,7 +652,7 @@ export const useChoreActions = ({
           } catch (error) {
             showError({
               title: t('actions.failMoveTitle'),
-              message: error?.message || 'Unable to move task to project',
+              message: error?.message || t('choreView.undoFailedMessage'),
             })
           }
           break
@@ -675,7 +668,6 @@ export const useChoreActions = ({
               updateChoreInState(updatedChore, 'priority-changed')
               showSuccess({
                 title: t('actions.priorityUpdatedTitle'),
-                message: t('actions.priorityUpdatedMessage'),
               })
             } else {
               showError({
@@ -754,7 +746,7 @@ export const useChoreActions = ({
           )
           queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
           showSuccess({
-            message: "You're offline — reschedule will sync when back online",
+            message: t('actions.offlineQueued'),
             undoAction: async () => {
               await commandQueue.cancel(cmdId)
               queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
@@ -767,7 +759,7 @@ export const useChoreActions = ({
         } else {
           showError({
             title: t('actions.failRescheduleTitle'),
-            message: error.message || 'Unable to update due date',
+            message: error.message || t('actions.failRescheduleMessage'),
           })
         }
       }
@@ -872,7 +864,7 @@ export const useChoreActions = ({
           const data = await response.json()
           showSuccess({
             title: t('actions.nudgeSentTitle'),
-            message: data.message || 'Nudge sent successfully',
+            message: data.message,
           })
         } else {
           throw new Error(t('actions.nudgeFailed'))
@@ -880,7 +872,7 @@ export const useChoreActions = ({
       } catch (error) {
         showError({
           title: t('actions.failNudgeTitle'),
-          message: error.message || 'Unable to send nudge at this time',
+          message: error.message || t('choreView.unableSendNudge'),
         })
       } finally {
         closeModal()
@@ -1104,7 +1096,7 @@ export const useChoreActions = ({
       confirm: {
         title: t('actions.bulk.deleteTitle'),
         confirmText: t('archived.delete'),
-        message: `Delete ${taskCount(targets.length)}?\n\nThis action cannot be undone.`,
+        message: `Delete ${taskCount(targets.length)}?\n\nThis can't be undone.`,
       },
       perChore: chore => expectOk(DeleteChore(chore.id)),
       successTitle: t('archived.deletedBulkTitle'),

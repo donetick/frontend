@@ -9,7 +9,13 @@ import {
   notInCompletionWindow,
   priorityOrder,
 } from '../../utils/Chores'
-import { getFilterCount, getFilterOverdueCount } from '../../utils/FilterEngine'
+import {
+  applyFilter,
+  getFilterCount,
+  getFilterOverdueCount,
+} from '../../utils/FilterEngine'
+import { isOverdue } from '../../utils/TaskDates'
+import { homeOverdueFilter, isAssignedToUser } from '../../utils/TaskScope'
 import { useFilters } from '../Filters/FilterQueries'
 import { useProjects } from '../Projects/ProjectQueries'
 
@@ -36,15 +42,6 @@ const STRIP_LIMIT = 6
 // The id the rest of the app uses for the project that holds every task nobody
 // filed anywhere. It is synthesized, not stored — see useProjectFilter.
 export const DEFAULT_PROJECT_ID = 'default'
-
-/**
- * The personal scope is deliberately strict: shared/unassigned work belongs in
- * “Everyone's tasks”, while this view shows only work explicitly assigned to
- * the current user (including multi-assignee tasks).
- */
-const isMine = (chore, userId) =>
-  chore.assignedTo === userId ||
-  chore.assignees?.some(assignee => assignee.userId === userId)
 
 /**
  * Due date first, priority as the tiebreak. ChoreSorter (priority first) is
@@ -112,7 +109,7 @@ const useHomeSummary = (
     () =>
       scope === 'everyone'
         ? chores
-        : chores.filter(chore => isMine(chore, userId)),
+        : chores.filter(chore => isAssignedToUser(chore, userId)),
     [chores, scope, userId],
   )
 
@@ -121,12 +118,7 @@ const useHomeSummary = (
     const endOfToday = moment().endOf('day')
     const endOfTomorrow = moment().add(1, 'day').endOf('day')
 
-    const overdue = scopedChores.filter(
-      chore =>
-        chore.status !== ChoreStatus.PENDING_APPROVAL &&
-        chore.nextDueDate &&
-        moment(chore.nextDueDate).isBefore(now),
-    )
+    const overdue = applyFilter(chores, homeOverdueFilter(scope), { userId })
 
     const dueToday = scopedChores.filter(
       chore =>
@@ -204,7 +196,7 @@ const useHomeSummary = (
         overdue,
       }),
     }
-  }, [chores, scopedChores])
+  }, [chores, scope, scopedChores, userId])
 
   /**
    * A week per person: what they finished, what is still open, and how much of
@@ -230,7 +222,7 @@ const useHomeSummary = (
       if (!chore.assignedTo) return
       const entry = entryFor(chore.assignedTo)
       entry.open += 1
-      if (chore.nextDueDate && moment(chore.nextDueDate).isBefore(now)) {
+      if (isOverdue(chore, now.toDate())) {
         entry.late += 1
       }
     })
@@ -283,7 +275,7 @@ const useHomeSummary = (
       // when to do, which is a different problem from being late.
       if (!chore.nextDueDate) {
         entry.unplanned += 1
-      } else if (moment(chore.nextDueDate).isBefore(now)) {
+      } else if (isOverdue(chore, now.toDate())) {
         entry.late += 1
       }
       counts.set(projectId, entry)

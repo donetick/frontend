@@ -9,9 +9,11 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useUserProfile } from '../../queries/UserQueries'
 import { apiClient } from '../../utils/ApiClient'
 import { SessionStorageError, startSession } from '../../utils/AuthSession'
+import { absoluteAppUrl } from '../../utils/BasePath'
 import { applyCustomHeaders } from '../../utils/CustomHeaders'
 import { GetUserProfile } from '../../utils/Fetcher'
 import { endOAuthExchange } from '../../utils/OAuthExchangeState'
+import { pathAfterProviderAuth } from '../../utils/PostAuth'
 import AuthShell from './AuthShell'
 import { authButtonSx } from './authStyles'
 import MFAVerificationModal from './MFAVerificationModal'
@@ -101,7 +103,7 @@ const AuthenticationLoading = () => {
       const baseURL = apiClient.getApiURL()
       const redirectURI = Capacitor.isNativePlatform()
         ? 'donetick://auth/oauth2'
-        : `${window.location.origin}/auth/oauth2`
+        : absoluteAppUrl('/auth/oauth2')
       try {
         const callbackURL = `${baseURL}/auth/oauth2/callback`
         const response = await fetch(callbackURL, {
@@ -159,13 +161,11 @@ const AuthenticationLoading = () => {
           refreshTokenExpiry: data.refresh_token_expiry,
         })
 
-        const redirectUrl = Cookies.get('ca_redirect')
-        if (redirectUrl) {
-          Cookies.remove('ca_redirect')
-          Navigate(redirectUrl)
-        } else {
-          getUserProfileAndNavigateToHome()
-        }
+        // OIDC creates the account on first sign-in: a new one goes through
+        // the same post-signup steps as an email signup.
+        const nextPath = await pathAfterProviderAuth('oauth2')
+        await refetchUserProfile()
+        Navigate(nextPath, { replace: true })
       } catch (error) {
         console.error('Authentication request failed', error)
         setMessage(t('authenticating.signInFailed'))

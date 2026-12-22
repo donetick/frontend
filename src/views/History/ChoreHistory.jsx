@@ -2,7 +2,6 @@ import '@meauxt/react-swipeable-list/dist/styles.css'
 
 import { SwipeableList, Type as ListType } from '@meauxt/react-swipeable-list'
 import {
-  Analytics,
   CalendarMonth,
   Check,
   Checklist,
@@ -10,7 +9,6 @@ import {
   EventBusy,
   EventNote,
   FilterList,
-  Group,
   History,
   HourglassEmpty,
   Person,
@@ -19,9 +17,7 @@ import {
   Schedule,
   Search,
   Sort,
-  Star,
   ThumbDown,
-  Timelapse,
   TrendingUp,
   Tune,
 } from '@mui/icons-material'
@@ -33,14 +29,12 @@ import {
   Card,
   Chip,
   Container,
-  Grid,
   IconButton,
   Input,
   Sheet,
   Typography,
 } from '@mui/joy'
 import Fuse from 'fuse.js'
-import moment from 'moment'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useParams } from 'react-router-dom'
@@ -85,11 +79,10 @@ import HistoryDetailModal from '../Modals/HistoryDetailModal'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import NoteViewerModal from '../Modals/Inputs/NoteViewerModal'
 import HistoryCard from './HistoryCard'
+import HistorySummary from './HistorySummary'
 
 const ChoreHistory = () => {
   const { t } = useTranslation(['history', 'chores'])
-  const [userHistory, setUserHistory] = useState([])
-  const [historyInfo, setHistoryInfo] = useState([])
   const { choreId } = useParams()
   const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [editHistory, setEditHistory] = useState(null)
@@ -125,11 +118,15 @@ const ChoreHistory = () => {
     onChange: setSortBy,
     onDirectionChange: setSortDirection,
     options: [
-      { name: t('sort.date'), value: 'date' },
-      { name: t('sort.updatedDate'), value: 'updatedDate' },
-      { name: t('sort.performer'), value: 'name' },
-      { name: t('sort.status'), value: 'status' },
-      { name: t('sort.points'), value: 'points' },
+      { name: t('sort.date'), value: 'date', icon: <CalendarMonth /> },
+      {
+        name: t('sort.updatedDate'),
+        value: 'updatedDate',
+        icon: <Schedule />,
+      },
+      { name: t('sort.performer'), value: 'name', icon: <Person /> },
+      { name: t('sort.status'), value: 'status', icon: <Checklist /> },
+      { name: t('sort.points'), value: 'points', icon: <TrendingUp /> },
     ],
     value: sortBy,
   })
@@ -387,100 +384,6 @@ const ChoreHistory = () => {
     setEditHistory(historyEntry)
   }
 
-  useEffect(() => {
-    if (choreHistory.length > 0 && performers.length > 0) {
-      const newUserChoreHistory = {}
-      choreHistory.forEach(historyEntry => {
-        const userId = historyEntry.completedBy
-        newUserChoreHistory[userId] = (newUserChoreHistory[userId] || 0) + 1
-      })
-      setUserHistory(newUserChoreHistory)
-      updateHistoryInfo(choreHistory, newUserChoreHistory, performers)
-    }
-  }, [choreHistory, performers])
-
-  const updateHistoryInfo = (histories, userHistories, performers) => {
-    // average delay for task completaion from due date:
-
-    const averageDelay =
-      histories.reduce((acc, chore) => {
-        if (chore.dueDate && chore.performedAt) {
-          // Only consider chores with a due date
-          return acc + moment(chore.performedAt).diff(chore.dueDate, 'hours')
-        }
-        return acc
-      }, 0) / histories.filter(chore => chore.dueDate).length
-    const averageDelayMoment = moment.duration(averageDelay, 'hours')
-    const maximumDelay = histories.reduce((acc, chore) => {
-      if (chore.dueDate) {
-        // Only consider chores with a due date
-        const delay = moment(chore.performedAt).diff(chore.dueDate, 'hours')
-        return delay > acc ? delay : acc
-      }
-      return acc
-    }, 0)
-
-    const maxDelayMoment = moment.duration(maximumDelay, 'hours')
-
-    // find max value in userHistories:
-    const userCompletedByMost = Object.keys(userHistories).reduce((a, b) =>
-      userHistories[a] > userHistories[b] ? a : b,
-    )
-
-    const historyInfo = [
-      {
-        icon: <Checklist />,
-        text: t('info.allCompleted'),
-        subtext: t('info.timesSuffix', {
-          count: histories.filter(
-            h =>
-              h.status === ChoreHistoryStatus.COMPLETED ||
-              h.status === ChoreHistoryStatus.SKIPPED,
-          ).length,
-        }),
-      },
-      {
-        icon: <TrendingUp />,
-        text: t('info.averageTiming'),
-        subtext: moment.duration(averageDelayMoment).isValid()
-          ? moment.duration(averageDelayMoment).humanize()
-          : t('info.onTime'),
-      },
-      {
-        icon: <Timelapse />,
-        text: t('info.longestDelay'),
-        subtext: moment.duration(maxDelayMoment).isValid()
-          ? moment.duration(maxDelayMoment).humanize()
-          : t('info.neverLate'),
-      },
-      {
-        icon: <Star />,
-        text: t('info.completedMost'),
-        subtext: `${
-          performers.find(p => p.userId === Number(userCompletedByMost))
-            ?.displayName || t('info.unknown')
-        }`,
-      },
-      {
-        icon: <Group />,
-        text: t('info.membersInvolved'),
-        subtext: t('info.membersSuffix', {
-          count: Object.keys(userHistories).length,
-        }),
-      },
-      {
-        icon: <Analytics />,
-        text: t('info.lastCompleted'),
-        subtext: `${
-          performers.find(p => p.userId === Number(histories[0].completedBy))
-            ?.displayName || t('info.unknown')
-        }`,
-      },
-    ]
-
-    setHistoryInfo(historyInfo)
-  }
-
   if (isLoading || isChoreLoading || isUserLoading || isMembersLoading) {
     return <LoadingComponent />
   }
@@ -520,94 +423,16 @@ const ChoreHistory = () => {
 
   return (
     <Container maxWidth='md' sx={{ px: 0 }}>
-      <PageHeader title={choreData?.res?.name} sx={{ px: 2, pt: 2 }} />
-      {/* Enhanced Header Section */}
-      <Box sx={{ gap: 2, p: 2 }}>
-        {/* <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2, p: 2 }}> */}
-        {/* Statistics Cards Grid - Compact Design */}
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 3 }}>
-          <History sx={{ fontSize: '1.5rem' }} />
-          <Typography
-            level='title-md'
-            sx={{ fontWeight: 'lg', color: 'text.primary' }}
-          >
-            {t('title.summary')}
-          </Typography>
-        </Box>
-        <Grid container spacing={0.5} sx={{ mb: 2 }}>
-          {historyInfo.map((info, index) => (
-            <Grid item xs={4} sm={2} key={index}>
-              <Card
-                variant='soft'
-                sx={{
-                  borderRadius: 'sm',
-                  p: 1,
-                  height: 85,
-                  textAlign: 'center',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  overflow: 'hidden',
-                }}
-              >
-                <Box sx={{ opacity: 0.8, flexShrink: 0 }}>{info.icon}</Box>
-                <Box
-                  sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    alignItems: 'center',
-                    gap: 0.25,
-                    flex: 1,
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Typography
-                    level='body-xs'
-                    sx={{
-                      fontWeight: '600',
-                      color: 'text.primary',
-                      textAlign: 'center',
-                      lineHeight: 1.1,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                      width: '100%',
-                      fontSize: '0.75rem',
-                    }}
-                  >
-                    {info.text}
-                  </Typography>
-                  <Typography
-                    level='body-xs'
-                    sx={{
-                      color: 'text.secondary',
-                      textAlign: 'center',
-                      lineHeight: 1.1,
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis',
-                      whiteSpace: 'nowrap',
-                      width: '100%',
-                      fontSize: '0.7rem',
-                    }}
-                  >
-                    {info.subtext || '--'}
-                  </Typography>
-                </Box>
-              </Card>
-            </Grid>
-          ))}
-        </Grid>
-      </Box>
-
-      {/* History Section Header */}
-
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, p: 2 }}>
-        <Analytics sx={{ fontSize: '1.5rem' }} />
-        <Typography
-          level='title-md'
-          sx={{ fontWeight: 'lg', color: 'text.primary' }}
-        >
+      {/* No title: the summary below names the task, on phones too. */}
+      <PageHeader sx={{ px: 2, pt: 2 }} />
+      <Box sx={{ px: 2, pt: 1 }}>
+        <HistorySummary
+          history={choreHistory}
+          isPartial={lockedCount > 0}
+          name={choreData?.res?.name}
+          performers={performers}
+        />
+        <Typography component='h2' level='title-md' sx={{ mb: 1, mt: 3 }}>
           {t('title.activity')}
         </Typography>
       </Box>
@@ -705,8 +530,6 @@ const ChoreHistory = () => {
 
       {sortedHistory.length > 0 && (
         <Sheet variant='plain' sx={{ borderRadius: 'sm', overflow: 'hidden' }}>
-          {/* Chore History List (Updated Style) */}
-
           <SwipeableList
             type={ListType.IOS}
             fullSwipe
@@ -745,8 +568,6 @@ const ChoreHistory = () => {
                   actionsOpen={showMoreInfoId === (historyEntry.id || index)}
                   historyEntry={historyEntry}
                   performers={performers}
-                  allHistory={choreHistory}
-                  index={index}
                   onViewDetails={() => {
                     setDetailModalConfig({
                       isOpen: true,
@@ -856,7 +677,6 @@ const ChoreHistory = () => {
                   } else {
                     showSuccess({
                       title: t('toast.updated.title'),
-                      message: t('toast.updated.message'),
                     })
                   }
                 },
@@ -885,7 +705,6 @@ const ChoreHistory = () => {
                   } else {
                     showSuccess({
                       title: t('toast.deleted.title'),
-                      message: t('toast.deleted.message'),
                     })
                   }
                 },

@@ -1,17 +1,17 @@
 {
   "shared": "Shared",
   "hidden": "Hidden",
-  "hiddenDescription": "This label stays out of the way.hidden from regular views and intended for automations and internal organization",
+  "hiddenDescription": "This label is hidden on your tasks.",
   "delete": {
-    "title": "Delete Label",
-    "message": "Are you sure you want to delete this label? This will remove the label from all tasks."
+    "title": "Delete label?",
+    "message": "It will be removed from all tasks."
   },
-  "loadError": "Failed to load labels. Please try again.",
+  "loadError": "Couldn't load labels. Try again.",
   "search": {
     "placeholder": "Search labels",
-    "noResultsTitle": "No labels match",
-    "noResultsDescription": "No label matches \"{{searchTerm}}\".",
-    "noFilterResultsDescription": "No label matches the current filter.",
+    "noResultsTitle": "No matching labels",
+    "noResultsDescription": "Nothing matches \"{{searchTerm}}\".",
+    "noFilterResultsDescription": "Try showing all labels.",
     "clear": "Clear search",
     "showAll": "Show all labels"
   },
@@ -25,33 +25,35 @@
       "today": "Today",
       "undated": "No date"
     },
-    "noMatchingStatus": "No task in this label is in that state right now.",
+    "noMatchingStatus": "No tasks like that here right now.",
     "clearFilters": "Show all tasks",
     "searchPlaceholder": "Search tasks in this label",
     "emptyTitle": "No tasks with this label",
-    "emptyDescription": "Nothing is tagged \"{{label}}\" yet. Add the label to a task and it will show up here.",
+    "emptyDescription": "Add \"{{label}}\" to a task and it shows up here.",
     "browseTasks": "Browse tasks",
-    "noResultsTitle": "No tasks match",
-    "noResultsDescription": "No task in this label matches \"{{searchTerm}}\".",
+    "noResultsTitle": "No matching tasks",
+    "noResultsDescription": "Nothing matches \"{{searchTerm}}\".",
     "notFoundTitle": "Label not found",
-    "notFoundDescription": "This label may have been deleted or is no longer shared with you.",
+    "notFoundDescription": "It may have been deleted, or it's no longer shared with you.",
     "backToLabels": "Back to labels"
   },
-  "blurb": "Manage your labels and organize your tasks effectively. Labels will be automatically shared with your circle if they are used on a shared task.",
   "modal": {
-    "errorEmptyName": "Name cannot be empty",
-    "errorDuplicate": "Label with this name already exists",
-    "errorNoColor": "Please select a color",
-    "saveFailedTitle": "Failed to save label",
-    "saveFailedMessage": "Unable to save label. Please try again.",
+    "errorEmptyName": "Enter a name",
+    "errorDuplicate": "You already have a label with this name",
+    "errorNoColor": "Choose a color",
+    "saveFailedTitle": "Couldn't save label",
+    "saveFailedMessage": "Try again.",
     "name": "Name",
-    "systemLabelHelper": "This is a system label because its name starts with _. Use it for integrations and automation. Hidden on task cards and details, but available in editors, search, and filter conditions.",
+    "systemLabelHelper": "Names starting with _ are hidden on your tasks. You can still search and filter by them.",
     "editTitle": "Edit Label",
     "addTitle": "Add Label",
     "color": "Color",
     "saveChanges": "Save Changes",
     "addLabel": "Add Label",
     "colorAriaSelect": "Select {{color}}"
+  },
+  "selector": {
+    "createNew": "New label"
   },
   "picker": {
     "label": "Labels",
@@ -61,14 +63,13 @@
   },
   "view": {
     "emptyTitle": "No labels yet",
-    "emptyDescription": "Labels group tasks across your circle, like \"kitchen\" or \"bills\", so you can filter down to them in one tap.",
+    "emptyDescription": "Group tasks with labels like \"kitchen\" or \"bills\" and find them in one tap.",
     "createLabel": "Create a label",
     "filterTitle": "Show",
     "sortName": "Name",
     "sortColor": "Color",
     "sortRecent": "Recently created",
     "filterAll": "All labels",
-    "filterMine": "Created by me",
-    "filterShared": "Shared with me"
+    "filterMine": "Created by me"
   }
 }

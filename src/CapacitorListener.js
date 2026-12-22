@@ -17,6 +17,7 @@ import {
   UnregisterDeviceToken,
   UpdateDeviceActivity,
 } from './utils/Fetcher'
+import { getJoinRequest } from './utils/JoinRequest'
 import { beginOAuthExchange } from './utils/OAuthExchangeState'
 import { hasSeenOnboarding } from './utils/Onboarding'
 import { setPendingInvite } from './utils/PendingInvite'
@@ -523,7 +524,9 @@ const addPushListeners = () => {
       type === 'circle_join_approved' ||
       type === 'circle_join_declined'
     ) {
-      routerNavigate('/settings/circle', { seedHome: true })
+      // Someone still on the onboarding waiting screen gets their answer there.
+      if (getJoinRequest()) routerNavigate('/circle-waiting')
+      else routerNavigate('/settings/circle', { seedHome: true })
     } else {
       routerNavigate('/chores')
     }

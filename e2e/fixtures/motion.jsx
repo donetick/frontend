@@ -18,6 +18,7 @@ import { createRoot } from 'react-dom/client'
 import AppModal from '../../src/components/common/AppModal'
 import { LocalizationProvider } from '../../src/contexts/LocalizationContext'
 import ThemeContext from '../../src/contexts/ThemeContext'
+import EditorSection from '../../src/views/ChoreEdit/EditorSection'
 
 function Fixture() {
   const [open, setOpen] = useState(false)
@@ -64,6 +65,14 @@ createRoot(document.getElementById('root')).render(
     <LocalizationProvider>
       <ThemeContext>
         <Fixture />
+        <EditorSection
+          collapsible
+          section='schedule'
+          title='Schedule'
+          summary='Tomorrow'
+        >
+          <input aria-label='Due date' />
+        </EditorSection>
       </ThemeContext>
     </LocalizationProvider>
   </StrictMode>,

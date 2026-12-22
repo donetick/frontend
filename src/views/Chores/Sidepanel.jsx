@@ -1,12 +1,29 @@
-import { Box, Sheet } from '@mui/joy'
+import { MoreVert, VisibilityOff } from '@mui/icons-material'
+import {
+  Box,
+  Dropdown,
+  IconButton,
+  Menu,
+  MenuButton,
+  MenuItem,
+  Sheet,
+} from '@mui/joy'
 import { useContext, useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { TaskSidePaneContext } from '../../contexts/TaskSidePaneContext'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useChoresHistory } from '../../queries/ChoreQueries'
-import { ChoresGrouper } from '../../utils/Chores'
-import { getSidepanelConfig } from '../../utils/SidepanelConfig'
+import {
+  DEFAULT_SIDEPANEL_CONFIG,
+  getSidepanelConfig,
+  getSidepanelHidden,
+  resetSidepanelConfig,
+  saveSidepanelConfig,
+  saveSidepanelHidden,
+} from '../../utils/SidepanelConfig'
 import CalendarCard from '../components/CalendarCard'
+import InlineLayoutEditor from '../components/InlineLayoutEditor'
 import ActivitiesCard from './ActivitesCard'
 import SmartInsightsCard from './SmartInsightsCard'
 import TasksByAssigneeCard from './TasksByAssigneeCard'
@@ -21,22 +38,16 @@ const Sidepanel = ({
 }) => {
   const isLargeScreen = useResponsiveQuery('largeUp')
   const taskPaneOpen = useContext(TaskSidePaneContext)
-  const [dueDatePieChartData, setDueDatePieChartData] = useState([])
-  const [sidepanelConfig, setSidepanelConfig] = useState([])
-  const {
-    data: choresHistory,
-    handleLimitChange: refetchHistory,
-    isChoresHistoryLoading,
-  } = useChoresHistory(7, true)
-
-  useEffect(() => {
-    setDueDatePieChartData(generateChoreDuePieChartData(chores))
-    setSidepanelConfig(getSidepanelConfig())
-  }, [])
+  const { t } = useTranslation('settings')
+  const [editingLayout, setEditingLayout] = useState(false)
+  const [sidepanelConfig, setSidepanelConfig] = useState(getSidepanelConfig)
+  const [sidepanelHidden, setSidepanelHidden] = useState(getSidepanelHidden)
+  const { data: choresHistory } = useChoresHistory(7, true)
 
   useEffect(() => {
     const handleConfigChange = () => {
       setSidepanelConfig(getSidepanelConfig())
+      setSidepanelHidden(getSidepanelHidden())
     }
 
     window.addEventListener('sidepanelConfigChanged', handleConfigChange)
@@ -45,23 +56,7 @@ const Sidepanel = ({
     }
   }, [])
 
-  const generateChoreDuePieChartData = chores => {
-    const groups = ChoresGrouper('due_date', chores, null)
-    return groups
-      .map(group => {
-        return {
-          label: group.name,
-          value: group.content.length,
-          color: group.color,
-          id: group.name,
-        }
-      })
-      .filter(item => item.value > 0)
-  }
-
   const renderCard = cardConfig => {
-    if (!cardConfig.enabled) return null
-
     switch (cardConfig.id) {
       case 'welcome':
         return <UserSwitcher key='welcome' chores={chores} />
@@ -116,13 +111,71 @@ const Sidepanel = ({
     }
   }
 
-  if (!isLargeScreen || taskPaneOpen) {
+  if (!isLargeScreen || taskPaneOpen || sidepanelHidden) {
     return null
   }
 
-  const sortedCards = [...sidepanelConfig].sort((a, b) => a.order - b.order)
+  const cards = sidepanelConfig
+    .filter(item => DEFAULT_SIDEPANEL_CONFIG.some(card => card.id === item.id))
+    .sort((a, b) => a.order - b.order)
 
-  return <Box>{sortedCards.map(cardConfig => renderCard(cardConfig))}</Box>
+  return (
+    <Box sx={{ width: 315, flexShrink: 0, mr: 10 }}>
+      {editingLayout ? (
+        <InlineLayoutEditor
+          title={t('layout.inline.editSidepanel')}
+          items={cards}
+          getName={item => t(`sidepanel.cards.${item.id}.name`, item.name)}
+          renderPreview={renderCard}
+          onDone={() => setEditingLayout(false)}
+          onReset={resetSidepanelConfig}
+          onSave={items =>
+            saveSidepanelConfig([
+              ...items,
+              ...sidepanelConfig.filter(
+                item => !cards.some(card => card.id === item.id),
+              ),
+            ])
+          }
+        />
+      ) : (
+        <>
+          <Box sx={{ display: 'flex', justifyContent: 'flex-end', mb: 0.5 }}>
+            <Dropdown>
+              <MenuButton
+                slots={{ root: IconButton }}
+                slotProps={{
+                  root: {
+                    size: 'sm',
+                    variant: 'plain',
+                    color: 'neutral',
+                    'aria-label': t('layout.inline.sidepanelMenu'),
+                  },
+                }}
+              >
+                <MoreVert />
+              </MenuButton>
+              <Menu placement='bottom-end'>
+                <MenuItem onClick={() => setEditingLayout(true)}>
+                  {t('layout.inline.editSidepanel')}
+                </MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    setSidepanelHidden(true)
+                    saveSidepanelHidden(true)
+                  }}
+                >
+                  <VisibilityOff />
+                  {t('layout.inline.hideSidepanel')}
+                </MenuItem>
+              </Menu>
+            </Dropdown>
+          </Box>
+          {cards.filter(item => item.enabled && !item.removed).map(renderCard)}
+        </>
+      )}
+    </Box>
+  )
 }
 
 export default Sidepanel

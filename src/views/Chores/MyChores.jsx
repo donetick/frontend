@@ -1,6 +1,6 @@
 import {
   Add,
-  Bolt,
+  Archive,
   CalendarMonth,
   Check,
   CloudOff,
@@ -17,11 +17,11 @@ import {
   AccordionDetails,
   AccordionGroup,
   Box,
+  Button,
   Chip,
   Container,
   Divider,
   IconButton,
-  Typography,
 } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -31,13 +31,14 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import EmptyState from '../../components/common/EmptyState'
 import KeyboardShortcutHint from '../../components/common/KeyboardShortcutHint'
 import PageHeader from '../../components/PageHeader'
-import { viewportMedia } from '../../constants/responsive'
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext.jsx'
 import { useNavBarTitle } from '../../contexts/NavBarTitleContext'
-import { TEMPLATE_ENTRY_POINT } from '../../data/taskTemplates'
+import {
+  filterTaskTemplates,
+  TEMPLATE_ENTRY_POINT,
+} from '../../data/taskTemplates'
 import { useFilter } from '../../hooks/useFilter'
-import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
-import { useChores } from '../../queries/ChoreQueries'
+import { useArchivedChores, useChores } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { consumePendingShare } from '../../service/ShareTargetService'
@@ -48,10 +49,8 @@ import {
   filterByProject,
 } from '../../utils/Chores'
 import Priorities from '../../utils/Priorities'
-import { getSafeBottom } from '../../utils/SafeAreaUtils.js'
+import AcquisitionSurveyPrompt from '../components/AcquisitionSurveyPrompt'
 import TaskInput from '../components/AddTaskModal'
-import CalendarDual from '../components/CalendarDual'
-import CalendarMonthly from '../components/CalendarMonthly.jsx'
 import FeedbackPrompt from '../components/FeedbackPrompt.jsx'
 import LoadingComponent from '../components/Loading'
 import PolicyUpdatePrompt from '../components/PolicyUpdatePrompt.jsx'
@@ -62,8 +61,10 @@ import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import ProjectBoard from '../Projects/projectLayout/ProjectBoard.jsx'
 import { useProjects, useProjectSections } from '../Projects/ProjectQueries.js'
 import ChoreListView from './ChoreListView.jsx'
+import ChoreCalendar from './components/ChoreCalendar'
 import ChoreModals from './components/ChoreModals'
 import ChoreToolbar from './components/ChoreToolbarPrototype'
+import ChoreWeek from './components/ChoreWeek'
 import {
   conditionsToSelections,
   selectionsToConditions,
@@ -131,7 +132,6 @@ const MyChores = () => {
     isLoading: isUserProfileLoading,
   } = useUserProfile()
   const { t } = useTranslation('chores')
-  const isLargeScreen = useResponsiveQuery('mediumUp')
   const { showError, showSuccess, showUndo, showWarning } = useNotification()
   const queryClient = useQueryClient()
   const { impersonatedUser } = useImpersonateUser()
@@ -166,6 +166,8 @@ const MyChores = () => {
   const [addTaskModalOpen, setAddTaskModalOpen] = useState(false)
   // 'voice' | 'scan' | null — set by the quick-capture widget deep links
   const [addTaskInitialMode, setAddTaskInitialMode] = useState(null)
+  // Set when the modal was opened from a day on the calendar.
+  const [addTaskDueDate, setAddTaskDueDate] = useState(null)
   // { projectId, sectionId } when the modal was opened from a board column's
   // own "add task" button — locks the project and preselects the section
   // instead of showing the usual project switcher.
@@ -198,7 +200,6 @@ const MyChores = () => {
   const openSectionsInitializedRef = useRef(
     localStorage.getItem('openChoreSections') !== null,
   )
-  const [selectedCalendarDate, setSelectedCalendarDate] = useState(new Date())
   const [confirmModelConfig, setConfirmModelConfig] = useState({})
 
   const { projectsWithDefault, selectedProject, setSelectedProjectWithCache } =
@@ -253,10 +254,13 @@ const MyChores = () => {
     tempFilterMeta,
     updateFilter,
   } = useCustomFilters(
-    nonProjectFilteredChores,
+    searchParams.get('filterId')?.startsWith('home-overdue-')
+      ? chores
+      : nonProjectFilteredChores,
     membersData?.res,
     userLabels,
     projectsWithDefault,
+    impersonatedUser?.userId,
   )
 
   // Filters can retain the last selected project underneath, but their
@@ -269,6 +273,13 @@ const MyChores = () => {
   )
   const { toggleViewMode, viewMode } = useChoreViewMode(
     isCustomProjectSelected ? selectedProject.id : null,
+  )
+  // Only the calendar and week have a selected day. Starting with one
+  // elsewhere made the reset effect below re-render the whole list right
+  // after it mounted.
+  const isDateView = viewMode === 'calendar' || viewMode === 'week'
+  const [selectedCalendarDate, setSelectedCalendarDate] = useState(() =>
+    isDateView ? new Date() : null,
   )
   const { data: multiSelectSections = [] } = useProjectSections(
     isCustomProjectSelected ? selectedProject.id : null,
@@ -1019,18 +1030,12 @@ const MyChores = () => {
   }
 
   useEffect(() => {
-    if (viewMode !== 'calendar') setSelectedCalendarDate(null)
+    if (!isDateView) setSelectedCalendarDate(null)
+    // The calendar and week have no search box, so a leftover term would hide tasks
+    // with no way to see why.
+    else setSearchTerm('')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewMode])
-
-  const selectedDateChores = useMemo(() => {
-    if (!selectedCalendarDate) return []
-
-    const selectedDate = selectedCalendarDate.toLocaleDateString()
-    return getFilteredChores.filter(chore => {
-      if (!chore.nextDueDate) return false
-      return new Date(chore.nextDueDate).toLocaleDateString() === selectedDate
-    })
-  }, [getFilteredChores, selectedCalendarDate])
 
   // The assignee filter ("Mine", "Available to me", ...) is applied inside
   // ChoresGrouper, not in projectFilteredChores, so it can hide every task
@@ -1052,7 +1057,14 @@ const MyChores = () => {
   )
   const isProjectWorkflowView =
     viewMode === 'board' || viewMode === 'project-list'
-  const isListView = viewMode !== 'calendar' && !isProjectWorkflowView
+  const isListView = !isDateView && !isProjectWorkflowView
+  // The archive is circle-wide, so the way in sits under the plain list only,
+  // not under a search, a filter or a single project.
+  const showArchivedLink =
+    isListView && !isNarrowed && !isCustomProjectSelected && !isMultiSelectMode
+  const { data: archivedChores } = useArchivedChores({
+    enabled: showArchivedLink,
+  })
   // Worth its own wording: the assignee filter is the one narrowing that is
   // easy to forget you left on, so name it rather than saying "filters".
   const isAssigneeOnlyNarrowing = Boolean(
@@ -1061,6 +1073,15 @@ const MyChores = () => {
     !hasQuickFilters &&
     !activeFilterId,
   )
+
+  // Seeding the template search with the project name only helps when the
+  // library has something to show for it; otherwise the link would open
+  // straight onto an empty result, so it falls back to the unfiltered library.
+  const projectTemplateQuery = useMemo(() => {
+    const name = isCustomProjectSelected ? selectedProject?.name?.trim() : ''
+    if (!name) return ''
+    return filterTaskTemplates(name).length > 0 ? name : ''
+  }, [isCustomProjectSelected, selectedProject?.name])
 
   // What the list actually renders. Sections are the source of truth outside
   // of search, since they are the only place the assignee filter is applied.
@@ -1112,6 +1133,22 @@ const MyChores = () => {
     clearQuickFilters()
   }
 
+  // Both date views list a day's tasks as compact rows.
+  const renderDateViewTasks = dayChores => (
+    <ChoreListView
+      chores={dayChores}
+      viewMode='compact'
+      showDividers
+      membersData={membersData}
+      handleLabelFiltering={handleLabelFiltering}
+      handleChoreAction={handleChoreAction}
+      isMultiSelectMode={isMultiSelectMode}
+      selectedChores={selectedChores}
+      toggleChoreSelection={toggleChoreSelection}
+      onLongPressChore={enterMultiSelectWithChore}
+    />
+  )
+
   // The auth flow owns signed-out navigation, including logout cleanup.
   if (!localStorage.getItem('token')) return null
 
@@ -1157,7 +1194,12 @@ const MyChores = () => {
     >
       <Container
         maxWidth={
-          viewMode === 'board' && isCustomProjectSelected ? false : 'md'
+          viewMode === 'board' && isCustomProjectSelected
+            ? false
+            : // The week's day columns need the room; phones are unaffected.
+              viewMode === 'week'
+              ? 'xl'
+              : 'md'
         }
         sx={{ px: 1, pt: { xs: 1, md: 3 }, minWidth: 0 }}
       >
@@ -1177,7 +1219,6 @@ const MyChores = () => {
           onFilterSaved={name =>
             showSuccess({
               title: t('chores:list.filterSaved'),
-              message: t('chores:list.filterSavedMsg', { name }),
             })
           }
           onClearAllFilters={() => {
@@ -1372,14 +1413,19 @@ const MyChores = () => {
               }}
               // Someone who just made a project called "Car" and found it
               // empty is the strongest intent signal the app gets, so the
-              // project name seeds the search. This takes the slot that led
+              // project name seeds the search — but only when it actually
+              // matches something, since landing on "no results" is a worse
+              // start than the full library. This takes the slot that led
               // back out to unfiled tasks — the project switcher already does
               // that, and leaving is the weaker thing to offer here.
               secondaryAction={{
                 label: t('chores:empty.browseTemplates'),
                 to:
                   `/templates?from=${TEMPLATE_ENTRY_POINT.PROJECT_EMPTY_STATE}` +
-                  `&q=${encodeURIComponent(selectedProject.name)}`,
+                  `&project=${encodeURIComponent(selectedProject.id)}` +
+                  (projectTemplateQuery
+                    ? `&q=${encodeURIComponent(projectTemplateQuery)}`
+                    : ''),
               }}
             />
           ) : (
@@ -1401,7 +1447,6 @@ const MyChores = () => {
             chores={getFilteredChores}
             viewMode={viewMode}
             membersData={membersData}
-            userLabels={userLabels}
             handleLabelFiltering={handleLabelFiltering}
             handleChoreAction={handleChoreAction}
             isMultiSelectMode={isMultiSelectMode}
@@ -1436,75 +1481,34 @@ const MyChores = () => {
           />
         )}
         {viewMode === 'calendar' && (
-          <>
-            {/* Calendar Monthly View */}
-            <Box sx={{ mb: 2 }}>
-              {isLargeScreen ? (
-                <CalendarDual
-                  chores={getFilteredChores}
-                  onDateChange={date => {
-                    setSelectedCalendarDate(date)
-                  }}
-                />
-              ) : (
-                <div className='calendar-dual'>
-                  <CalendarMonthly
-                    chores={getFilteredChores}
-                    onDateChange={date => {
-                      setSelectedCalendarDate(date)
-                    }}
-                  />
-                </div>
-              )}
-            </Box>
-
-            {/* Selected Date Tasks */}
-            {selectedCalendarDate && (
-              <Box sx={{ mt: 2 }}>
-                <Typography level='title-md' gutterBottom>
-                  {t('tasksForDate', {
-                    date: selectedCalendarDate.toLocaleDateString(),
-                  })}
-                </Typography>
-                <Box
-                  sx={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 1,
-                    maxHeight: '400px',
-                    overflowY: 'auto',
-                  }}
-                >
-                  {selectedDateChores.length === 0 ? (
-                    <EmptyState
-                      size='sm'
-                      icon={<EditCalendar />}
-                      title={t('chores:list.nothingScheduled')}
-                      description={t('chores:empty.dayFreeDescription')}
-                      primaryAction={{
-                        label: t('chores:empty.addTask'),
-                        startDecorator: <Add />,
-                        onClick: () => setAddTaskModalOpen(true),
-                      }}
-                    />
-                  ) : (
-                    <ChoreListView
-                      chores={selectedDateChores}
-                      viewMode={'compact'}
-                      membersData={membersData}
-                      userLabels={userLabels}
-                      handleLabelFiltering={handleLabelFiltering}
-                      handleChoreAction={handleChoreAction}
-                      isMultiSelectMode={isMultiSelectMode}
-                      selectedChores={selectedChores}
-                      toggleChoreSelection={toggleChoreSelection}
-                      onLongPressChore={enterMultiSelectWithChore}
-                    />
-                  )}
-                </Box>
-              </Box>
-            )}
-          </>
+          <ChoreCalendar
+            chores={getFilteredChores}
+            selectedDate={selectedCalendarDate}
+            onSelectDate={setSelectedCalendarDate}
+            onAddTask={date => {
+              setAddTaskDueDate(date)
+              setAddTaskModalOpen(true)
+            }}
+            renderTasks={renderDateViewTasks}
+          />
+        )}
+        {viewMode === 'week' && (
+          <ChoreWeek
+            chores={getFilteredChores}
+            selectedDate={selectedCalendarDate}
+            onSelectDate={setSelectedCalendarDate}
+            onAddTask={date => {
+              setAddTaskDueDate(date)
+              setAddTaskModalOpen(true)
+            }}
+            renderTasks={renderDateViewTasks}
+            membersData={membersData}
+            handleChoreAction={handleChoreAction}
+            handleLabelFiltering={handleLabelFiltering}
+            isMultiSelectMode={isMultiSelectMode}
+            selectedChores={selectedChores}
+            toggleChoreSelection={toggleChoreSelection}
+          />
         )}
         {searchTerm.length === 0 && isListView && (
           <AccordionGroup transition='0.2s ease' disableDivider>
@@ -1648,7 +1652,6 @@ const MyChores = () => {
                         chores={section.content}
                         viewMode={viewMode}
                         membersData={membersData}
-                        userLabels={userLabels}
                         handleLabelFiltering={handleLabelFiltering}
                         handleChoreAction={handleChoreAction}
                         isMultiSelectMode={isMultiSelectMode}
@@ -1663,19 +1666,27 @@ const MyChores = () => {
             })}
           </AccordionGroup>
         )}
+        {showArchivedLink && archivedChores?.length > 0 && (
+          <Box
+            sx={{ display: 'flex', justifyContent: 'center', mt: 2, mb: 10 }}
+          >
+            <Button
+              size='sm'
+              variant='plain'
+              color='neutral'
+              startDecorator={<Archive />}
+              onClick={() => Navigate('/archived')}
+            >
+              {t('archived.heading')}
+            </Button>
+          </Box>
+        )}
         {/* The selection bar lives in this same bottom slot, so the add button
             steps aside for it rather than stacking on top of it: while you are
             picking tasks, creating one is not the action you want. */}
-        <ScrollHideFab
-          sx={{
-            bottom: getSafeBottom(10, 10),
-            display: isMultiSelectMode ? 'none' : undefined,
-            [viewportMedia.mobile]: {
-              bottom: getSafeBottom(66, 10),
-            },
-          }}
-        >
+        <ScrollHideFab sx={{ display: isMultiSelectMode ? 'none' : undefined }}>
           <IconButton
+            data-testid='open-add-task-modal'
             color='primary'
             variant='solid'
             sx={{
@@ -1685,65 +1696,41 @@ const MyChores = () => {
               zIndex: 101,
               position: 'relative',
             }}
-            onClick={() => {
-              Navigate(`/chores/create`)
-            }}
-            title={t('chores:list.createChore')}
+            onClick={() => setAddTaskModalOpen(true)}
+            aria-label={t('common:home.capture.add')}
+            title={t('common:home.capture.add')}
           >
             <Add />
             <KeyboardShortcutHint
               sx={{
                 position: 'absolute',
                 top: -12,
-                // Anchored left so the wider "⌘ + Shift + J" label grows to the
-                // right instead of off the left edge of the viewport.
+                // Anchored left so the label grows to the right instead of off
+                // the left edge of the viewport.
                 left: 2,
                 whiteSpace: 'nowrap',
                 zIndex: 1000,
               }}
               show={showKeyboardShortcuts}
               shortcut='J'
-              withShift
             />
           </IconButton>
-          <IconButton
-            data-testid='open-add-task-modal'
-            color='primary'
-            variant='soft'
-            sx={{
-              borderRadius: '50%',
-              width: 25,
-              height: 25,
-              position: 'relative',
-              left: -25,
-              top: 22,
-            }}
-            onClick={() => {
-              setAddTaskModalOpen(true)
-            }}
-          >
-            <Bolt
-              style={{
-                rotate: '20deg',
-              }}
-            />
-          </IconButton>
-
-          <KeyboardShortcutHint
-            sx={{ position: 'relative', left: -40, top: 30 }}
-            show={showKeyboardShortcuts}
-            shortcut='J'
-          />
         </ScrollHideFab>
-        <NotificationAccessSnackbar />
+        <NotificationAccessSnackbar
+          hasDueTask={Boolean(
+            choresData?.res?.some(chore => Boolean(chore.nextDueDate)),
+          )}
+        />
         <PolicyUpdatePrompt />
         <FeedbackPrompt />
+        <AcquisitionSurveyPrompt />
         {addTaskModalOpen && (
           <TaskInput
             key={initialShare?.id || 'quick-add'}
             onChoreUpdate={updateChores}
             isModalOpen={addTaskModalOpen}
             initialMode={addTaskInitialMode}
+            initialDueDate={addTaskDueDate}
             lockedProjectId={addTaskSectionContext?.projectId}
             initialSectionId={addTaskSectionContext?.sectionId}
             initialText={addTaskSectionContext?.text}
@@ -1751,6 +1738,7 @@ const MyChores = () => {
             onClose={forceRefresh => {
               setAddTaskModalOpen(false)
               setAddTaskInitialMode(null)
+              setAddTaskDueDate(null)
               setInitialShare(null)
               setAddTaskSectionContext(null)
 
@@ -1807,9 +1795,6 @@ const MyChores = () => {
             })
             showSuccess({
               title: t('chores:list.filterUpdated'),
-              message: t('chores:list.filterUpdatedMsg', {
-                name: filter.name,
-              }),
             })
           } else {
             // Create new filter — the mutation re-checks the plan allowance,
@@ -1818,9 +1803,6 @@ const MyChores = () => {
               .then(() => {
                 showSuccess({
                   title: t('chores:list.advancedFilterCreated'),
-                  message: t('chores:list.advancedFilterCreatedMsg', {
-                    name: filter.name,
-                  }),
                 })
               })
               .catch(() => {})

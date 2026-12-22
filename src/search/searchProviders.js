@@ -28,6 +28,24 @@ export const registerSearchProvider = provider => {
 
 export const getSearchProviders = () => [...providers]
 
+export const filterSearchDocuments = (documents, showArchived) =>
+  showArchived ? documents : documents.filter(item => !item.isArchived)
+
+export const getSearchGroup = item =>
+  item.provider === 'tasks' && item.isArchived ? 'archivedTasks' : item.provider
+
+export const resolveSearchRecents = (recents, visibleDocuments) => {
+  const currentById = new Map(visibleDocuments.map(item => [item.id, item]))
+  return recents.flatMap(item => {
+    const current = currentById.get(item.id)
+    if (current) return [current]
+    // A saved task or note snapshot may predate an archive or deletion.
+    return item.provider === 'tasks' || item.provider === 'history'
+      ? []
+      : [item]
+  })
+}
+
 const document = (provider, item) => ({ provider, ...item })
 
 registerSearchProvider({
@@ -44,6 +62,7 @@ registerSearchProvider({
       return document('tasks', {
         id: `task:${chore.id}`,
         entityId: chore.id,
+        isArchived: chore.isActive === false,
         title: chore.name || 'Untitled task',
         subtitle:
           [project?.name, ...labels].filter(Boolean).join(' · ') || 'Task',
@@ -70,6 +89,7 @@ registerSearchProvider({
         document('history', {
           id: `history:${entry.id}`,
           entityId: entry.id,
+          isArchived: chore?.isActive === false,
           title: chore?.name || entry.choreName || 'Task note',
           subtitle: [
             member?.displayName,
@@ -142,14 +162,18 @@ registerSearchProvider({
   id: 'settings',
   getDocuments: ({ isParent, t }) =>
     SETTINGS_SECTIONS.filter(({ parentOnly }) => !parentOnly || isParent).map(
-      ({ id, to }) =>
+      ({ contents = [], id, to }) =>
         document('settings', {
           id: `setting:${id}`,
           entityId: id,
           title: t(`overview.sections.${id}.title`),
           subtitle: 'Settings',
           body: t(`overview.sections.${id}.description`),
-          keywords: `preferences configuration ${id}`,
+          keywords: [
+            'preferences configuration',
+            id,
+            ...contents.map(key => t(key)),
+          ].join(' '),
           route: to ?? `/settings/${id}`,
         }),
     ),

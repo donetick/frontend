@@ -142,7 +142,7 @@ export const getChoreTrailingActions = ({
       disabled={!permissions.edit}
       onClick={() => {
         hapticMedium()
-        navigate(`/chores/${chore.id}/edit`)
+        navigate(`/chores/${chore.id}`)
       }}
       bgcolor='primary.solidBg'
       color='primary.solidColor'

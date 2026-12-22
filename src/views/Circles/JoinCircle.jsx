@@ -7,11 +7,13 @@ import useAcknowledgmentModal from '../../hooks/useAcknowledgmentModal'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { JoinCircle } from '../../utils/Fetcher'
+import { setJoinRequest } from '../../utils/JoinRequest'
 import {
   clearPendingInvite,
   getPendingInvite,
   setPendingInvite,
 } from '../../utils/PendingInvite'
+import { isFreshAccount } from '../../utils/PostAuth'
 import { authButtonSx } from '../Authorization/authStyles'
 import AcknowledgmentModal from '../Modals/Inputs/AcknowledgmentModal'
 import { CircleVignette } from '../Onboarding/OnboardingVignettes'
@@ -55,7 +57,13 @@ const JoinCircleView = () => {
     JoinCircle(code)
       .then(resp => {
         clearPendingInvite()
-        if (resp.ok) {
+        // A brand-new account has nothing to go back to yet: it waits for the
+        // admin on the onboarding screen, or starts onboarding if this failed.
+        const isNewUser = isFreshAccount(userProfile)
+        if (resp.ok && isNewUser) {
+          setJoinRequest(code)
+          navigate('/circle-waiting', { replace: true, state: { code } })
+        } else if (resp.ok) {
           showAcknowledgment(
             t('joinCircle.requestSentBody'),
             t('joinCircle.requestSentTitle'),
@@ -70,7 +78,7 @@ const JoinCircleView = () => {
           } else {
             showError(t('joinCircle.joinFailed'))
           }
-          navigate('/chores')
+          navigate(isNewUser ? '/heard-about' : '/chores', { replace: true })
         }
       })
       .catch(() => {
@@ -78,7 +86,7 @@ const JoinCircleView = () => {
         clearPendingInvite()
         showError(t('joinCircle.requestError'))
       })
-  }, [code, navigate, showAcknowledgment, showError, t])
+  }, [code, navigate, showAcknowledgment, showError, t, userProfile])
 
   // Coming back from login/signup the user already said yes by opening the
   // link, so send the request instead of asking a second time. This step used

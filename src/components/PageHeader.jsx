@@ -1,7 +1,9 @@
 import { Box, Typography } from '@mui/joy'
+import { useContext } from 'react'
 
 import { useNavBarTitleContext } from '../contexts/NavBarTitleContext'
 import { usePageActionsRegion } from '../contexts/PageActionsRegionContext'
+import { TaskSidePaneContext } from '../contexts/TaskSidePaneContext'
 import { usePageHeaderConfig } from '../hooks/usePageHeaderConfig'
 import { useResponsiveQuery } from '../hooks/useResponsiveQuery'
 import NavBarResourceSwitcher from '../views/components/NavBarResourceSwitcher'
@@ -18,12 +20,14 @@ import NavBarResourceSwitcher from '../views/components/NavBarResourceSwitcher'
  */
 export default function PageHeader({ sx = {}, title: titleOverride }) {
   const isDesktop = useResponsiveQuery('desktopNav')
+  const inSidePane = useContext(TaskSidePaneContext)
   const { getPageActionsTargetRef } = useNavBarTitleContext()
   const region = usePageActionsRegion()
   const { selector, title: routeTitle } = usePageHeaderConfig()
   const title = titleOverride || routeTitle
 
-  if (!isDesktop) return null
+  // In the task pane, actions live beside the close button instead.
+  if (!isDesktop || (inSidePane && region === 'task-pane')) return null
 
   return (
     <Box

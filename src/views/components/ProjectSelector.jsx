@@ -1,8 +1,9 @@
 import {
   Add,
-  Check,
   FolderOpen,
   KeyboardArrowDown,
+  RadioButtonChecked,
+  RadioButtonUnchecked,
   Settings,
 } from '@mui/icons-material'
 import {
@@ -403,11 +404,18 @@ const ProjectSelector = ({
               >
                 {t('chores:toolbar.defaultProject')}
               </Typography>
-              {effectiveSelectedProject === 'Default Project' && (
-                <Check
+              {effectiveSelectedProject === 'Default Project' ? (
+                <RadioButtonChecked
                   sx={{
                     fontSize: '16px',
                     color: 'var(--joy-palette-primary-500)',
+                  }}
+                />
+              ) : (
+                <RadioButtonUnchecked
+                  sx={{
+                    fontSize: '16px',
+                    color: 'var(--joy-palette-neutral-400)',
                   }}
                 />
               )}
@@ -502,11 +510,18 @@ const ProjectSelector = ({
                     }}
                   />
                 </Typography>
-                {effectiveSelectedProject === project.name && (
-                  <Check
+                {effectiveSelectedProject === project.name ? (
+                  <RadioButtonChecked
                     sx={{
                       fontSize: '16px',
                       color: 'var(--joy-palette-primary-500)',
+                    }}
+                  />
+                ) : (
+                  <RadioButtonUnchecked
+                    sx={{
+                      fontSize: '16px',
+                      color: 'var(--joy-palette-neutral-400)',
                     }}
                   />
                 )}

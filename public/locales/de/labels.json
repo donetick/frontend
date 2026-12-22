@@ -1,5 +1,7 @@
 {
   "shared": "Geteilt",
+  "hidden": "Ausgeblendet",
+  "hiddenDescription": "Dieses Label bleibt im Hintergrund: Es ist in den normalen Ansichten ausgeblendet und für Automatisierungen und die interne Organisation gedacht.",
   "delete": {
     "title": "Label löschen",
     "message": "Möchtest du dieses Label wirklich löschen? Es wird von allen Aufgaben entfernt."
@@ -43,6 +45,7 @@
     "saveFailedTitle": "Label konnte nicht gespeichert werden",
     "saveFailedMessage": "Label konnte nicht gespeichert werden. Bitte versuche es erneut.",
     "name": "Name",
+    "systemLabelHelper": "Das ist ein System-Label, weil sein Name mit _ beginnt. Verwende es für Integrationen und Automatisierungen. Auf Aufgabenkarten und in den Details ausgeblendet, aber in Editoren, in der Suche und in Filterbedingungen verfügbar.",
     "editTitle": "Label bearbeiten",
     "addTitle": "Label hinzufügen",
     "color": "Farbe",
