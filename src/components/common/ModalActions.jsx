@@ -3,17 +3,19 @@ import { Box, Button } from '@mui/joy'
 const ActionButton = ({ action, defaults, sx }) => {
   if (!action) return null
 
-  const { label, sx: actionSx, ...props } = action
+  const { hint, label, sx: actionSx, ...props } = action
   return (
     <Button {...defaults} {...props} sx={{ ...sx, ...actionSx }}>
       {label}
+      {hint}
     </Button>
   )
 }
 
 /**
  * Consistent modal action row. Secondary actions are rendered first and the
- * primary action is always the final, highest-emphasis control.
+ * primary action is always the final, highest-emphasis control. An action's
+ * `hint` is a corner KeyboardShortcutHint.
  */
 const ModalActions = ({
   children,

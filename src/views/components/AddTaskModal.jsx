@@ -14,6 +14,7 @@ import { usePaywall } from '../../contexts/PaywallContext'
 import { useQuickAddModalRegistration } from '../../contexts/QuickAddModalContext'
 import { useDocumentScanner } from '../../hooks/useDocumentScanner'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
+import { useShortcutTips } from '../../hooks/useShortcutTips'
 import { useCreateChore } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { localAIService } from '../../service/LocalAIService'
@@ -560,6 +561,18 @@ const QuickAddForm = ({
     active: isShortcutActive && !sheet && !showVoice && !scan,
     hasDueDate: Boolean(task.nextDueDate),
   }
+  useShortcutTips(
+    () => [
+      { label: t('addTask.create'), shortcut: 'Enter' },
+      { label: t('shortcutTips.description'), shortcut: 'E' },
+      { label: t('shortcutTips.addSubtask'), shortcut: 'J' },
+      !task.nextDueDate && {
+        label: t('shortcutTips.dueTomorrow'),
+        shortcut: 'B',
+      },
+    ],
+    handlers.current.active,
+  )
   useEffect(() => {
     const handleKeyDown = event => {
       const { active, hasDueDate, openSubTasks, setDueDay, submit } =
@@ -743,9 +756,11 @@ const QuickAddForm = ({
                   sx={{ flexShrink: 0, minHeight: 44, px: 3 }}
                 >
                   {t('addTask.create')}
-                  {showShortcuts && (
-                    <KeyboardShortcutHint shortcut='Enter' sx={{ ml: 1 }} />
-                  )}
+                  <KeyboardShortcutHint
+                    corner
+                    shortcut='Enter'
+                    show={showShortcuts}
+                  />
                 </Button>
               </>
             ) : (

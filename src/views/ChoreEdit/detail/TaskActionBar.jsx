@@ -11,8 +11,10 @@ import { Box, Button, ButtonGroup, IconButton, Typography } from '@mui/joy'
 import { useTranslation } from 'react-i18next'
 
 import KeyboardShortcutHint from '../../../components/common/KeyboardShortcutHint'
+import { usePageShortcutScope } from '../../../contexts/KeyboardShortcutScopeContext'
 import { useThemeSkin } from '../../../contexts/ThemeSkinContext'
 import { usePageShortcuts } from '../../../hooks/usePageShortcuts'
+import { useShortcutTips } from '../../../hooks/useShortcutTips'
 import { ChoreStatus } from '../../../utils/Chores'
 import ActionBar from './ActionBar'
 
@@ -51,6 +53,13 @@ const TaskActionBar = ({
     event.preventDefault()
     onComplete()
   })
+
+  useShortcutTips(
+    () => [
+      canComplete && { label: t('choreView.markAsDone'), shortcut: 'Enter' },
+    ],
+    usePageShortcutScope(),
+  )
 
   let message = null
   let actions = null
@@ -171,16 +180,10 @@ const TaskActionBar = ({
           </ButtonGroup>
           {/* The leading corner: the trailing one belongs to the details button. */}
           <KeyboardShortcutHint
-            aria-hidden
+            corner
             show={showHints}
             shortcut='Enter'
-            sx={{
-              insetInlineStart: -8,
-              pointerEvents: 'none',
-              position: 'absolute',
-              top: -8,
-              zIndex: 1,
-            }}
+            sx={{ insetInlineEnd: 'auto', insetInlineStart: -6 }}
           />
         </Box>
       </>
