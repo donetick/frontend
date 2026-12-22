@@ -299,6 +299,7 @@ const TaskPreviewCard = ({
             labels={parseCtx.userLabels}
           />
           <NotificationPickerField
+            dueDate={effective.dueDate}
             emptyDisplay='icon'
             value={effective.notificationMetadata}
             onChange={metadata => onPatch({ notificationMetadata: metadata })}

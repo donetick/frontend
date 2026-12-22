@@ -221,11 +221,14 @@ const MyChores = () => {
   })
 
   const {
+    bulkMenuAnchor,
     clearSelection,
+    closeBulkMenu,
     enterMultiSelectWithChore,
     getSelectedChoresData,
     getSelectionSummary,
     isMultiSelectMode,
+    openBulkMenu,
     selectAllVisibleChores,
     selectChoreByClick,
     selectedChores,
@@ -886,8 +889,6 @@ const MyChores = () => {
   )
 
   const { showKeyboardShortcuts } = useKeyboardShortcuts({
-    // The boards have their own cards.
-    canSelectByClick: !isProjectWorkflowView && viewMode !== 'week',
     isMultiSelectMode,
     selectedChores,
     searchTerm,
@@ -1132,8 +1133,9 @@ const MyChores = () => {
     clearQuickFilters()
   }
 
-  // Both date views list a day's tasks as compact rows.
-  const renderDateViewTasks = dayChores => (
+  // Both date views list a day's tasks as compact rows. Shift+click ranges run
+  // over `rangeChores`, which may cover more days.
+  const renderDateViewTasks = (dayChores, rangeChores = dayChores) => (
     <ChoreListView
       chores={dayChores}
       viewMode='compact'
@@ -1144,8 +1146,11 @@ const MyChores = () => {
       isMultiSelectMode={isMultiSelectMode}
       selectedChores={selectedChores}
       toggleChoreSelection={toggleChoreSelection}
+      onOpenBulkMenu={openBulkMenu}
       onLongPressChore={enterMultiSelectWithChore}
-      onModifierClickChore={selectChoreByClick}
+      onModifierClickChore={(choreId, isRange) =>
+        selectChoreByClick(choreId, isRange, rangeChores)
+      }
     />
   )
 
@@ -1298,6 +1303,8 @@ const MyChores = () => {
 
         <MultiSelectToolbar
           isVisible={isMultiSelectMode}
+          menuAnchor={bulkMenuAnchor}
+          onMenuClose={closeBulkMenu}
           selectedCount={selectedChores.size}
           onSelectAll={() =>
             selectAllVisibleChores(
@@ -1452,6 +1459,7 @@ const MyChores = () => {
             isMultiSelectMode={isMultiSelectMode}
             selectedChores={selectedChores}
             toggleChoreSelection={toggleChoreSelection}
+            onOpenBulkMenu={openBulkMenu}
             onLongPressChore={enterMultiSelectWithChore}
             onModifierClickChore={selectChoreByClick}
           />
@@ -1467,7 +1475,9 @@ const MyChores = () => {
             isMultiSelectMode={isMultiSelectMode}
             selectedChores={selectedChores}
             toggleChoreSelection={toggleChoreSelection}
+            onOpenBulkMenu={openBulkMenu}
             toggleSectionSelection={toggleSectionSelection}
+            onModifierClickChore={selectChoreByClick}
             onLongPressChore={enterMultiSelectWithChore}
             onTaskCreated={updateChores}
             userLabels={userLabels || []}
@@ -1509,6 +1519,8 @@ const MyChores = () => {
             isMultiSelectMode={isMultiSelectMode}
             selectedChores={selectedChores}
             toggleChoreSelection={toggleChoreSelection}
+            onOpenBulkMenu={openBulkMenu}
+            onModifierClickChore={selectChoreByClick}
           />
         )}
         {searchTerm.length === 0 && isListView && (
@@ -1658,6 +1670,7 @@ const MyChores = () => {
                         isMultiSelectMode={isMultiSelectMode}
                         selectedChores={selectedChores}
                         toggleChoreSelection={toggleChoreSelection}
+                        onOpenBulkMenu={openBulkMenu}
                         onLongPressChore={enterMultiSelectWithChore}
                         onModifierClickChore={(choreId, isRange) =>
                           // A range can run across the open sections.

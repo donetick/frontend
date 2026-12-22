@@ -8,7 +8,7 @@ import { resolvePhotoURL } from '../../../../utils/Helpers'
 import CompletionActionsSection from '../../CompletionActionsSection'
 import { describeCompletion } from '../describeCompletion'
 import ExampleSteps from './ExampleSteps'
-import { Reveal, Row, Stepper } from './FormParts'
+import { Reveal, Row, SheetSummary, Stepper } from './FormParts'
 import FormSheet from './FormSheet'
 import Tile from './Tile'
 import ToggleGrid from './ToggleGrid'
@@ -125,19 +125,10 @@ const CompletionSheet = ({ onClose, onSave, people, task }) => {
       title={t('taskPage.completion.title')}
       size='md'
       description={
-        <Box
-          component='span'
-          role='status'
-          sx={{
-            color: 'text.primary',
-            display: 'block',
-            fontSize: 'md',
-            fontWeight: 'md',
-          }}
-        >
+        <SheetSummary>
           {describeCompletion({ points, requireApproval: approval }, t) ||
             t('taskPage.completion.rightAway')}
-        </Box>
+        </SheetSummary>
       }
       disabled={actions.length > 0 && !actionsValid}
       onClose={onClose}

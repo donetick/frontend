@@ -37,6 +37,7 @@ const ChoreRow = ({
   onLongPress,
   onModifierClick,
   onOpen,
+  // The task's own menu, or the bulk one while selecting
   onOpenActionMenu,
   onToggleSelection,
   pendingCommands,
@@ -112,6 +113,11 @@ const ChoreRow = ({
         onModifierClick={
           onModifierClick && (isRange => onModifierClick(chore.id, isRange))
         }
+        onOpenContextMenu={
+          showActions && !isArchived && onOpenActionMenu
+            ? anchor => onOpenActionMenu(anchor, chore)
+            : undefined
+        }
       >
         {renderCard(permissions)}
       </ChoreSwipeableItem>
@@ -142,7 +148,7 @@ ChoreRow.propTypes = {
   onLongPress: PropTypes.func,
   onModifierClick: PropTypes.func,
   onOpen: PropTypes.func.isRequired,
-  onOpenActionMenu: PropTypes.func.isRequired,
+  onOpenActionMenu: PropTypes.func,
   onToggleSelection: PropTypes.func.isRequired,
   pendingCommands: PropTypes.array,
   showActions: PropTypes.bool,

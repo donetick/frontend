@@ -49,6 +49,9 @@ const ChoreWeek = ({
   isMultiSelectMode = false,
   membersData,
   onAddTask,
+  // Cmd/Ctrl or Shift+click: (choreId, isRange, the week's chores in order)
+  onModifierClickChore,
+  onOpenBulkMenu,
   onSelectDate,
   renderTasks,
   selectedChores,
@@ -86,6 +89,8 @@ const ChoreWeek = ({
     moment(weekStartDay).add(d, 'days'),
   )
   const weekEnd = days[6]
+  // Shift+click ranges span days.
+  const weekChores = days.flatMap(day => choresByDay.get(dayKey(day)) || [])
   const weekHasToday = today.isBetween(weekStartDay, weekEnd, 'day', '[]')
 
   const select = date => onSelectDate(moment(date).toDate())
@@ -228,7 +233,11 @@ const ChoreWeek = ({
             isMultiSelectMode={isMultiSelectMode}
             membersData={membersData}
             onAddTask={onAddTask}
+            onModifierClickChore={(choreId, isRange) =>
+              onModifierClickChore(choreId, isRange, weekChores)
+            }
             onMoveTask={moveTask}
+            onOpenBulkMenu={onOpenBulkMenu}
             selectedChores={selectedChores}
             today={today}
             toggleChoreSelection={toggleChoreSelection}
@@ -297,7 +306,7 @@ const ChoreWeek = ({
           choresByDay={choresByDay}
           days={days}
           onAddTask={onAddTask}
-          renderTasks={renderTasks}
+          renderTasks={dayChores => renderTasks(dayChores, weekChores)}
           today={today}
         />
       </Box>
@@ -312,6 +321,8 @@ ChoreWeek.propTypes = {
   isMultiSelectMode: PropTypes.bool,
   membersData: PropTypes.object,
   onAddTask: PropTypes.func,
+  onModifierClickChore: PropTypes.func.isRequired,
+  onOpenBulkMenu: PropTypes.func,
   onSelectDate: PropTypes.func.isRequired,
   renderTasks: PropTypes.func.isRequired,
   selectedChores: PropTypes.instanceOf(Set).isRequired,

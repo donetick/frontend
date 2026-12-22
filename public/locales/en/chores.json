@@ -395,15 +395,7 @@
   "thing": {
     "goToThings": "Go to Things",
     "boolTrue": "On",
-    "boolFalse": "Off",
-    "conditions": {
-      "eq": "Equal",
-      "neq": "Not equal",
-      "gt": "Greater than",
-      "gte": "Greater than or equal",
-      "lt": "Less than",
-      "lte": "Less than or equal"
-    }
+    "boolFalse": "Off"
   },
   "activity": {
     "showMore": "Show more",
@@ -869,28 +861,11 @@
     "image": "Add image"
   },
   "notificationTemplate": {
-    "onDueDate": "On due date",
     "timing": {
       "before": "Before",
-      "ondue": "Due",
       "after": "After"
     },
-    "unitName": {
-      "m": "minutes",
-      "h": "hours",
-      "d": "days"
-    },
-    "unitShort": {
-      "m": "Mins",
-      "h": "Hours",
-      "d": "Days"
-    },
     "errDuplicate": "You already have this reminder.",
-    "errOneDue": "You already have a reminder at the due time.",
-    "errAllConfigured": "You've added all the common {{type}} times.",
-    "reminder": "Reminder",
-    "dueAlert": "When due",
-    "followUp": "Follow-up",
     "rememberFuture": "Use for new tasks"
   },
   "choreEdit": {
@@ -1287,30 +1262,18 @@
     "repeatingTask": "Repeating task",
     "triggeredByAThing": "When a Thing changes",
     "alwaysAvailable": "Anytime",
-    "createAThingToUseItAs": "Create a Thing first to use it here.",
     "thing": "Thing",
     "triggerThing": "Trigger Thing",
     "selectAThing": "Select a Thing",
-    "becomes": "Becomes",
-    "triggerState": "Value",
-    "matchesText": "Matches text",
-    "triggerText": "Trigger text",
-    "condition": "Condition",
     "triggerCondition": "Trigger condition",
     "triggerValue": "Value",
-    "theTaskBecomesDueWhenThisCondition": "The task becomes due when this happens.",
     "unableToLoadThingsReloadToTry": "Couldn't load Things. Reload and try again.",
     "createAThingOnTheThingsPage": "Create a Thing first, on the Things page.",
-    "removeCompletionAction": "Remove completion action",
     "action": "Action",
-    "setValue": "Set value",
-    "increaseDecrease": "Increase / decrease",
-    "useANegativeAmountToDecreaseThe": "Use a minus number to decrease.",
     "selectAThingAndEnterAValid": "Choose a Thing and enter a value.",
     "changeAThing": "Change a Thing",
     "amount": "Amount",
     "value": "Value",
-    "chooseThingCondition": "Choose when",
     "conditionSummary": {
       "eq": "When {{name}} is {{value}}",
       "neq": "When {{name}} is not {{value}}",
@@ -1369,10 +1332,10 @@
     "updated": "Task updated",
     "when": {
       "title": "When is it due?",
-      "weekend": "This weekend",
       "noDate": "No date",
       "time": "Time",
-      "noTime": "No time"
+      "noTime": "No time",
+      "otherTime": "Other time"
     },
     "repeat": {
       "title": "Repeat",
@@ -1394,7 +1357,8 @@
       },
       "hints": {
         "adaptive": "Picks the next date from how often you do it.",
-        "always": "No due date. Do it anytime, as often as you like."
+        "always": "No due date. Do it anytime, as often as you like.",
+        "trigger": "Due when a Thing reaches a value you choose."
       },
       "errInterval": "Enter a number above 0",
       "onDays": "Every {{days}}",
@@ -1494,7 +1458,44 @@
         "h_other": "Reminder {{count}} hours after",
         "d_one": "Reminder {{count}} day after",
         "d_other": "Reminder {{count}} days after"
-      }
+      },
+      "add": "Remind me",
+      "whenDue": "When it's due",
+      "offset": {
+        "before": {
+          "m_one": "{{count}} minute before",
+          "m_other": "{{count}} minutes before",
+          "h_one": "{{count}} hour before",
+          "h_other": "{{count}} hours before",
+          "d_one": "{{count}} day before",
+          "d_other": "{{count}} days before"
+        },
+        "after": {
+          "m_one": "{{count}} minute after",
+          "m_other": "{{count}} minutes after",
+          "h_one": "{{count}} hour after",
+          "h_other": "{{count}} hours after",
+          "d_one": "{{count}} day after",
+          "d_other": "{{count}} days after"
+        }
+      },
+      "units": {
+        "m_one": "minute",
+        "m_other": "minutes",
+        "h_one": "hour",
+        "h_other": "hours",
+        "d_one": "day",
+        "d_other": "days"
+      },
+      "custom": "Custom",
+      "howLong": "How long",
+      "direction": "Before or after",
+      "remove": "Remove: {{reminder}}",
+      "passed": "{{when}} (already passed)",
+      "none": "No reminders",
+      "noTime": "No time is set, so the task is due at {{time}}.",
+      "plusHint": "Reminders before or after the due date come with Plus.",
+      "limit": "You can have up to {{count}} reminders."
     },
     "completion": {
       "title": "When it's done",
@@ -1520,7 +1521,13 @@
       "fewerPoints": "Fewer points",
       "morePoints": "More points",
       "things": "Change Things",
-      "thingsHint": "Update a Thing each time this is done. Skipping doesn't count."
+      "thingsHint": "Update a Thing each time this is done. Skipping doesn't count.",
+      "add": "Add",
+      "subtract": "Take away",
+      "setTo": "Set to",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "removeThing": "Remove: {{name}}"
     },
     "availability": {
       "title": "When can it be done?",
@@ -1564,6 +1571,27 @@
       "defaultSaved": "Saved for new tasks",
       "copyFailed": "Couldn't copy this task",
       "created": "Task created"
+    },
+    "trigger": {
+      "now": "Now {{value}}",
+      "turns": "Turns on or off",
+      "turnsOn": "Turns on",
+      "turnsOff": "Turns off",
+      "text": "Matches this text",
+      "conditions": {
+        "gte": "Is at least",
+        "lte": "Is at most",
+        "eq": "Is exactly",
+        "neq": "Is not",
+        "gt": "Is greater than",
+        "lt": "Is less than"
+      },
+      "errThing": "Choose a Thing",
+      "errValue": "Enter a value for {{name}}",
+      "search": "Search Things",
+      "noMatch": "Nothing matches \"{{term}}\".",
+      "emptyTitle": "No Things yet",
+      "emptyDescription": "A Thing keeps track of a value, like a counter or an on/off switch. Create one, then a task can be due when it changes."
     }
   }
 }

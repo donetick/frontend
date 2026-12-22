@@ -6,9 +6,11 @@ import ModalActions from '../../../../components/common/ModalActions'
 /**
  * Several settings that are saved together, with Done. One reached from another
  * sheet gives `onBack`, which takes Cancel's place; the cross still closes it.
+ * Without `onDone` there is nothing to save yet, and no button for it.
  */
 const FormSheet = ({
   children,
+  contentSx,
   description,
   disabled,
   onBack,
@@ -27,6 +29,7 @@ const FormSheet = ({
       mobilePresentation='sheet'
       showHandle
       size={size}
+      contentSx={contentSx}
       description={description}
       footer={
         <ModalActions
@@ -36,7 +39,7 @@ const FormSheet = ({
               ? { label: t('back'), onClick: onBack }
               : { label: t('cancel'), onClick: onClose }
           }
-          primary={{ disabled, label: t('done'), onClick: onDone }}
+          primary={onDone && { disabled, label: t('done'), onClick: onDone }}
         />
       }
     >

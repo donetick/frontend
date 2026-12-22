@@ -30,8 +30,6 @@ const DemoScheduler = () => {
             frequencyError={null}
             allUserThings={[]}
             onTriggerUpdate={thingUpdate => {}}
-            OnTriggerValidate={() => {}}
-            isAttemptToSave={false}
             selectedThing={null}
             viewOnly
           />

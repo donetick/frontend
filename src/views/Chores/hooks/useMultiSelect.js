@@ -15,6 +15,8 @@ const labelIdsOf = chore => (chore.labelsV2 || []).map(label => label.id)
 export const useMultiSelect = () => {
   const [isMultiSelectMode, setIsMultiSelectMode] = useState(false)
   const [selectedChores, setSelectedChores] = useState(new Set())
+  // Where a right-click opened the bulk menu, or null while it is closed.
+  const [bulkMenuAnchor, setBulkMenuAnchor] = useState(null)
   // Anchor for shift-click range selection. A ref because it only matters at
   // the moment of the next click and should never trigger a render.
   const lastSelectedId = useRef(null)
@@ -97,6 +99,16 @@ export const useMultiSelect = () => {
     },
     [enterMultiSelectWithChore, isMultiSelectMode, selectChoreRange],
   )
+
+  // Right-clicking a task outside the selection adds it, so the menu always acts
+  // on the task under the pointer too.
+  const openBulkMenu = useCallback((anchor, chore) => {
+    setSelectedChores(prev =>
+      prev.has(chore.id) ? prev : new Set(prev).add(chore.id),
+    )
+    setBulkMenuAnchor(anchor)
+  }, [])
+  const closeBulkMenu = useCallback(() => setBulkMenuAnchor(null), [])
 
   const selectAllVisibleChores = useCallback(
     (visibleChores, choreSections = [], openChoreSections = {}) => {
@@ -224,6 +236,9 @@ export const useMultiSelect = () => {
   )
 
   return {
+    bulkMenuAnchor,
+    closeBulkMenu,
+    openBulkMenu,
     isMultiSelectMode,
     selectedChores,
     toggleMultiSelectMode,

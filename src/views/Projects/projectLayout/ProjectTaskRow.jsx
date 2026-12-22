@@ -179,6 +179,8 @@ const ProjectTaskRow = memo(function ProjectTaskRow({
           level='body-sm'
           onKeyDown={event => {
             if (event.key !== 'Enter' && event.key !== ' ') return
+            // Cmd/Ctrl+Enter completes the whole selection.
+            if (isMultiSelectMode && (event.ctrlKey || event.metaKey)) return
             event.preventDefault()
             event.stopPropagation()
             if (isMultiSelectMode) onSelectionToggle?.()

@@ -44,6 +44,7 @@ import { useResponsiveQuery } from '../../../hooks/useResponsiveQuery'
 import LABEL_COLORS, {
   getTextColorFromBackgroundColor,
 } from '../../../utils/Colors'
+import { POINTER_POSITION_MODIFIERS } from '../../../utils/contextMenuAnchor'
 import Priorities from '../../../utils/Priorities'
 import { getIconComponent } from '../../../utils/ProjectIcons'
 import { getSafeBottom } from '../../../utils/SafeAreaUtils'
@@ -276,10 +277,13 @@ const MultiSelectToolbar = ({
   isVisible,
   labels = [],
   members = [],
+  // Set by a right-click on a task: opens the menu there instead of at the bar.
+  menuAnchor = null,
   onArchive,
   onClear,
   onComplete,
   onDelete,
+  onMenuClose,
   onMoveToProject,
   onMoveToSection,
   onSelectAll,
@@ -305,6 +309,7 @@ const MultiSelectToolbar = ({
   // desktops keep the menu, only phones get the sheet.
   const isSmallScreen = useResponsiveQuery('compact')
   const [editOpen, setEditOpen] = useState(false)
+  const menuOpen = editOpen || Boolean(menuAnchor)
   const [dueDatePickerOpen, setDueDatePickerOpen] = useState(false)
   const [dueMenuAnchor, setDueMenuAnchor] = useState(null)
   // One picker mechanism for both shells: a submenu beside the menu item on
@@ -333,11 +338,12 @@ const MultiSelectToolbar = ({
     setEditOpen(false)
     setPicker(null)
     setSubmenuAnchor(null)
-  }, [])
+    onMenuClose?.()
+  }, [onMenuClose])
 
   // Both popups are portaled, so treat them as one surface for dismissal.
   useEffect(() => {
-    if (isSmallScreen || (!editOpen && !dueMenuAnchor)) return
+    if (isSmallScreen || (!menuOpen && !dueMenuAnchor)) return
 
     const handleOutsideClick = event => {
       if (
@@ -357,7 +363,20 @@ const MultiSelectToolbar = ({
 
     document.addEventListener('mousedown', handleOutsideClick)
     return () => document.removeEventListener('mousedown', handleOutsideClick)
-  }, [closeEditPanel, dueMenuAnchor, editOpen, isSmallScreen])
+  }, [closeEditPanel, dueMenuAnchor, isSmallScreen, menuOpen])
+
+  // Escape closes the menu first; without this it would drop the selection.
+  useEffect(() => {
+    if (isSmallScreen || !menuOpen) return
+    const handleEscape = event => {
+      if (event.key !== 'Escape') return
+      event.preventDefault()
+      event.stopPropagation()
+      closeEditPanel()
+    }
+    window.addEventListener('keydown', handleEscape, true)
+    return () => window.removeEventListener('keydown', handleEscape, true)
+  }, [closeEditPanel, isSmallScreen, menuOpen])
 
   const handleDesktopMenuHover = event => {
     const item = event.target.closest('[role="menuitem"]')
@@ -564,6 +583,63 @@ const MultiSelectToolbar = ({
     )),
   ]
 
+  const renderDueDateItems = () => (
+    <>
+      {DUE_DATE_PRESETS.map(preset => (
+        <MenuItem
+          key={preset.key}
+          onClick={() => {
+            closeDueMenu()
+            closeEditPanel()
+            onSetDueDate(preset.resolve())
+          }}
+        >
+          <ListItemDecorator>
+            <CalendarMonth sx={{ fontSize: 18 }} />
+          </ListItemDecorator>
+          <ListItemContent>
+            <Typography level='body-sm'>
+              {t(`multiToolbar.${preset.labelKey}`)}
+            </Typography>
+            <Typography level='body-xs' sx={{ color: 'text.tertiary' }}>
+              {preset.hint()}
+            </Typography>
+          </ListItemContent>
+        </MenuItem>
+      ))}
+      <Divider />
+      <MenuItem
+        onClick={() => {
+          closeDueMenu()
+          closeEditPanel()
+          setDueDatePickerOpen(true)
+        }}
+      >
+        <ListItemDecorator>
+          <EditCalendar sx={{ fontSize: 18 }} />
+        </ListItemDecorator>
+        <ListItemContent>
+          <Typography level='body-sm'>{t('multiToolbar.pickDate')}</Typography>
+        </ListItemContent>
+      </MenuItem>
+      <MenuItem
+        color='danger'
+        onClick={() => {
+          closeDueMenu()
+          closeEditPanel()
+          onSetDueDate(null)
+        }}
+      >
+        <ListItemDecorator>
+          <Remove sx={{ fontSize: 18 }} />
+        </ListItemDecorator>
+        <ListItemContent>
+          <Typography level='body-sm'>{t('multiToolbar.noDueDate')}</Typography>
+        </ListItemContent>
+      </MenuItem>
+    </>
+  )
+
   const renderSectionItems = () =>
     sections.map(section => (
       <MenuItem
@@ -581,6 +657,8 @@ const MultiSelectToolbar = ({
 
   const renderSubmenuItems = () => {
     switch (picker) {
+      case 'due':
+        return renderDueDateItems()
       case 'priority':
         return renderPriorityItems()
       case 'assignee':
@@ -760,7 +838,9 @@ const MultiSelectToolbar = ({
                 color='neutral'
                 size='sm'
                 ref={editButtonRef}
-                onClick={() => setEditOpen(prev => !prev)}
+                onClick={() =>
+                  menuOpen ? closeEditPanel() : setEditOpen(true)
+                }
                 aria-label={t('multiToolbar.editTitle')}
                 title={t('multiToolbar.editTitle')}
                 sx={{ borderRadius: '50%', flexShrink: 0 }}
@@ -784,70 +864,18 @@ const MultiSelectToolbar = ({
           modifiers={MENU_POSITION_MODIFIERS}
           sx={SUBMENU_SX}
         >
-          {DUE_DATE_PRESETS.map(preset => (
-            <MenuItem
-              key={preset.key}
-              onClick={() => {
-                closeDueMenu()
-                onSetDueDate(preset.resolve())
-              }}
-            >
-              <ListItemDecorator>
-                <CalendarMonth sx={{ fontSize: 18 }} />
-              </ListItemDecorator>
-              <ListItemContent>
-                <Typography level='body-sm'>
-                  {t(`multiToolbar.${preset.labelKey}`)}
-                </Typography>
-                <Typography level='body-xs' sx={{ color: 'text.tertiary' }}>
-                  {preset.hint()}
-                </Typography>
-              </ListItemContent>
-            </MenuItem>
-          ))}
-          <Divider />
-          <MenuItem
-            onClick={() => {
-              closeDueMenu()
-              setDueDatePickerOpen(true)
-            }}
-          >
-            <ListItemDecorator>
-              <EditCalendar sx={{ fontSize: 18 }} />
-            </ListItemDecorator>
-            <ListItemContent>
-              <Typography level='body-sm'>
-                {t('multiToolbar.pickDate')}
-              </Typography>
-            </ListItemContent>
-          </MenuItem>
-          <MenuItem
-            color='danger'
-            onClick={() => {
-              closeDueMenu()
-              onSetDueDate(null)
-            }}
-          >
-            <ListItemDecorator>
-              <Remove sx={{ fontSize: 18 }} />
-            </ListItemDecorator>
-            <ListItemContent>
-              <Typography level='body-sm'>
-                {t('multiToolbar.noDueDate')}
-              </Typography>
-            </ListItemContent>
-          </MenuItem>
+          {renderDueDateItems()}
         </Menu>
       )}
 
       {/* ── Overflow: every action that isn't one of the three primaries ──
           Fields first because they're the common case, moves next, and the
-          reversible/irreversible pair last behind a divider. Due date is
-          deliberately absent: it has its own button, and two entry points for
-          one field is what made the old split unpredictable. */}
+          reversible/irreversible pair last behind a divider. Complete
+          and due date have their own buttons on the bar, so they only join when
+          the menu opens from a right-click, away from it. */}
       {isSmallScreen ? (
         <AppModal
-          open={editOpen}
+          open={menuOpen}
           isMobile
           onClose={closeEditPanel}
           maxHeight='92vh'
@@ -868,6 +896,23 @@ const MultiSelectToolbar = ({
               there is room for it, and it shows what the selection already has
               instead of making you open three submenus to find out. */}
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
+            {menuAnchor && (
+              <Box sx={{ display: 'flex', flexDirection: 'column', mb: 2 }}>
+                <SheetRow
+                  icon={<Done />}
+                  label={t('multiToolbar.complete')}
+                  onClick={runAndClose(onComplete)}
+                />
+                {onSetDueDate && (
+                  <SheetRow
+                    icon={<CalendarMonth />}
+                    label={t('multiToolbar.due')}
+                    hint={<ChevronRight fontSize='small' />}
+                    onClick={event => openPicker('due', event.currentTarget)}
+                  />
+                )}
+              </Box>
+            )}
             {onSetPriority && (
               <>
                 <SectionHeader
@@ -1062,14 +1107,45 @@ const MultiSelectToolbar = ({
           ref={editMenuRef}
           onMouseOver={handleDesktopMenuHover}
           onFocus={handleDesktopMenuHover}
-          anchorEl={editButtonRef.current}
-          open={editOpen && Boolean(editButtonRef.current)}
+          anchorEl={menuAnchor || editButtonRef.current}
+          open={menuOpen && Boolean(menuAnchor || editButtonRef.current)}
           onClose={closeEditPanel}
-          placement='top-end'
+          placement={menuAnchor ? 'bottom-start' : 'top-end'}
           strategy='fixed'
-          modifiers={MENU_POSITION_MODIFIERS}
+          modifiers={
+            menuAnchor ? POINTER_POSITION_MODIFIERS : MENU_POSITION_MODIFIERS
+          }
           sx={MENU_SX}
         >
+          {menuAnchor && (
+            <MenuItem onClick={runAndClose(onComplete)}>
+              <ListItemDecorator>
+                <Done />
+              </ListItemDecorator>
+              <ListItemContent>{t('multiToolbar.complete')}</ListItemContent>
+              {shortcut('Enter')}
+            </MenuItem>
+          )}
+          {menuAnchor && onSetDueDate && (
+            <MenuItem
+              data-picker='due'
+              onClick={event => openPicker('due', event.currentTarget)}
+            >
+              <ListItemDecorator>
+                <CalendarMonth />
+              </ListItemDecorator>
+              <ListItemContent>{t('multiToolbar.due')}</ListItemContent>
+              {dueDateValue ? (
+                <Chip size='sm' variant='soft' color='neutral'>
+                  {dueDateValue}
+                </Chip>
+              ) : (
+                <ChevronRight fontSize='small' />
+              )}
+            </MenuItem>
+          )}
+          {menuAnchor && <Divider />}
+
           {onSetPriority && (
             <MenuItem
               data-picker='priority'
@@ -1241,10 +1317,12 @@ MultiSelectToolbar.propTypes = {
   isVisible: PropTypes.bool,
   labels: PropTypes.array,
   members: PropTypes.array,
+  menuAnchor: PropTypes.object,
   onArchive: PropTypes.func,
   onClear: PropTypes.func,
   onComplete: PropTypes.func,
   onDelete: PropTypes.func,
+  onMenuClose: PropTypes.func,
   onMoveToProject: PropTypes.func,
   onMoveToSection: PropTypes.func,
   onSelectAll: PropTypes.func,

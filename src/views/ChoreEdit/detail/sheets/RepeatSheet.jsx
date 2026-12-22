@@ -1,5 +1,5 @@
 import { AllInclusive, AutoMode, Webhook } from '@mui/icons-material'
-import { Box, FormHelperText, Typography } from '@mui/joy'
+import { Box, Skeleton, Typography } from '@mui/joy'
 import moment from 'moment'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -20,6 +20,7 @@ import {
   isCustomFrequency,
   repeatFields,
 } from '../../../../utils/TaskDraft'
+import { isValidTrigger } from '../../../../utils/ThingTrigger'
 import { DAYS } from '../../../../utils/WeekdayUtils'
 import ThingTriggerSection from '../../ThingTriggerSection'
 import {
@@ -27,10 +28,12 @@ import {
   describeSchedule,
   isEveryWeekday,
 } from '../describeRepeat'
+import { describeTrigger, useTriggerText } from '../describeTrigger'
 import { useThings } from '../useThings'
 import ChoiceSheet from './ChoiceSheet'
 import DateTile from './DateTile'
 import ExampleSteps from './ExampleSteps'
+import { SheetSummary } from './FormParts'
 import FormSheet from './FormSheet'
 import RepeatForm from './RepeatForm'
 
@@ -78,32 +81,6 @@ const formatDate = (date, language) =>
     month: 'short',
     weekday: 'short',
   }).format(date.toDate())
-
-/** The repeat in words, or what is still missing from it. */
-const RepeatSummary = ({ error, repeat, showError }) => {
-  const { t } = useTranslation('chores')
-  const isAlert = Boolean(error) && showError
-  return (
-    <Box
-      component='span'
-      // Remounted so that it is read out when Done is refused.
-      key={isAlert ? 'alert' : 'status'}
-      role={isAlert ? 'alert' : 'status'}
-      sx={{
-        color: isAlert
-          ? 'danger.plainColor'
-          : error
-            ? 'text.secondary'
-            : 'text.primary',
-        display: 'block',
-        fontSize: 'md',
-        fontWeight: 'md',
-      }}
-    >
-      {error ? t(error) : describeRepeat(repeat, t)}
-    </Box>
-  )
-}
 
 /** The dates that the choices above it lead to. */
 const UpcomingDates = ({ anchor, form, task }) => {
@@ -191,7 +168,12 @@ const CustomRepeat = ({ onBack, onClose, onSave, task }) => {
     <FormSheet
       title={t('taskPage.repeat.customTitle')}
       description={
-        <RepeatSummary error={error} repeat={repeat} showError={showError} />
+        <SheetSummary
+          isAlert={Boolean(error) && showError}
+          isMissing={Boolean(error)}
+        >
+          {error ? t(error) : describeRepeat(repeat, t)}
+        </SheetSummary>
       }
       onBack={onBack}
       onClose={onClose}
@@ -222,51 +204,70 @@ const CustomRepeat = ({ onBack, onClose, onSave, task }) => {
 
 const ThingTrigger = ({ onBack, onClose, onSave, task }) => {
   const { t } = useTranslation('chores')
-  const { data: things, isError: thingsFailed } = useThings()
-  const [thingChore, setThingChore] = useState(task.thingChore || null)
-  const [valid, setValid] = useState(false)
+  const { data: things, isError: thingsFailed } = useThings({ fresh: true })
+  const [trigger, setTrigger] = useState(task.thingChore || null)
   const [showError, setShowError] = useState(false)
+
+  const thing = things?.find(item => item.id === trigger?.thingId)
+  const isValid = isValidTrigger(thing, trigger)
+  const isAlert = showError && !isValid
+  const isUnchanged =
+    JSON.stringify(trigger) === JSON.stringify(task.thingChore || null)
 
   return (
     <FormSheet
       title={t('taskPage.repeat.options.trigger')}
-      size='md'
+      description={
+        things?.length > 0 && (
+          <SheetSummary isAlert={isAlert} isMissing={!isValid}>
+            {isValid
+              ? describeTrigger(thing, trigger, t)
+              : t(`taskPage.trigger.${thing ? 'errValue' : 'errThing'}`, {
+                  name: thing?.name,
+                })}
+          </SheetSummary>
+        )
+      }
       onBack={onBack}
       onClose={onClose}
-      onDone={() => {
-        if (!valid) {
-          setShowError(true)
-          return
-        }
-        onClose()
-        onSave(repeatFields(task, { ...plainRepeat('trigger'), thingChore }))
-      }}
-    >
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        {things && (
-          <ThingTriggerSection
-            selected={thingChore}
-            things={things}
-            onTriggerUpdate={({ condition, thing, triggerState }) =>
-              setThingChore({ condition, thingId: thing.id, triggerState })
+      onDone={
+        things?.length > 0
+          ? () => {
+              if (!isValid) {
+                setShowError(true)
+                return
+              }
+              onClose()
+              if (isUnchanged) return
+              onSave(
+                repeatFields(task, {
+                  ...plainRepeat('trigger'),
+                  thingChore: trigger,
+                }),
+              )
             }
-            onValidate={setValid}
-          />
-        )}
-        {thingsFailed && (
-          <Typography level='body-sm' color='danger'>
-            {t('taskEditor.unableToLoadThingsReloadToTry')}
-          </Typography>
-        )}
-        {showError && !valid && (
-          <FormHelperText
-            role='alert'
-            sx={{ color: 'danger.plainColor', m: 0 }}
-          >
-            {t('taskEditor.chooseThingCondition')}
-          </FormHelperText>
-        )}
-      </Box>
+          : undefined
+      }
+    >
+      {things && (
+        <ThingTriggerSection
+          things={things}
+          value={trigger}
+          onChange={setTrigger}
+        />
+      )}
+      {!things && !thingsFailed && (
+        <Box aria-hidden sx={{ display: 'grid', gap: 1 }}>
+          {[1, 2, 3].map(row => (
+            <Skeleton key={row} variant='rectangular' height={48} />
+          ))}
+        </Box>
+      )}
+      {!things && thingsFailed && (
+        <Typography level='body-sm' color='danger' role='alert'>
+          {t('taskEditor.unableToLoadThingsReloadToTry')}
+        </Typography>
+      )}
     </FormSheet>
   )
 }
@@ -281,7 +282,11 @@ const RepeatSheet = ({ onClose, onSave, task }) => {
   const { language } = useLocalization()
   const { isPlus, showPaywall } = usePaywall()
   const current = choiceOf(task)
-  const [view, setView] = useState(VIEW.PRESETS)
+  const triggerText = useTriggerText(task)
+  // Someone changing what sets a task off wants that, not the list of repeats.
+  const [view, setView] = useState(
+    task.frequencyType === 'trigger' ? VIEW.TRIGGER : VIEW.PRESETS,
+  )
 
   if (view === VIEW.CUSTOM) {
     return (
@@ -325,7 +330,8 @@ const RepeatSheet = ({ onClose, onSave, task }) => {
         onSelect={type => onSave(repeatFields(task, plainRepeat(type)))}
         options={OTHER.map(type => ({
           description:
-            type === 'trigger' ? undefined : t(`taskPage.repeat.hints.${type}`),
+            (type === 'trigger' && triggerText) ||
+            t(`taskPage.repeat.hints.${type}`),
           icon: icons[type],
           label: t(`taskPage.repeat.options.${type}`),
           // A Thing has to be chosen first.
@@ -415,7 +421,9 @@ const RepeatSheet = ({ onClose, onSave, task }) => {
         },
         {
           description:
-            current === VIEW.OTHER ? describeSchedule(task, t) : undefined,
+            current === VIEW.OTHER
+              ? triggerText || describeSchedule(task, t)
+              : undefined,
           label: t('taskPage.repeat.other'),
           onClick: () => setView(VIEW.OTHER),
           selected: current === VIEW.OTHER,
