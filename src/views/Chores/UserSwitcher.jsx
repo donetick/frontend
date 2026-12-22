@@ -1,11 +1,15 @@
-import { SupervisorAccount } from '@mui/icons-material'
+import { ChevronRight, SupervisorAccount } from '@mui/icons-material'
 import { Avatar, Box, Button, Sheet, Typography } from '@mui/joy'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
+import { resolvePhotoURL } from '../../utils/Helpers'
 import UserModal from '../Modals/Inputs/UserModal'
+import PanelRow from './components/PanelRow'
+
+/** Lets admins and managers see the list as someone else in the circle. */
 const UserSwitcher = () => {
   const { t } = useTranslation('chores')
   const {
@@ -16,176 +20,89 @@ const UserSwitcher = () => {
     stopImpersonation,
   } = useImpersonateUser()
   const { data: userProfile } = useUserProfile()
+  const { data: membersData } = useCircleMembers()
   const [isModalOpen, setIsModalOpen] = useState(false)
 
-  const { data: circleMembersData, isLoading: isCircleMembersLoading } =
-    useCircleMembers()
+  const members = membersData?.res || []
+  const others = members.filter(member => member.userId !== userProfile?.id)
+  if (!canImpersonate(userProfile, members)) return null
+  if (others.length === 0 && !isImpersonating) return null
 
-  // Check if current user can impersonate
-  const isAdmin = canImpersonate(userProfile, circleMembersData?.res)
-  if (!isAdmin) {
-    return null
-  } else if (isCircleMembersLoading || !isImpersonating) {
-    return (
-      <Sheet
-        variant='plain'
-        sx={{
-          p: 2,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          mr: 10,
-          justifyContent: 'space-between',
-          boxShadow: 'sm',
-          borderRadius: 20,
-          width: '315px',
-          mb: 1,
-        }}
-      >
-        <Box sx={{ textAlign: 'center', width: '100%' }}>
-          {/* Header */}
-          <Box sx={{ mb: 2 }}>
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'flex-start',
-                gap: 1,
-              }}
-            >
-              <SupervisorAccount color='' />
-              <Typography level='title-md'>
-                {t('impersonate.viewAs')}
-              </Typography>
-            </Box>
-          </Box>
-          <Box sx={{ mb: 2 }}>
-            <Typography level='title-md' sx={{ mb: 0.5 }}>
-              {t('impersonate.switchTitle')}
-            </Typography>
-            <Typography level='body-sm' sx={{ mb: 1, color: 'text.secondary' }}>
-              {t('impersonate.switchHint')}
-            </Typography>
-          </Box>
-          <Button
-            variant='plain'
-            color='primary'
-            onClick={() => setIsModalOpen(true)}
-            size='sm'
-          >
-            {t('impersonate.chooseUser')}
-          </Button>
-          <UserModal
-            isOpen={isModalOpen}
-            performers={circleMembersData?.res}
-            onSelect={user => {
-              startImpersonation(user, userProfile)
-              setIsModalOpen(false)
-            }}
-            onClose={() => setIsModalOpen(false)}
-          />
-        </Box>
-      </Sheet>
-    )
-  }
+  const name = impersonatedUser?.displayName || impersonatedUser?.name || ''
 
   return (
-    <Sheet
-      variant='plain'
-      sx={{
-        p: 2,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        mr: 10,
-        justifyContent: 'space-between',
-        boxShadow: 'sm',
-        borderRadius: 20,
-        width: '310px',
-        mb: 1,
-      }}
-    >
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          mb: 2,
-        }}
-      >
-        {/* Header */}
-        <Box sx={{ mb: 2, width: '100%' }}>
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'flex-start',
-              gap: 1,
-            }}
-          >
-            <SupervisorAccount color='' />
-            <Typography level='title-md'>{t('impersonate.viewAs')}</Typography>
-          </Box>
-        </Box>
-
-        <Box sx={{ display: 'flex', alignItems: 'center', width: '100%' }}>
-          <Box sx={{ mr: 2 }}>
+    <Box component='section' sx={{ mt: 1 }}>
+      {isImpersonating ? (
+        <Sheet
+          variant='soft'
+          color='primary'
+          role='status'
+          sx={{ borderRadius: 'md', px: 1.5, py: 1.25 }}
+        >
+          <Box sx={{ alignItems: 'center', display: 'flex', gap: 1.25 }}>
             <Avatar
+              alt=''
+              size='sm'
+              src={
+                resolvePhotoURL(
+                  impersonatedUser?.image || impersonatedUser?.avatar,
+                ) || undefined
+              }
+            >
+              {name[0]?.toUpperCase()}
+            </Avatar>
+            <Typography
+              level='title-sm'
               sx={{
-                width: 48,
-                height: 48,
-                borderRadius: '50%',
-                display: 'flex',
+                color: 'text.primary',
+                minWidth: 0,
+                overflowWrap: 'anywhere',
               }}
-              src={impersonatedUser?.image || impersonatedUser?.avatar}
-              alt={impersonatedUser?.displayName || impersonatedUser?.name}
-            />
-          </Box>
-          <Box sx={{ flex: 1 }}>
-            <Typography level='title-md' sx={{ mb: 1, ml: 0.5 }}>
-              {impersonatedUser?.displayName || impersonatedUser?.name}
+            >
+              {t('impersonate.viewingAs', { name })}
             </Typography>
-            {/* <Box sx={{ fontSize: 14, color: 'text.secondary', mb: 0.5 }}>
-              5 chores assigned, 2 due soon
-            </Box> */}
-            <Box>
-              <Button
-                variant='plain'
-                color='neutral'
-                size='sm'
-                onClick={() => {
-                  setIsModalOpen(true)
-                }}
-              >
-                {t('impersonate.changeUser')}
-              </Button>
-              <Button
-                variant='plain'
-                color='neutral'
-                size='sm'
-                sx={{ ml: 0.5 }}
-                onClick={() => {
-                  stopImpersonation()
-                }}
-              >
-                {t('common:cancel')}
-              </Button>
-            </Box>
           </Box>
+          <Box sx={{ display: 'flex', gap: 1, mt: 1 }}>
+            <Button size='sm' onClick={stopImpersonation}>
+              {t('impersonate.stop')}
+            </Button>
+            <Button
+              size='sm'
+              variant='plain'
+              color='neutral'
+              onClick={() => setIsModalOpen(true)}
+            >
+              {t('impersonate.changeUser')}
+            </Button>
+          </Box>
+        </Sheet>
+      ) : (
+        <Box component='ul' sx={{ m: 0, p: 0 }}>
+          <PanelRow
+            leading={<SupervisorAccount />}
+            primary={t('impersonate.switchTitle')}
+            trailing={
+              <ChevronRight
+                aria-hidden
+                sx={{
+                  color: 'text.tertiary',
+                  fontSize: 20,
+                  '[dir="rtl"] &': { transform: 'scaleX(-1)' },
+                }}
+              />
+            }
+            onClick={() => setIsModalOpen(true)}
+          />
         </Box>
-      </Box>
+      )}
       <UserModal
         isOpen={isModalOpen}
-        performers={circleMembersData?.res}
-        onSelect={user => {
-          startImpersonation(user, userProfile)
-          setIsModalOpen(false)
-        }}
-        onClose={() => {
-          setIsModalOpen(false)
-        }}
+        performers={others}
+        onSelect={user => startImpersonation(user, userProfile)}
+        onClose={() => setIsModalOpen(false)}
       />
-    </Sheet>
+    </Box>
   )
 }
+
 export default UserSwitcher

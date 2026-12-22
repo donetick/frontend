@@ -21,20 +21,6 @@
   gap: 2px;
 }
 
-/* Year view - force 3 columns layout */
-.reactCalendar :global(.react-calendar__year-view__months) {
-  display: grid !important;
-  grid-template-columns: repeat(3, 1fr) !important;
-  gap: 8px;
-}
-
-/* Decade view - force 3 columns layout for years */
-.reactCalendar :global(.react-calendar__decade-view__years) {
-  display: grid !important;
-  grid-template-columns: repeat(3, 1fr) !important;
-  gap: 8px;
-}
-
 /* Mobile responsiveness */
 @media (max-width: 480px) {
   .reactCalendar {
@@ -53,18 +39,6 @@
     align-items: center;
     justify-content: center;
   }
-
-  /* Ensure year view stays 3 columns on mobile */
-  .reactCalendar :global(.react-calendar__year-view__months) {
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 4px;
-  }
-
-  /* Ensure decade view stays 3 columns on mobile */
-  .reactCalendar :global(.react-calendar__decade-view__years) {
-    grid-template-columns: repeat(3, 1fr) !important;
-    gap: 4px;
-  }
 }
 
 /* Add styles for weekday names */
@@ -73,7 +47,7 @@
   font-weight: 500;
   padding: 0.5em;
   color: var(--joy-palette-text-secondary);
-  font-size: 0.875rem;
+  font-size: 0.75rem;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -83,22 +57,6 @@
   text-decoration: none;
   border-bottom: none;
   cursor: default;
-}
-
-/* reduce the naivation bar height */
-.reactCalendar :global(.react-calendar__navigation) {
-  height: 30px;
-  margin-bottom: 10px;
-  width: 100%;
-  display: flex;
-}
-
-.reactCalendar :global(.react-calendar__navigation__label) {
-  flex-grow: 1;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .reactCalendar :global(.react-calendar__tile) {
@@ -194,105 +152,7 @@
   margin: 0 0.5px;
 }
 
-.dotEmpty {
-  background-color: transparent;
-}
-
-.choreTooltip {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  background-color: var(--joy-palette-background-popup);
-  color: var(--joy-palette-text-primary);
-  border: 1px solid var(--joy-palette-divider);
-  padding: 5px 10px;
-  border-radius: 4px;
-  z-index: 10;
-  visibility: hidden;
-  opacity: 0;
-  transition:
-    opacity 0.2s ease,
-    visibility 0.2s ease;
-}
-
-/* Year view month tiles - override circular styling */
-.reactCalendar :global(.react-calendar__year-view__months__month) {
-  border-radius: 8px !important; /* Override the 50% circular radius */
-  padding: 12px 8px !important;
-  min-width: 60px !important;
-  max-height: 50px !important;
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.reactCalendar
-  :global(.react-calendar__year-view__months__month:enabled:hover) {
-  background-color: var(--joy-palette-primary-softBg) !important;
-  color: var(--joy-palette-primary-softColor) !important;
-}
-
-/* Decade view year tiles - similar fix */
-.reactCalendar :global(.react-calendar__decade-view__years__year) {
-  border-radius: 8px !important;
-  padding: 12px 8px !important;
-  min-width: 60px !important;
-  max-height: 50px !important;
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.reactCalendar
-  :global(.react-calendar__decade-view__years__year:enabled:hover) {
-  background-color: var(--joy-palette-primary-softBg) !important;
-  color: var(--joy-palette-primary-softColor) !important;
-}
-
-/* Century view decade tiles */
-.reactCalendar :global(.react-calendar__century-view__decades__decade) {
-  border-radius: 8px !important;
-  padding: 12px 8px !important;
-  min-width: 60px !important;
-  max-height: 50px !important;
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-
-.reactCalendar
-  :global(.react-calendar__century-view__decades__decade:enabled:hover) {
-  background-color: var(--joy-palette-primary-softBg) !important;
-  color: var(--joy-palette-primary-softColor) !important;
-}
-
-/* Navigation buttons (month/year selectors and arrows) */
-.reactCalendar :global(.react-calendar__navigation button) {
-  border-radius: 8px !important; /* Override circular border-radius */
-  padding: 6px 12px !important;
-  min-width: auto !important;
-  max-height: none !important;
-  font-weight: 500;
-  background-color: transparent;
-  border: 1px solid transparent;
-  transition: all 0.2s ease-in-out;
-  color: var(--joy-palette-text-primary);
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-
-/* Navigation arrow buttons only */
-.reactCalendar :global(.react-calendar__navigation__arrow) {
-  font-size: 1.4rem !important;
-}
-
-.reactCalendar :global(.react-calendar__navigation button:enabled:hover) {
-  background-color: var(--joy-palette-primary-softBg) !important;
-  color: var(--joy-palette-primary-softColor) !important;
-  border-color: var(--joy-palette-primary-outlinedBorder);
-}
-
-.reactCalendar :global(.react-calendar__navigation button:enabled:focus) {
-  background-color: var(--joy-palette-primary-softActiveBg) !important;
-  outline: none;
-  box-shadow: 0 0 0 2px var(--joy-palette-primary-outlinedBorder);
+.reactCalendar :global(.react-calendar__tile--active) .dot,
+.reactCalendar :global(.react-calendar__tile--active) .dotWithLine {
+  background-color: currentColor !important;
 }

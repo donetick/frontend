@@ -398,9 +398,7 @@
     "boolFalse": "Off"
   },
   "activity": {
-    "showMore": "Show more",
     "title": "Recent history",
-    "loading": "Loading…",
     "status": {
       "done": "Done"
     }
@@ -415,23 +413,9 @@
     "dueLater": "Due Later"
   },
   "insights": {
-    "highPriority": "High Priority",
-    "title": "Shortcuts",
-    "active": "Active",
-    "clickToClear": "Tap again to clear",
-    "quickActions": "Jump to what matters",
-    "overdueDesc_one": "{{count}} task is overdue",
-    "overdueDesc_other": "{{count}} tasks are overdue",
-    "dueTodayDesc_one": "{{count}} task due today",
-    "dueTodayDesc_other": "{{count}} tasks due today",
-    "pendingApprovalDesc_one": "{{count}} task needs approval",
-    "pendingApprovalDesc_other": "{{count}} tasks need approval",
-    "dueThisWeekDesc_one": "{{count}} task due in the next 7 days",
-    "dueThisWeekDesc_other": "{{count}} tasks due in the next 7 days",
-    "highPriorityDesc_one": "{{count}} high-priority task",
-    "highPriorityDesc_other": "{{count}} high-priority tasks",
-    "noDueDateDesc_one": "{{count}} task has no date",
-    "noDueDateDesc_other": "{{count}} tasks have no date"
+    "dueThisWeek": "Due this week",
+    "highPriority": "High priority",
+    "title": "Shortcuts"
   },
   "labels": {
     "label": "Labels"
@@ -658,12 +642,7 @@
     "keepDisabled": "Not now"
   },
   "assigneeCard": {
-    "loading": "Loading…",
-    "title": "Who has what",
-    "scheduled": "Scheduled",
-    "pendingReview": "Needs approval",
-    "emptyTitle": "No one has tasks yet",
-    "emptyDescription": "Assign a task to someone and it shows up here."
+    "title": "Who has what"
   },
   "filter": {
     "status": {
@@ -671,11 +650,10 @@
     }
   },
   "impersonate": {
-    "viewAs": "View as",
     "switchTitle": "View as someone else",
-    "switchHint": "You'll see only their tasks",
-    "chooseUser": "Choose a person",
-    "changeUser": "Change person"
+    "viewingAs": "Viewing as {{name}}",
+    "changeUser": "Change person",
+    "stop": "Stop"
   },
   "modals": {
     "changeDueDate": "Change due date",
@@ -1152,35 +1130,12 @@
   },
   "calendarCard": {
     "title": "Calendar",
-    "highPriority": "High Priority",
-    "mediumPriority": "Medium Priority",
-    "lowPriority": "Low Priority",
-    "lowestPriority": "Lowest Priority",
-    "noPriority": "No Priority",
-    "assignedToOther": "Assigned to other",
-    "tasksCount": "{{count}} Tasks"
+    "emptyDay": "Nothing due",
+    "showMore_one": "{{count}} more",
+    "showMore_other": "{{count}} more"
   },
   "activitiesCard": {
-    "justNow": "Just now",
-    "hoursAgo": "{{count}}h ago",
-    "daysAgo": "{{count}}d ago",
-    "statusStarted": "Started",
-    "statusDone": "Done",
-    "statusLate": "Late",
-    "statusSkipped": "Skipped",
-    "statusPendingApproval": "Needs approval",
-    "statusRejected": "Rejected",
-    "statusMissed": "Missed",
-    "statusRescheduled": "Rescheduled",
-    "statusCompleted": "Completed",
-    "byUser": "by {{name}}",
-    "unknownUser": "Unknown",
-    "unknownChore": "Unknown task",
-    "pointsShort": "{{count}} pts",
-    "noRecentActivities": "Nothing yet",
-    "today": "Today",
-    "yesterday": "Yesterday",
-    "noteTitle": "Note - {{choreName}}"
+    "unknownChore": "Unknown task"
   },
   "assignmentRotation": {
     "strategy": "Assignment strategy",

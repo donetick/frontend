@@ -70,6 +70,8 @@ const evaluateAssignee = (chore, operator, value, context) => {
         return Boolean(userId && String(chore.assignedTo) !== String(userId))
       case 'anyone':
         return true
+      case 'unassigned':
+        return !chore.assignedTo
       // Available work includes unassigned chores as well as primary assignments.
       case 'available_for_me':
         return Boolean(
@@ -376,7 +378,9 @@ export const validateFilter = (filter, context = {}) => {
     // Check assignee references
     if (
       type === 'assignee' &&
-      !['me', 'others', 'anyone', 'available_for_me'].includes(value)
+      !['me', 'others', 'anyone', 'available_for_me', 'unassigned'].includes(
+        value,
+      )
     ) {
       const userIds = Array.isArray(value) ? value : [value]
       const invalidUsers = userIds.filter(
