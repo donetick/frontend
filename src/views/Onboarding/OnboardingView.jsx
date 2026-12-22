@@ -1,7 +1,4 @@
-import {
-  ArrowForwardRounded,
-  NotificationsActiveRounded,
-} from '@mui/icons-material'
+import { ArrowForwardRounded } from '@mui/icons-material'
 import { Box, Button, Typography } from '@mui/joy'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -9,11 +6,7 @@ import { useNavigate } from 'react-router-dom'
 
 import { track } from '../../analytics'
 import Logo from '../../Logo'
-import {
-  haptic,
-  markOnboardingSeen,
-  requestNotificationPermission,
-} from '../../utils/Onboarding'
+import { haptic, markOnboardingSeen } from '../../utils/Onboarding'
 import { authButtonSx } from '../Authorization/authStyles'
 import {
   CaptureVignette,
@@ -39,7 +32,10 @@ const SLIDES = [
   { key: 'capture', Visual: CaptureVignette },
   // { key: 'schedule', Visual: ScheduleVignette },
   { key: 'circle', Visual: TakesTurnsVignette },
-  { key: 'reminders', Visual: RemindersVignette, permission: true },
+  // No permission ask here any more: before an account and a single task
+  // exists there is nothing to remind about. The in-app prompt asks once the
+  // first task with a due date does (NotificationAccessSnackbar).
+  { key: 'reminders', Visual: RemindersVignette },
 ]
 
 const Dots = ({ activeIndex, count, onSelect }) => {
@@ -86,16 +82,25 @@ const OnboardingView = () => {
   const navigate = useNavigate()
   const [activeIndex, setActiveIndex] = useState(0)
   const [drag, setDrag] = useState(0)
-  const [asking, setAsking] = useState(false)
   const pointerRef = useRef(null)
   const viewportRef = useRef(null)
 
   const isLast = activeIndex === SLIDES.length - 1
-  const asksPermission = Boolean(SLIDES[activeIndex].permission)
 
   useEffect(() => {
     track('onboarding_started')
   }, [])
+
+  useEffect(() => {
+    track('onboarding_step_viewed', {
+      step: `slide_${SLIDES[activeIndex].key}`,
+    })
+  }, [activeIndex])
+
+  const skip = () => {
+    track('onboarding_skipped', { step: `slide_${SLIDES[activeIndex].key}` })
+    finish()
+  }
 
   const finish = useCallback(() => {
     markOnboardingSeen()
@@ -109,17 +114,6 @@ const OnboardingView = () => {
       return next
     })
   }, [])
-
-  const enableNotifications = async () => {
-    setAsking(true)
-    try {
-      await requestNotificationPermission()
-    } finally {
-      setAsking(false)
-    }
-    haptic('medium')
-    finish()
-  }
 
   const handleNext = () => {
     if (isLast) {
@@ -207,7 +201,7 @@ const OnboardingView = () => {
           variant='plain'
           color='neutral'
           size='sm'
-          onClick={finish}
+          onClick={skip}
           sx={{ fontWeight: 600, borderRadius: '999px' }}
         >
           {t('onboarding.carousel.skip')}
@@ -340,45 +334,15 @@ const OnboardingView = () => {
       >
         <Dots count={SLIDES.length} activeIndex={activeIndex} onSelect={goTo} />
 
-        {asksPermission ? (
-          // The permission ask gets its own pair of choices: a system prompt
-          // is a decision, not a "Next".
-          <>
-            <Button
-              size='lg'
-              fullWidth
-              loading={asking}
-              onClick={enableNotifications}
-              startDecorator={<NotificationsActiveRounded />}
-              sx={authButtonSx}
-            >
-              {t('onboarding.carousel.turnOnReminders')}
-            </Button>
-            <Button
-              variant='plain'
-              color='neutral'
-              size='lg'
-              fullWidth
-              disabled={asking}
-              // Deliberately not recorded as an opt-out: the in-app prompt can
-              // still ask once the user has tasks that would benefit from it.
-              onClick={finish}
-              sx={{ ...authButtonSx, mt: -1.5 }}
-            >
-              {t('onboarding.carousel.notNow')}
-            </Button>
-          </>
-        ) : (
-          <Button
-            size='lg'
-            fullWidth
-            onClick={handleNext}
-            endDecorator={!isLast ? <ArrowForwardRounded /> : null}
-            sx={authButtonSx}
-          >
-            {isLast ? t('getStarted') : t('onboarding.carousel.next')}
-          </Button>
-        )}
+        <Button
+          size='lg'
+          fullWidth
+          onClick={handleNext}
+          endDecorator={!isLast ? <ArrowForwardRounded /> : null}
+          sx={authButtonSx}
+        >
+          {isLast ? t('getStarted') : t('onboarding.carousel.next')}
+        </Button>
       </Box>
     </Box>
   )

@@ -1,10 +1,14 @@
-import { Add, Check, LabelOutlined } from '@mui/icons-material'
+import {
+  Add,
+  LabelOutlined,
+  RadioButtonChecked,
+  RadioButtonUnchecked,
+} from '@mui/icons-material'
 import {
   Autocomplete,
   AutocompleteOption,
   Box,
   Button,
-  Checkbox,
   Chip,
   ChipDelete,
   Typography,
@@ -18,13 +22,10 @@ import EditorSection from '../ChoreEdit/EditorSection'
 
 export default function ImportLabelFields({
   disabled,
-  itemAsLabel,
   labels,
   onAddNew,
   onChange,
-  onItemAsLabelChange,
   selected,
-  showItemAsLabel,
 }) {
   const { i18n, t } = useTranslation('chores')
   const summary = selected.map(label => label.name).join(', ')
@@ -40,14 +41,6 @@ export default function ImportLabelFields({
         <Typography level='body-sm' textColor='text.tertiary'>
           {t('bulkImport.labelsHint')}
         </Typography>
-        {showItemAsLabel && (
-          <Checkbox
-            label={t('templateLibrary.itemAsLabel')}
-            checked={itemAsLabel}
-            disabled={disabled}
-            onChange={event => onItemAsLabelChange(event.target.checked)}
-          />
-        )}
         <Autocomplete
           multiple
           disableCloseOnSelect
@@ -78,7 +71,15 @@ export default function ImportLabelFields({
                 }}
               />
               {label.name}
-              {isSelected && <Check sx={{ ml: 'auto', fontSize: 18 }} />}
+              {isSelected ? (
+                <RadioButtonChecked
+                  sx={{ ml: 'auto', fontSize: 18, color: 'primary.500' }}
+                />
+              ) : (
+                <RadioButtonUnchecked
+                  sx={{ ml: 'auto', fontSize: 18, color: 'text.tertiary' }}
+                />
+              )}
             </AutocompleteOption>
           )}
           renderTags={(value, getTagProps) =>
@@ -121,7 +122,6 @@ export default function ImportLabelFields({
 
 ImportLabelFields.propTypes = {
   disabled: PropTypes.bool,
-  itemAsLabel: PropTypes.bool,
   labels: PropTypes.arrayOf(
     PropTypes.shape({
       id: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,
@@ -131,7 +131,5 @@ ImportLabelFields.propTypes = {
   ).isRequired,
   onAddNew: PropTypes.func.isRequired,
   onChange: PropTypes.func.isRequired,
-  onItemAsLabelChange: PropTypes.func,
   selected: PropTypes.array.isRequired,
-  showItemAsLabel: PropTypes.bool,
 }

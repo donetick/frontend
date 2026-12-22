@@ -7,6 +7,7 @@ export default defineConfig({
     'motion.spec.js',
     'motion-theme.spec.js',
     'page-transition.spec.js',
+    'split-pane-shortcuts.spec.js',
   ],
   workers: 1,
   fullyParallel: true,

@@ -1,7 +1,7 @@
 {
   "iconPicker": {
-    "chooseIcon": "Choose Project Icon",
-    "availableIcons": "Available Icons"
+    "chooseIcon": "Choose an icon",
+    "availableIcons": "Icons"
   },
   "icons": {
     "FolderOpen": "Folder",
@@ -33,44 +33,41 @@
   "tasks_one": "{{count}} task",
   "tasks_other": "{{count}} tasks",
   "delete": {
-    "title": "Delete Project",
-    "message": "Are you sure you want to delete \"{{name}}\"? This will remove the project but keep all tasks (they'll move to the Default Project)."
+    "title": "Delete project?",
+    "message": "\"{{name}}\" will be deleted. Its tasks move to the Default Project."
   },
-  "loadError": "Failed to load projects. Please try again.",
+  "loadError": "Couldn't load projects. Try again.",
   "search": {
     "placeholder": "Search projects",
-    "noResultsTitle": "No projects match",
-    "noResultsDescription": "No project matches \"{{searchTerm}}\".",
-    "noFilterResultsDescription": "No project matches the current filter.",
+    "noResultsTitle": "No matching projects",
+    "noResultsDescription": "Nothing matches \"{{searchTerm}}\".",
+    "noFilterResultsDescription": "Try showing all projects.",
     "clear": "Clear search",
     "showAll": "Show all projects"
   },
-  "blurb": "Organize your tasks into projects. Create custom workspaces to keep your tasks organized and easily accessible.",
-  "defaultDescription": "All tasks without a specific project",
+  "defaultDescription": "Tasks without a project",
   "selector": {
     "title": "Projects",
-    "createNew": "Create New Project",
-    "createNewDescription": "Add a custom project workspace",
-    "manage": "Manage Projects",
-    "manageDescription": "View, edit, and organize all projects",
+    "createNew": "New project",
+    "createNewDescription": "Group related tasks",
+    "manage": "Manage projects",
+    "manageDescription": "Edit or remove projects",
     "currentProjectTitle": "Current project: {{project}} (Ctrl+E)",
-    "builtInWorkspace": "Built-in project workspace"
+    "builtInWorkspace": "Tasks without a project"
   },
   "modal": {
-    "errorNameRequired": "Project name is required",
-    "errorUpdate": "Failed to update project",
-    "errorCreate": "Failed to create project",
-    "namePlaceholder": "Enter project name...",
-    "descriptionPlaceholder": "Optional project description...",
+    "errorNameRequired": "Enter a name",
+    "errorUpdate": "Couldn't save project",
+    "errorCreate": "Couldn't create project",
+    "namePlaceholder": "e.g. Garden",
+    "descriptionPlaceholder": "Optional",
     "nameLabel": "Project Name",
     "descriptionLabel": "Description",
     "iconLabel": "Project Icon",
     "selectIcon": "Select Icon",
     "colorLabel": "Project Color",
     "displayLabel": "Default view",
-    "displayHint": "How you see this project's tasks by default. You can change it anytime from the view menu.",
-    "displayBoard": "Board",
-    "displayList": "List",
+    "displayHint": "How this project opens. You can switch anytime.",
     "editTitle": "Edit project",
     "createTitle": "Create new project",
     "update": "Update",
@@ -78,24 +75,24 @@
   },
   "visibility": {
     "label": "Who can see this project?",
-    "ownerOnly": "Only the owner of this project can change who can see it.",
-    "changeHint": "Changing who can see this project also affects its tasks. You will see exactly what changes before anything is saved.",
+    "ownerOnly": "Only the project's owner can change this.",
+    "changeHint": "This also changes who can see its tasks. You can check before saving.",
     "private": {
       "title": "Only me",
-      "description": "Hidden from everyone else in the circle, including admins. Tasks in it are private too."
+      "description": "Hidden from everyone else, even admins."
     },
     "members": {
-      "title": "Selected members",
-      "description": "Only you and the people you pick below see the project and all of its tasks.",
+      "title": "Some people",
+      "description": "Only you and the people you pick.",
       "pickerTitle": "Share with",
-      "noCandidates": "There is nobody else in your circle yet. Invite people to the circle first.",
-      "emptyHint": "Nobody is selected: for now only you can see the project. You can add people any time.",
-      "hint_one": "Shared with {{count}} person. Removing someone later keeps all tasks and history.",
-      "hint_other": "Shared with {{count}} people. Removing someone later keeps all tasks and history."
+      "noCandidates": "No one else is in your circle yet. Invite them first.",
+      "emptyHint": "Only you can see it until you add someone.",
+      "hint_one": "Shared with {{count}} person.",
+      "hint_other": "Shared with {{count}} people."
     },
     "circle": {
       "title": "Whole circle",
-      "description": "Everyone in the circle sees the project: {{names}}"
+      "description": "{{names}}"
     },
     "chip": {
       "private": "Only you",
@@ -108,21 +105,21 @@
       "back": "Back",
       "confirm": "Save change",
       "you": "you",
-      "audienceMembers": "Selected members: {{names}}",
-      "audienceMembersNone": "Selected members: nobody yet",
+      "audienceMembers": "Shared with {{names}}",
+      "audienceMembersNone": "Not shared with anyone yet",
       "loseAccess": "Will lose access",
-      "loseAccessHint_one": "They will no longer see the project or its {{count}} task. Devices that already synced remove it at their next sync.",
-      "loseAccessHint_other": "They will no longer see the project or its {{count}} tasks. Devices that already synced remove them at their next sync.",
+      "loseAccessHint_one": "They won't see this project or its {{count}} task anymore.",
+      "loseAccessHint_other": "They won't see this project or its {{count}} tasks anymore.",
       "gainAccess": "Will gain access",
-      "opensToCircle": "Everyone in the circle, including people who join later, will see this project and all of its tasks.",
-      "assignmentChanges_one": "Assignment changes in {{count}} task",
-      "assignmentChanges_other": "Assignment changes in {{count}} tasks",
+      "opensToCircle": "Everyone in the circle will see this project and its tasks, including people who join later.",
+      "assignmentChanges_one": "{{count}} task changes hands",
+      "assignmentChanges_other": "{{count}} tasks change hands",
       "removedAssignees": "No longer assigned: {{names}}.",
       "addedAssignees": "Added: {{names}}.",
-      "nowAssigned": "Now responsible: {{name}}.",
-      "nowUnassigned": "Now unassigned.",
-      "keepsHistory": "Tasks, completion history and points stay as they are. If you share the project again later, tasks and history become visible again; removed assignments have to be set again.",
-      "previewFailed": "Could not check the effect of this change. Please try again."
+      "nowAssigned": "Now {{name}}'s task.",
+      "nowUnassigned": "Now nobody's task.",
+      "keepsHistory": "Tasks, history and points are kept. If you share again later, you'll need to assign people again.",
+      "previewFailed": "Couldn't check what this changes. Try again."
     }
   }
 }

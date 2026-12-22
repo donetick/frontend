@@ -9,9 +9,13 @@ export const NAVBAR_TITLE_KEYS = {
   '/chores': 'navigation.allTasks',
   '/filters': 'navigation.filters',
   '/labels': 'navigation.labels',
+  '/more': 'navigation.more',
   '/points': 'navigation.points',
   '/projects': 'navigation.projects',
+  '/templates': 'navigation.templates',
   '/things': 'navigation.things',
+  '/today': 'navigation.today',
+  '/upcoming': 'navigation.upcoming',
 }
 
 /**

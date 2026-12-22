@@ -78,14 +78,9 @@ const StorageSettings = () => {
 
   return (
     <SettingsLayout title={t('storage.title')}>
-      <div className='grid gap-4 py-4' id='storage'>
-        <Card className='p-4' sx={{ maxWidth: 500, mb: 2 }}>
-          <Typography level='title-md' sx={{ mb: 1 }}>
-            {t('storage.serverTitle')}
-          </Typography>
-          <Typography level='body-sm' sx={{ mb: 1 }}>
-            {t('storage.serverDescription')}
-          </Typography>
+      <div className='grid gap-4' id='storage'>
+        <Card className='p-4'>
+          <Typography level='title-sm'>{t('storage.serverTitle')}</Typography>
           {cloudLoading || (isCloud && profileLoading) || usageLoading ? (
             <>
               <LinearProgress sx={{ mb: 1 }} />
@@ -134,8 +129,8 @@ const StorageSettings = () => {
           )}
         </Card>
 
-        <Card className='p-4' sx={{ maxWidth: 500, mb: 2 }}>
-          <Typography level='title-md' sx={{ mb: 1 }}>
+        <Card className='p-4'>
+          <Typography level='title-sm'>
             {Capacitor.isNativePlatform()
               ? t('storage.localTitleApp')
               : t('storage.localTitleBrowser')}
@@ -165,8 +160,8 @@ const StorageSettings = () => {
         </Card>
 
         {Capacitor.isNativePlatform() && (
-          <Card className='p-4' sx={{ maxWidth: 500, mb: 2 }}>
-            <Typography level='title-md' sx={{ mb: 1 }}>
+          <Card className='p-4'>
+            <Typography level='title-sm'>
               {t('storage.appPreferences')}
               <Chip variant='soft' color='info' sx={{ ml: 1 }}>
                 {t('storage.deviceOnly')}

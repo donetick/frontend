@@ -1,7 +1,8 @@
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 
 import App from '@/App'
-import ChoreEdit from '@/views/ChoreEdit/ChoreEdit'
+import CreateTask from '@/views/ChoreEdit/CreateTask'
+import LegacyEditRedirect from '@/views/ChoreEdit/LegacyEditRedirect'
 import Error from '@/views/Error'
 import AccountSettings from '@/views/Settings/AccountSettings'
 import AdvancedSettings from '@/views/Settings/AdvancedSettings'
@@ -17,6 +18,7 @@ import ThemeSettings from '@/views/Settings/ThemeSettings'
 import GlobalSearchPage from '../search/GlobalSearchPage'
 import { BASE_PATH } from '../utils/BasePath'
 import { syncWithHomeAssistantPanel } from '../utils/HomeAssistantPanel'
+import AgendaView from '../views/Agenda/AgendaView'
 import AuthenticationLoading from '../views/Authorization/Authenticating'
 import ForgotPasswordView from '../views/Authorization/ForgotPasswordView'
 import LoginSettings from '../views/Authorization/LoginSettings'
@@ -35,10 +37,14 @@ import HomeView from '../views/Home/HomeView'
 import LabelDetailView from '../views/Labels/LabelDetailView'
 import LabelView from '../views/Labels/LabelView'
 import Landing from '../views/Landing/Landing'
+import MoreView from '../views/More/MoreView'
+import CircleInviteView from '../views/Onboarding/CircleInviteView'
 import CircleSetupView from '../views/Onboarding/CircleSetupView'
+import CircleWaitingView from '../views/Onboarding/CircleWaitingView'
 import GetStartedView from '../views/Onboarding/GetStartedView'
 import HeardAboutView from '../views/Onboarding/HeardAboutView'
 import OnboardingView from '../views/Onboarding/OnboardingView'
+import StarterTasksView from '../views/Onboarding/StarterTasksView'
 import WorkspaceReadyView from '../views/Onboarding/WorkspaceReadyView'
 import PaymentCancelledView from '../views/Payments/PaymentFailView'
 import PaymentSuccessView from '../views/Payments/PaymentSuccessView'
@@ -82,6 +88,18 @@ const routes = [
       {
         path: '/home',
         element: <HomeView />,
+      },
+      {
+        path: '/today',
+        element: <AgendaView key='today' days={1} />,
+      },
+      {
+        path: '/upcoming',
+        element: <AgendaView key='upcoming' days={7} />,
+      },
+      {
+        path: '/more',
+        element: <MoreView />,
       },
       {
         path: '/settings',
@@ -211,7 +229,7 @@ const routes = [
       },
       {
         path: '/chores/:choreId/edit',
-        element: <ChoreEdit />,
+        element: <LegacyEditRedirect />,
       },
       {
         path: '/chores/:choreId',
@@ -219,7 +237,7 @@ const routes = [
       },
       {
         path: '/chores/create',
-        element: <ChoreEdit />,
+        element: <CreateTask />,
       },
       {
         path: '/chores/:choreId/history',
@@ -270,8 +288,20 @@ const routes = [
         element: <CircleSetupView />,
       },
       {
+        path: '/circle-waiting',
+        element: <CircleWaitingView />,
+      },
+      {
+        path: '/circle-invite',
+        element: <CircleInviteView />,
+      },
+      {
         path: '/heard-about',
         element: <HeardAboutView />,
+      },
+      {
+        path: '/starter',
+        element: <StarterTasksView />,
       },
 
       {
@@ -315,7 +345,7 @@ const routes = [
         element: <PaymentCancelledView />,
       },
       {
-        path: 'things',
+        path: '/things',
         element: <ThingsView />,
       },
       {

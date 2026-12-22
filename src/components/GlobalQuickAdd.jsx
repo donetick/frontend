@@ -4,16 +4,10 @@ import { useLocation, useNavigate } from 'react-router-dom'
 
 import { useGlobalShortcutScope } from '../contexts/KeyboardShortcutScopeContext'
 import { QuickAddModalContext } from '../contexts/QuickAddModalContext'
+import { ONBOARDING_ROUTES } from '../utils/Onboarding'
 import TaskInput from '../views/components/AddTaskModal'
 
-const BLOCKED_ROUTES = [
-  '/login',
-  '/signup',
-  '/welcome',
-  '/onboarding',
-  '/get-started',
-  '/ready',
-]
+const BLOCKED_ROUTES = ['/login', '/signup', '/welcome', ...ONBOARDING_ROUTES]
 const onChoreUpdate = () => {} // useCreateChore invalidates the shared task cache.
 
 const GlobalQuickAdd = ({ children }) => {

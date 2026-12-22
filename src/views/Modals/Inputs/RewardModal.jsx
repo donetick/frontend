@@ -1,12 +1,25 @@
-import { Box, FormControl, Input, Switch, Textarea, Typography } from '@mui/joy'
+import { DescriptionOutlined, RedeemOutlined } from '@mui/icons-material'
+import {
+  Alert,
+  Box,
+  FormControl,
+  FormLabel,
+  Input,
+  Stack,
+  Switch,
+  Textarea,
+  Typography,
+} from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import ModalActions from '../../../components/common/ModalActions'
+import NumberInput from '../../../components/common/NumberInput'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal.js'
 import { useNotification } from '../../../service/NotificationProvider.jsx'
 import { CreateReward, UpdateReward } from '../../../utils/Fetcher'
+import EditorSection from '../../ChoreEdit/EditorSection'
 
 function RewardModal({ isOpen, onClose, reward }) {
   const { t } = useTranslation('rewards')
@@ -18,10 +31,12 @@ function RewardModal({ isOpen, onClose, reward }) {
   const [isActive, setIsActive] = useState(true)
   const [autoApprove, setAutoApprove] = useState(false)
   const [error, setError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const queryClient = useQueryClient()
   const { showError } = useNotification()
 
   useEffect(() => {
+    if (!isOpen) return
     if (reward) {
       setName(reward.name)
       setDescription(reward.description || '')
@@ -36,7 +51,7 @@ function RewardModal({ isOpen, onClose, reward }) {
       setAutoApprove(false)
     }
     setError('')
-  }, [reward])
+  }, [reward, isOpen])
 
   const validate = () => {
     if (!name.trim()) {
@@ -51,7 +66,9 @@ function RewardModal({ isOpen, onClose, reward }) {
     return true
   }
 
-  const handleSave = () => {
+  const handleSubmit = e => {
+    e.preventDefault()
+
     if (!validate()) return
 
     const payload = {
@@ -62,6 +79,7 @@ function RewardModal({ isOpen, onClose, reward }) {
       autoApprove,
     }
 
+    setIsSubmitting(true)
     const save = reward?.id
       ? UpdateReward(reward.id, payload)
       : CreateReward(payload)
@@ -81,94 +99,139 @@ function RewardModal({ isOpen, onClose, reward }) {
           message: t('modal.saveFailedMessage'),
         })
       })
+      .finally(() => setIsSubmitting(false))
+  }
+
+  const handleClose = () => {
+    if (!isSubmitting) onClose()
   }
 
   return (
     <ResponsiveModal
       open={isOpen}
-      onClose={onClose}
+      onClose={handleClose}
       size='lg'
       fullWidth={true}
       title={reward ? t('modal.editTitle') : t('modal.addTitle')}
+      closeOnBackdrop={!isSubmitting}
+      closeOnEscape={!isSubmitting}
       footer={
         <ModalActions
-          secondary={{ label: t('common:cancel'), onClick: onClose }}
+          secondary={{
+            label: t('common:cancel'),
+            onClick: handleClose,
+            disabled: isSubmitting,
+          }}
           primary={{
             label: reward ? t('modal.saveChanges') : t('modal.addReward'),
-            onClick: handleSave,
+            type: 'submit',
+            form: 'reward-form',
+            loading: isSubmitting,
+            disabled: !name.trim() || isSubmitting,
           }}
         />
       }
     >
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-        <FormControl>
-          <Typography gutterBottom level='body-sm' alignSelf='start'>
-            {t('modal.name')}
-          </Typography>
-          <Input
-            fullWidth
-            value={name}
-            onChange={e => setName(e.target.value)}
-          />
-        </FormControl>
+      <form onSubmit={handleSubmit} id='reward-form'>
+        <Stack spacing={3}>
+          <FormControl required>
+            <FormLabel>{t('modal.name')}</FormLabel>
+            <Input
+              value={name}
+              onChange={e => {
+                setName(e.target.value)
+                setError('')
+              }}
+              autoFocus
+              disabled={isSubmitting}
+              sx={{ minHeight: 48, borderRadius: 'md', fontSize: 'lg' }}
+            />
+          </FormControl>
 
-        <FormControl>
-          <Typography gutterBottom level='body-sm' alignSelf='start'>
-            {t('modal.description')}
-          </Typography>
-          <Textarea
-            minRows={2}
-            value={description}
-            onChange={e => setDescription(e.target.value)}
-          />
-        </FormControl>
+          <Box>
+            <EditorSection
+              title={t('modal.description')}
+              icon={DescriptionOutlined}
+              section='reward-description'
+              collapsible
+              defaultOpen
+              summary={description}
+            >
+              <FormControl>
+                <Textarea
+                  aria-label={t('modal.description')}
+                  minRows={2}
+                  maxRows={4}
+                  value={description}
+                  onChange={e => setDescription(e.target.value)}
+                  disabled={isSubmitting}
+                />
+              </FormControl>
+            </EditorSection>
+            <EditorSection
+              title={t('modal.pointsCost')}
+              icon={RedeemOutlined}
+              section='reward-settings'
+              collapsible
+              defaultOpen
+              summary={t('pointsCost', { count: Number(pointsCost) || 0 })}
+              sx={{ borderBottom: 0 }}
+            >
+              <Stack spacing={2}>
+                <FormControl required>
+                  <FormLabel>{t('modal.pointsCost')}</FormLabel>
+                  <NumberInput
+                    value={pointsCost}
+                    min={1}
+                    integer={false}
+                    onValueChange={value => {
+                      setPointsCost(value)
+                      setError('')
+                    }}
+                    disabled={isSubmitting}
+                    sx={{ minHeight: 48, borderRadius: 'md', fontSize: 'lg' }}
+                  />
+                </FormControl>
 
-        <FormControl>
-          <Typography gutterBottom level='body-sm' alignSelf='start'>
-            {t('modal.pointsCost')}
-          </Typography>
-          <Input
-            fullWidth
-            type='number'
-            slotProps={{ input: { min: 1 } }}
-            value={pointsCost}
-            onChange={e => setPointsCost(e.target.value)}
-          />
-        </FormControl>
+                <FormControl
+                  orientation='horizontal'
+                  sx={{ justifyContent: 'space-between' }}
+                >
+                  <FormLabel>{t('modal.active')}</FormLabel>
+                  <Switch
+                    checked={isActive}
+                    onChange={e => setIsActive(e.target.checked)}
+                    disabled={isSubmitting}
+                  />
+                </FormControl>
 
-        <FormControl
-          orientation='horizontal'
-          sx={{ justifyContent: 'space-between' }}
-        >
-          <Typography level='body-sm'>{t('modal.active')}</Typography>
-          <Switch
-            checked={isActive}
-            onChange={e => setIsActive(e.target.checked)}
-          />
-        </FormControl>
-
-        <FormControl
-          orientation='horizontal'
-          sx={{ alignItems: 'center', justifyContent: 'space-between' }}
-        >
-          <Box sx={{ pr: 2 }}>
-            <Typography level='body-sm'>{t('modal.autoApprove')}</Typography>
-            <Typography level='body-xs' textColor='text.tertiary'>
-              {t('modal.autoApproveDescription')}
-            </Typography>
+                <FormControl
+                  orientation='horizontal'
+                  sx={{ alignItems: 'center', justifyContent: 'space-between' }}
+                >
+                  <Box sx={{ pr: 2 }}>
+                    <FormLabel>{t('modal.autoApprove')}</FormLabel>
+                    <Typography level='body-xs' sx={{ color: 'text.tertiary' }}>
+                      {t('modal.autoApproveDescription')}
+                    </Typography>
+                  </Box>
+                  <Switch
+                    checked={autoApprove}
+                    onChange={e => setAutoApprove(e.target.checked)}
+                    disabled={isSubmitting}
+                  />
+                </FormControl>
+              </Stack>
+            </EditorSection>
           </Box>
-          <Switch
-            checked={autoApprove}
-            onChange={e => setAutoApprove(e.target.checked)}
-          />
-        </FormControl>
 
-        {error && (
-          <Typography color='warning' level='body-sm'>
-            {error}
-          </Typography>
-        )}
-      </Box>
+          {error && (
+            <Alert color='danger' size='sm'>
+              {error}
+            </Alert>
+          )}
+        </Stack>
+      </form>
     </ResponsiveModal>
   )
 }

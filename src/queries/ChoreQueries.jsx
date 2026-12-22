@@ -12,6 +12,7 @@ import {
   CreateChore,
   DeleteChore,
   DeleteChoreHistory,
+  GetArchivedChores,
   GetChoreAttachments,
   GetChoreByID,
   GetChoreHistory,
@@ -202,6 +203,9 @@ export const useCreateChore = () => {
   }
 
   return useMutation({
+    // The function queues the change itself when offline; the default mode
+    // would hold it back until the connection returns.
+    networkMode: 'always',
     mutationFn: async rawTask => {
       // `source` is analytics-only metadata (typed/voice/scan/clone) — never
       // send it to the backend as part of the chore payload.
@@ -252,6 +256,9 @@ export const useUpdateChore = () => {
   const queryClient = useQueryClient()
 
   return useMutation({
+    // The function queues the change itself when offline; the default mode
+    // would hold it back until the connection returns.
+    networkMode: 'always',
     mutationFn: async updatedChore => {
       const queueOfflineUpdate = async () => {
         await commandQueue.enqueue(
@@ -460,6 +467,7 @@ export const useArchiveChore = () => {
     mutationFn: ArchiveChore,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['chores'] })
+      queryClient.invalidateQueries({ queryKey: ['archivedChores'] })
     },
   })
 }
@@ -471,9 +479,24 @@ export const useUnArchiveChore = () => {
     mutationFn: UnArchiveChore,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['chores'] })
+      queryClient.invalidateQueries({ queryKey: ['archivedChores'] })
     },
   })
 }
+
+// Kept apart from the 'chores' key on purpose: that key is invalidated after
+// every completion, and the archive only changes when a task is archived,
+// restored or deleted, which invalidate 'archivedChores' themselves.
+export const useArchivedChores = ({ enabled = true } = {}) =>
+  useQuery({
+    queryKey: ['archivedChores'],
+    enabled,
+    queryFn: async () => {
+      const response = await GetArchivedChores()
+      if (!response?.ok) throw new Error('Failed to fetch archived tasks')
+      return (await response.json()).res || []
+    },
+  })
 
 export const useChoreHistory = choreId => {
   const localData = useLocalChoreData(choreId, true)

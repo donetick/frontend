@@ -1,346 +1,265 @@
 import {
-  ContentCopyRounded,
+  AddTaskRounded,
+  ChevronRightRounded,
   GroupAddRounded,
-  LinkRounded,
 } from '@mui/icons-material'
-import { Box, Button, IconButton, Input, Link, Typography } from '@mui/joy'
+import {
+  Box,
+  Button,
+  FormControl,
+  FormHelperText,
+  Input,
+  Typography,
+} from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
-import useAcknowledgmentModal from '../../hooks/useAcknowledgmentModal'
-import { useNotification } from '../../service/NotificationProvider'
-import { copyText } from '../../utils/Clipboard'
-import { GetUserCircle, JoinCircle } from '../../utils/Fetcher'
+import { track } from '../../analytics'
+import { useResource } from '../../queries/ResourceQueries'
+import { JoinCircle } from '../../utils/Fetcher'
+import { parseInviteCode, setJoinRequest } from '../../utils/JoinRequest'
 import { haptic } from '../../utils/Onboarding'
 import { clearPendingInvite, getPendingInvite } from '../../utils/PendingInvite'
 import { authButtonSx } from '../Authorization/authStyles'
-import AcknowledgmentModal from '../Modals/Inputs/AcknowledgmentModal'
+import {
+  EASE,
+  enter,
+  IconHalo,
+  OnboardingHeading,
+  OnboardingShell,
+  QuietLink,
+} from './OnboardingParts'
 import { CircleVignette } from './OnboardingVignettes'
 
-const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
-
-const enter = (delay = 0) => ({
-  animation: `circleSetupIn 520ms ${EASE} ${delay}ms both`,
-  '@keyframes circleSetupIn': {
-    from: { opacity: 0, transform: 'translateY(12px)' },
-    to: { opacity: 1, transform: 'none' },
-  },
-  '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
-})
-
-/**
- * A halo'd icon standing in for the vignette on the join path — that side has
- * no living preview to show (there's nothing to illustrate about someone
- * else's circle yet), so it borrows the same glow treatment WorkspaceReadyView
- * puts behind its logo instead of inventing a third visual language.
- */
-const IconHalo = ({ icon }) => (
+const PathOption = ({ body, icon, onClick, title }) => (
   <Box
+    component='button'
+    type='button'
+    onClick={onClick}
     sx={{
-      position: 'relative',
-      display: 'grid',
-      placeItems: 'center',
-      width: 84,
-      height: 84,
-      '&::before': {
-        content: '""',
-        position: 'absolute',
-        width: 140,
-        height: 140,
-        borderRadius: '50%',
-        bgcolor: 'primary.softBg',
-        opacity: 0.6,
-        filter: 'blur(28px)',
+      display: 'flex',
+      alignItems: 'center',
+      gap: 1.75,
+      width: '100%',
+      px: 2,
+      py: 1.75,
+      borderRadius: '16px',
+      border: '1px solid',
+      borderColor: 'divider',
+      bgcolor: 'background.surface',
+      color: 'text.primary',
+      font: 'inherit',
+      textAlign: 'start',
+      cursor: 'pointer',
+      transition: `border-color 200ms ${EASE}, background-color 200ms ${EASE}`,
+      '@media (hover: hover)': {
+        '&:hover': { borderColor: 'primary.500' },
       },
-      '& > *': { position: 'relative' },
+      '&:active': { bgcolor: 'primary.softBg' },
+      '&:focus-visible': {
+        outline: '2px solid',
+        outlineColor: 'primary.500',
+        outlineOffset: '2px',
+      },
     }}
   >
     <Box
       sx={{
-        width: 72,
-        height: 72,
-        borderRadius: '50%',
         display: 'grid',
-        placeItems: 'center',
-        bgcolor: 'background.surface',
-        border: '1px solid',
-        borderColor: 'divider',
         color: 'primary.plainColor',
-        '& svg': { fontSize: '2rem' },
+        '& svg': { fontSize: '1.5rem' },
       }}
     >
       {icon}
     </Box>
+    <Box sx={{ flex: 1, minWidth: 0 }}>
+      <Typography level='title-md' sx={{ fontWeight: 600 }}>
+        {title}
+      </Typography>
+      <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
+        {body}
+      </Typography>
+    </Box>
+    <ChevronRightRounded
+      sx={{
+        color: 'text.tertiary',
+        '[dir="rtl"] &': { transform: 'scaleX(-1)' },
+      }}
+    />
   </Box>
 )
 
 /**
- * Right after the account (and its solo Circle) is created: the moment to
- * either bring the household in or hop into one that already exists. Skipping
- * via Continue is always valid — chores work fine solo, this is an offer, not
- * a gate.
+ * The fork that decides the rest of onboarding, so it comes before any task is
+ * made: tasks created now belong to the user's own circle and stay behind when
+ * an admin lets them into another one. Starting alone leads to the starter
+ * tasks; joining leads to the waiting screen, since that circle already has
+ * its tasks.
  */
 const CircleSetupView = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { showNotification } = useNotification()
-  const { ackModalConfig, showAcknowledgment } = useAcknowledgmentModal()
+  const location = useLocation()
+  const { data: resource } = useResource()
   const pendingInvite = getPendingInvite()
 
-  const [mode, setMode] = useState(pendingInvite ? 'join' : 'invite')
-  const [inviteCode, setInviteCode] = useState(null)
+  const [mode, setMode] = useState(
+    pendingInvite || location.state?.mode === 'join' ? 'join' : 'choose',
+  )
   const [joinCode, setJoinCode] = useState(pendingInvite ?? '')
+  const [joinError, setJoinError] = useState(null)
   const [isJoining, setIsJoining] = useState(false)
 
+  // Everyone on such a server already shares its one circle: nothing to choose.
+  const isSingleCircle = Boolean(resource?.single_circle_instance)
+
   useEffect(() => {
-    GetUserCircle()
-      .then(resp => resp.json())
-      .then(data => setInviteCode(data.res?.[0]?.invite_code ?? null))
-      .catch(() => setInviteCode(null))
-  }, [])
+    if (isSingleCircle) navigate('/starter', { replace: true })
+    else track('onboarding_step_viewed', { step: 'circle_setup' })
+  }, [isSingleCircle, navigate])
 
-  const finish = () => navigate('/ready', { replace: true })
-
-  const copyCode = async () => {
-    if (!(await copyText(inviteCode))) return
-    showNotification({
-      type: 'success',
-      message: t('circleSetup.codeCopied'),
-    })
+  const choose = option => {
+    haptic()
+    track('onboarding_option_selected', { step: 'circle_setup', option })
+    if (option === 'join') setMode('join')
+    else navigate('/starter', { replace: true })
   }
 
-  const copyLink = async () => {
-    if (
-      !(await copyText(
-        `${window.location.protocol}//${window.location.host}/circle/join?code=${inviteCode}`,
-      ))
-    )
-      return
-    showNotification({
-      type: 'success',
-      message: t('circleSetup.linkCopied'),
-    })
-  }
-
-  const joinCircle = async () => {
-    if (!joinCode.trim()) return
+  const joinCircle = async event => {
+    event.preventDefault()
+    const code = parseInviteCode(joinCode)
+    if (!code || isJoining) return
     setIsJoining(true)
+    setJoinError(null)
     haptic()
     try {
-      const resp = await JoinCircle(joinCode.trim())
+      const resp = await JoinCircle(code)
       if (resp.ok) {
         clearPendingInvite()
-        showAcknowledgment(
-          t('circleSetup.requestSentBody'),
-          t('circleSetup.requestSentTitle'),
-          finish,
-        )
-      } else {
-        showNotification({
-          type: 'error',
-          message:
-            resp.status === 409
-              ? t('circleSetup.alreadyMember')
-              : t('circleSetup.joinFailed'),
-        })
+        setJoinRequest(code)
+        navigate('/circle-waiting', { replace: true, state: { code } })
+        return
       }
+      setJoinError(
+        resp.status === 409
+          ? t('circleSetup.alreadyMember')
+          : resp.status === 400
+            ? t('circleSetup.codeNotFound')
+            : t('circleSetup.joinFailed'),
+      )
+    } catch {
+      setJoinError(t('circleSetup.joinFailed'))
     } finally {
       setIsJoining(false)
     }
   }
 
-  return (
-    <Box
-      component='main'
-      sx={{
-        minHeight: 'calc(100dvh - var(--safe-area-inset-top, 0px))',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        px: 3,
-        pb: 3,
-        bgcolor: 'background.body',
-      }}
-    >
-      <Box
-        sx={{
-          width: '100%',
-          maxWidth: 420,
-          my: 'auto',
-          display: 'flex',
-          flexDirection: 'column',
-        }}
-      >
-        <Box sx={{ mb: 2, ...enter(0) }}>
-          {mode === 'invite' ? (
-            <CircleVignette />
-          ) : (
-            <Box sx={{ display: 'flex', justifyContent: 'center' }}>
-              <IconHalo icon={<GroupAddRounded />} />
-            </Box>
-          )}
-        </Box>
+  if (isSingleCircle) return null
 
+  if (mode === 'join') {
+    return (
+      <OnboardingShell key='join'>
+        <IconHalo icon={<GroupAddRounded />} />
+        <OnboardingHeading
+          title={t('circleSetup.joinTitle')}
+          subtitle={t('circleSetup.joinSubtitle')}
+        />
         <Box
+          component='form'
+          onSubmit={joinCircle}
           sx={{
             display: 'flex',
             flexDirection: 'column',
-            alignItems: 'center',
-            textAlign: 'center',
             gap: 1.5,
-            mb: 4,
-            ...enter(60),
+            ...enter(120),
           }}
         >
-          <Typography
-            level='h1'
-            sx={{
-              fontSize: '2rem',
-              fontWeight: 700,
-              letterSpacing: '-0.02em',
-              textWrap: 'balance',
-            }}
+          <FormControl error={Boolean(joinError)}>
+            <Input
+              placeholder={t('circleSetup.codePlaceholder')}
+              value={joinCode}
+              onChange={e => {
+                setJoinCode(e.target.value)
+                setJoinError(null)
+              }}
+              size='lg'
+              fullWidth
+              autoFocus
+              slotProps={{
+                input: {
+                  'aria-label': t('circleSetup.codePlaceholder'),
+                  autoCapitalize: 'none',
+                  autoComplete: 'off',
+                  autoCorrect: 'off',
+                  enterKeyHint: 'go',
+                  spellCheck: false,
+                },
+              }}
+            />
+            {joinError && (
+              <FormHelperText role='alert'>{joinError}</FormHelperText>
+            )}
+          </FormControl>
+          <Button
+            type='submit'
+            size='lg'
+            fullWidth
+            loading={isJoining}
+            disabled={!joinCode.trim()}
+            sx={authButtonSx}
           >
-            {mode === 'invite'
-              ? t('circleSetup.inviteTitle')
-              : t('circleSetup.joinTitle')}
-          </Typography>
-          <Typography
-            level='body-md'
-            sx={{
-              color: 'text.secondary',
-              maxWidth: '32ch',
-              textWrap: 'pretty',
-            }}
-          >
-            {mode === 'invite'
-              ? t('circleSetup.inviteSubtitle')
-              : t('circleSetup.joinSubtitle')}
-          </Typography>
-        </Box>
-
-        {mode === 'invite' ? (
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-            <Box
-              sx={{
-                ...enter(120),
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: 1.5,
-                px: 2,
-                py: 1.5,
-                borderRadius: '16px',
-                bgcolor: 'background.surface',
-                border: '1px solid',
-                borderColor: 'divider',
+            {t('circleSetup.joinButton')}
+          </Button>
+          <Box sx={{ textAlign: 'center' }}>
+            <QuietLink
+              disabled={isJoining}
+              onClick={() => {
+                clearPendingInvite()
+                setJoinCode('')
+                setJoinError(null)
+                setMode('choose')
               }}
             >
-              <Typography
-                sx={{
-                  fontFamily:
-                    'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-                  fontSize: '1.375rem',
-                  fontWeight: 700,
-                  letterSpacing: '0.08em',
-                  color: inviteCode ? 'text.primary' : 'text.tertiary',
-                }}
-              >
-                {inviteCode ?? t('circleSetup.loadingCode')}
-              </Typography>
-              <IconButton
-                variant='soft'
-                color='primary'
-                disabled={!inviteCode}
-                onClick={copyCode}
-                aria-label={t('circleSetup.copyCodeAria')}
-              >
-                <ContentCopyRounded />
-              </IconButton>
-            </Box>
-
-            <Box sx={{ textAlign: 'center', ...enter(150) }}>
-              <Link
-                component='button'
-                type='button'
-                level='body-sm'
-                color='neutral'
-                underline='hover'
-                startDecorator={<LinkRounded fontSize='small' />}
-                disabled={!inviteCode}
-                onClick={copyLink}
-              >
-                {t('circleSetup.copyLinkInstead')}
-              </Link>
-            </Box>
-
-            <Box sx={{ mt: 1, ...enter(190) }}>
-              <Button size='lg' fullWidth onClick={finish} sx={authButtonSx}>
-                {t('circleSetup.continue')}
-              </Button>
-            </Box>
-
-            <Box sx={{ textAlign: 'center', ...enter(230) }}>
-              <Link
-                component='button'
-                type='button'
-                level='body-sm'
-                color='neutral'
-                underline='hover'
-                startDecorator={<GroupAddRounded fontSize='small' />}
-                onClick={() => setMode('join')}
-              >
-                {t('circleSetup.joinInstead')}
-              </Link>
-            </Box>
+              {t('circleSetup.back')}
+            </QuietLink>
           </Box>
-        ) : (
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-            <Box sx={{ ...enter(120) }}>
-              <Input
-                placeholder={t('circleSetup.codePlaceholder')}
-                value={joinCode}
-                onChange={e => setJoinCode(e.target.value)}
-                size='lg'
-                fullWidth
-                autoFocus
-              />
-            </Box>
-            <Box sx={{ ...enter(160) }}>
-              <Button
-                size='lg'
-                fullWidth
-                loading={isJoining}
-                disabled={!joinCode.trim()}
-                onClick={joinCircle}
-                sx={authButtonSx}
-              >
-                {t('circleSetup.joinButton')}
-              </Button>
-            </Box>
-            <Box sx={{ textAlign: 'center', ...enter(200) }}>
-              <Link
-                component='button'
-                type='button'
-                level='body-sm'
-                color='neutral'
-                underline='hover'
-                onClick={() => {
-                  clearPendingInvite()
-                  setJoinCode('')
-                  setMode('invite')
-                }}
-              >
-                {t('circleSetup.back')}
-              </Link>
-            </Box>
-          </Box>
-        )}
+        </Box>
+      </OnboardingShell>
+    )
+  }
+
+  return (
+    <OnboardingShell key='choose'>
+      <Box sx={{ mb: 2, ...enter(0) }}>
+        <CircleVignette />
       </Box>
-
-      <AcknowledgmentModal config={ackModalConfig} />
-    </Box>
+      <OnboardingHeading
+        title={t('circleSetup.chooseTitle')}
+        subtitle={t('circleSetup.chooseSubtitle')}
+      />
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 1.5,
+          ...enter(120),
+        }}
+      >
+        <PathOption
+          icon={<AddTaskRounded />}
+          title={t('circleSetup.startOwn')}
+          body={t('circleSetup.startOwnBody')}
+          onClick={() => choose('own')}
+        />
+        <PathOption
+          icon={<GroupAddRounded />}
+          title={t('circleSetup.joinExisting')}
+          body={t('circleSetup.joinExistingBody')}
+          onClick={() => choose('join')}
+        />
+      </Box>
+    </OnboardingShell>
   )
 }
 

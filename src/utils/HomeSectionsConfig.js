@@ -2,7 +2,7 @@ export const DEFAULT_HOME_SECTIONS_CONFIG = [
   {
     id: 'greeting',
     name: 'Greeting',
-    description: 'The headline at the top that sums up your day',
+    description: 'The headline that sums up your day',
     iconName: 'WavingHand',
     enabled: true,
     order: 0,

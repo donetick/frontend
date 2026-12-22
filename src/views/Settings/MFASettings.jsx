@@ -180,9 +180,7 @@ const MFASettings = () => {
 
   return (
     <SettingsLayout title={t('mfa.title')}>
-      <div className='grid gap-4 py-4' id='mfa'>
-        <Typography level='body-md'>{t('mfa.description')}</Typography>
-
+      <div className='grid gap-4' id='mfa'>
         {success && (
           <Alert color='success' onClose={() => setSuccess('')}>
             {success}

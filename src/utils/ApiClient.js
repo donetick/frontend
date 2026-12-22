@@ -199,9 +199,22 @@ class ApiClient {
     }
 
     try {
+      const { clearJoinRequest } = await import('./JoinRequest')
+      clearJoinRequest()
+    } catch (e) {
+      console.error('Error clearing join request on logout', e)
+    }
+
+    try {
       await clearSession()
     } catch (e) {
       console.error('Error clearing session on logout', e)
+    }
+    try {
+      const { resetIdentity } = await import('../analytics')
+      await resetIdentity()
+    } catch (e) {
+      console.error('Error resetting analytics identity on logout', e)
     }
     try {
       // Dynamic import sidesteps the ApiClient <-> ImageCache module cycle
@@ -223,8 +236,15 @@ class ApiClient {
       console.error('Error during logout', e)
     }
 
-    if (appPathname() !== '/login')
+    // Assigning the same URL is a no-op in most browsers, so a logout
+    // triggered from the login page itself (e.g. "use a different account")
+    // would otherwise leave the stale "Welcome back" UI on screen since
+    // nothing else forces this page to re-render after the token is cleared.
+    if (appPathname() !== '/login') {
       window.location.href = withBasePath('/login')
+    } else {
+      window.location.reload()
+    }
   }
   async request(endpoint, options = {}) {
     await this.init()

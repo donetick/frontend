@@ -1,238 +1,129 @@
-import {
-  Flag,
-  OpenInFull,
-  Pause,
-  PlayArrow,
-  Schedule,
-} from '@mui/icons-material'
-import { Box, Card, Chip, Typography } from '@mui/joy'
-import { useEffect, useRef, useState } from 'react'
+import { ChevronRight, Pause, PlayArrow } from '@mui/icons-material'
+import { Box, Button, Sheet, Typography } from '@mui/joy'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
 
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useThemeSkin } from '../../contexts/ThemeSkinContext'
+import { ChoreStatus } from '../../utils/Chores'
 
+const getElapsed = ({ duration, status, timerUpdatedAt }) => {
+  const base = duration || 0
+  if (status !== ChoreStatus.ACTIVE || !timerUpdatedAt) return base
+  const running = Math.floor(
+    (Date.now() - new Date(timerUpdatedAt).getTime()) / 1000,
+  )
+  return base + Math.max(0, running)
+}
+
+const formatTime = seconds =>
+  [Math.floor(seconds / 3600), Math.floor((seconds % 3600) / 60), seconds % 60]
+    .map(part => String(part).padStart(2, '0'))
+    .join(':')
+
+/** The running (or paused) timer: elapsed time, its one control, and a way in. */
 const TimePassedCard = ({
   chore,
   disabled = false,
-  handleAction,
+  onPause,
+  onResume,
   onShowDetails,
 }) => {
-  const { t } = useTranslation('timer')
-  const navigate = useNavigate()
+  const { t } = useTranslation(['timer', 'chores'])
   const { fmt } = useLocalization()
   const { skin } = useThemeSkin()
   const completionColor = skin === 'default' ? 'success' : 'primary'
-  const [time, setTime] = useState(0)
-  const [shouldAnimate, setShouldAnimate] = useState(false)
-  const [prevStatus, setPrevStatus] = useState(null) // Initialize as null
-  const intervalRef = useRef(null)
+  const { duration, startTime, status, timerUpdatedAt } = chore
+  const isRunning = status === ChoreStatus.ACTIVE
+  const [elapsed, setElapsed] = useState(() => getElapsed(chore))
 
-  // Track status changes to trigger animation
   useEffect(() => {
-    // Only trigger animation if we have a previous status and it changed from 0 to 1
-    if (prevStatus !== null && prevStatus === 0 && chore.status === 1) {
-      setShouldAnimate(true)
-      // Reset animation after it completes
-      const timer = setTimeout(() => setShouldAnimate(false), 300)
-      return () => clearTimeout(timer)
-    }
-    setPrevStatus(chore.status)
-  }, [chore.status, prevStatus])
-
-  // Single effect to handle both time calculation and timer
-  useEffect(() => {
-    // Calculate current time based on chore data
-    const calculateCurrentTime = () => {
-      if (chore.timerUpdatedAt && chore.status === 1) {
-        // Active session: base duration + time since start
-        const timeSinceStart = Math.floor(
-          (Date.now() - new Date(chore.timerUpdatedAt).getTime()) / 1000,
-        )
-
-        return timeSinceStart + (chore.duration || 0)
-      }
-      // Not active: just return accumulated duration
-      return chore.duration || 0
-    }
-
-    // Clear any existing timer first
-    if (intervalRef.current) {
-      clearInterval(intervalRef.current)
-      intervalRef.current = null
-    }
-
-    // Set initial time
-    const currentTime = calculateCurrentTime()
-    setTime(currentTime)
-
-    // Handle timer based on status
-    if (chore.status === 1) {
-      // Active: start interval timer
-      intervalRef.current = setInterval(() => {
-        const newTime = calculateCurrentTime()
-        setTime(newTime)
-      }, 1000)
-    }
-
-    // Cleanup function
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current)
-        intervalRef.current = null
-      }
-    }
-  }, [chore.status, chore.duration, chore.timerUpdatedAt])
-
-  const formatTime = seconds => {
-    const hours = Math.floor(seconds / 3600)
-    const minutes = Math.floor((seconds % 3600) / 60)
-    const secs = seconds % 60
-    return `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
-  }
+    const tick = () =>
+      setElapsed(getElapsed({ duration, status, timerUpdatedAt }))
+    tick()
+    if (!isRunning) return undefined
+    const interval = setInterval(tick, 1000)
+    return () => clearInterval(interval)
+  }, [duration, isRunning, status, timerUpdatedAt])
 
   return (
-    <Card
+    <Sheet
       variant='soft'
+      color={isRunning ? 'warning' : 'neutral'}
       sx={{
-        borderRadius: 'md',
-        boxShadow: 1,
-        gap: 0,
-        px: 2,
-        py: 1,
-        height: '75px',
         alignItems: 'center',
-        ...(shouldAnimate && {
-          animation: 'slideInUp 0.3s ease-out',
-        }),
-        '@keyframes slideInUp': {
-          '0%': {
-            opacity: 0,
-            transform: 'translateY(20px) scale(0.95)',
-          },
-          '100%': {
-            opacity: 1,
-            transform: 'translateY(0) scale(1)',
-          },
-        },
-        transition: 'all 0.3s ease',
-        cursor: 'pointer',
-      }}
-      onClick={e => {
-        // if this click on this element itself and not its children:
-        if (e.target !== e.currentTarget) return
-        navigate('./timer')
+        borderRadius: 'md',
+        display: 'flex',
+        gap: 1,
+        mb: 1,
+        p: 1,
       }}
     >
-      <OpenInFull
+      <Box
+        component='button'
+        type='button'
+        onClick={onShowDetails}
+        title={t('chores:choreView.timerDetails')}
         sx={{
-          position: 'absolute',
-          top: 8,
-          right: 8,
-          zIndex: 2,
+          alignItems: 'center',
+          bgcolor: 'transparent',
+          border: 0,
+          borderRadius: 'sm',
+          color: 'text.primary',
           cursor: 'pointer',
-          color: 'text.secondary',
-          fontSize: '15px',
-          '&:hover': { color: 'primary.main' },
-        }}
-        onClick={e => {
-          e.stopPropagation()
-          navigate('./timer')
-        }}
-      ></OpenInFull>
-      <Typography
-        level='h4'
-        sx={{
-          fontWeight: 600,
-          color: chore.status === 1 ? 'success.main' : 'text.primary',
-          // mb: 0.5,
-          mb: 0.5,
-          transition: 'all 0.3s ease',
-          transform: chore.status === 1 ? 'scale(1.40)' : 'scale(1)',
-          cursor: 'pointer',
-          '&:hover': {
-            textDecoration: 'underline',
+          display: 'flex',
+          flex: 1,
+          font: 'inherit',
+          gap: 0.5,
+          minHeight: 44,
+          minWidth: 0,
+          px: 0.5,
+          textAlign: 'start',
+          '&:focus-visible': {
+            outline: '2px solid',
+            outlineColor: 'primary.500',
           },
         }}
-        onClick={() => onShowDetails?.()}
       >
-        {formatTime(time)}
-      </Typography>
-
-      {/* Status and info section */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mt: 0 }}>
-        {/* Show start time and user if active */}
-        {chore.status === 1 ? (
-          <Chip
-            variant='soft'
-            color='warning'
-            size='md'
-            disabled={disabled}
-            startDecorator={<Pause sx={{ fontSize: 14 }} />}
-            onClick={() => {
-              handleAction('pause')
-            }}
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            level='title-lg'
+            role='timer'
+            sx={{ color: 'inherit', fontVariantNumeric: 'tabular-nums' }}
           >
-            {t('pause')}
-          </Chip>
-        ) : (
-          <Chip
-            variant='solid'
-            color={completionColor}
-            size='md'
-            disabled={disabled}
-            startDecorator={<PlayArrow sx={{ fontSize: 14 }} />}
-            onClick={() => {
-              handleAction('resume')
-            }}
-          >
-            {t('resume')}
-          </Chip>
-        )}
-
-        {/* Chips for start time and current session */}
-        {chore.status === 1 && chore.timerUpdatedAt && (
-          <>
-            {/* Original start time */}
-            {chore.startTime && (
-              <Chip
-                variant='plain'
-                color='primary'
-                size='md'
-                startDecorator={<Flag sx={{ fontSize: 14 }} />}
-              >
-                {fmt.time(chore.startTime)}
-              </Chip>
-            )}
-
-            {/* Current session start time */}
-            {chore.timerUpdatedAt !== chore.startTime && (
-              <Chip
-                variant='plain'
-                color='neutral'
-                size='md'
-                startDecorator={<Schedule sx={{ fontSize: 14 }} />}
-              >
-                {fmt.time(chore.timerUpdatedAt)}
-              </Chip>
-            )}
-          </>
-        )}
-
-        {/* Chips for paused state */}
-        {chore.status === 2 && (
-          <Chip
-            variant='plain'
-            color='neutral'
-            size='md'
-            startDecorator={<Schedule sx={{ fontSize: 14 }} />}
-          >
-            {fmt.time(chore.timerUpdatedAt)}
-          </Chip>
-        )}
+            {formatTime(elapsed)}
+          </Typography>
+          <Typography level='body-sm' sx={{ color: 'inherit' }}>
+            {isRunning && startTime
+              ? t('chores:choreView.timerRunningSince', {
+                  time: fmt.time(startTime),
+                })
+              : t(
+                  isRunning
+                    ? 'chores:choreView.timer.active'
+                    : 'chores:choreView.timer.paused',
+                )}
+          </Typography>
+        </Box>
+        <ChevronRight
+          aria-hidden
+          sx={{
+            fontSize: 20,
+            '[dir="rtl"] &': { transform: 'scaleX(-1)' },
+          }}
+        />
       </Box>
-    </Card>
+      <Button
+        variant={isRunning ? 'outlined' : 'solid'}
+        color={isRunning ? 'neutral' : completionColor}
+        disabled={disabled}
+        onClick={isRunning ? onPause : onResume}
+        startDecorator={isRunning ? <Pause /> : <PlayArrow />}
+        sx={{ minHeight: 44 }}
+      >
+        {t(isRunning ? 'pause' : 'resume')}
+      </Button>
+    </Sheet>
   )
 }
 

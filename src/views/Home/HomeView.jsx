@@ -1,28 +1,41 @@
-import { AddTask, GroupAdd, Tune } from '@mui/icons-material'
+import {
+  AddTask,
+  Check,
+  GroupAdd,
+  PeopleOutline,
+  Tune,
+} from '@mui/icons-material'
 import { Box, Button, Container, Sheet, Typography } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import moment from 'moment'
 import PropTypes from 'prop-types'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 import EmptyState from '../../components/common/EmptyState'
 import PageActions from '../../components/PageActions'
+import PageHeader from '../../components/PageHeader'
 import { viewportMedia } from '../../constants/responsive'
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext'
+import { TEMPLATE_ENTRY_POINT } from '../../data/taskTemplates'
 import { useChores } from '../../queries/ChoreQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { ChoreSorter } from '../../utils/Chores'
 import {
+  DEFAULT_HOME_SECTIONS_CONFIG,
   getHomeSectionsConfig,
   getHomeTaskScope,
+  resetHomeSectionsConfig,
+  saveHomeSectionsConfig,
+  saveHomeTaskScope,
 } from '../../utils/HomeSectionsConfig'
 import { getSafeBottomPadding } from '../../utils/SafeAreaUtils'
 import ChoreModals from '../Chores/components/ChoreModals'
 import { useChoreActions } from '../Chores/hooks/useChoreActions'
 import { useChoreModals } from '../Chores/hooks/useChoreModals'
 import TaskInput from '../components/AddTaskModal'
+import InlineLayoutEditor from '../components/InlineLayoutEditor'
 import LoadingComponent from '../components/Loading'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import CaptureBar from './components/CaptureBar'
@@ -83,6 +96,58 @@ SectionHeader.propTypes = {
   title: PropTypes.string.isRequired,
 }
 
+const HomeActions = ({ onCustomizeLayout, taskScope }) => {
+  const { t } = useTranslation(['common', 'settings'])
+
+  return (
+    <PageActions
+      title={t('actions')}
+      panels={{
+        taskScope: {
+          title: t('settings:homeSections.taskScope.title'),
+          items: [
+            {
+              key: 'mine',
+              label: t('settings:homeSections.taskScope.myTasks'),
+              selected: taskScope === 'mine',
+              endDecorator: taskScope === 'mine' && <Check fontSize='small' />,
+              onClick: () => saveHomeTaskScope('mine'),
+            },
+            {
+              key: 'everyone',
+              label: t('settings:homeSections.taskScope.allCircleTasks'),
+              selected: taskScope === 'everyone',
+              endDecorator: taskScope === 'everyone' && (
+                <Check fontSize='small' />
+              ),
+              onClick: () => saveHomeTaskScope('everyone'),
+            },
+          ],
+        },
+      }}
+      actions={[
+        {
+          key: 'customize',
+          icon: <Tune />,
+          label: t('home.customize.action'),
+          onClick: onCustomizeLayout,
+        },
+        {
+          key: 'taskScope',
+          icon: <PeopleOutline />,
+          label: t('settings:homeSections.taskScope.title'),
+          panel: 'taskScope',
+        },
+      ]}
+    />
+  )
+}
+
+HomeActions.propTypes = {
+  onCustomizeLayout: PropTypes.func.isRequired,
+  taskScope: PropTypes.oneOf(['mine', 'everyone']).isRequired,
+}
+
 /**
  * The app's front door. It answers one question — what needs me, and what
  * should I do next — and everything below the fold is context that has to earn
@@ -92,12 +157,12 @@ SectionHeader.propTypes = {
  * second copy of it.
  */
 const HomeView = () => {
-  const { t } = useTranslation('common')
+  const { t } = useTranslation(['common', 'settings'])
   const queryClient = useQueryClient()
-  const navigate = useNavigate()
   const { showError, showSuccess, showUndo, showWarning } = useNotification()
   const { impersonatedUser } = useImpersonateUser()
 
+  const [editingLayout, setEditingLayout] = useState(false)
   const [captureOpen, setCaptureOpen] = useState(false)
   const [captureMode, setCaptureMode] = useState(null)
   const [confirmModelConfig, setConfirmModelConfig] = useState({})
@@ -157,10 +222,18 @@ const HomeView = () => {
     return () =>
       window.removeEventListener('homeSectionsConfigChanged', onConfigChanged)
   }, [])
-  const sectionOrder = [...sectionsConfig]
+  const sections = sectionsConfig
+    .filter(item =>
+      DEFAULT_HOME_SECTIONS_CONFIG.some(section => section.id === item.id),
+    )
     .sort((a, b) => a.order - b.order)
-    .filter(section => section.enabled)
-    .map(section => section.id)
+  const saveLayout = items =>
+    saveHomeSectionsConfig([
+      ...items,
+      ...sectionsConfig.filter(
+        item => !sections.some(section => section.id === item.id),
+      ),
+    ])
 
   const { activeModal, closeModal, modalChore, openModal } = useChoreModals()
 
@@ -243,15 +316,38 @@ const HomeView = () => {
       ? ''
       : t(`home.verdict.${verdict.id}.body`, { count: verdict.count })
 
-  // Keyed by the same ids the customization settings page toggles and
-  // reorders, so `sectionOrder` can render this screen in any arrangement.
   const homeSections = {
+    greeting: (
+      <Box>
+        <Typography
+          level='h2'
+          sx={{
+            fontSize: 'clamp(1.5rem, 6vw, 1.75rem)',
+            letterSpacing: '-0.028em',
+            lineHeight: 1.15,
+            textWrap: 'balance',
+          }}
+        >
+          {t(`home.verdict.${verdict.id}.title`, { count: verdict.count })}
+        </Typography>
+        {verdictBody && (
+          <Typography
+            level='body-sm'
+            textColor='text.secondary'
+            sx={{ mt: 0.5 }}
+          >
+            {verdictBody}
+          </Typography>
+        )}
+      </Box>
+    ),
     glance: (
       <TriageRow
         comingUp={upcoming.length}
         dueToday={dueToday.length}
         needsReview={needsReview.length}
         overdue={overdue.length}
+        taskScope={taskScope}
         unplanned={unplanned.length}
       />
     ),
@@ -294,7 +390,7 @@ const HomeView = () => {
         <SectionHeader
           title={t('home.overdue.title')}
           action={t('home.overdue.action')}
-          actionTo='/chores?filterId=overdue'
+          actionTo={`/chores?filterId=home-overdue-${taskScope}`}
         />
         <HomeChoreList
           chores={overduePreview}
@@ -389,6 +485,82 @@ const HomeView = () => {
     ),
   }
 
+  const renderSection = ({ id }) => {
+    if (hasAnyTask || id === 'greeting') return homeSections[id]
+    if (id === 'circle' && circle.length === 0) {
+      return (
+        <>
+          <SectionHeader title={t('home.circle.title')} />
+          <Sheet
+            variant='soft'
+            sx={{
+              borderRadius: 'lg',
+              display: 'grid',
+              gap: 1,
+              px: 2,
+              py: 2,
+            }}
+          >
+            <Typography level='title-sm'>
+              {t('home.circle.emptyTitle')}
+            </Typography>
+            <Typography level='body-sm' textColor='text.secondary'>
+              {t('home.circle.emptyBody')}
+            </Typography>
+            <Button
+              component={Link}
+              to='/settings/circle'
+              variant='soft'
+              size='sm'
+              startDecorator={<GroupAdd />}
+              sx={{ justifySelf: 'start' }}
+            >
+              {t('home.circle.emptyAction')}
+            </Button>
+          </Sheet>
+        </>
+      )
+    }
+    return null
+  }
+
+  const visibleSections = sections
+    .filter(item => item.enabled && !item.removed)
+    .flatMap(item => {
+      const section = renderSection(item)
+      return section
+        ? [
+            <Box
+              key={item.id}
+              sx={item.id === 'greeting' ? { mt: 0.5, mb: 1.5 } : undefined}
+            >
+              {section}
+            </Box>,
+          ]
+        : []
+    })
+  if (!hasAnyTask) {
+    const promptPosition = visibleSections[0]?.key === 'greeting' ? 1 : 0
+    visibleSections.splice(
+      promptPosition,
+      0,
+      <EmptyState
+        key='first-task'
+        icon={<AddTask />}
+        title={t('home.firstTask.title')}
+        description={t('home.firstTask.description')}
+        primaryAction={{
+          label: t('home.firstTask.action'),
+          onClick: () => openCapture(null),
+        }}
+        secondaryAction={{
+          label: t('chores:empty.browseTemplates'),
+          to: `/templates?from=${TEMPLATE_ENTRY_POINT.HOME_EMPTY_STATE}`,
+        }}
+      />,
+    )
+  }
+
   return (
     <Container
       maxWidth='md'
@@ -401,110 +573,32 @@ const HomeView = () => {
         },
       }}
     >
-      <Box
-        sx={{
-          alignItems: 'flex-start',
-          display: 'flex',
-          gap: 1,
-          justifyContent: 'space-between',
-          mb: 1.5,
-          mt: 0.5,
-        }}
-      >
-        {sectionOrder.includes('greeting') ? (
-          <Box>
-            <Typography
-              level='h2'
-              sx={{
-                fontSize: 'clamp(1.5rem, 6vw, 1.75rem)',
-                letterSpacing: '-0.028em',
-                lineHeight: 1.15,
-                textWrap: 'balance',
-              }}
-            >
-              {t(`home.verdict.${verdict.id}.title`, { count: verdict.count })}
-            </Typography>
-            {verdictBody && (
-              <Typography
-                level='body-sm'
-                textColor='text.secondary'
-                sx={{ mt: 0.5 }}
-              >
-                {verdictBody}
-              </Typography>
-            )}
-          </Box>
-        ) : (
-          <Box />
-        )}
-        <PageActions
-          actions={[
-            {
-              key: 'customize',
-              icon: <Tune />,
-              label: t('home.customize.action'),
-              onClick: () => navigate('/settings/home-sections'),
-            },
-          ]}
+      {/* The desktop actions slot. On mobile the nav bar owns it, so this
+          renders nothing there and the menu portals into the header instead. */}
+      <PageHeader title={t('navigation.home')} />
+
+      {editingLayout ? (
+        <InlineLayoutEditor
+          title={t('home.customize.action')}
+          items={sections}
+          getName={item =>
+            t(`settings:homeSections.sections.${item.id}.name`, item.name)
+          }
+          renderPreview={renderSection}
+          onDone={() => setEditingLayout(false)}
+          onReset={resetHomeSectionsConfig}
+          onSave={saveLayout}
         />
-      </Box>
-
-      {!hasAnyTask ? (
-        <>
-          <EmptyState
-            icon={<AddTask />}
-            title={t('home.firstTask.title')}
-            description={t('home.firstTask.description')}
-            primaryAction={{
-              label: t('home.firstTask.action'),
-              onClick: () => openCapture(null),
-            }}
-          />
-
-          {circle.length === 0 && (
-            <>
-              <SectionHeader title={t('home.circle.title')} />
-              <Sheet
-                variant='soft'
-                sx={{
-                  borderRadius: 'lg',
-                  display: 'grid',
-                  gap: 1,
-                  px: 2,
-                  py: 2,
-                }}
-              >
-                <Typography level='title-sm'>
-                  {t('home.circle.emptyTitle')}
-                </Typography>
-                <Typography level='body-sm' textColor='text.secondary'>
-                  {t('home.circle.emptyBody')}
-                </Typography>
-                <Button
-                  component={Link}
-                  to='/settings/circle'
-                  variant='soft'
-                  size='sm'
-                  startDecorator={<GroupAdd />}
-                  sx={{ justifySelf: 'start' }}
-                >
-                  {t('home.circle.emptyAction')}
-                </Button>
-              </Sheet>
-            </>
-          )}
-        </>
       ) : (
         <>
-          {sectionOrder
-            .filter(id => id !== 'greeting')
-            .map(id => (
-              <Box key={id}>{homeSections[id]}</Box>
-            ))}
+          <HomeActions
+            taskScope={taskScope}
+            onCustomizeLayout={() => setEditingLayout(true)}
+          />
+          {visibleSections}
+          <CaptureBar onCapture={openCapture} />
         </>
       )}
-
-      <CaptureBar onCapture={openCapture} />
 
       {captureOpen && (
         <TaskInput

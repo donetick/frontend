@@ -47,6 +47,7 @@ import LABEL_COLORS, {
 import Priorities from '../../../utils/Priorities'
 import { getIconComponent } from '../../../utils/ProjectIcons'
 import { getSafeBottom } from '../../../utils/SafeAreaUtils'
+import { createTaskPaneInsetRef } from '../../../utils/taskPaneInset'
 import DueDatePickerModal, {
   splitDueDate,
 } from '../../components/DueDatePickerModal'
@@ -297,6 +298,7 @@ const MultiSelectToolbar = ({
   showKeyboardShortcuts,
 }) => {
   const { t } = useTranslation('chores')
+  const [paneInsetRef] = useState(createTaskPaneInsetRef)
   const { skin } = useThemeSkin()
   const completionColor = skin === 'default' ? 'success' : 'primary'
   // Same phone-only condition ChoreActionMenu and AddTaskModal use: tablets and
@@ -594,6 +596,7 @@ const MultiSelectToolbar = ({
   return (
     <>
       <Box
+        ref={paneInsetRef}
         role='toolbar'
         aria-label={t('multiToolbar.toolbarLabel')}
         aria-hidden={!isVisible}

@@ -377,7 +377,6 @@ const LabelDetailView = () => {
             chores={visibleChores}
             viewMode={viewMode}
             membersData={membersData}
-            userLabels={labels}
             userProfile={userProfile}
             showActions={false}
             selectedChores={EMPTY_SELECTION}

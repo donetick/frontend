@@ -4,6 +4,8 @@ import { forwardRef, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { MOTION } from '../../constants/motion'
+import { useHoldPageShortcuts } from '../../contexts/KeyboardShortcutScopeContext'
+import { useKeyboardViewport } from '../../hooks/useKeyboardViewport'
 import { useMotionPresence } from '../../hooks/useMotionPresence'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 
@@ -30,6 +32,7 @@ const AppModal = forwardRef(
       footer,
       footerSx,
       fullWidth = true,
+      headerActions,
       isMobile: isMobileProp,
       keepMounted = false,
       maxHeight = '90dvh',
@@ -48,6 +51,7 @@ const AppModal = forwardRef(
     ref,
   ) => {
     const { t } = useTranslation('common')
+    useHoldPageShortcuts(Boolean(open))
     const generatedId = useId()
     const detectedMobile = useResponsiveQuery('mobile')
     const isMobile = isMobileProp ?? detectedMobile
@@ -60,6 +64,9 @@ const AppModal = forwardRef(
       ? Math.min(unmountDelay, MOTION.reduced)
       : unmountDelay
     const { entered, present } = useMotionPresence(open, exitDuration)
+    // Keeps the modal, footer included, in the space the keyboard leaves.
+    const keyboard = useKeyboardViewport(present)
+    const keyboardOpen = keyboard.bottom > 0
     const enterDuration = isSheet ? MOTION.sheet : MOTION.modal
     const duration = open ? enterDuration : exitDuration
     const easing = isSheet ? MOTION.easeDrawer : MOTION.easeOut
@@ -100,6 +107,10 @@ const AppModal = forwardRef(
           alignItems: isSheet ? 'flex-end' : 'center',
           justifyContent: 'center',
           p: isMobile ? 0 : 2,
+          ...(keyboardOpen && {
+            pb: `${keyboard.bottom + (isMobile ? 0 : 16)}px`,
+            pt: `${keyboard.top + (isMobile ? 0 : 16)}px`,
+          }),
           '& .MuiModal-backdrop': {
             backgroundColor: 'rgba(8, 15, 24, 0.52)',
             backdropFilter: backdropBlur ? 'blur(4px)' : 'none',
@@ -141,7 +152,7 @@ const AppModal = forwardRef(
             boxShadow: 'lg',
             outline: 0,
             pt: isFullscreen ? 'env(safe-area-inset-top)' : 0,
-            pb: isMobile ? 'env(safe-area-inset-bottom)' : 0,
+            pb: isMobile && !keyboardOpen ? 'env(safe-area-inset-bottom)' : 0,
             opacity: entered ? 1 : 0,
             transform: entered ? 'none' : closedTransform,
             transformOrigin: 'center',
@@ -152,6 +163,7 @@ const AppModal = forwardRef(
               transition: `opacity ${MOTION.reduced}ms ${MOTION.easeOut}`,
             },
             ...sx,
+            ...(keyboardOpen && { maxHeight: '100%' }),
           }}
         >
           {isSheet && showHandle && (
@@ -170,7 +182,7 @@ const AppModal = forwardRef(
             </Box>
           )}
 
-          {(title || description || showCloseButton) && (
+          {(title || description || headerActions || showCloseButton) && (
             <Box
               component='header'
               sx={{
@@ -199,6 +211,19 @@ const AppModal = forwardRef(
                 >
                   {description}
                 </Typography>
+              )}
+              {headerActions && (
+                <Box
+                  sx={{
+                    alignItems: 'center',
+                    display: 'flex',
+                    position: 'absolute',
+                    right: { xs: 48, sm: 54 },
+                    top: isSheet && showHandle ? 6 : 12,
+                  }}
+                >
+                  {headerActions}
+                </Box>
               )}
               {showCloseButton && (
                 <IconButton

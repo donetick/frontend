@@ -22,7 +22,7 @@ import { useLocalization } from '../../contexts/LocalizationContext'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
 import { TASK_COLOR } from '../../utils/Colors.jsx'
 import { resolvePhotoURL } from '../../utils/Helpers'
-import RichTextEditor from '../components/RichTextEditor.jsx'
+import RichTextView from '../components/richText/RichTextView'
 
 const STATUS_CONFIG = {
   0: {
@@ -316,7 +316,7 @@ function HistoryDetailModal({ config }) {
                   : t('detail.notes')}
               </Typography>
               <Box sx={{ overflowY: 'auto', maxHeight: '60vh' }}>
-                <RichTextEditor value={entry.notes || ''} isEditable={false} />
+                <RichTextView value={entry.notes} />
               </Box>
             </Box>
           </>
