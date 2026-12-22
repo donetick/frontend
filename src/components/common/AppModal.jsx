@@ -33,6 +33,7 @@ const AppModal = forwardRef(
       footerSx,
       fullWidth = true,
       headerActions,
+      headerStart,
       isMobile: isMobileProp,
       keepMounted = false,
       maxHeight = '90dvh',
@@ -182,7 +183,11 @@ const AppModal = forwardRef(
             </Box>
           )}
 
-          {(title || description || headerActions || showCloseButton) && (
+          {(title ||
+            description ||
+            headerActions ||
+            headerStart ||
+            showCloseButton) && (
             <Box
               component='header'
               sx={{
@@ -217,6 +222,20 @@ const AppModal = forwardRef(
                   >
                     {description}
                   </Typography>
+                )}
+                {headerStart && (
+                  <Box
+                    sx={{
+                      alignItems: 'center',
+                      display: 'flex',
+                      minHeight: 44,
+                      // In line with the close button, without adding height.
+                      mb: -1,
+                      mt: isSheet && showHandle ? -0.5 : { xs: -0.5, sm: -1 },
+                    }}
+                  >
+                    {headerStart}
+                  </Box>
                 )}
               </Box>
               {headerActions && (

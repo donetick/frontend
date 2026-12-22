@@ -902,17 +902,17 @@
     "processing": "Processing",
     "create": "Create",
     "findingDetails": "Reading your photo…",
-    "findingDetailsHint": "You can keep typing.",
     "detailsFound": "Found some details",
-    "suggestedDue": "Suggested due date: {{date}}",
     "useSuggestion": "Use suggestion",
-    "useAndKeepAttachment": "Use suggestion & keep photo",
-    "dismissSuggestion": "Dismiss suggestion",
+    "replaceWithSuggestion": "Replace with suggestion",
+    "dismiss": "Dismiss",
+    "tryAgain": "Try again",
+    "photo": "Photo",
+    "photoReview": "Details from your photo",
+    "viewPhoto": "View photo",
     "noDetailsFound": "Nothing found in the photo",
     "analysisFailed": "Couldn't read this photo",
-    "attachmentStillAdded": "It's still attached.",
-    "continueManually": "You can fill in the task yourself.",
-    "dismissAnalysis": "Dismiss photo analysis"
+    "continueManually": "You can fill in the task yourself."
   },
   "repeat": {
     "days": {

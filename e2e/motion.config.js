@@ -10,6 +10,7 @@ export default defineConfig({
     'motion.spec.js',
     'motion-theme.spec.js',
     'page-transition.spec.js',
+    'photo-task.spec.js',
     'reminders.spec.js',
     'schedule.spec.js',
     'split-pane-shortcuts.spec.js',
