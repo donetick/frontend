@@ -26,7 +26,6 @@ const DemoNotificationTemplate = () => {
             value={{ templates: demoNotifications }}
             onChange={handleNotificationChange}
             maxNotifications={5}
-            showTimeline={false}
           />
         </div>
       </Grid>

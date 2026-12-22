@@ -1,6 +1,9 @@
 import { Box, Checkbox, List, ListItem } from '@mui/joy'
 
-/** One choice out of a few short ones, all visible at once. */
+/**
+ * One choice out of a few short ones, all visible at once. For several at a
+ * time, options say for themselves whether they are `selected`.
+ */
 const Pills = ({ 'aria-label': ariaLabel, onChange, options, size, value }) => (
   <List
     aria-label={ariaLabel}
@@ -11,7 +14,8 @@ const Pills = ({ 'aria-label': ariaLabel, onChange, options, size, value }) => (
     {options.map(option => (
       <ListItem key={option.value}>
         <Checkbox
-          checked={option.value === value}
+          checked={option.selected ?? option.value === value}
+          disabled={option.disabled}
           disableIcon
           overlay
           size={size}

@@ -869,28 +869,11 @@
     "image": "Add image"
   },
   "notificationTemplate": {
-    "onDueDate": "On due date",
     "timing": {
       "before": "Before",
-      "ondue": "Due",
       "after": "After"
     },
-    "unitName": {
-      "m": "minutes",
-      "h": "hours",
-      "d": "days"
-    },
-    "unitShort": {
-      "m": "Mins",
-      "h": "Hours",
-      "d": "Days"
-    },
     "errDuplicate": "You already have this reminder.",
-    "errOneDue": "You already have a reminder at the due time.",
-    "errAllConfigured": "You've added all the common {{type}} times.",
-    "reminder": "Reminder",
-    "dueAlert": "When due",
-    "followUp": "Follow-up",
     "rememberFuture": "Use for new tasks"
   },
   "choreEdit": {
@@ -1494,7 +1477,44 @@
         "h_other": "Reminder {{count}} hours after",
         "d_one": "Reminder {{count}} day after",
         "d_other": "Reminder {{count}} days after"
-      }
+      },
+      "add": "Remind me",
+      "whenDue": "When it's due",
+      "offset": {
+        "before": {
+          "m_one": "{{count}} minute before",
+          "m_other": "{{count}} minutes before",
+          "h_one": "{{count}} hour before",
+          "h_other": "{{count}} hours before",
+          "d_one": "{{count}} day before",
+          "d_other": "{{count}} days before"
+        },
+        "after": {
+          "m_one": "{{count}} minute after",
+          "m_other": "{{count}} minutes after",
+          "h_one": "{{count}} hour after",
+          "h_other": "{{count}} hours after",
+          "d_one": "{{count}} day after",
+          "d_other": "{{count}} days after"
+        }
+      },
+      "units": {
+        "m_one": "minute",
+        "m_other": "minutes",
+        "h_one": "hour",
+        "h_other": "hours",
+        "d_one": "day",
+        "d_other": "days"
+      },
+      "custom": "Custom",
+      "howLong": "How long",
+      "direction": "Before or after",
+      "remove": "Remove: {{reminder}}",
+      "passed": "{{when}} (already passed)",
+      "none": "No reminders",
+      "noTime": "No time is set, so the task is due at {{time}}.",
+      "plusHint": "Reminders before or after the due date come with Plus.",
+      "limit": "You can have up to {{count}} reminders."
     },
     "completion": {
       "title": "When it's done",

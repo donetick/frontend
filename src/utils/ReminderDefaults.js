@@ -18,7 +18,7 @@ const UNIT_ALIASES = {
 // Earlier builds stored {value: 1, unit: 'days', type: 'before'}. Nothing reads
 // `type`, and the scheduler's unit switch falls through on 'days', so those
 // entries fired at the due time (or collided on id) instead of offsetting.
-const normalizeTemplate = template => {
+export const normalizeReminder = template => {
   const unit = UNIT_ALIASES[template.unit] || template.unit
   const value = Number(template.value) || 0
   if (!template.type) return { value, unit }
@@ -36,7 +36,7 @@ const normalizeTemplate = template => {
 export const getDefaultReminders = () => {
   try {
     const saved = JSON.parse(localStorage.getItem(DEFAULT_REMINDERS_KEY))
-    if (Array.isArray(saved)) return saved.map(normalizeTemplate)
+    if (Array.isArray(saved)) return saved.map(normalizeReminder)
   } catch {
     // Unreadable, so as good as never saved.
   }

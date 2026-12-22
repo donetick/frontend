@@ -52,6 +52,7 @@ const queryClient = new QueryClient({
   },
 })
 queryClient.setQueryData(['projectSections', PROJECT_ID], SECTIONS)
+queryClient.setQueryData(['projects'], [])
 queryClient.setQueryData(['chores', true], { res: [] })
 queryClient.setQueryData(['allCircleMembers'], { res: [] })
 queryClient.setQueryData(['userProfile', localStorage.getItem('token')], {

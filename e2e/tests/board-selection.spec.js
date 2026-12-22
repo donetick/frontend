@@ -3,14 +3,11 @@ import { expect, test } from '@playwright/test'
 const task = (page, id) => page.getByText(`Task ${id}`, { exact: true })
 
 const open = async (page, view, width = 1280) => {
+  test.skip(test.info().project.name === 'mobile', 'Needs a keyboard')
   await page.setViewportSize({ width, height: 900 })
   await page.goto(`/e2e/fixtures/board-selection.html?view=${view}`)
   await expect(task(page, 1)).toBeVisible()
 }
-
-test.beforeEach(async ({ page: _page }, testInfo) => {
-  test.skip(testInfo.project.name === 'mobile', 'Needs a keyboard')
-})
 
 for (const [name, view, width] of [
   ['project board', 'board'],
