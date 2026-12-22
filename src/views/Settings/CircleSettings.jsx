@@ -430,6 +430,7 @@ const CircleSettings = () => {
               }}
             >
               <Typography
+                className='select-text'
                 sx={{
                   fontFamily:
                     'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',

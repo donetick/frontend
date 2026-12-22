@@ -4,6 +4,7 @@ import { Link as RouterLink } from 'react-router-dom'
 const TermsView = () => {
   return (
     <div
+      className='select-text'
       style={{
         maxWidth: '800px',
         margin: '0 auto',

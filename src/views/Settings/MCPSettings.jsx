@@ -96,6 +96,7 @@ const CodeBlock = ({ code, label, wrap = false }) => {
   return (
     <Box sx={{ position: 'relative' }}>
       <Box
+        className='select-text'
         component='pre'
         sx={{
           m: 0,
