@@ -11,6 +11,7 @@ import {
   isUsableRepeat,
   normalizeRepeat,
   parsedSchedule,
+  photoDescriptionHtml,
   photoDueDay,
   voiceOverrideFields,
 } from '../src/utils/QuickAddDraft.js'
@@ -191,6 +192,13 @@ test('a date read from a photo keeps its calendar day', () => {
   assert.equal(photoDueDay('2030-13-45'), null)
   assert.equal(photoDueDay('soon'), null)
   assert.equal(photoDueDay(null), null)
+})
+
+test('text from a photo keeps its lines and never becomes markup', () => {
+  assert.equal(
+    photoDescriptionHtml(' Ref 12 & 13\n\n<img src=x> '),
+    '<p>Ref 12 &amp; 13</p><p>&lt;img src=x&gt;</p>',
+  )
 })
 
 const weekdays = {

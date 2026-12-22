@@ -193,6 +193,18 @@ export const applyParsedText = (task, parsed, applied, context) => {
   return { applied: nextApplied, task: applyTaskRules(next) }
 }
 
+const HTML_ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;' }
+
+/** Text read from a photo as a description, which is stored as HTML. */
+export const photoDescriptionHtml = text =>
+  String(text)
+    .trim()
+    .split(/\s*\n\s*/)
+    .map(
+      line => `<p>${line.replace(/[&<>]/g, char => HTML_ENTITIES[char])}</p>`,
+    )
+    .join('')
+
 /**
  * The day read from a photo, or null. Only the calendar day counts: parsed as
  * a Date, "2030-05-02" is midnight UTC, the day before in western timezones.
