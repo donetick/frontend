@@ -105,6 +105,7 @@ const CircleInviteView = () => {
           }}
         >
           <Typography
+            className='select-text'
             sx={
               inviteCode
                 ? {

@@ -23,6 +23,7 @@ import { PageActionsRegion } from '../contexts/PageActionsRegionContext'
 import { TaskSidePaneContext } from '../contexts/TaskSidePaneContext'
 import { usePageShortcuts } from '../hooks/usePageShortcuts'
 import { useResponsiveQuery } from '../hooks/useResponsiveQuery'
+import { selectAllIn } from '../utils/textSelection'
 import PageTransition from './animations/PageTransition'
 import KeyboardShortcutHint from './common/KeyboardShortcutHint'
 import ResizableTaskPane from './ResizableTaskPane'
@@ -69,7 +70,7 @@ const PaneClose = ({ getPage, onClose }) => {
       const page = getPage()
       if (!page) return
       event.preventDefault()
-      window.getSelection().selectAllChildren(page)
+      selectAllIn(page)
     }
   })
   return (

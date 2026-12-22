@@ -80,6 +80,7 @@ function AttachmentViewerModal({ config }) {
           </Typography>
         ) : (
           <Box
+            className='select-text'
             component='img'
             src={url}
             alt={fileName}

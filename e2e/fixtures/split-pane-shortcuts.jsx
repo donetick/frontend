@@ -1,5 +1,6 @@
 import '../../src/i18n/config'
 import '../../src/index.css'
+import '../../src/utils/textSelection'
 
 import React, { useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -45,7 +46,9 @@ const Task = () => {
       <h2 contentEditable='plaintext-only' suppressContentEditableWarning>
         Task title
       </h2>
-      <p>Task body</p>
+      <p className='select-text'>Task body</p>
+      <p>Due today</p>
+      <input aria-label='Note' defaultValue='Typed note' />
       <output data-testid='completions'>{completions}</output>
       <button onClick={() => setIsSheetOpen(true)}>Open sheet</button>
       <AppModal

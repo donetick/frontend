@@ -80,6 +80,7 @@ const EditableTitle = ({ children, level, onSave, value }) => {
   if (!editable) {
     return (
       <Typography
+        className='select-text'
         level={level}
         component='h1'
         sx={{ minWidth: 0, overflowWrap: 'anywhere' }}

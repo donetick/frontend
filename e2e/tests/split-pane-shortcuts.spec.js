@@ -26,6 +26,7 @@ test('Select All goes to the side of the split view in use', async ({
   await page.keyboard.press('ControlOrMeta+a')
   await expect(selections).toHaveText('1')
   expect(await selectedText(page)).toContain('Task body')
+  expect(await selectedText(page)).toContain('Due today')
   expect(await selectedText(page)).not.toContain('List heading')
 
   await page.getByText('List heading').click()
@@ -83,4 +84,26 @@ test('an open dialog keeps shortcuts from the page behind it', async ({
   await expect(page.getByText('Task body')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByText('Task body')).toBeHidden()
+})
+
+test('labels cannot be selected, but task text and fields can', async ({
+  page,
+}) => {
+  await page.getByRole('link', { name: 'Open task' }).click()
+
+  await page.getByText('Due today').dblclick()
+  expect((await selectedText(page)).trim()).toBe('')
+
+  await page.getByText('Task body').dblclick()
+  expect((await selectedText(page)).trim()).not.toBe('')
+
+  // Clicking a label still clears what was selected.
+  await page.getByText('Due today').click()
+  expect((await selectedText(page)).trim()).toBe('')
+
+  const note = page.getByRole('textbox', { name: 'Note', exact: true })
+  await note.click()
+  await page.keyboard.press('ControlOrMeta+a')
+  await page.keyboard.type('New note')
+  await expect(note).toHaveValue('New note')
 })
