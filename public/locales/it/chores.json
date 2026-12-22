@@ -809,7 +809,6 @@
     "notifyForTaskUnavailable": "Le notifiche non sono disponibili per attività basate su trigger o sempre disponibili"
   },
   "addTask": {
-    "title": "Crea nuova attività",
     "defaultProject": "Progetto predefinito",
     "anyone": "Chiunque",
     "taskPlaceholder": "Digita la tua attività...",

@@ -30,7 +30,7 @@ const TEMPLATE_ENTRY_POINT_SCHEMA =
 const ONBOARDING_STEP_SCHEMA =
   'enum:slide_problem,slide_capture,slide_circle,slide_reminders,' +
   'get_started,signup,privacy,circle_setup,circle_waiting,starter,' +
-  'starter_review,circle_invite,ready,heard_about'
+  'starter_review,circle_invite,bridge,ready,heard_about'
 
 export const EVENT_SCHEMAS = {
   onboarding_started: withCommon({}),

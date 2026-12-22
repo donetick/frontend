@@ -62,7 +62,7 @@ const Column = ({
   sublabel,
   tone,
 }) => {
-  // Only days still ahead take drops; the overdue column and past days don't.
+  // Only days still ahead take drops; past days don't.
   const { isOver, setNodeRef } = useDroppable({
     id: dropId || `locked:${sublabel || label}`,
     data: { day: dropId },
@@ -157,7 +157,6 @@ const WeekBoard = ({
   membersData,
   onAddTask,
   onMoveTask,
-  overdue,
   selectedChores,
   today,
   toggleChoreSelection,
@@ -251,16 +250,6 @@ const WeekBoard = ({
             '& > section': { scrollSnapAlign: 'start' },
           }}
         >
-          {overdue.length > 0 && (
-            <Column
-              count={overdue.length}
-              label={t('common:agenda.overdue')}
-              tone='danger.plainColor'
-            >
-              {renderCards(overdue)}
-            </Column>
-          )}
-
           {days.map(day => {
             const key = dayKey(day)
             const tasks = choresByDay.get(key) || []
@@ -367,7 +356,6 @@ WeekBoard.propTypes = {
   membersData: PropTypes.object,
   onAddTask: PropTypes.func,
   onMoveTask: PropTypes.func.isRequired,
-  overdue: PropTypes.array.isRequired,
   selectedChores: PropTypes.instanceOf(Set).isRequired,
   today: PropTypes.object.isRequired,
   toggleChoreSelection: PropTypes.func.isRequired,

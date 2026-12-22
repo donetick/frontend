@@ -852,7 +852,6 @@
     "errAssignedToRequired": "Выберите исполнителя задачи."
   },
   "addTask": {
-    "title": "Создать новую задачу",
     "defaultProject": "Проект по умолчанию",
     "anyone": "Кто угодно",
     "taskPlaceholder": "Введите вашу задачу...",

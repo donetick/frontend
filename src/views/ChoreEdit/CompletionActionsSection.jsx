@@ -66,7 +66,7 @@ export default function CompletionActionsSection({
     )
   return (
     <Box>
-      <Typography level='title-sm'>
+      <Typography level='body-md' sx={{ color: 'text.primary' }}>
         {t('taskPage.completion.things')}
       </Typography>
       <Typography level='body-sm' sx={{ color: 'text.secondary', mb: 1 }}>

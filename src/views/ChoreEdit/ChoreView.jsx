@@ -71,7 +71,7 @@ import {
   getTaskKind,
   TASK_KIND,
 } from '../../utils/TaskDetail'
-import { dueDateFields } from '../../utils/TaskDraft'
+import { rescheduleFields } from '../../utils/TaskDraft'
 import ChoreActionMenu from '../components/ChoreActionMenu'
 import LoadingComponent from '../components/Loading.jsx'
 import PendingBadge from '../components/PendingBadge'
@@ -628,9 +628,13 @@ const ChoreView = () => {
       case 'changeDueDate':
         save(
           task =>
-            withDefaultReminders(task, dueDateFields(task, extraData?.date), {
-              isPlus: isPlus || !isPlanKnown,
-            }),
+            withDefaultReminders(
+              task,
+              rescheduleFields(task, extraData?.date),
+              {
+                isPlus: isPlus || !isPlanKnown,
+              },
+            ),
           { undo: true },
         )
         break

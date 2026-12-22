@@ -15,6 +15,14 @@ const VALID_DAYS = {
   sun: 'Sunday',
 }
 
+// "every monday, tue and friday". Stops at the last day, so a time after it is
+// left for the due date.
+const DAY_NAME = `(?:${Object.keys(VALID_DAYS).join('|')})`
+const EVERY_DAYS = new RegExp(
+  `every ((?:other )?${DAY_NAME}\\b(?:(?:\\s*,\\s*(?:and )?| and |\\s+)${DAY_NAME}\\b)*)`,
+  'i',
+)
+
 const VALID_MONTHS = {
   january: 'January',
   jan: 'January',
@@ -211,6 +219,11 @@ export const parseRepeatV2 = (
       name: 'Every {time} daily',
     },
     {
+      frequencyType: 'days_of_the_week:group',
+      regex: /\bevery (weekday|workday|weekend)\b/i,
+      name: 'Every {group}',
+    },
+    {
       frequencyType: 'weekly',
       regex: /(every week|weekly)/i,
       name: 'Every week',
@@ -249,7 +262,7 @@ export const parseRepeatV2 = (
     },
     {
       frequencyType: 'days_of_the_week',
-      regex: /every ([\w, ]+(?:day)?(?:, [\w, ]+(?:day)?)*)/i,
+      regex: EVERY_DAYS,
       name: 'Every {days}',
     },
     {
@@ -290,6 +303,27 @@ export const parseRepeatV2 = (
             },
           ],
           cleanedSentence: inputSentence.replace(match[0], '').trim(),
+        }
+
+      case 'days_of_the_week:group':
+        result.frequencyType = 'days_of_the_week'
+        result.frequencyMetadata.days =
+          match[1] === 'weekend'
+            ? ['Saturday', 'Sunday']
+            : ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
+        return {
+          result,
+          name: pattern.name.replace('{group}', match[1]),
+          highlight: [
+            {
+              text: pattern.name,
+              start: match.index,
+              end: match.index + match[0].length,
+            },
+          ],
+          cleanedSentence: inputSentence
+            .replace(new RegExp(match[0], 'i'), '')
+            .trim(),
         }
 
       case 'interval':
@@ -761,6 +795,7 @@ export const parseDueDate = (inputSentence, chrono) => {
       cleanedSentence: inputSentence,
     }
   }
+  const { start } = dueDateMatch
   const dueDateText = dueDateMatch.text
   const dueDateStartIndex = dueDateMatch.index
   const dueDateEndIndex = dueDateStartIndex + dueDateText.length
@@ -820,6 +855,10 @@ export const parseDueDate = (inputSentence, chrono) => {
 
   return {
     result: resultDate,
+    // "at 9am" names no day; chrono fills in today or tomorrow.
+    isTimeOnly: !['day', 'weekday', 'month'].some(part =>
+      start.isCertain(part),
+    ),
     highlight: [
       {
         text: fullHighlightText,

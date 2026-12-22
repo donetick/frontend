@@ -585,7 +585,28 @@ const pushNotificationListenerRegistration = async ({ force = false } = {}) => {
   await PushNotifications.register()
 }
 
-let launchUrlHandled = false
+// getLaunchUrl() keeps returning the same URL until the app is killed, so it
+// must be read once per launch, not once per page load. Logout loads /login as a
+// new page: replaying a widget or NFC link there opens a signed-in screen, whose
+// 401 forces another logout, and the app reloads in a loop. sessionStorage
+// survives page loads and starts empty on the next launch.
+const LAUNCH_URL_CHECKED_KEY = 'launchUrlChecked'
+
+const handleLaunchUrl = async () => {
+  try {
+    if (sessionStorage.getItem(LAUNCH_URL_CHECKED_KEY)) return
+    const result = await mobileApp.getLaunchUrl()
+    // Mark it even without a URL: on iOS, links opened later (which arrive
+    // through appUrlOpen) also show up here after a page load.
+    sessionStorage.setItem(LAUNCH_URL_CHECKED_KEY, '1')
+    if (!result?.url) return
+    console.log('[NFC] getLaunchUrl:', result.url)
+    handleUrlOpen(result.url, true /* isColdStart */)
+  } catch (error) {
+    console.error('Error handling launch URL:', error)
+  }
+}
+
 let listenersRegistered = false
 
 const registerCapacitorListeners = navigate => {
@@ -617,15 +638,7 @@ const registerCapacitorListeners = navigate => {
   void checkForShare()
 
   // Cold-start: app was launched by tapping an NFC tag (or other deep link).
-  // getLaunchUrl() is sticky and keeps returning the launch URL across reloads,
-  // so consume it exactly once to avoid re-triggering navigation on every boot.
-  mobileApp.getLaunchUrl().then(result => {
-    if (result?.url && !launchUrlHandled) {
-      launchUrlHandled = true
-      console.log('[NFC] getLaunchUrl:', result.url)
-      handleUrlOpen(result.url, true /* isColdStart */)
-    }
-  })
+  void handleLaunchUrl()
 
   // Foreground / singleTask resume: app was already running when the tag was tapped
   mobileApp.addListener('appUrlOpen', event => {

@@ -31,6 +31,7 @@ import {
   getUsualPaceDays,
   TASK_KIND,
 } from '../../../utils/TaskDetail'
+import { describeCompletion } from './describeCompletion'
 import { describeRepeat } from './describeRepeat'
 import DetailRow from './DetailRow'
 import { SHEET } from './TaskSheets'
@@ -75,7 +76,7 @@ const TaskFacts = ({
   performers,
   showProject = false,
 }) => {
-  const { t } = useTranslation(['chores', 'history'])
+  const { t } = useTranslation('chores')
   const { timeFormat } = useLocalization()
   const triggerText = useTriggerText(chore)
   const kind = getTaskKind(chore)
@@ -263,12 +264,11 @@ const TaskFacts = ({
   const project =
     showProject && chore.projectId === chore.project?.id ? chore.project : null
 
-  const onCompletion = [
-    chore.points > 0 && t('history:detail.points', { count: chore.points }),
-    chore.requireApproval && t('taskEditor.approvalRequired'),
-    chore.completionActions?.length > 0 &&
-      t('taskEditor.thingActions', { count: chore.completionActions.length }),
-  ].filter(Boolean)
+  const completion = describeCompletion(chore, t)
+  const thingActions =
+    chore.completionActions?.length > 0
+      ? t('taskEditor.thingActions', { count: chore.completionActions.length })
+      : null
 
   return (
     <Box component='ul' sx={{ m: 0, p: 0 }}>
@@ -301,11 +301,11 @@ const TaskFacts = ({
           onClick={edit(SHEET.AVAILABILITY)}
         />
       )}
-      {onCompletion.length > 0 && (
+      {(completion || thingActions) && (
         <DetailRow
           icon={chore.points > 0 ? <Toll /> : <CheckCircleOutline />}
-          primary={onCompletion.join(' · ')}
-          secondary={t('taskPage.completion.title')}
+          primary={completion || thingActions}
+          secondary={completion ? thingActions : t('taskPage.completion.title')}
           actionLabel={t('taskPage.completion.title')}
           onClick={edit(SHEET.COMPLETION)}
         />

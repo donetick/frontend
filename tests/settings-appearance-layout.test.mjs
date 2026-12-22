@@ -192,14 +192,12 @@ test('Home section toggles, reordering, and reset preserve preferences and save 
 
 test('start-screen and display-mode choices persist immediately', () => {
   const calls = []
-  const startScreen = layout.evaluate(
-    prop(layout, 'SettingsSegmented', 'onChange'),
-    {
-      setDefaultView: value => calls.push(['state', value]),
-      saveDefaultView: value => calls.push(['storage', value]),
-    },
-  )
-  startScreen('tasks')
+  const startScreen = layout.evaluate(prop(layout, 'Select', 'onChange'), {
+    setDefaultView: value => calls.push(['state', value]),
+    saveDefaultView: value => calls.push(['storage', value]),
+  })
+  startScreen(null, null)
+  startScreen(null, 'tasks')
   assert.deepEqual(calls, [
     ['state', 'tasks'],
     ['storage', 'tasks'],
