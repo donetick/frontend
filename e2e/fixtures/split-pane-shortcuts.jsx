@@ -27,7 +27,7 @@ const List = () => {
   const [selected, setSelected] = useState(new Set())
   const [isDeleting, setIsDeleting] = useState(false)
   const [log, setLog] = useState('')
-  const { showSuccess } = useNotification()
+  const { showSuccess, showUndo } = useNotification()
   useKeyboardShortcuts({
     choreSections: [],
     filteredChores: [],
@@ -58,7 +58,10 @@ const List = () => {
         onClick={() =>
           showSuccess({
             message: 'Task done',
-            undoAction: () => setLog(text => `${text}undone `),
+            undoAction: () => {
+              setLog(text => `${text}undone `)
+              showUndo({ title: 'Task is back' })
+            },
           })
         }
       >

@@ -184,6 +184,10 @@ test('Ctrl+Z does what the newest Undo button does', async ({ page }) => {
   await page.keyboard.press('Control+z')
   await expect(page.getByText('Task done')).toBeHidden()
   await expect(log).toHaveText('undone')
+
+  // The confirmation closes by itself.
+  await expect(page.getByText('Task is back')).toBeVisible()
+  await expect(page.getByText('Task is back')).toBeHidden({ timeout: 7000 })
 })
 
 test('Esc clears the search, and Cut stays Cut', async ({ page }) => {
