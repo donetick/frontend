@@ -18,6 +18,10 @@ const getDotColor = chore =>
     ? 'var(--joy-palette-danger-solidBg)'
     : 'var(--joy-palette-neutral-400)'
 
+// One late task is enough to turn a busy day's line red.
+const getLineColor = dayChores =>
+  getDotColor(dayChores.find(chore => isOverdue(chore)) || dayChores[0])
+
 /** The month at a glance. Picking a day lists its tasks underneath. */
 const CalendarCard = ({ chores }) => {
   const { t } = useTranslation('chores')
@@ -56,6 +60,7 @@ const CalendarCard = ({ chores }) => {
       <CalendarMonthly
         chores={chores}
         getDotColor={getDotColor}
+        getLineColor={getLineColor}
         value={selectedDate}
         onDateChange={selectDate}
       />

@@ -3,10 +3,12 @@ import { Box, Typography } from '@mui/joy'
 /**
  * One line in the side panel: something to look at, or with `onClick`
  * something to open or filter by. `selected` marks a row as a filter that can
- * be on or off. The compact counterpart of the task page's DetailRow.
+ * be on or off. `footer` runs under both the text and `trailing`, so it is as
+ * wide in every row. The compact counterpart of the task page's DetailRow.
  */
 const PanelRow = ({
   children,
+  footer,
   leading,
   onClick,
   primary,
@@ -30,6 +32,7 @@ const PanelRow = ({
         display: 'flex',
         font: 'inherit',
         gap: 1.25,
+        ...(footer && { flexWrap: 'wrap', rowGap: 0.25 }),
         minHeight: 44,
         mx: -1,
         px: 1,
@@ -83,6 +86,17 @@ const PanelRow = ({
         {children}
       </Box>
       {trailing}
+      {footer && (
+        // Starts where the text does, past the icon.
+        <Box
+          sx={{
+            flexBasis: leading ? 'calc(100% - 38px)' : '100%',
+            marginInlineStart: leading ? '38px' : 0,
+          }}
+        >
+          {footer}
+        </Box>
+      )}
     </Box>
   </Box>
 )

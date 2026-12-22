@@ -15,10 +15,15 @@ const MAX_DOTS = 3
 
 const priorityDot = chore => getPriorityColor(chore.priority)
 
-/** `value` makes the selected day controlled; null means none. */
+/**
+ * `getDotColor` colors one task's dot, `getLineColor` the line that stands for
+ * a day with too many to dot. `value` makes the selected day controlled; null
+ * means none.
+ */
 const CalendarMonthly = ({
   chores,
   getDotColor = priorityDot,
+  getLineColor = dayChores => getDotColor(dayChores[0]),
   onDateChange,
   value,
 }) => {
@@ -56,7 +61,7 @@ const CalendarMonthly = ({
         {dayChores.length > MAX_DOTS ? (
           <span
             className={styles.dotWithLine}
-            style={{ backgroundColor: getDotColor(dayChores[0]) }}
+            style={{ backgroundColor: getLineColor(dayChores) }}
           />
         ) : (
           dayChores.map(chore => (

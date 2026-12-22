@@ -12,6 +12,9 @@ import Section from '../ChoreEdit/detail/Section'
 import PanelRow, { PanelCount } from './components/PanelRow'
 import { INSIGHT_FILTER_DEFS } from './SmartInsightsCard'
 
+// Up to this many tasks each, the numbers already say it.
+const FEW_TASKS = 2
+
 const countTasks = (chores, filter) => {
   const tasks = applyFilter(chores, filter)
   return {
@@ -22,6 +25,23 @@ const countTasks = (chores, filter) => {
     open: tasks.length,
   }
 }
+
+/** Open tasks as a length on the scale all people share, the late part red. */
+const LoadBar = ({ late, max, open }) => (
+  <Box
+    aria-hidden
+    sx={{
+      bgcolor: 'neutral.400',
+      borderRadius: 2,
+      display: 'flex',
+      height: 4,
+      overflow: 'hidden',
+      width: `${(open / max) * 100}%`,
+    }}
+  >
+    <Box sx={{ bgcolor: 'danger.solidBg', width: `${(late / open) * 100}%` }} />
+  </Box>
+)
 
 /**
  * Who is carrying what. Each row filters the list to that person, and tasks
@@ -72,6 +92,11 @@ const TasksByAssigneeCard = ({
   // With one row there is nothing to compare, as when viewing as one person.
   if (rows.length < 2) return null
 
+  // Tasks nobody has are not part of how the load is shared.
+  const people = rows.filter(row => row.name !== undefined)
+  const max = Math.max(0, ...people.map(row => row.open))
+  const showBars = people.length > 1 && max > FEW_TASKS
+
   return (
     <Section title={t('assigneeCard.title')}>
       <Box component='ul' sx={{ m: 0, p: 0 }}>
@@ -80,6 +105,12 @@ const TasksByAssigneeCard = ({
           return (
             <PanelRow
               key={id}
+              footer={
+                showBars &&
+                name !== undefined && (
+                  <LoadBar late={late} max={max} open={open} />
+                )
+              }
               leading={
                 name === undefined ? (
                   <PersonOff />
