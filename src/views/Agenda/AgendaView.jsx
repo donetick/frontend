@@ -1,10 +1,11 @@
 import { EventAvailable } from '@mui/icons-material'
-import { Box, Container, Typography } from '@mui/joy'
+import { Box, Container, Link, Typography } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import moment from 'moment'
 import PropTypes from 'prop-types'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link as RouterLink } from 'react-router-dom'
 
 import EmptyState from '../../components/common/EmptyState'
 import PageHeader from '../../components/PageHeader'
@@ -137,8 +138,10 @@ const AgendaView = ({ days }) => {
     if (offset === 1) return t('agenda.tomorrow')
     return moment(date).format('dddd')
   }
+  const isToday = days === 1
   const sections = [
-    {
+    // Today only counts these, in the link below; the 7 day view lists them.
+    !isToday && {
       chores: agenda.overdue,
       color: 'danger.plainColor',
       key: 'overdue',
@@ -149,8 +152,7 @@ const AgendaView = ({ days }) => {
       key: `day-${day.offset}`,
       title: dayTitle(day),
     })),
-  ].filter(section => section.chores.length > 0)
-  const isToday = days === 1
+  ].filter(section => section && section.chores.length > 0)
 
   return (
     <Container
@@ -165,6 +167,18 @@ const AgendaView = ({ days }) => {
       }}
     >
       <PageHeader />
+
+      {isToday && agenda.overdue.length > 0 && (
+        <Link
+          component={RouterLink}
+          to='/upcoming'
+          level='body-sm'
+          color='neutral'
+          sx={{ mb: 1, minHeight: 44 }}
+        >
+          {t('agenda.overdueEarlier', { count: agenda.overdue.length })}
+        </Link>
+      )}
 
       {sections.length === 0 && (
         <EmptyState

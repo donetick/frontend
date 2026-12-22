@@ -46,6 +46,12 @@ const SHELL_FREE_PAGES = [
   '/circle/join',
 ]
 
+// Android draws the WebView under the status bar; elsewhere it starts below it.
+const HEADER_SAFE_TOP =
+  Capacitor.getPlatform() === 'android'
+    ? 'var(--safe-area-inset-top, 0px)'
+    : '0px'
+
 const PageActionsTarget = () => {
   const { getPageActionsTargetRef } = useNavBarTitleContext()
   return (
@@ -73,15 +79,18 @@ const NavBar = () => {
   const mobileHeaderRef = useRef(null)
 
   // Share the visible header height with sticky content below the navigation.
+  // With the header scrolled away, that content still stops at the status bar.
   useEffect(() => {
     const header = mobileHeaderRef.current
     const style = document.documentElement.style
     const update = () => {
       style.setProperty(
         '--app-header-offset',
-        header && !isDesktop && !headerHidden
-          ? `${header.getBoundingClientRect().height}px`
-          : '0px',
+        !header || isDesktop
+          ? '0px'
+          : headerHidden
+            ? HEADER_SAFE_TOP
+            : `${header.getBoundingClientRect().height}px`,
       )
     }
     update()
@@ -427,6 +436,22 @@ const NavBar = () => {
         </>
       ) : (
         <>
+          {/* Stays put when the header slides away, so page content never
+              shows through behind the status bar. */}
+          <Box
+            aria-hidden='true'
+            data-testid='status-bar-cover'
+            sx={{
+              bgcolor: 'background.body',
+              height: HEADER_SAFE_TOP,
+              insetInline: 0,
+              pointerEvents: 'none',
+              position: 'fixed',
+              top: 0,
+              zIndex: 'calc(var(--joy-zIndex-popup) + 1)',
+              [viewportMedia.desktopNav]: { display: 'none' },
+            }}
+          />
           <Sheet
             ref={mobileHeaderRef}
             component='header'
@@ -443,10 +468,7 @@ const NavBar = () => {
               minHeight: 56,
               px: { xs: 1, sm: 2 },
               pb: 0.375,
-              pt:
-                Capacitor.getPlatform() === 'android'
-                  ? 'calc(var(--safe-area-inset-top, 0px) + 3px)'
-                  : 0.375,
+              pt: `calc(${HEADER_SAFE_TOP} + 3px)`,
               position: 'sticky',
               top: 0,
               transform: headerHidden ? 'translateY(-100%)' : 'translateY(0)',

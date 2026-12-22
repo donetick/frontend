@@ -1,3 +1,4 @@
+import moment from 'moment'
 import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -33,6 +34,7 @@ Generate at most one task.
 Focus on the most important action.
 Extract due dates and deadlines.
 Use appointment dates as due dates when appropriate.
+Write dueDate as YYYY-MM-DD. If the text gives no year, use the next time that date occurs after today.
 Do not invent information.
 If the content contains no actionable item, return null values.
 Include any important ID or URL or instructions in the description.
@@ -46,7 +48,7 @@ Output:
 {
   "taskName": string | null,
   "description": string | null,
-  "dueDate": string | null,
+  "dueDate": "YYYY-MM-DD" | null,
   "confidence": number
 }`
 
@@ -85,7 +87,10 @@ async function runBrowserOCR(imageSource, onProgress) {
 async function extractTaskFromOCR(ocrText) {
   const messages = [
     { role: 'system', content: SYSTEM_PROMPT },
-    { role: 'user', content: `OCR Text:\n${ocrText}` },
+    {
+      role: 'user',
+      content: `Today is ${moment().locale('en').format('YYYY-MM-DD')}.\n\nOCR Text:\n${ocrText}`,
+    },
   ]
   const result = await localAIService.plainChat(messages)
   if (!result) return null

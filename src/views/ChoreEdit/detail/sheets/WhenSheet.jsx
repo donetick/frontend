@@ -18,7 +18,11 @@ import ModalActions from '../../../../components/common/ModalActions'
 import { useLocalization } from '../../../../contexts/LocalizationContext'
 import { useResponsiveQuery } from '../../../../hooks/useResponsiveQuery'
 import { getTaskKind, TASK_KIND } from '../../../../utils/TaskDetail'
-import { dueDateFields, repeatFields } from '../../../../utils/TaskDraft'
+import {
+  dueDateFields,
+  repeatFields,
+  rescheduleFields,
+} from '../../../../utils/TaskDraft'
 import { dayKey } from '../../../Chores/components/calendarUtils'
 import DueCalendar from '../../../components/DueCalendar'
 import {
@@ -135,7 +139,8 @@ const WhenSheet = ({ onClose, onSave, task }) => {
   const time = useCustomTime ? dueTime : NO_TIME
 
   const change = fields => setChanges(current => ({ ...current, ...fields }))
-  const dueChanges = (nextDay, nextTime) => {
+  // Only the time control sets the time a custom repeat comes back at.
+  const dueChanges = (nextDay, nextTime, fieldsFor = rescheduleFields) => {
     // A date means it is no longer done at any time, or set off by a Thing.
     const once = isScheduled
       ? {}
@@ -145,9 +150,11 @@ const WhenSheet = ({ onClose, onSave, task }) => {
       dueTime: nextTime,
       useCustomTime: Boolean(nextTime),
     })
-    return { ...once, ...dueDateFields({ ...draft, ...once }, date) }
+    return { ...once, ...fieldsFor({ ...draft, ...once }, date) }
   }
-  const setDue = (nextDay, nextTime) => change(dueChanges(nextDay, nextTime))
+  const setDay = nextDay => change(dueChanges(nextDay, time))
+  const setTime = nextTime =>
+    change(dueChanges(day || dayKey(moment()), nextTime, dueDateFields))
 
   const formatTime = value => fmt.time(moment(value, 'HH:mm'))
   const save = (fields = {}) => {
@@ -207,8 +214,8 @@ const WhenSheet = ({ onClose, onSave, task }) => {
         )}
 
         <Box sx={{ px: 2, py: 1 }}>
-          <DateField value={day} onChange={picked => setDue(picked, time)} />
-          <DueCalendar value={day} onChange={picked => setDue(picked, time)} />
+          <DateField value={day} onChange={setDay} />
+          <DueCalendar value={day} onChange={setDay} />
         </Box>
 
         <Divider sx={{ mx: 2, my: 0.5 }} />
@@ -230,16 +237,14 @@ const WhenSheet = ({ onClose, onSave, task }) => {
               ]}
               // A time on its own is for today.
               onChange={picked => {
-                if (picked || day) setDue(day || dayKey(moment()), picked)
+                if (picked || day) setTime(picked)
               }}
             />
             <Input
               type='time'
               value={time}
               onChange={({ target }) => {
-                if (target.value || day) {
-                  setDue(day || dayKey(moment()), target.value)
-                }
+                if (target.value || day) setTime(target.value)
               }}
               slotProps={{
                 input: {

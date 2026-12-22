@@ -10,12 +10,14 @@ import { useResponsiveQuery } from '../../../hooks/useResponsiveQuery'
 import CalendarDayCell, { WeekdayHeader } from './CalendarDayCell'
 import {
   dayKey,
-  fadeInSx,
+  isRtl,
   normalizeWeekStart,
+  pageSlideSx,
   relativeDayName,
   startOfWeek,
   useBusyMonths,
   useChoresByDay,
+  useSwipePaging,
   useToday,
   weekdayNames,
 } from './calendarUtils'
@@ -27,8 +29,9 @@ const GRID_DAYS = 42
 
 /**
  * The task list laid out by due date: two months side by side on wider
- * screens, one on phones, and the chosen day's tasks below. Colour only
- * reports overdue days; how many tasks a day has is told by quiet dots.
+ * screens, one on phones, and the chosen day's tasks below. A swipe on the
+ * grid pages the month. Colour only reports overdue days; how many tasks a day
+ * has is told by quiet dots.
  */
 const ChoreCalendar = ({
   chores,
@@ -45,6 +48,8 @@ const ChoreCalendar = ({
 
   const selected = moment(selectedDate || today).startOf('day')
   const [month, setMonth] = useState(() => moment(selected).startOf('month'))
+  // Which way the month last went, for the slide. 0 = no slide.
+  const [slide, setSlide] = useState(0)
 
   // A date chosen elsewhere (or "today" rolling over) brings its month into
   // view. Adjusted while rendering, so the old months never paint first.
@@ -54,8 +59,10 @@ const ChoreCalendar = ({
     setShownKey(selectedKey)
     const lastMonth = moment(month).add(monthCount - 1, 'months')
     if (selected.isBefore(month, 'month')) {
+      setSlide(-1)
       setMonth(moment(selected).startOf('month'))
     } else if (selected.isAfter(lastMonth, 'month')) {
+      setSlide(1)
       setMonth(
         moment(selected)
           .startOf('month')
@@ -70,6 +77,7 @@ const ChoreCalendar = ({
   // Jumping to a month shows it and picks a day in it, so the list below
   // follows: today when it's the current month, otherwise the 1st.
   const jumpTo = target => {
+    setSlide(0)
     setMonth(moment(target).startOf('month'))
     select(target.isSame(today, 'month') ? today : target)
   }
@@ -114,10 +122,7 @@ const ChoreCalendar = ({
     }
     let step = steps[event.key]
     if (step === undefined) return
-    if (
-      (event.key === 'ArrowLeft' || event.key === 'ArrowRight') &&
-      document.documentElement.dir === 'rtl'
-    ) {
+    if ((event.key === 'ArrowLeft' || event.key === 'ArrowRight') && isRtl()) {
       step = -step
     }
     event.preventDefault()
@@ -125,19 +130,16 @@ const ChoreCalendar = ({
     select(moment(selected).add(step, 'days'))
   }
 
-  const showMonth = offset =>
+  const showMonth = offset => {
+    setSlide(offset)
     setMonth(prev => moment(prev).add(offset, 'months'))
+  }
+  const swipeHandlers = useSwipePaging(showMonth)
 
   const isOnToday =
     selected.isSame(today, 'day') && month.isSame(today, 'month')
 
   const dayChores = choresByDay.get(selectedKey) || []
-  const isTodaySelected = selected.isSame(today, 'day')
-  const overdue = isTodaySelected
-    ? chores.filter(
-        chore => chore.nextDueDate && moment(chore.nextDueDate).isBefore(today),
-      )
-    : []
 
   const relativeName = relativeDayName(selected, today, t)
 
@@ -149,6 +151,7 @@ const ChoreCalendar = ({
           variant='plain'
           color='neutral'
           onClick={() => {
+            setSlide(0)
             setMonth(moment(today).startOf('month'))
             select(today)
           }}
@@ -243,18 +246,24 @@ const ChoreCalendar = ({
               {index === monthCount - 1 && controls}
             </Box>
 
-            <WeekdayHeader weekdays={weekdays} />
-
+            {/* The month picker above stays out of the swipe area. */}
             <Box
-              key={shownMonth.format('YYYY-MM')}
-              sx={{
-                ...fadeInSx,
-                display: 'grid',
-                gridTemplateColumns: 'repeat(7, 1fr)',
-                rowGap: 0.25,
-              }}
+              {...swipeHandlers}
+              sx={{ overflow: 'hidden', touchAction: 'pan-y' }}
             >
-              {days.map(day => renderDay(day, shownMonth))}
+              <WeekdayHeader weekdays={weekdays} />
+
+              <Box
+                key={shownMonth.format('YYYY-MM')}
+                sx={{
+                  ...pageSlideSx(slide),
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(7, 1fr)',
+                  rowGap: 0.25,
+                }}
+              >
+                {days.map(day => renderDay(day, shownMonth))}
+              </Box>
             </Box>
           </Box>
         ))}
@@ -270,50 +279,13 @@ const ChoreCalendar = ({
           </Typography>
         </Box>
 
-        {overdue.length > 0 && (
-          <Box sx={{ mb: 3 }}>
-            <Typography
-              component='h3'
-              level='title-sm'
-              textColor='danger.plainColor'
-              endDecorator={
-                <Typography level='body-xs' textColor='text.tertiary'>
-                  {overdue.length}
-                </Typography>
-              }
-              sx={{ mb: 1 }}
-            >
-              {t('common:agenda.overdue')}
-            </Typography>
-            {renderTasks(overdue)}
-          </Box>
-        )}
-
-        {overdue.length > 0 && dayChores.length > 0 && (
-          <Typography
-            component='h3'
-            level='title-sm'
-            endDecorator={
-              <Typography level='body-xs' textColor='text.tertiary'>
-                {dayChores.length}
-              </Typography>
-            }
-            sx={{ mb: 1 }}
-          >
-            {t('calendarView.dueToday')}
+        {dayChores.length > 0 ? (
+          renderTasks(dayChores)
+        ) : (
+          <Typography level='body-md' sx={{ color: 'text.secondary', py: 1 }}>
+            {t('list.nothingScheduled')}
           </Typography>
         )}
-
-        {dayChores.length > 0
-          ? renderTasks(dayChores)
-          : overdue.length === 0 && (
-              <Typography
-                level='body-md'
-                sx={{ color: 'text.secondary', py: 1 }}
-              >
-                {t('list.nothingScheduled')}
-              </Typography>
-            )}
 
         {onAddTask && (
           <Button

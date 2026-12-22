@@ -1,4 +1,10 @@
-import { FolderOpen, KeyboardArrowDown, Mic } from '@mui/icons-material'
+import {
+  DocumentScanner,
+  FolderOpen,
+  KeyboardArrowDown,
+  Mic,
+  PhotoLibrary,
+} from '@mui/icons-material'
 import { Box, Button, IconButton, Typography } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import moment from 'moment'
@@ -14,6 +20,7 @@ import { usePaywall } from '../../contexts/PaywallContext'
 import { useQuickAddModalRegistration } from '../../contexts/QuickAddModalContext'
 import { useDocumentScanner } from '../../hooks/useDocumentScanner'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
+import { useShortcutTips } from '../../hooks/useShortcutTips'
 import { useCreateChore } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { localAIService } from '../../service/LocalAIService'
@@ -33,7 +40,11 @@ import {
 } from '../../utils/NewTaskDefaults'
 import { filterMembersForProject } from '../../utils/ProjectAccess'
 import { getIconComponent } from '../../utils/ProjectIcons'
-import { applyParsedText, voiceOverrideFields } from '../../utils/QuickAddDraft'
+import {
+  applyParsedText,
+  photoDueDay,
+  voiceOverrideFields,
+} from '../../utils/QuickAddDraft'
 import {
   getDefaultReminders,
   withDefaultReminders,
@@ -276,9 +287,16 @@ const QuickAddForm = ({
     if (taskName) fillText(taskName)
     if (description) save({ description })
     // Photos give a day, never a time.
-    if (dueDate && moment(new Date(dueDate)).isValid()) {
-      setDueDay(new Date(dueDate))
-    }
+    const dueDay = photoDueDay(dueDate)
+    if (dueDay) setDueDay(dueDay)
+  }
+
+  /** Fills the form from a photo unless that would replace something. */
+  const fillEmptyForm = found => {
+    const { description, nextDueDate } = latest.current
+    if (text.trim() || description || nextDueDate) return false
+    fillFromPhoto(found)
+    return true
   }
 
   const dismissAnalysis = useCallback(() => {
@@ -310,6 +328,17 @@ const QuickAddForm = ({
         const url = photo instanceof File ? await fileToDataUrl(photo) : photo
         const result = await extractTaskFromImage(url)
         const found = result.status === 'found'
+        // Scanning asks for the details, so there is nothing to confirm. A
+        // shared photo, or a form already in use, only gets a suggestion.
+        if (
+          found &&
+          from === 'scan' &&
+          analysisRun.current === run &&
+          handlers.current.fillEmptyForm(result.task)
+        ) {
+          dismissAnalysis()
+          return
+        }
         update({
           status: found ? 'found' : 'empty',
           suggestion: found ? result.task : null,
@@ -552,6 +581,7 @@ const QuickAddForm = ({
   }
   handlers.current = {
     applyShare,
+    fillEmptyForm,
     openSubTasks,
     readText,
     setDueDay,
@@ -560,6 +590,18 @@ const QuickAddForm = ({
     active: isShortcutActive && !sheet && !showVoice && !scan,
     hasDueDate: Boolean(task.nextDueDate),
   }
+  useShortcutTips(
+    () => [
+      { label: t('addTask.create'), shortcut: 'Enter' },
+      { label: t('shortcutTips.description'), shortcut: 'E' },
+      { label: t('shortcutTips.addSubtask'), shortcut: 'J' },
+      !task.nextDueDate && {
+        label: t('shortcutTips.dueTomorrow'),
+        shortcut: 'B',
+      },
+    ],
+    handlers.current.active,
+  )
   useEffect(() => {
     const handleKeyDown = event => {
       const { active, hasDueDate, openSubTasks, setDueDay, submit } =
@@ -621,6 +663,33 @@ const QuickAddForm = ({
   )
 
   const showForm = !showVoice && !scan
+  const canScan = isNativeScanner && aiAvailable
+  const openScan = () => setScan({ autoCapture: true, photoUrl: null })
+  const selectPhoto = () => photoInputRef.current?.click()
+  // Other ways to start a task, offered until something is typed.
+  const captureActions =
+    showForm && !text
+      ? [
+          canScan && {
+            icon: <PhotoLibrary />,
+            key: 'photo',
+            label: t('smartInput.selectPhoto'),
+            onClick: selectPhoto,
+          },
+          canScan && {
+            icon: <DocumentScanner />,
+            key: 'scan',
+            label: t('smartInput.scanToCreateTask'),
+            onClick: openScan,
+          },
+          voiceAvailable && {
+            icon: <Mic />,
+            key: 'voice',
+            label: t('smartInput.speakToCreateTasks'),
+            onClick: () => setShowVoice(true),
+          },
+        ].filter(Boolean)
+      : []
   const closeScan = () => {
     setScan(null)
     setScanState({ phase: 'idle', primaryAction: null })
@@ -696,21 +765,21 @@ const QuickAddForm = ({
         open
         onClose={() => onClose()}
         size='md'
-        title={t('addTask.title')}
+        aria-label={t('empty.createTask')}
         headerActions={
-          showForm &&
-          !text &&
-          voiceAvailable && (
+          captureActions.length > 0 &&
+          captureActions.map(({ icon, key, label, onClick }) => (
             <IconButton
+              key={key}
               variant='plain'
               color='neutral'
-              aria-label={t('smartInput.speakToCreateTasks')}
-              title={t('smartInput.speakToCreateTasks')}
-              onClick={() => setShowVoice(true)}
+              aria-label={label}
+              title={label}
+              onClick={onClick}
             >
-              <Mic />
+              {icon}
             </IconButton>
-          )
+          ))
         }
         footer={
           <ModalActions>
@@ -743,9 +812,11 @@ const QuickAddForm = ({
                   sx={{ flexShrink: 0, minHeight: 44, px: 3 }}
                 >
                   {t('addTask.create')}
-                  {showShortcuts && (
-                    <KeyboardShortcutHint shortcut='Enter' sx={{ ml: 1 }} />
-                  )}
+                  <KeyboardShortcutHint
+                    corner
+                    shortcut='Enter'
+                    show={showShortcuts}
+                  />
                 </Button>
               </>
             ) : (
@@ -841,16 +912,8 @@ const QuickAddForm = ({
               onAddSubTasks={openSubTasks}
               onOpen={setSheet}
               onOpenFullPage={openFullPage}
-              onScan={
-                isNativeScanner && aiAvailable
-                  ? () => setScan({ autoCapture: true, photoUrl: null })
-                  : undefined
-              }
-              onSelectPhoto={
-                isNativeScanner && aiAvailable
-                  ? () => photoInputRef.current.click()
-                  : undefined
-              }
+              onScan={canScan ? openScan : undefined}
+              onSelectPhoto={canScan ? selectPhoto : undefined}
             />
             <input
               ref={photoInputRef}

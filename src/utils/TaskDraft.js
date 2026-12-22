@@ -146,28 +146,44 @@ export const toTaskRequest = (task, { isPlus = false } = {}) => {
 
 const currentTimezone = () => Intl.DateTimeFormat().resolvedOptions().timeZone
 
-/** A due date and, for custom repeats, the time of day they are anchored to. */
+/**
+ * A due date and what later occurrences need from it: the timezone, so their
+ * time of day survives daylight saving, and for custom repeats that time.
+ */
 export const dueDateFields = (task, date) => {
   const nextDueDate = date ? new Date(date).toISOString() : null
-  if (!date || !isCustomFrequency(task.frequencyType)) return { nextDueDate }
+  if (!date || getTaskKind(task) !== TASK_KIND.REPEATING) return { nextDueDate }
   return {
     frequencyMetadata: {
       ...task.frequencyMetadata,
-      time: moment(date).format(),
+      ...(isCustomFrequency(task.frequencyType) && {
+        time: moment(date).format(),
+      }),
       timezone: currentTimezone(),
     },
     nextDueDate,
   }
 }
 
-// The time a custom repeat starts from: the task's own, unless it is only due
-// "sometime that day".
+/**
+ * Moves only this occurrence. A custom repeat keeps its own time of day, so
+ * putting one off until tonight doesn't move all the ones after it.
+ */
+export const rescheduleFields = (task, date) => {
+  const fields = dueDateFields(task, date)
+  return isCustomFrequency(task.frequencyType) && task.frequencyMetadata?.time
+    ? { nextDueDate: fields.nextDueDate }
+    : fields
+}
+
+// The time a custom repeat starts from: the one it already has, as this
+// occurrence may have been moved, or else the due date's.
 export const initialRepeatTime = task => {
-  const due = task.nextDueDate ? moment(task.nextDueDate) : null
-  if (due && due.format('HH:mm') !== DATE_ONLY_TIME) return due.format()
   if (task.frequencyMetadata?.time && isCustomFrequency(task.frequencyType)) {
     return task.frequencyMetadata.time
   }
+  const due = task.nextDueDate ? moment(task.nextDueDate) : null
+  if (due && due.format('HH:mm') !== DATE_ONLY_TIME) return due.format()
   return moment(
     `${moment().format(DAY_ONLY)}T${due ? DATE_ONLY_TIME : DEFAULT_TIME}`,
   ).format()
@@ -274,9 +290,10 @@ export const repeatFields = (task, repeat) => {
   }
   return {
     ...fields,
-    nextDueDate:
-      task.nextDueDate ||
-      moment(`${day.format(DAY_ONLY)}T23:59:59`).toISOString(),
+    ...dueDateFields(
+      { ...task, ...fields },
+      task.nextDueDate || moment(`${day.format(DAY_ONLY)}T23:59:59`).toDate(),
+    ),
   }
 }
 

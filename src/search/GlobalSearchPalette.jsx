@@ -109,14 +109,14 @@ const buildQuickActions = t => [
     {
       id: 'action:today',
       title: t('search.actions.viewToday'),
-      keywords: 'today due overdue my day agenda open',
+      keywords: 'today due my day agenda open',
       route: '/today',
       icon: <TodayOutlined />,
     },
     {
       id: 'action:upcoming',
       title: t('search.actions.viewUpcoming'),
-      keywords: 'upcoming week next 7 days agenda schedule open',
+      keywords: 'upcoming overdue week next 7 days agenda schedule open',
       route: '/upcoming',
       icon: <DateRangeOutlined />,
     },

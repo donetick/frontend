@@ -17,12 +17,16 @@ import {
   useOutlet,
 } from 'react-router-dom'
 
-import { ShortcutPane } from '../contexts/KeyboardShortcutScopeContext'
+import {
+  ShortcutPane,
+  usePageShortcutScope,
+} from '../contexts/KeyboardShortcutScopeContext'
 import { useNavBarTitleContext } from '../contexts/NavBarTitleContext'
 import { PageActionsRegion } from '../contexts/PageActionsRegionContext'
 import { TaskSidePaneContext } from '../contexts/TaskSidePaneContext'
 import { usePageShortcuts } from '../hooks/usePageShortcuts'
 import { useResponsiveQuery } from '../hooks/useResponsiveQuery'
+import { useShortcutTips } from '../hooks/useShortcutTips'
 import { selectAllIn } from '../utils/textSelection'
 import PageTransition from './animations/PageTransition'
 import KeyboardShortcutHint from './common/KeyboardShortcutHint'
@@ -73,6 +77,12 @@ const PaneClose = ({ getPage, onClose }) => {
       selectAllIn(page)
     }
   })
+  useShortcutTips(
+    () => [
+      { label: t('shortcutTips.closeTask'), shortcut: 'Esc', withCmd: false },
+    ],
+    usePageShortcutScope(),
+  )
   return (
     <Box sx={{ position: 'relative' }}>
       <IconButton

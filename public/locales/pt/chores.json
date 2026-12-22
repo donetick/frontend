@@ -789,7 +789,6 @@
     "notificationsFreePlanNote": "O teu plan inclui um lembrete na data de vencimento. Plus adiciona lembretes antes do vencimento e acompanhamentos depois."
   },
   "addTask": {
-    "title": "",
     "defaultProject": "",
     "anyone": "",
     "taskPlaceholder": "",

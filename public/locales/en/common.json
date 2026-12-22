@@ -23,6 +23,16 @@
     "sharedHint": "Everyone in your circle can see this. Only you can edit it.",
     "labelHint": "This only hides the label, not its tasks."
   },
+  "shortcutTips": {
+    "title": "Keyboard shortcuts",
+    "hide": "Hide for now",
+    "search": "Search",
+    "goTo": "Go to a page",
+    "addTask": "Add a task",
+    "addTaskFull": "Add a task with all options",
+    "closeTask": "Close task",
+    "show": "Show this list"
+  },
   "save": "Save",
   "cancel": "Cancel",
   "delete": "Delete",
@@ -814,6 +824,48 @@
     "failedTitle": "Couldn't add your tasks",
     "failedBody": "Check your connection and try again, or skip and add them later."
   },
+  "bridgeIntro": {
+    "title": "Get reminders on your phone",
+    "subtitle": "Donetick Bridge sends them from your server to the official mobile app.",
+    "benefits": {
+      "easy": {
+        "title": "Works for your whole circle",
+        "body": "No Firebase project to set up or look after."
+      },
+      "private": {
+        "title": "Private by design",
+        "body": "Notifications are passed along, never stored."
+      },
+      "support": {
+        "title": "Helps keep Donetick going",
+        "body": "Free to start. Plus helps fund our work."
+      }
+    },
+    "setUp": "Set up for free",
+    "skip": "Not now",
+    "finishTitle": "Almost there",
+    "finishSubtitle": "Do this whenever you're ready. Your tasks work without it.",
+    "steps": {
+      "account": {
+        "title": "Create your Bridge account",
+        "body": "Add this server there to get its instance ID and token."
+      },
+      "enable": {
+        "title": "Turn on Bridge on your server",
+        "body": "Set bridge.enabled to true in selfhosted.yaml, then restart Donetick."
+      },
+      "connect": {
+        "title": "Connect the two",
+        "body": "Paste the ID and token in Settings, under Donetick Bridge."
+      }
+    },
+    "continue": "Continue",
+    "openAgain": "Open Bridge again",
+    "vignette": {
+      "server": "Your server",
+      "serverBody": "Your tasks live here"
+    }
+  },
   "calendar": {
     "today": "Today",
     "tomorrow": "Tomorrow",
@@ -823,10 +875,12 @@
   "agenda": {
     "tomorrow": "Tomorrow",
     "overdue": "Overdue",
+    "overdueEarlier_one": "{{count}} overdue from earlier",
+    "overdueEarlier_other": "{{count}} overdue from earlier",
     "today": "Today",
     "emptyToday": {
       "title": "Nothing left for today",
-      "description": "Tasks assigned to you or to nobody show up here when they’re due today or overdue."
+      "description": "Tasks assigned to you or to nobody show up here when they’re due today."
     },
     "emptyUpcoming": {
       "title": "Nothing due in the next 7 days",

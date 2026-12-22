@@ -789,7 +789,6 @@
     "notificationsFreePlanNote": "خطتك تتضمن تذكيراً في تاريخ الاستحقاق. يضيف Plus تذكيرات قبل الاستحقاق ومتابعات بعده."
   },
   "addTask": {
-    "title": "إنشاء مهمة جديدة",
     "defaultProject": "المشروع الافتراضي",
     "anyone": "أي",
     "taskPlaceholder": "اكتب مهامك...",

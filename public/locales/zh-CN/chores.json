@@ -789,7 +789,6 @@
     "notifyForTaskUnavailable": "基于触发器或始终可用的任务不支持通知"
   },
   "addTask": {
-    "title": "Create new task",
     "defaultProject": "Default Project",
     "anyone": "Anyone",
     "taskPlaceholder": "Type your task...",

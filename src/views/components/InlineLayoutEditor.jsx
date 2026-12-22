@@ -203,7 +203,13 @@ const InlineLayoutEditor = ({
     <Box
       component='section'
       aria-label={title}
-      sx={{ display: 'grid', gap: 1.5 }}
+      // An auto column grows to fit a scrolling preview's full width, which
+      // pushes the Done button off screen.
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: 'minmax(0, 1fr)',
+        gap: 1.5,
+      }}
     >
       <Box
         sx={{
@@ -230,7 +236,14 @@ const InlineLayoutEditor = ({
         >
           <Box
             component='ul'
-            sx={{ display: 'grid', gap: 1.25, listStyle: 'none', m: 0, p: 0 }}
+            sx={{
+              display: 'grid',
+              gridTemplateColumns: 'minmax(0, 1fr)',
+              gap: 1.25,
+              listStyle: 'none',
+              m: 0,
+              p: 0,
+            }}
           >
             {placed.map(item => (
               <LayoutItem

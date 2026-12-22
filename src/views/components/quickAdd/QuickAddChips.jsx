@@ -236,8 +236,12 @@ const QuickAddChips = ({
         title={t('taskPage.add.title')}
         items={[
           !hasSubTasks && {
-            endDecorator: showShortcuts && (
-              <KeyboardShortcutHint shortcut='J' />
+            endDecorator: (
+              <KeyboardShortcutHint
+                reserveSpace
+                shortcut='J'
+                show={showShortcuts}
+              />
             ),
             icon: <TaskAlt />,
             key: 'subtasks',

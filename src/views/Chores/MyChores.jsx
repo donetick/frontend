@@ -227,6 +227,7 @@ const MyChores = () => {
     getSelectionSummary,
     isMultiSelectMode,
     selectAllVisibleChores,
+    selectChoreByClick,
     selectedChores,
     toggleChoreSelection,
     toggleMultiSelectMode,
@@ -278,6 +279,9 @@ const MyChores = () => {
   // elsewhere made the reset effect below re-render the whole list right
   // after it mounted.
   const isDateView = viewMode === 'calendar' || viewMode === 'week'
+  const isProjectWorkflowView =
+    viewMode === 'board' || viewMode === 'project-list'
+  const isListView = !isDateView && !isProjectWorkflowView
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(() =>
     isDateView ? new Date() : null,
   )
@@ -882,6 +886,8 @@ const MyChores = () => {
   )
 
   const { showKeyboardShortcuts } = useKeyboardShortcuts({
+    // The boards have their own cards.
+    canSelectByClick: !isProjectWorkflowView && viewMode !== 'week',
     isMultiSelectMode,
     selectedChores,
     searchTerm,
@@ -892,9 +898,7 @@ const MyChores = () => {
     openChoreSections,
     handlers: {
       onFocusSearch: () => searchInputRef.current?.focus(),
-      onCloseSearch: () => {
-        setSearchTerm('')
-      },
+      onCloseSearch: () => handleSearchClose(),
       onToggleMultiSelect: toggleMultiSelectMode,
       onEnableMultiSelectAndSelectAll: () => {
         toggleMultiSelectMode()
@@ -906,8 +910,6 @@ const MyChores = () => {
         selectAllVisibleChores(null, choreSections, openChoreSections),
       onClearSelection: clearSelection,
       onBulkComplete: handleBulkComplete,
-      onBulkSkip: handleBulkSkip,
-      onBulkArchive: handleBulkArchive,
       onBulkDelete: handleBulkDelete,
       onNavigateToArchived: () => Navigate('/archived'),
       onShowMessage: showSuccess,
@@ -1055,9 +1057,6 @@ const MyChores = () => {
     activeFilterId ||
     hasAssigneeFilter,
   )
-  const isProjectWorkflowView =
-    viewMode === 'board' || viewMode === 'project-list'
-  const isListView = !isDateView && !isProjectWorkflowView
   // The archive is circle-wide, so the way in sits under the plain list only,
   // not under a search, a filter or a single project.
   const showArchivedLink =
@@ -1146,6 +1145,7 @@ const MyChores = () => {
       selectedChores={selectedChores}
       toggleChoreSelection={toggleChoreSelection}
       onLongPressChore={enterMultiSelectWithChore}
+      onModifierClickChore={selectChoreByClick}
     />
   )
 
@@ -1453,6 +1453,7 @@ const MyChores = () => {
             selectedChores={selectedChores}
             toggleChoreSelection={toggleChoreSelection}
             onLongPressChore={enterMultiSelectWithChore}
+            onModifierClickChore={selectChoreByClick}
           />
         )}
         {isProjectWorkflowView && isCustomProjectSelected && (
@@ -1658,6 +1659,16 @@ const MyChores = () => {
                         selectedChores={selectedChores}
                         toggleChoreSelection={toggleChoreSelection}
                         onLongPressChore={enterMultiSelectWithChore}
+                        onModifierClickChore={(choreId, isRange) =>
+                          // A range can run across the open sections.
+                          selectChoreByClick(
+                            choreId,
+                            isRange,
+                            choreSections
+                              .filter((_section, i) => openChoreSections[i])
+                              .flatMap(({ content }) => content),
+                          )
+                        }
                       />
                     )}
                   </AccordionDetails>
@@ -1702,17 +1713,10 @@ const MyChores = () => {
           >
             <Add />
             <KeyboardShortcutHint
-              sx={{
-                position: 'absolute',
-                top: -12,
-                // Anchored left so the label grows to the right instead of off
-                // the left edge of the viewport.
-                left: 2,
-                whiteSpace: 'nowrap',
-                zIndex: 1000,
-              }}
+              corner
               show={showKeyboardShortcuts}
               shortcut='J'
+              sx={{ insetInlineEnd: 0, top: -4 }}
             />
           </IconButton>
         </ScrollHideFab>

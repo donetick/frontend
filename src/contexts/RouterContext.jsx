@@ -38,6 +38,7 @@ import LabelDetailView from '../views/Labels/LabelDetailView'
 import LabelView from '../views/Labels/LabelView'
 import Landing from '../views/Landing/Landing'
 import MoreView from '../views/More/MoreView'
+import BridgeIntroView from '../views/Onboarding/BridgeIntroView'
 import CircleInviteView from '../views/Onboarding/CircleInviteView'
 import CircleSetupView from '../views/Onboarding/CircleSetupView'
 import CircleWaitingView from '../views/Onboarding/CircleWaitingView'
@@ -294,6 +295,10 @@ const routes = [
       {
         path: '/circle-invite',
         element: <CircleInviteView />,
+      },
+      {
+        path: '/bridge-intro',
+        element: <BridgeIntroView />,
       },
       {
         path: '/heard-about',

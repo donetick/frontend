@@ -1047,7 +1047,6 @@
   "addTask": {
     "descriptionLabel": "Descriere:",
     "subtasksLabel": "Subsarcini:",
-    "title": "Creează o sarcină nouă",
     "defaultProject": "Proiect implicit",
     "selectSection": "Selectează secțiunea",
     "anyone": "Oricine",
