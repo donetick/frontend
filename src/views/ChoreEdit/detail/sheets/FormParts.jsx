@@ -23,6 +23,32 @@ export const Reveal = ({ children, open }) => (
   </Box>
 )
 
+/** What the choices come to in words, or what is still missing from them. */
+export const SheetSummary = ({
+  children,
+  isAlert = false,
+  isMissing = false,
+}) => (
+  <Box
+    component='span'
+    // Remounted so that it is read out when Done is refused.
+    key={isAlert ? 'alert' : 'status'}
+    role={isAlert ? 'alert' : 'status'}
+    sx={{
+      color: isAlert
+        ? 'danger.plainColor'
+        : isMissing
+          ? 'text.secondary'
+          : 'text.primary',
+      display: 'block',
+      fontSize: 'md',
+      fontWeight: 'md',
+    }}
+  >
+    {children}
+  </Box>
+)
+
 /** A setting on one line: what it is, and its value at the end. */
 export const Row = ({ children, hint, label, labelId }) => (
   <Box

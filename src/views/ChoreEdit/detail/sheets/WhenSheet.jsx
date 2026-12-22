@@ -1,6 +1,6 @@
 import {
-  CalendarMonth,
   EventBusy,
+  ExpandMore,
   NextWeek,
   Repeat,
   Schedule,
@@ -8,15 +8,22 @@ import {
   WbSunny,
   Weekend,
 } from '@mui/icons-material'
-import { Box, Divider, Input, Typography } from '@mui/joy'
+import {
+  Box,
+  Divider,
+  Input,
+  List,
+  ListItemButton,
+  ListItemContent,
+  ListItemDecorator,
+  Typography,
+} from '@mui/joy'
 import moment from 'moment'
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import AppModal from '../../../../components/common/AppModal'
-import ModalActions from '../../../../components/common/ModalActions'
+import { MOTION } from '../../../../constants/motion'
 import { useLocalization } from '../../../../contexts/LocalizationContext'
-import { useResponsiveQuery } from '../../../../hooks/useResponsiveQuery'
 import { getTaskKind, TASK_KIND } from '../../../../utils/TaskDetail'
 import {
   dueDateFields,
@@ -31,12 +38,13 @@ import {
   splitDueDate,
 } from '../../../components/DueDatePickerModal'
 import { describeSchedule } from '../describeRepeat'
+import { useTriggerText } from '../describeTrigger'
 import { ChoiceList } from './ChoiceSheet'
+import { Reveal, Row, SheetSummary } from './FormParts'
+import FormSheet from './FormSheet'
 import Pills from './Pills'
 import RepeatSheet from './RepeatSheet'
 
-// Too short for the options as rows with everything else still in view.
-const SHORT_SCREEN = '(max-height: 799px)'
 const NO_DATE = 'none'
 const NO_TIME = ''
 const QUICK_TIMES = ['09:00', '12:00', '15:00', '18:00', '22:00']
@@ -44,87 +52,127 @@ const QUICK_TIMES = ['09:00', '12:00', '15:00', '18:00', '22:00']
 const QUICK_DATES = [
   { icon: <Today />, key: 'today', label: 'duePicker.today' },
   { icon: <WbSunny />, key: 'tomorrow', label: 'duePicker.tomorrow' },
-  {
-    chipLabel: 'duePicker.weekend',
-    icon: <Weekend />,
-    key: 'weekend',
-    label: 'taskPage.when.weekend',
-  },
+  { icon: <Weekend />, key: 'weekend', label: 'duePicker.weekend' },
   { icon: <NextWeek />, key: 'next-week', label: 'duePicker.nextWeek' },
 ]
 
 const getQuickDates = t => {
   const seen = new Set()
-  return QUICK_DATES.map(({ chipLabel, icon, key, label }) => {
+  return QUICK_DATES.map(({ icon, key, label }) => {
     const date = moment(getQuickScheduleDate(key))
-    const isNextWeek = key === 'next-week'
     // On a Sunday, next Monday is already there as tomorrow.
-    if (isNextWeek && seen.has(dayKey(date))) date.add(7, 'days')
+    if (key === 'next-week' && seen.has(dayKey(date))) date.add(7, 'days')
     const value = dayKey(date)
     const isRepeated = seen.has(value)
     seen.add(value)
-    return (
-      !isRepeated && {
-        detail: date.format(isNextWeek ? 'ddd D MMM' : 'ddd'),
-        icon,
-        key,
-        chipLabel: t(chipLabel ?? label),
-        label: t(label),
-        value,
-      }
-    )
+    return !isRepeated && { icon, label: t(label), value }
   }).filter(Boolean)
 }
 
-/**
- * The day, typed. Half-typed dates stay in the field: a year passes through
- * 0002 on its way to 2027, and the calendar shouldn't follow it there.
- */
-const DateField = ({ onChange, value }) => {
+/** The time, out of the way until asked for. Most tasks don't have one. */
+const TimeField = ({ hasDay, onChange, value }) => {
   const { t } = useTranslation('chores')
-  const id = useId()
-  const [text, setText] = useState(value ?? '')
-  const [shownValue, setShownValue] = useState(value)
-  if (shownValue !== value) {
-    setShownValue(value)
-    setText(value ?? '')
+  const { fmt } = useLocalization()
+  const labelId = useId()
+  const editorId = useId()
+  const editorRef = useRef(null)
+  const [open, setOpen] = useState(false)
+  const formatTime = time => fmt.time(moment(time, 'HH:mm'))
+  // A time on its own is for today, but none on its own is nothing.
+  const pick = time => {
+    if (time || hasDay) onChange(time)
   }
+
+  // It unfolds below the end of the sheet.
+  useEffect(() => {
+    if (!open) return undefined
+    const timer = setTimeout(
+      () => editorRef.current?.scrollIntoView({ block: 'nearest' }),
+      MOTION.modal,
+    )
+    return () => clearTimeout(timer)
+  }, [open])
+
   return (
-    <Box
-      sx={{ alignItems: 'center', display: 'flex', gap: 2.5, minHeight: 48 }}
-    >
-      <CalendarMonth sx={{ color: 'text.icon', fontSize: 20, ml: 0.75 }} />
-      <Typography component='label' htmlFor={id} sx={{ flex: 1 }}>
-        {t('addTask.date')}
-      </Typography>
-      <Input
-        type='date'
-        value={text}
-        onBlur={() => setText(value ?? '')}
-        onChange={({ target }) => {
-          setText(target.value)
-          if (target.value >= '1900') onChange(target.value)
-        }}
-        slotProps={{
-          input: { id, max: '9999-12-31', style: { fontFamily: 'inherit' } },
-        }}
-      />
+    <Box>
+      <List
+        component='div'
+        sx={{ '--ListItem-radius': '8px', px: { xs: 1, sm: 2 }, py: 0 }}
+      >
+        <ListItemButton
+          aria-controls={editorId}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          sx={{ minHeight: 48 }}
+        >
+          <ListItemDecorator>
+            <Schedule />
+          </ListItemDecorator>
+          <ListItemContent id={labelId}>
+            {t('taskPage.when.time')}
+          </ListItemContent>
+          <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
+            {value ? formatTime(value) : t('taskPage.when.noTime')}
+          </Typography>
+          <ExpandMore
+            sx={{
+              color: 'text.tertiary',
+              transform: open ? 'rotate(180deg)' : 'none',
+              transition: `transform ${MOTION.popup}ms ${MOTION.easeOut}`,
+              '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+            }}
+          />
+        </ListItemButton>
+      </List>
+      <Box id={editorId} ref={editorRef}>
+        <Reveal open={open}>
+          <Box sx={{ pb: 1.5, pt: 0.5, px: { xs: 2, sm: 3 } }}>
+            <Pills
+              aria-label={t('taskPage.when.time')}
+              value={value}
+              options={[
+                { label: t('taskPage.when.noTime'), value: NO_TIME },
+                ...QUICK_TIMES.map(time => ({
+                  label: formatTime(time),
+                  value: time,
+                })),
+              ]}
+              onChange={pick}
+            />
+            <Row
+              label={t('taskPage.when.otherTime')}
+              labelId={`${labelId}-other`}
+            >
+              <Input
+                type='time'
+                value={value}
+                variant='soft'
+                onChange={({ target }) => pick(target.value)}
+                slotProps={{
+                  input: {
+                    'aria-labelledby': `${labelId}-other`,
+                    style: { fontFamily: 'inherit' },
+                  },
+                }}
+                sx={{ borderRadius: 'md', boxShadow: 'none', minHeight: 44 }}
+              />
+            </Row>
+          </Box>
+        </Reveal>
+      </Box>
     </Box>
   )
 }
 
 /**
- * When a task is due and how it repeats. The options at the top save and close
- * in one tap. Everything else is held here, in any order, until one of them or
- * Done saves it all together; closing the sheet any other way drops it.
+ * When a task is due and how it repeats. Every choice is held here, in any
+ * order, and the header says what they come to. Done saves them together;
+ * closing the sheet any other way drops them.
  */
 const WhenSheet = ({ onClose, onSave, task }) => {
-  const { t } = useTranslation(['chores', 'common'])
-  const { fmt } = useLocalization()
-  const timeId = useId()
-  const isShort = useResponsiveQuery(SHORT_SCREEN)
+  const { t } = useTranslation('chores')
+  const { timeFormat } = useLocalization()
   const [changes, setChanges] = useState({})
-  const [editingTime, setEditingTime] = useState(false)
   const [repeatOpen, setRepeatOpen] = useState(false)
 
   const draft = { ...task, ...changes }
@@ -156,128 +204,74 @@ const WhenSheet = ({ onClose, onSave, task }) => {
   const setTime = nextTime =>
     change(dueChanges(day || dayKey(moment()), nextTime, dueDateFields))
 
-  const formatTime = value => fmt.time(moment(value, 'HH:mm'))
-  const save = (fields = {}) => {
-    const all = { ...changes, ...fields }
-    onClose()
-    if (Object.keys(all).length > 0) onSave(all)
-  }
+  const triggerText = useTriggerText(draft)
+  const schedule = describeSchedule(draft, t)
 
-  const selected = day ?? (isScheduled ? NO_DATE : undefined)
-  const quickOptions = [
-    ...getQuickDates(t),
-    // A repeating task needs a date to repeat from.
-    !isRepeating && {
-      icon: <EventBusy />,
-      label: t('taskPage.when.noDate'),
-      value: NO_DATE,
-    },
-  ].filter(Boolean)
-  const pick = option => {
-    if (option === selected) save()
-    else if (option === NO_DATE) save(dueChanges(null, NO_TIME))
-    else save(dueChanges(option, time))
-  }
+  const due = day && moment(draft.nextDueDate)
+  const dayFormat = due?.isSame(moment(), 'year')
+    ? 'ddd D MMM'
+    : 'ddd D MMM YYYY'
+  const summary = due
+    ? due.format(time ? `${dayFormat}, ${timeFormat}` : dayFormat)
+    : isScheduled
+      ? t('choreView.noDueDate')
+      : triggerText || schedule
+
+  const pick = option =>
+    change(
+      option === NO_DATE ? dueChanges(null, NO_TIME) : dueChanges(option, time),
+    )
 
   return (
     <>
-      <AppModal
-        open
-        onClose={onClose}
+      <FormSheet
         title={t('taskPage.when.title')}
-        mobilePresentation='sheet'
-        showHandle
-        size='sm'
         contentSx={{ pb: 1, px: 0 }}
-        footer={
-          <ModalActions
-            secondary={{ label: t('common:cancel'), onClick: onClose }}
-            primary={{ label: t('common:done'), onClick: () => save() }}
-          />
-        }
+        description={<SheetSummary>{summary}</SheetSummary>}
+        onClose={onClose}
+        onDone={() => {
+          onClose()
+          if (Object.keys(changes).length > 0) onSave(changes)
+        }}
       >
-        {isShort ? (
-          <Box sx={{ px: 2 }}>
-            <Pills
-              aria-label={t('taskPage.when.title')}
-              options={quickOptions.map(option => ({
-                ...option,
-                label: option.chipLabel ?? option.label,
-              }))}
-              size='sm'
-              value={selected}
-              onChange={pick}
-            />
+        <Box sx={{ pb: 1, px: { xs: 2, sm: 3 } }}>
+          <Pills
+            aria-label={t('taskPage.when.title')}
+            options={[
+              ...getQuickDates(t),
+              // A repeating task needs a date to repeat from.
+              !isRepeating && {
+                icon: <EventBusy />,
+                label: t('taskPage.when.noDate'),
+                value: NO_DATE,
+              },
+            ].filter(Boolean)}
+            value={day ?? (isScheduled ? NO_DATE : undefined)}
+            onChange={pick}
+          />
+          <Box sx={{ mt: 1 }}>
+            <DueCalendar value={day} onChange={setDay} />
           </Box>
-        ) : (
-          <ChoiceList options={quickOptions} value={selected} onSelect={pick} />
-        )}
-
-        <Box sx={{ px: 2, py: 1 }}>
-          <DateField value={day} onChange={setDay} />
-          <DueCalendar value={day} onChange={setDay} />
         </Box>
 
-        <Divider sx={{ mx: 2, my: 0.5 }} />
+        <Divider sx={{ mb: 0.5, mx: { xs: 2, sm: 3 } }} />
 
-        {editingTime && isScheduled && (
-          <Box sx={{ px: 2, py: 1 }}>
-            <Typography level='title-sm' id={timeId} sx={{ mb: 1 }}>
-              {t('taskPage.when.time')}
-            </Typography>
-            <Pills
-              aria-label={t('taskPage.when.time')}
-              value={time}
-              options={[
-                { label: t('taskPage.when.noTime'), value: NO_TIME },
-                ...QUICK_TIMES.map(value => ({
-                  label: formatTime(value),
-                  value,
-                })),
-              ]}
-              // A time on its own is for today.
-              onChange={picked => {
-                if (picked || day) setTime(picked)
-              }}
-            />
-            <Input
-              type='time'
-              value={time}
-              onChange={({ target }) => {
-                if (target.value || day) setTime(target.value)
-              }}
-              slotProps={{
-                input: {
-                  'aria-labelledby': timeId,
-                  style: { fontFamily: 'inherit' },
-                },
-              }}
-              sx={{ maxWidth: 160, mt: 1.5 }}
-            />
-          </Box>
+        {isScheduled && (
+          <TimeField hasDay={Boolean(day)} value={time} onChange={setTime} />
         )}
-
         <ChoiceList
           options={[
-            !editingTime &&
-              isScheduled && {
-                detail: time ? formatTime(time) : t('taskPage.when.noTime'),
-                icon: <Schedule />,
-                key: 'time',
-                label: t('taskPage.when.time'),
-                onClick: () => setEditingTime(true),
-              },
             {
-              detail: describeSchedule(draft, t),
+              detail: schedule,
               icon: <Repeat />,
               key: 'repeat',
               label: t('taskPage.repeat.title'),
               onClick: () => setRepeatOpen(true),
             },
-          ].filter(Boolean)}
-          sx={{ py: 0 }}
+          ]}
+          sx={{ px: { xs: 1, sm: 2 }, py: 0 }}
         />
-      </AppModal>
+      </FormSheet>
 
       {repeatOpen && (
         <RepeatSheet

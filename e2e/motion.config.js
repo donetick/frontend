@@ -11,6 +11,7 @@ export default defineConfig({
     'motion-theme.spec.js',
     'page-transition.spec.js',
     'reminders.spec.js',
+    'schedule.spec.js',
     'split-pane-shortcuts.spec.js',
   ],
   workers: 1,

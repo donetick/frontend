@@ -33,27 +33,9 @@ import {
 } from '../../../utils/TaskDetail'
 import { describeCompletion } from './describeCompletion'
 import { describeRepeat } from './describeRepeat'
+import { useTriggerText } from './describeTrigger'
 import DetailRow from './DetailRow'
 import { SHEET } from './TaskSheets'
-import { useThings } from './useThings'
-
-const useTriggerText = chore => {
-  const { t } = useTranslation('chores')
-  const trigger = chore.thingChore
-  const { data: things } = useThings({ enabled: Boolean(trigger?.thingId) })
-  const thing = things?.find(item => item.id === trigger?.thingId)
-  if (!thing) return null
-  // Text and boolean Things save no condition; they simply match the state.
-  return t(`taskEditor.conditionSummary.${trigger.condition || 'eq'}`, {
-    name: thing.name,
-    value:
-      thing.type === 'boolean'
-        ? t(
-            `thing.${trigger.triggerState === 'true' ? 'boolTrue' : 'boolFalse'}`,
-          )
-        : trigger.triggerState,
-  })
-}
 
 /**
  * The task as a list of plain facts, one row each: when, how it repeats, who,

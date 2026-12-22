@@ -85,13 +85,11 @@ const CustomSection = ({
 }
 
 const RepeatSection = ({
-  OnTriggerValidate,
   allUserThings,
   frequency,
   frequencyError,
   frequencyMetadata,
   frequencyType,
-  isAttemptToSave,
   onFrequencyMetadataUpdate,
   onFrequencyTypeUpdate,
   onFrequencyUpdate,
@@ -213,10 +211,8 @@ const RepeatSection = ({
       {frequencyType === 'trigger' && (
         <ThingTriggerSection
           things={allUserThings}
-          onTriggerUpdate={onTriggerUpdate}
-          onValidate={OnTriggerValidate}
-          isAttemptToSave={isAttemptToSave}
-          selected={selectedThing}
+          value={selectedThing}
+          onChange={onTriggerUpdate}
         />
       )}
     </Box>
