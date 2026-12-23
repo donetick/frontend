@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import SubscriptionModal from '../../components/SubscriptionModal'
+import { AUTH_PROVIDER } from '../../constants/authProvider'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
@@ -32,16 +33,6 @@ const surfaceSx = {
   border: '1px solid',
   borderColor: 'divider',
   borderRadius: 'lg',
-}
-
-// Mirrors AuthProviderType in dt-core (internal/user/model/model.go): a
-// non-zero provider means the account has no Donetick password at all --
-// credentials live with Google/Apple/the SSO server.
-const AUTH_PROVIDER = {
-  DONETICK: 0,
-  OAUTH2: 1,
-  GOOGLE: 2,
-  APPLE: 3,
 }
 
 const AccountSettings = () => {
