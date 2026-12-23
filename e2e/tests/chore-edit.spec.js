@@ -34,10 +34,11 @@ test.describe('ChoreEdit', () => {
     // ── Fill in the chore name ────────────────────────────────────────────
     await page.getByRole('textbox', { name: 'Task name' }).fill(choreName)
 
-    // ── Switch to a custom "days of the week" schedule ───────────────────
+    // ── Switch to a custom repeat, which starts on the due weekday ────────
     await page.getByTitle('Change repeat').click()
-    await page.getByLabel('Custom').click()
-    await page.getByLabel('Days of the Week').click()
+    await page.getByRole('button', { name: 'Custom…' }).click()
+    const days = page.getByRole('group', { name: 'Days', exact: true })
+    await days.getByRole('button', { pressed: true }).click()
 
     // ── It cannot be applied without a day ───────────────────────────────
     await page.getByRole('button', { name: 'Done' }).click()
@@ -46,8 +47,8 @@ test.describe('ChoreEdit', () => {
     ).toBeVisible({ timeout: 5_000 })
 
     // ── Select Monday and Wednesday, then create ─────────────────────────
-    await page.getByLabel('Mon', { exact: true }).click()
-    await page.getByLabel('Wed', { exact: true }).click()
+    await days.getByRole('button', { name: 'Monday' }).click()
+    await days.getByRole('button', { name: 'Wednesday' }).click()
     await page.getByRole('button', { name: 'Done' }).click()
     await expect(page.getByTitle('Change repeat')).toContainText(
       'Every Mon, Wed',

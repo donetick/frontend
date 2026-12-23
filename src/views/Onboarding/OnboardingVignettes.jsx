@@ -1,7 +1,9 @@
 import {
   AddRounded,
   CheckRounded,
+  CloudQueueRounded,
   ContactlessRounded,
+  HomeRounded,
   HourglassEmptyRounded,
   KeyboardRounded,
   MicNoneRounded,
@@ -1479,6 +1481,123 @@ export const RemindersVignette = () => {
         delay={520}
       />
       <TodayWidget />
+    </Stage>
+  )
+}
+
+/* -------------------------------- self-hosted: notifications via Bridge */
+
+const BRIDGE_CYCLE_MS = 2600
+const BRIDGE_LINK_HEIGHT = 64
+
+/**
+ * A reminder leaving the user's own server, passing through Bridge and landing
+ * on a phone. Runs top to bottom so it reads the same in RTL.
+ */
+export const BridgeVignette = () => {
+  const { t } = useTranslation('common')
+  return (
+    <Stage>
+      <Box
+        sx={{
+          ...cardSx,
+          borderRadius: 16,
+          px: 1.5,
+          py: 1.25,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1.25,
+        }}
+      >
+        <Box
+          sx={{
+            flex: '0 0 auto',
+            width: 30,
+            height: 30,
+            borderRadius: '9px',
+            display: 'grid',
+            placeItems: 'center',
+            bgcolor: 'success.softBg',
+            color: 'success.plainColor',
+            '& svg': { fontSize: '1.125rem' },
+          }}
+        >
+          <HomeRounded />
+        </Box>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography
+            level='title-sm'
+            sx={{ fontWeight: 600, lineHeight: 1.3 }}
+          >
+            {t('bridgeIntro.vignette.server')}
+          </Typography>
+          <Typography
+            level='body-xs'
+            sx={{ color: 'text.secondary', lineHeight: 1.4 }}
+          >
+            {t('bridgeIntro.vignette.serverBody')}
+          </Typography>
+        </Box>
+      </Box>
+
+      <Box
+        sx={{
+          height: BRIDGE_LINK_HEIGHT,
+          my: -1.5,
+          display: 'grid',
+          placeItems: 'center',
+          '&::before': {
+            content: '""',
+            position: 'absolute',
+            insetBlock: 0,
+            left: 'calc(50% - 1px)',
+            borderLeft: '2px dashed',
+            borderColor: 'primary.300',
+          },
+        }}
+      >
+        <Box
+          sx={{
+            position: 'absolute',
+            top: 0,
+            left: 'calc(50% - 4px)',
+            width: 8,
+            height: 8,
+            borderRadius: '50%',
+            bgcolor: 'primary.500',
+            // Finished state: arrived at the phone.
+            transform: `translateY(${BRIDGE_LINK_HEIGHT - 8}px)`,
+            animation: `bridgeTravel ${BRIDGE_CYCLE_MS}ms ease-in-out infinite both`,
+            '@keyframes bridgeTravel': {
+              '0%': { opacity: 0, transform: 'translateY(0)' },
+              '15%, 60%': { opacity: 1 },
+              '75%, 100%': {
+                opacity: 0,
+                transform: `translateY(${BRIDGE_LINK_HEIGHT - 8}px)`,
+              },
+            },
+          }}
+        />
+        <Chip
+          icon={<CloudQueueRounded />}
+          sx={{
+            position: 'relative',
+            border: '1px solid',
+            borderColor: 'divider',
+            bgcolor: 'background.surface',
+            color: 'primary.plainColor',
+          }}
+        >
+          Donetick Bridge
+        </Chip>
+      </Box>
+
+      <NotificationBanner
+        icon={<NotificationsActiveRounded />}
+        title={t('onboarding.reminders.trashTitle')}
+        body={t('onboarding.reminders.trashBody')}
+        delay={620}
+      />
     </Stage>
   )
 }

@@ -5,9 +5,15 @@ import moment from 'moment'
 
 import {
   applyParsedText,
+  cardRepeatFields,
+  cardRepeatValue,
+  parsedSchedule,
+  photoDescriptionHtml,
+  photoDueDay,
   voiceOverrideFields,
 } from '../src/utils/QuickAddDraft.js'
 import { newTask } from '../src/utils/TaskDraft.js'
+import { parseTaskText } from '../src/utils/taskParser/index.js'
 
 const context = {
   isPlus: false,
@@ -163,4 +169,128 @@ test('usual people who cannot see the project are left out', () => {
     userId: 1,
   })
   assert.deepEqual(task.assignees, [{ userId: 1 }])
+})
+
+test('a date read from a photo keeps its calendar day', () => {
+  const read = value => photoDueDay(value)?.format('YYYY-MM-DD')
+  assert.equal(read('2030-05-02'), '2030-05-02')
+  assert.equal(read('2030-05-02T00:00:00Z'), '2030-05-02')
+  assert.equal(read('May 2, 2030'), '2030-05-02')
+  assert.equal(photoDueDay('2030-13-45'), null)
+  assert.equal(photoDueDay('soon'), null)
+  assert.equal(photoDueDay(null), null)
+})
+
+test('text from a photo keeps its lines and never becomes markup', () => {
+  assert.equal(
+    photoDescriptionHtml(' Ref 12 & 13\n\n<img src=x> '),
+    '<p>Ref 12 &amp; 13</p><p>&lt;img src=x&gt;</p>',
+  )
+})
+
+const weekdays = {
+  frequency: 1,
+  frequencyMetadata: {
+    days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
+    // What the parser stamps: now, which nobody asked for.
+    time: new Date().toISOString(),
+  },
+  frequencyType: 'days_of_the_week',
+}
+
+test('"every weekday" is Monday to Friday, not weekly', () => {
+  const { repeat, title } = parseTaskText('Trash every weekday')
+  assert.equal(repeat.value.frequencyType, 'days_of_the_week')
+  assert.equal(repeat.value.frequencyMetadata.days.length, 5)
+  assert.equal(title, 'Trash')
+  assert.deepEqual(
+    parseTaskText('Mow every weekend').repeat.value.frequencyMetadata.days,
+    ['Saturday', 'Sunday'],
+  )
+  assert.equal(
+    parseTaskText('Mow every week').repeat.value.frequencyMetadata.unit,
+    'weeks',
+  )
+})
+
+test('repeat days leave the time after them to the due date', () => {
+  const { dueDate, repeat, title } = parseTaskText(
+    'Trash every monday and friday at 7:30pm',
+  )
+  assert.deepEqual(repeat.value.frequencyMetadata.days, ['Monday', 'Friday'])
+  assert.equal(moment(dueDate).format('HH:mm'), '19:30')
+  assert.ok([1, 5].includes(moment(dueDate).day()))
+  assert.equal(title, 'Trash')
+})
+
+test('a time typed after a repeat was already read still counts', () => {
+  const now = new Date(2030, 4, 2, 8)
+  const read = raw => {
+    const { dueDate, highlights, repeat, title } = parseTaskText(raw, { now })
+    return {
+      ...nothing,
+      dueDate,
+      frequency: repeat.value,
+      highlights,
+      raw,
+      title,
+    }
+  }
+  const first = applyParsedText(
+    blank(),
+    read('Trash every 2 days'),
+    {},
+    context,
+  )
+  const { task } = applyParsedText(
+    first.task,
+    read('Trash every 2 days at 9am'),
+    first.applied,
+    context,
+  )
+  assert.equal(day(task.nextDueDate), '2030-05-04 09:00:00')
+  assert.equal(day(task.frequencyMetadata.time), '2030-05-04 09:00:00')
+})
+
+test('a parsed schedule repeats at the time it is due', () => {
+  const once = { frequencyType: 'once', nextDueDate: null }
+  const timed = parsedSchedule(once, {
+    dueDate: '2030-05-02T09:00:00',
+    frequency: weekdays,
+  })
+  assert.equal(day(timed.nextDueDate), '2030-05-02 09:00:00')
+  assert.equal(day(timed.frequencyMetadata.time), '2030-05-02 09:00:00')
+  const untimed = parsedSchedule(once, { dueDate: null, frequency: weekdays })
+  assert.equal(moment(untimed.nextDueDate).format('HH:mm'), '23:59')
+  assert.equal(
+    moment(untimed.frequencyMetadata.time).toISOString(),
+    untimed.nextDueDate,
+  )
+})
+
+test('a voice card has one time of day, whichever picker sets it', () => {
+  const picked = cardRepeatFields(
+    {
+      ...weekdays,
+      frequencyMetadata: {
+        ...weekdays.frequencyMetadata,
+        time: moment('2030-01-01T07:00').format(),
+      },
+    },
+    '2030-05-02T09:00:00',
+  )
+  assert.equal(picked.dueDate, '2030-05-02T07:00:00')
+  const shown = cardRepeatValue({ ...picked, dueDate: '2030-05-02T10:00:00' })
+  assert.equal(moment(shown.frequencyMetadata.time).format('HH:mm'), '10:00')
+})
+
+test('taking back the typed date leaves a picked repeat one to start from', () => {
+  const first = applyParsedText(blank(), tomorrow('Bins tomorrow'), {}, context)
+  const { task } = applyParsedText(
+    { ...first.task, frequencyType: 'daily' },
+    { ...nothing, raw: 'Bins', title: 'Bins' },
+    first.applied,
+    context,
+  )
+  assert.equal(day(task.nextDueDate), moment().format('YYYY-MM-DD 23:59:59'))
 })

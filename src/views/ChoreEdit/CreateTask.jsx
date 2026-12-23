@@ -1,6 +1,6 @@
 import { Checklist } from '@mui/icons-material'
 import { Box, Button, Container, FormHelperText, Textarea } from '@mui/joy'
-import { useEffect, useRef, useState } from 'react'
+import { useContext, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useBlocker,
@@ -15,9 +15,12 @@ import PageHeader from '../../components/PageHeader'
 import { viewportMedia } from '../../constants/responsive'
 import { usePageShortcutScope } from '../../contexts/KeyboardShortcutScopeContext'
 import { usePaywall } from '../../contexts/PaywallContext'
+import { TaskSidePaneContext } from '../../contexts/TaskSidePaneContext'
+import { useShortcutTips } from '../../hooks/useShortcutTips'
 import { useChore, useCreateChore } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
+import { isKeyClaimed, isTextField } from '../../utils/keyboardTarget'
 import {
   readNewTaskDefaults,
   readSelectedProjectId,
@@ -64,6 +67,7 @@ const TaskDraftForm = ({
   const { showError, showSuccess } = useNotification()
   const createChore = useCreateChore()
   const isShortcutActive = usePageShortcutScope()
+  const isInPane = useContext(TaskSidePaneContext)
   // Files already uploaded in Quick Add are stored under its draft id.
   const [draftId] = useState(() => started?.draftId || generateUUID())
   // Later refetches must not change what counts as edited. Coming from Quick
@@ -162,17 +166,33 @@ const TaskDraftForm = ({
   const cancel = () => navigate('/chores')
   const actions = useRef({})
   actions.current = { cancel, create }
+  useShortcutTips(
+    () => [
+      { label: t('choreEdit.create'), shortcut: 'Enter' },
+      // In the side pane, the pane lists its own Esc.
+      !isInPane && {
+        label: t('common:cancel'),
+        shortcut: 'Esc',
+        withCmd: false,
+      },
+    ],
+    isShortcutActive,
+  )
   useEffect(() => {
     const handleKeyDown = event => {
       if (!isShortcutActive || event.repeat) return
+      if (event.key === 'Escape') {
+        if (event.isComposing || event.defaultPrevented) return
+        // The first Esc only leaves the field being typed in.
+        if (isTextField(event.target)) event.target.blur()
+        else if (!isKeyClaimed(event)) actions.current.cancel()
+        return
+      }
       if (!event.ctrlKey && !event.metaKey) return
       setShowShortcuts(true)
       if (event.key === 'Enter') {
         event.preventDefault()
         actions.current.create()
-      } else if (event.key === 'Escape') {
-        event.preventDefault()
-        actions.current.cancel()
       }
     }
     const handleKeyUp = event => {
@@ -353,9 +373,11 @@ const TaskDraftForm = ({
             sx={{ flex: 1 }}
           >
             {t('choreEdit.create')}
-            {showShortcuts && (
-              <KeyboardShortcutHint shortcut='Enter' sx={{ ml: 1 }} />
-            )}
+            <KeyboardShortcutHint
+              corner
+              shortcut='Enter'
+              show={showShortcuts}
+            />
           </Button>
         </Box>
       </ActionBar>

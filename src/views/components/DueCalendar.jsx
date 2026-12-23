@@ -13,7 +13,9 @@ import CalendarDayCell, {
 import {
   dayKey,
   normalizeWeekStart,
+  pageSlideSx,
   startOfWeek,
+  useSwipePaging,
   useToday,
   weekdayNames,
 } from '../Chores/components/calendarUtils'
@@ -35,10 +37,12 @@ const monthOf = date => moment(date).startOf('month')
 
 /**
  * Picks one day. It starts as this week and the next, where most due dates
- * land, and opens into the whole month once you look any further. `value` and
- * the day given to `onChange` are `YYYY-MM-DD` strings, or null for none.
+ * land, and opens into the whole month once you look any further. A swipe pages
+ * it like the arrows do. `value` and the day given to `onChange` are
+ * `YYYY-MM-DD` strings, or null for none. Days before `min` can't be picked.
+ * Without a value it opens on this week, or on the month of `openAt`.
  */
-const DueCalendar = ({ onChange, value }) => {
+const DueCalendar = ({ min, onChange, openAt, value }) => {
   const { t } = useTranslation('chores')
   const { firstDayOfWeek } = useLocalization()
   const weekStart = normalizeWeekStart(firstDayOfWeek)
@@ -52,9 +56,12 @@ const DueCalendar = ({ onChange, value }) => {
 
   // The month on show, or null for just the near weeks. An overdue date still
   // starts there: it is being moved to a day ahead.
-  const [month, setMonth] = useState(() =>
-    value && moment(value).isAfter(nearEnd, 'day') ? monthOf(value) : null,
-  )
+  const [month, setMonth] = useState(() => {
+    const start = value ?? openAt
+    return start && moment(start).isAfter(nearEnd, 'day')
+      ? monthOf(start)
+      : null
+  })
   const expanded = month !== null
   const shownMonth = month ?? nearMonth
 
@@ -71,8 +78,13 @@ const DueCalendar = ({ onChange, value }) => {
     }
   }
 
+  // Which way the month last went. Each page gets a new `id`, which restarts
+  // the slide; opening the month keeps it, so the rows can grow instead.
+  const [slide, setSlide] = useState({ direction: 0, id: 0 })
+
   const page = offset => {
     if (expanded) {
+      setSlide(prev => ({ direction: offset, id: prev.id + 1 }))
       setMonth(moment(month).add(offset, 'months'))
       return
     }
@@ -84,6 +96,7 @@ const DueCalendar = ({ onChange, value }) => {
         : moment(nearStart).subtract(1, 'day')
     setMonth(monthOf(edge))
   }
+  const swipeHandlers = useSwipePaging(page)
 
   const gridStart = startOfWeek(shownMonth, weekStart)
   const weeks = Array.from({ length: WEEKS }, (_, week) =>
@@ -97,9 +110,11 @@ const DueCalendar = ({ onChange, value }) => {
       : isNear(day)
 
   // One day can be reached with Tab; the arrow keys go on from there.
+  const canPick = day => !min || dayKey(day) >= min
   const tabStop = dayKey(
-    [value && moment(value), today].find(day => day && isVisible(day)) ||
-      shownMonth,
+    [value && moment(value), today, min && moment(min)].find(
+      day => day && isVisible(day) && canPick(day),
+    ) || shownMonth,
   )
 
   const gridRef = useRef(null)
@@ -120,8 +135,10 @@ const DueCalendar = ({ onChange, value }) => {
       step = -step
     }
     event.preventDefault()
+    const next = moment(from).add(step, 'days')
+    if (!canPick(next)) return
     focusAfterMove.current = true
-    onChange(dayKey(moment(from).add(step, 'days')))
+    onChange(dayKey(next))
   }
 
   return (
@@ -155,63 +172,76 @@ const DueCalendar = ({ onChange, value }) => {
         </IconButton>
       </Box>
 
-      <WeekdayHeader weekdays={weekdayNames(weekStart)} />
+      <Box
+        ref={gridRef}
+        onKeyDown={handleKeyDown}
+        {...swipeHandlers}
+        sx={{ overflow: 'hidden', touchAction: 'pan-y' }}
+      >
+        <WeekdayHeader weekdays={weekdayNames(weekStart)} />
 
-      <Box ref={gridRef} onKeyDown={handleKeyDown}>
-        {weeks.map((days, index) => {
-          const open = expanded || isNear(days[0])
-          return (
-            // Keyed by position: rows stay put and only their height moves.
-            <Box
-              key={index}
-              sx={{
-                display: 'grid',
-                gridTemplateRows: open ? '1fr' : '0fr',
-                opacity: open ? 1 : 0,
-                transition: ['grid-template-rows', 'opacity']
-                  .map(name => `${name} ${MOTION.modal}ms ${MOTION.easeOut}`)
-                  .join(', '),
-                visibility: open ? 'visible' : 'hidden',
-                '@media (prefers-reduced-motion: reduce)': {
-                  transition: 'none',
-                },
-              }}
-            >
+        <Box
+          key={slide.id}
+          sx={slide.id > 0 ? pageSlideSx(slide.direction) : undefined}
+        >
+          {weeks.map((days, index) => {
+            const open = expanded || isNear(days[0])
+            return (
+              // Keyed by position: rows stay put and only their height moves.
               <Box
+                key={index}
                 sx={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(7, 1fr)',
-                  minHeight: 0,
-                  overflow: 'hidden',
+                  gridTemplateRows: open ? '1fr' : '0fr',
+                  opacity: open ? 1 : 0,
+                  transition: ['grid-template-rows', 'opacity']
+                    .map(name => `${name} ${MOTION.modal}ms ${MOTION.easeOut}`)
+                    .join(', '),
+                  visibility: open ? 'visible' : 'hidden',
+                  '@media (prefers-reduced-motion: reduce)': {
+                    transition: 'none',
+                  },
                 }}
               >
-                {days.map(day => {
-                  const key = dayKey(day)
-                  return (
-                    <CalendarDayCell
-                      key={key}
-                      count={0}
-                      day={day}
-                      // Two weeks across a month's end are equally near.
-                      inMonth={!expanded || day.isSame(shownMonth, 'month')}
-                      isSelected={key === value}
-                      isTabStop={key === tabStop}
-                      onPick={() => onChange(key)}
-                      today={today}
-                    />
-                  )
-                })}
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(7, 1fr)',
+                    minHeight: 0,
+                    overflow: 'hidden',
+                  }}
+                >
+                  {days.map(day => {
+                    const key = dayKey(day)
+                    return (
+                      <CalendarDayCell
+                        key={key}
+                        count={0}
+                        day={day}
+                        disabled={!canPick(day)}
+                        // Two weeks across a month's end are equally near.
+                        inMonth={!expanded || day.isSame(shownMonth, 'month')}
+                        isSelected={key === value}
+                        isTabStop={key === tabStop}
+                        onPick={() => onChange(key)}
+                        today={today}
+                      />
+                    )
+                  })}
+                </Box>
               </Box>
-            </Box>
-          )
-        })}
+            )
+          })}
+        </Box>
       </Box>
     </Box>
   )
 }
 
 DueCalendar.propTypes = {
+  min: PropTypes.string,
   onChange: PropTypes.func.isRequired,
+  openAt: PropTypes.string,
   value: PropTypes.string,
 }
 

@@ -106,6 +106,7 @@ export const GlobalSearchProvider = ({ children }) => {
         labels,
         members,
         isParent: isParentUser(profile),
+        hasAway: Array.isArray(queryClient.getQueryData(['away'])),
         t,
         choresById: new Map(chores.map(item => [String(item.id), item])),
         projectsById: new Map(projects.map(item => [String(item.id), item])),

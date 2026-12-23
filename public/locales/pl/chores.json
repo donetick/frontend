@@ -789,7 +789,6 @@
     "notifyForTaskUnavailable": "Powiadomienia nie są dostępne dla zadań opartych na wyzwalaczu lub zawsze dostępnych"
   },
   "addTask": {
-    "title": "Utwórz nowe zadanie",
     "defaultProject": "Projekt domyślny",
     "anyone": "Dowolna osoba",
     "taskPlaceholder": "Wpisz treść zadania...",

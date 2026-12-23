@@ -3,6 +3,8 @@ import { LocalNotifications } from '@capacitor/local-notifications'
 import { Preferences } from '@capacitor/preferences'
 import murmurhash from 'murmurhash'
 
+import { reminderBlocks, shouldRemind } from '../../utils/Away'
+
 const MAX_LOCAL_NOTIFICATIONS = 64
 
 // Where the server-resolved `effective` event map is mirrored so the scheduler
@@ -120,6 +122,7 @@ const scheduleNotificationFromTemplate = (
   allPerformers,
   notifications,
   eventPreferences,
+  awayBlocks,
 ) => {
   for (const template of chore.notificationMetadata?.templates || []) {
     if (!isEventEnabled(eventPreferences, eventTypeForTemplate(template))) {
@@ -136,14 +139,14 @@ const scheduleNotificationFromTemplate = (
       dueDate,
       time,
     )
-    if (time > now) {
+    if (time > now && shouldRemind(chore, time, awayBlocks)) {
       notifications.push({
         title,
         body,
         id: notificationId,
-        allowWhileIdle: true,
         schedule: {
           at: time,
+          allowWhileIdle: true,
         },
         extra: {
           choreId: chore.id,
@@ -217,11 +220,13 @@ const scheduleChoreNotification = async (
   userProfile,
   allPerformers,
   effective,
+  awayPeriods,
 ) => {
   await cancelPendingNotifications()
   // Prefer the freshly fetched map; fall back to the mirror so an offline
   // launch still respects the last known answer.
   const eventPreferences = effective ?? (await readEventPreferences())
+  const awayBlocks = reminderBlocks(awayPeriods, userProfile?.id)
   const notifications = []
 
   for (let i = 0; i < chores.length; i++) {
@@ -241,6 +246,7 @@ const scheduleChoreNotification = async (
         allPerformers,
         notifications,
         eventPreferences,
+        awayBlocks,
       )
     } catch (error) {
       console.error(

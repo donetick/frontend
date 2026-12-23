@@ -105,6 +105,7 @@ const CircleInviteView = () => {
           }}
         >
           <Typography
+            className='select-text'
             sx={
               inviteCode
                 ? {
@@ -150,7 +151,7 @@ const CircleInviteView = () => {
           variant='plain'
           color='neutral'
           fullWidth
-          onClick={() => navigate('/ready', { replace: true })}
+          onClick={() => navigate('/bridge-intro', { replace: true })}
           sx={authButtonSx}
         >
           {t('circleSetup.continue')}

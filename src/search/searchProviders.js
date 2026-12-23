@@ -160,21 +160,26 @@ registerSearchProvider({
 
 registerSearchProvider({
   id: 'settings',
-  getDocuments: ({ isParent, t }) =>
-    SETTINGS_SECTIONS.filter(({ parentOnly }) => !parentOnly || isParent).map(
-      ({ contents = [], id, to }) =>
-        document('settings', {
-          id: `setting:${id}`,
-          entityId: id,
-          title: t(`overview.sections.${id}.title`),
-          subtitle: 'Settings',
-          body: t(`overview.sections.${id}.description`),
-          keywords: [
-            'preferences configuration',
-            id,
-            ...contents.map(key => t(key)),
-          ].join(' '),
-          route: to ?? `/settings/${id}`,
-        }),
+  getDocuments: ({ hasAway, isParent, t }) =>
+    SETTINGS_SECTIONS.filter(
+      ({ awayOnly, parentOnly }) =>
+        (!parentOnly || isParent) && (!awayOnly || hasAway),
+    ).map(({ awayOnly, contents = [], id, to }) =>
+      document('settings', {
+        id: `setting:${id}`,
+        entityId: id,
+        title: t(`overview.sections.${id}.title`),
+        subtitle: 'Settings',
+        body: t(`overview.sections.${id}.description`),
+        keywords: [
+          'preferences configuration',
+          id,
+          awayOnly && t('overview.sections.away.keywords'),
+          ...contents.map(key => t(key)),
+        ]
+          .filter(Boolean)
+          .join(' '),
+        route: to ?? `/settings/${id}`,
+      }),
     ),
 })

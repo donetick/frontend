@@ -31,6 +31,7 @@ import {
   saveHomeTaskScope,
 } from '../../utils/HomeSectionsConfig'
 import { getSafeBottomPadding } from '../../utils/SafeAreaUtils'
+import AwayLine from '../Away/AwayLine'
 import ChoreModals from '../Chores/components/ChoreModals'
 import { useChoreActions } from '../Chores/hooks/useChoreActions'
 import { useChoreModals } from '../Chores/hooks/useChoreModals'
@@ -595,6 +596,7 @@ const HomeView = () => {
             taskScope={taskScope}
             onCustomizeLayout={() => setEditingLayout(true)}
           />
+          <AwayLine />
           {visibleSections}
           <CaptureBar onCapture={openCapture} />
         </>

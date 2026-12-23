@@ -2,6 +2,7 @@ import moment from 'moment'
 
 import { sanitizeRemindersForPlan } from '../../../utils/entitlements'
 import { isPlusAccount } from '../../../utils/Helpers'
+import { parsedSchedule } from '../../../utils/QuickAddDraft'
 import { parseTaskText } from '../../../utils/taskParser'
 import { generateUUID } from '../../../utils/UUID'
 
@@ -55,11 +56,15 @@ export const buildChorePayload = (
     finalAssignedTo = finalAssignees[0].userId
   }
 
+  const { thingChore: _thing, ...schedule } = parsedSchedule(
+    { frequencyType: 'once', nextDueDate: null },
+    parsed,
+  )
+
   const chore = {
     name: parsed.title,
     description: null,
     assignees: finalAssignees,
-    dueDate: parsed.dueDate ? new Date(parsed.dueDate).toISOString() : null,
     assignedTo: finalAssignedTo,
     assignStrategy: finalAssignStrategy,
     isRolling: false,
@@ -79,6 +84,10 @@ export const buildChorePayload = (
     projectId: projectId === 'default' ? null : projectId,
     sectionId: projectId === 'default' ? null : (sectionId ?? null),
     draftId: generateUUID(),
+    ...schedule,
+    // The server reads nextDueDate; dueDate is what older code shows.
+    dueDate: schedule.nextDueDate ?? null,
+    nextDueDate: schedule.nextDueDate ?? null,
   }
 
   // A per-task override from the voice card wins over the account default;
@@ -94,15 +103,7 @@ export const buildChorePayload = (
   )
   const hasReminders = planReminders.length > 0
 
-  if (parsed.frequency) {
-    chore.frequencyType = parsed.frequency.frequencyType
-    chore.frequencyMetadata = parsed.frequency.frequencyMetadata
-    chore.frequency = parsed.frequency.frequency
-  }
-  if (!parsed.frequency && parsed.dueDate) {
-    chore.nextDueDate = new Date(parsed.dueDate).toISOString()
-  }
-  if (hasReminders && (parsed.frequency || parsed.dueDate)) {
+  if (hasReminders && chore.nextDueDate) {
     chore.notification = true
     chore.notificationMetadata = { templates: planReminders }
   }

@@ -14,7 +14,7 @@ import {
   getFilterCount,
   getFilterOverdueCount,
 } from '../../utils/FilterEngine'
-import { isOverdue } from '../../utils/TaskDates'
+import { activeDueDate, isOverdue } from '../../utils/TaskDates'
 import { homeOverdueFilter, isAssignedToUser } from '../../utils/TaskScope'
 import { useFilters } from '../Filters/FilterQueries'
 import { useProjects } from '../Projects/ProjectQueries'
@@ -123,7 +123,7 @@ const useHomeSummary = (
     const dueToday = scopedChores.filter(
       chore =>
         chore.status !== ChoreStatus.PENDING_APPROVAL &&
-        chore.nextDueDate &&
+        activeDueDate(chore) &&
         moment(chore.nextDueDate).isSameOrAfter(now) &&
         moment(chore.nextDueDate).isSameOrBefore(endOfToday),
     )
@@ -131,7 +131,7 @@ const useHomeSummary = (
     const dueTomorrow = scopedChores.filter(
       chore =>
         chore.status !== ChoreStatus.PENDING_APPROVAL &&
-        chore.nextDueDate &&
+        activeDueDate(chore) &&
         moment(chore.nextDueDate).isAfter(endOfToday) &&
         moment(chore.nextDueDate).isSameOrBefore(endOfTomorrow),
     )
@@ -139,7 +139,7 @@ const useHomeSummary = (
     const horizon = scopedChores.filter(
       chore =>
         chore.status !== ChoreStatus.PENDING_APPROVAL &&
-        chore.nextDueDate &&
+        activeDueDate(chore) &&
         moment(chore.nextDueDate).isAfter(endOfTomorrow) &&
         moment(chore.nextDueDate).isBefore(
           moment().startOf('day').add(HORIZON_DAYS, 'days'),

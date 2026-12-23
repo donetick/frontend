@@ -30,11 +30,15 @@ const chores = [
 ]
 const ids = list => list.map(({ id }) => id)
 
-test('today is my overdue work plus what is still due before midnight', () => {
+test('today keeps tasks already late today, apart from earlier days', () => {
   const agenda = buildAgenda(chores, { days: 1, now, userId: 1 })
-  assert.deepEqual(ids(agenda.overdue), ['last-week', 'this-morning'])
+  assert.deepEqual(ids(agenda.overdue), ['last-week'])
   assert.equal(agenda.days.length, 1)
-  assert.deepEqual(ids(agenda.days[0].chores), ['tonight', 'unassigned'])
+  assert.deepEqual(ids(agenda.days[0].chores), [
+    'this-morning',
+    'tonight',
+    'unassigned',
+  ])
 })
 
 test('the next 7 days include today, skip empty days and stop at midnight', () => {
@@ -42,7 +46,7 @@ test('the next 7 days include today, skip empty days and stop at midnight', () =
   assert.deepEqual(
     agenda.days.map(day => [day.offset, ids(day.chores)]),
     [
-      [0, ['tonight', 'unassigned']],
+      [0, ['this-morning', 'tonight', 'unassigned']],
       [1, ['tomorrow']],
       [6, ['day-seven']],
     ],

@@ -31,28 +31,12 @@ import {
   getUsualPaceDays,
   TASK_KIND,
 } from '../../../utils/TaskDetail'
+import { describeBounds } from './describeBounds'
+import { describeCompletion } from './describeCompletion'
 import { describeRepeat } from './describeRepeat'
+import { useTriggerText } from './describeTrigger'
 import DetailRow from './DetailRow'
 import { SHEET } from './TaskSheets'
-import { useThings } from './useThings'
-
-const useTriggerText = chore => {
-  const { t } = useTranslation('chores')
-  const trigger = chore.thingChore
-  const { data: things } = useThings({ enabled: Boolean(trigger?.thingId) })
-  const thing = things?.find(item => item.id === trigger?.thingId)
-  if (!thing) return null
-  // Text and boolean Things save no condition; they simply match the state.
-  return t(`taskEditor.conditionSummary.${trigger.condition || 'eq'}`, {
-    name: thing.name,
-    value:
-      thing.type === 'boolean'
-        ? t(
-            `thing.${trigger.triggerState === 'true' ? 'boolTrue' : 'boolFalse'}`,
-          )
-        : trigger.triggerState,
-  })
-}
 
 /**
  * The task as a list of plain facts, one row each: when, how it repeats, who,
@@ -75,8 +59,8 @@ const TaskFacts = ({
   performers,
   showProject = false,
 }) => {
-  const { t } = useTranslation(['chores', 'history'])
-  const { timeFormat } = useLocalization()
+  const { t } = useTranslation('chores')
+  const { language, timeFormat } = useLocalization()
   const triggerText = useTriggerText(chore)
   const kind = getTaskKind(chore)
   const findPerson = id => performers.find(p => p.userId === id)
@@ -184,7 +168,12 @@ const TaskFacts = ({
       [TASK_KIND.REPEATING]: {
         icon: <Repeat />,
         primary: describeRepeat(chore, t),
-        secondary: chore.isRolling ? t('taskPage.repeat.afterDone') : null,
+        secondary: [
+          describeBounds(chore, t, language),
+          chore.isRolling && t('taskPage.repeat.afterDone'),
+        ]
+          .filter(Boolean)
+          .join(' · '),
       },
       [TASK_KIND.TRIGGER]: {
         icon: <Webhook />,
@@ -263,12 +252,11 @@ const TaskFacts = ({
   const project =
     showProject && chore.projectId === chore.project?.id ? chore.project : null
 
-  const onCompletion = [
-    chore.points > 0 && t('history:detail.points', { count: chore.points }),
-    chore.requireApproval && t('taskEditor.approvalRequired'),
-    chore.completionActions?.length > 0 &&
-      t('taskEditor.thingActions', { count: chore.completionActions.length }),
-  ].filter(Boolean)
+  const completion = describeCompletion(chore, t)
+  const thingActions =
+    chore.completionActions?.length > 0
+      ? t('taskEditor.thingActions', { count: chore.completionActions.length })
+      : null
 
   return (
     <Box component='ul' sx={{ m: 0, p: 0 }}>
@@ -301,11 +289,11 @@ const TaskFacts = ({
           onClick={edit(SHEET.AVAILABILITY)}
         />
       )}
-      {onCompletion.length > 0 && (
+      {(completion || thingActions) && (
         <DetailRow
           icon={chore.points > 0 ? <Toll /> : <CheckCircleOutline />}
-          primary={onCompletion.join(' · ')}
-          secondary={t('taskPage.completion.title')}
+          primary={completion || thingActions}
+          secondary={completion ? thingActions : t('taskPage.completion.title')}
           actionLabel={t('taskPage.completion.title')}
           onClick={edit(SHEET.COMPLETION)}
         />

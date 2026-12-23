@@ -96,7 +96,13 @@ const TaskSheets = ({
     case SHEET.REMINDERS:
       return <RemindersSheet {...common} onSave={onSave} />
     case SHEET.COMPLETION:
-      return <CompletionSheet {...common} onSave={onSave} />
+      return (
+        <CompletionSheet
+          {...common}
+          people={filterMembersForProject(performers, project)}
+          onSave={onSave}
+        />
+      )
     case SHEET.AVAILABILITY:
       return <AvailabilitySheet {...common} onSave={onSave} />
     case SHEET.LABELS:

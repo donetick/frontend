@@ -196,6 +196,8 @@ const SubTaskRow = ({
 
       <Typography
         ref={textRef}
+        // Editable text is selectable already, and holding it starts a drag.
+        className={canEdit ? undefined : 'select-text'}
         component='div'
         level='body-md'
         {...(canEdit && {

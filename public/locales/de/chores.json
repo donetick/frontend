@@ -1022,7 +1022,6 @@
     "errAssignedToRequired": "Wähle aus, wem diese Aufgabe zugewiesen ist."
   },
   "addTask": {
-    "title": "Neue Aufgabe erstellen",
     "defaultProject": "Standardprojekt",
     "selectSection": "Abschnitt auswählen",
     "anyone": "Jeder",

@@ -1,4 +1,10 @@
-import { FolderOpen, KeyboardArrowDown, Mic } from '@mui/icons-material'
+import {
+  DocumentScanner,
+  FolderOpen,
+  KeyboardArrowDown,
+  Mic,
+  PhotoLibrary,
+} from '@mui/icons-material'
 import { Box, Button, IconButton, Typography } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import moment from 'moment'
@@ -14,6 +20,7 @@ import { usePaywall } from '../../contexts/PaywallContext'
 import { useQuickAddModalRegistration } from '../../contexts/QuickAddModalContext'
 import { useDocumentScanner } from '../../hooks/useDocumentScanner'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
+import { useShortcutTips } from '../../hooks/useShortcutTips'
 import { useCreateChore } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { localAIService } from '../../service/LocalAIService'
@@ -33,7 +40,12 @@ import {
 } from '../../utils/NewTaskDefaults'
 import { filterMembersForProject } from '../../utils/ProjectAccess'
 import { getIconComponent } from '../../utils/ProjectIcons'
-import { applyParsedText, voiceOverrideFields } from '../../utils/QuickAddDraft'
+import {
+  applyParsedText,
+  photoDescriptionHtml,
+  photoDueDay,
+  voiceOverrideFields,
+} from '../../utils/QuickAddDraft'
 import {
   getDefaultReminders,
   withDefaultReminders,
@@ -54,7 +66,7 @@ import { useTaskFiles } from '../ChoreEdit/detail/useTaskFiles'
 import { useLabels } from '../Labels/LabelQueries'
 import { useProjects, useProjectSections } from '../Projects/ProjectQueries'
 import { highlightText, keepHighlights } from './quickAdd/highlightText'
-import PhotoAnalysis from './quickAdd/PhotoAnalysis'
+import PhotoAnalysis, { PhotoProgress } from './quickAdd/PhotoAnalysis'
 import QuickAddChips from './quickAdd/QuickAddChips'
 import ScanPanel from './ScanToTask/ScanPanel'
 import { extractTaskFromImage } from './ScanToTask/useScanToTask'
@@ -91,14 +103,16 @@ const POINTS_SUGGESTIONS = {
 // Anything that uses the draft reads the latest text first.
 const READ_DELAY_MS = 150
 
-const NOTICE_MS = 5000
-
 const NO_ANALYSIS = {
+  // The stored photo, once it is.
   attachment: null,
-  hasAttachment: false,
+  keepPhoto: false,
+  photo: null,
+  photoUrl: null,
   source: null,
   status: 'idle',
   suggestion: null,
+  textRead: false,
 }
 
 const endOfDay = date => moment(date).endOf('day').milliseconds(0)
@@ -190,7 +204,8 @@ const QuickAddForm = ({
   const [voice, setVoice] = useState({ isListening: false, segments: [] })
   const [creatingVoiceTasks, setCreatingVoiceTasks] = useState(false)
   const [voiceReminders] = useState(getDefaultReminders)
-  // null when closed, else { autoCapture, photoUrl }.
+  // null when closed, else { standalone }: whether scanning is all this was
+  // opened for, so cancelling it leaves no form behind.
   const [scan, setScan] = useState(null)
   const [scanState, setScanState] = useState({
     phase: 'idle',
@@ -198,7 +213,10 @@ const QuickAddForm = ({
   })
   const [aiAvailable, setAiAvailable] = useState(false)
   const [analysis, setAnalysis] = useState(NO_ANALYSIS)
-  const [removingPhoto, setRemovingPhoto] = useState(false)
+  // Photos being stored or removed. Creating the task has to wait for them.
+  const [pendingPhotos, setPendingPhotos] = useState(0)
+  const filesBusy = files.uploading || pendingPhotos > 0
+  const canKeepPhoto = isPlusAccount(userProfile)
 
   const titleRef = useRef(null)
   const photoInputRef = useRef(null)
@@ -274,76 +292,110 @@ const QuickAddForm = ({
 
   const fillFromPhoto = ({ description, dueDate, taskName }) => {
     if (taskName) fillText(taskName)
-    if (description) save({ description })
+    if (description) save({ description: photoDescriptionHtml(description) })
     // Photos give a day, never a time.
-    if (dueDate && moment(new Date(dueDate)).isValid()) {
-      setDueDay(new Date(dueDate))
+    const dueDay = photoDueDay(dueDate)
+    if (dueDay) setDueDay(dueDay)
+  }
+
+  const dismissAnalysis = () => {
+    analysisRun.current += 1
+    setAnalysis(NO_ANALYSIS)
+  }
+
+  /** Updates a photo's analysis, unless another one took its place. */
+  const updateAnalysis = (run, change) => {
+    if (analysisRun.current !== run) return
+    setAnalysis(current => ({ ...current, ...change }))
+  }
+
+  const readPhoto = async (run, photo) => {
+    try {
+      const photoUrl =
+        photo instanceof File ? await fileToDataUrl(photo) : photo
+      updateAnalysis(run, { photoUrl })
+      const { status, task: suggestion } = await extractTaskFromImage(
+        photoUrl,
+        {
+          onProgress: progress =>
+            progress >= 100 && updateAnalysis(run, { textRead: true }),
+        },
+      )
+      const found = status === 'found'
+      updateAnalysis(run, { status: found ? 'found' : 'empty', suggestion })
+    } catch (error) {
+      console.error('[TaskImage] failed to analyze image:', error)
+      updateAnalysis(run, { status: 'error', suggestion: null })
     }
   }
 
-  const dismissAnalysis = useCallback(() => {
-    analysisRun.current += 1
-    setAnalysis(NO_ANALYSIS)
-  }, [])
+  /** Follows a photo being stored or removed; `work` resolves to its file. */
+  const trackPhoto = async (run, work) => {
+    setPendingPhotos(count => count + 1)
+    let attachment = null
+    try {
+      attachment = (await work) ?? null
+    } catch (error) {
+      console.error('[TaskImage] failed to store image:', error)
+    } finally {
+      setPendingPhotos(count => count - 1)
+    }
+    updateAnalysis(run, { attachment, keepPhoto: Boolean(attachment) })
+  }
 
   /** Reads a photo while the form stays usable; `upload` is its attachment. */
   const analyzePhoto = ({ photo, source: from, upload }) => {
     const run = ++analysisRun.current
-    const update = change => {
-      if (analysisRun.current !== run) return
-      setAnalysis(current => ({ ...current, ...change }))
-    }
     setAnalysis({
       ...NO_ANALYSIS,
-      hasAttachment: Boolean(upload),
+      keepPhoto: Boolean(upload),
+      photo,
       source: from,
       status: 'processing',
     })
-    upload?.then(attachment =>
-      update({
-        attachment: attachment ?? null,
-        hasAttachment: Boolean(attachment),
-      }),
-    )
-    const read = async () => {
-      try {
-        const url = photo instanceof File ? await fileToDataUrl(photo) : photo
-        const result = await extractTaskFromImage(url)
-        const found = result.status === 'found'
-        update({
-          status: found ? 'found' : 'empty',
-          suggestion: found ? result.task : null,
-        })
-      } catch (error) {
-        console.error('[TaskImage] failed to analyze image:', error)
-        update({ status: 'error', suggestion: null })
-      }
-    }
-    void read()
+    if (upload) void trackPhoto(run, upload)
+    void readPhoto(run, photo)
   }
 
-  // Nothing to decide in these, so they leave on their own.
-  useEffect(() => {
-    if (!['empty', 'error'].includes(analysis.status)) return undefined
-    const timer = setTimeout(dismissAnalysis, NOTICE_MS)
-    return () => clearTimeout(timer)
-  }, [analysis.status, dismissAnalysis])
-
-  const applyAnalysis = async removePhoto => {
-    const { attachment, source: from, suggestion } = analysis
-    if (removePhoto && attachment) {
-      setRemovingPhoto(true)
-      await files.remove(attachment)
-      setRemovingPhoto(false)
-    }
-    fillFromPhoto(suggestion)
-    source.current = from
-    dismissAnalysis()
+  const retryAnalysis = () => {
+    const run = analysisRun.current
+    updateAnalysis(run, { status: 'processing', textRead: false })
+    void readPhoto(run, analysis.photo)
   }
 
   const uploadPhoto = async photo => {
-    const file = await imageSourceToFile(photo, `scan-${Date.now()}.jpg`)
+    const file =
+      photo instanceof File
+        ? photo
+        : await imageSourceToFile(photo, `scan-${Date.now()}.jpg`)
     return file ? files.upload(file) : undefined
+  }
+
+  // Takes effect right away, so creating the task without deciding on the
+  // suggestion still respects it.
+  const keepPhoto = keep => {
+    const { attachment, photo } = analysis
+    const run = analysisRun.current
+    updateAnalysis(run, { keepPhoto: keep })
+    const remove = async () =>
+      (await files.remove(attachment)) ? null : attachment
+    void trackPhoto(run, keep ? uploadPhoto(photo) : remove())
+  }
+
+  const applyAnalysis = () => {
+    fillFromPhoto(analysis.suggestion)
+    source.current = analysis.source
+    dismissAnalysis()
+    titleRef.current?.focus()
+  }
+
+  const scanPhoto = photo => {
+    source.current = 'scan'
+    analyzePhoto({
+      photo,
+      source: 'scan',
+      upload: canKeepPhoto ? uploadPhoto(photo) : undefined,
+    })
   }
 
   // Text and files shared from another app.
@@ -400,7 +452,7 @@ const QuickAddForm = ({
       setShowVoice(true)
     } else if (initialMode === 'scan' && aiAvailable) {
       openedInitialMode.current = true
-      setScan({ autoCapture: true, photoUrl: null })
+      setScan({ standalone: true })
     }
   }, [initialMode, voiceAvailable, aiAvailable])
 
@@ -435,7 +487,7 @@ const QuickAddForm = ({
   const openDraft = draft => navigate('/chores/create', { state: { draft } })
 
   const openFullPage = () => {
-    if (files.uploading) return
+    if (filesBusy) return
     const draft = finishDraft()
     onClose()
     openDraft(draft)
@@ -444,7 +496,7 @@ const QuickAddForm = ({
   // Doesn't wait for the server, so the next task can be typed right away.
   const submit = async (andContinue = false) => {
     // Creating the task adopts the files stored so far; later ones are lost.
-    if (files.uploading) return
+    if (filesBusy) return
     const draft = finishDraft()
     if (!draft.task.name) return
     const request = {
@@ -560,6 +612,18 @@ const QuickAddForm = ({
     active: isShortcutActive && !sheet && !showVoice && !scan,
     hasDueDate: Boolean(task.nextDueDate),
   }
+  useShortcutTips(
+    () => [
+      { label: t('addTask.create'), shortcut: 'Enter' },
+      { label: t('shortcutTips.description'), shortcut: 'E' },
+      { label: t('shortcutTips.addSubtask'), shortcut: 'J' },
+      !task.nextDueDate && {
+        label: t('shortcutTips.dueTomorrow'),
+        shortcut: 'B',
+      },
+    ],
+    handlers.current.active,
+  )
   useEffect(() => {
     const handleKeyDown = event => {
       const { active, hasDueDate, openSubTasks, setDueDay, submit } =
@@ -621,10 +685,45 @@ const QuickAddForm = ({
   )
 
   const showForm = !showVoice && !scan
+  const canScan = isNativeScanner && aiAvailable
+  const openScan = () => setScan({ standalone: false })
+  const selectPhoto = () => photoInputRef.current?.click()
+  // Other ways to start a task, offered until something is typed.
+  const captureActions =
+    showForm && !text && analysis.status === 'idle'
+      ? [
+          canScan && {
+            icon: <PhotoLibrary />,
+            key: 'photo',
+            label: t('smartInput.selectPhoto'),
+            onClick: selectPhoto,
+          },
+          canScan && {
+            icon: <DocumentScanner />,
+            key: 'scan',
+            label: t('smartInput.scanToCreateTask'),
+            onClick: openScan,
+          },
+          voiceAvailable && {
+            icon: <Mic />,
+            key: 'voice',
+            label: t('smartInput.speakToCreateTasks'),
+            onClick: () => setShowVoice(true),
+          },
+        ].filter(Boolean)
+      : []
   const closeScan = () => {
     setScan(null)
     setScanState({ phase: 'idle', primaryAction: null })
   }
+
+  const { suggestion } = analysis
+  const replaces = Boolean(
+    suggestion &&
+    (text.trim() ||
+      (suggestion.description && task.description) ||
+      (photoDueDay(suggestion.dueDate) && task.nextDueDate)),
+  )
 
   const section = sections.find(({ id }) => id === task.sectionId)
   const boardColumn = (
@@ -696,21 +795,27 @@ const QuickAddForm = ({
         open
         onClose={() => onClose()}
         size='md'
-        title={t('addTask.title')}
-        headerActions={
+        aria-label={t('empty.createTask')}
+        headerStart={
           showForm &&
-          !text &&
-          voiceAvailable && (
+          analysis.status === 'processing' && (
+            <PhotoProgress analysis={analysis} onCancel={dismissAnalysis} />
+          )
+        }
+        headerActions={
+          captureActions.length > 0 &&
+          captureActions.map(({ icon, key, label, onClick }) => (
             <IconButton
+              key={key}
               variant='plain'
               color='neutral'
-              aria-label={t('smartInput.speakToCreateTasks')}
-              title={t('smartInput.speakToCreateTasks')}
-              onClick={() => setShowVoice(true)}
+              aria-label={label}
+              title={label}
+              onClick={onClick}
             >
-              <Mic />
+              {icon}
             </IconButton>
-          )
+          ))
         }
         footer={
           <ModalActions>
@@ -730,29 +835,33 @@ const QuickAddForm = ({
                 <Button
                   variant='plain'
                   color='neutral'
-                  disabled={files.uploading}
+                  disabled={filesBusy}
                   onClick={openFullPage}
                   sx={{ flexShrink: 0, minHeight: 44, px: 1.5 }}
                 >
                   {t('board.moreOptions')}
                 </Button>
                 <Button
-                  loading={files.uploading}
+                  loading={filesBusy}
                   disabled={!text.trim()}
                   onClick={() => submit()}
                   sx={{ flexShrink: 0, minHeight: 44, px: 3 }}
                 >
                   {t('addTask.create')}
-                  {showShortcuts && (
-                    <KeyboardShortcutHint shortcut='Enter' sx={{ ml: 1 }} />
-                  )}
+                  <KeyboardShortcutHint
+                    corner
+                    shortcut='Enter'
+                    show={showShortcuts}
+                  />
                 </Button>
               </>
             ) : (
               <Button
                 variant='outlined'
                 color='neutral'
-                onClick={() => onClose()}
+                onClick={() =>
+                  scan && !scan.standalone ? closeScan() : onClose()
+                }
               >
                 {t('common:cancel')}
               </Button>
@@ -776,22 +885,21 @@ const QuickAddForm = ({
                 {scanState.primaryAction.label}
               </Button>
             )}
-            {scan && scanState.phase === 'processing' && (
-              <Button loading disabled>
-                {t('addTask.processing')}
-              </Button>
-            )}
           </ModalActions>
         }
       >
         {showForm && (
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
-            {analysis.status !== 'idle' && (
+            {!['idle', 'processing'].includes(analysis.status) && (
               <PhotoAnalysis
                 analysis={analysis}
-                removingPhoto={removingPhoto}
+                busy={filesBusy}
+                canKeepPhoto={canKeepPhoto}
+                replaces={replaces}
                 onApply={applyAnalysis}
                 onDismiss={dismissAnalysis}
+                onKeepPhoto={keepPhoto}
+                onRetry={retryAnalysis}
               />
             )}
             <SmartTaskTitleInput
@@ -827,13 +935,20 @@ const QuickAddForm = ({
               />
             )}
             <TaskFiles
-              attachments={attachments}
+              // Shown with its analysis until that is settled.
+              attachments={attachments.filter(
+                file => file.file_path !== analysis.attachment?.file_path,
+              )}
               canEdit
               onRemove={files.remove}
             />
             <QuickAddChips
               currentUserId={userId}
-              files={files}
+              // The photo shows its own progress.
+              files={{
+                ...files,
+                uploading: files.uploading && pendingPhotos === 0,
+              }}
               hasSubTasks={showSubTasks}
               members={members}
               showShortcuts={showShortcuts}
@@ -841,28 +956,18 @@ const QuickAddForm = ({
               onAddSubTasks={openSubTasks}
               onOpen={setSheet}
               onOpenFullPage={openFullPage}
-              onScan={
-                isNativeScanner && aiAvailable
-                  ? () => setScan({ autoCapture: true, photoUrl: null })
-                  : undefined
-              }
-              onSelectPhoto={
-                isNativeScanner && aiAvailable
-                  ? () => photoInputRef.current.click()
-                  : undefined
-              }
+              onScan={canScan ? openScan : undefined}
+              onSelectPhoto={canScan ? selectPhoto : undefined}
             />
             <input
               ref={photoInputRef}
               hidden
               type='file'
               accept='image/*'
-              onChange={async event => {
+              onChange={event => {
                 const [file] = event.target.files
                 event.target.value = ''
-                if (!file) return
-                const photoUrl = await fileToDataUrl(file)
-                setScan({ autoCapture: false, photoUrl })
+                if (file) scanPhoto(file)
               }}
             />
           </Box>
@@ -881,24 +986,10 @@ const QuickAddForm = ({
         {scan && (
           <ScanPanel
             open
-            autoCapture={scan.autoCapture}
-            canKeepImage={isPlusAccount(userProfile)}
-            initialImageUrl={scan.photoUrl}
+            autoCapture
             onClose={closeScan}
-            onImageCaptured={({ image, keepImage }) => {
-              source.current = 'scan'
-              analyzePhoto({
-                photo: image,
-                source: 'scan',
-                upload: keepImage ? uploadPhoto(image) : undefined,
-              })
-            }}
+            onImageCaptured={scanPhoto}
             onStateChange={setScanState}
-            onTaskExtracted={({ attachmentImage, ...found }) => {
-              source.current = 'scan'
-              if (attachmentImage) void uploadPhoto(attachmentImage)
-              fillFromPhoto(found)
-            }}
           />
         )}
       </ResponsiveModal>

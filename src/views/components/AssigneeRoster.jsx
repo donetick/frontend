@@ -25,6 +25,7 @@ import {
   rotateToCurrent,
 } from '../../utils/AssignmentRotation'
 import { resolvePhotoURL } from '../../utils/Helpers'
+import AwayChip from '../Away/AwayChip'
 
 // Not a real userId, so it can never collide with one; marks where the
 // selected rotation ends and the unselected pool begins in the combined
@@ -141,6 +142,7 @@ const RosterRow = ({
         >
           {name}
         </Typography>
+        <AwayChip userId={person?.userId} />
         {badge && (
           <Chip
             size='sm'

@@ -1,6 +1,5 @@
 import { ChevronLeft, ChevronRight } from '@mui/icons-material'
 import { Box, Button, IconButton, Typography } from '@mui/joy'
-import { keyframes } from '@mui/system'
 import moment from 'moment'
 import PropTypes from 'prop-types'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -13,27 +12,20 @@ import {
   DAY_KEY,
   dayKey,
   fadeInSx,
+  isRtl,
   normalizeWeekStart,
+  pageSlideSx,
   prefersReducedMotion,
   startOfWeek,
   useBusyMonths,
   useChoresByDay,
+  useSwipePaging,
   useToday,
   weekdayNames,
 } from './calendarUtils'
 import MonthYearPicker from './MonthYearPicker'
 import WeekAgenda from './WeekAgenda'
 import WeekBoard from './WeekBoard'
-
-// A horizontal swipe on the strip pages the week; it must be clearly
-// sideways so a vertical scroll that starts on the strip isn't mistaken.
-const SWIPE_MIN = 40
-
-// The incoming week slides in from the side it was paged towards.
-const slideIn = keyframes`
-  from { opacity: 0; transform: translateX(var(--week-slide-from)); }
-  to { opacity: 1; transform: none; }
-`
 
 // "December 2026", or "Dec – Jan 2027" when the week straddles two months.
 const weekTitle = (start, end) => {
@@ -42,8 +34,6 @@ const weekTitle = (start, end) => {
     return `${start.format('MMM')} – ${end.format('MMM YYYY')}`
   return `${start.format('MMM YYYY')} – ${end.format('MMM YYYY')}`
 }
-
-const isRtl = () => document.documentElement.dir === 'rtl'
 
 /**
  * One week of tasks by due date.
@@ -59,6 +49,9 @@ const ChoreWeek = ({
   isMultiSelectMode = false,
   membersData,
   onAddTask,
+  // Cmd/Ctrl or Shift+click: (choreId, isRange, the week's chores in order)
+  onModifierClickChore,
+  onOpenBulkMenu,
   onSelectDate,
   renderTasks,
   selectedChores,
@@ -96,17 +89,9 @@ const ChoreWeek = ({
     moment(weekStartDay).add(d, 'days'),
   )
   const weekEnd = days[6]
+  // Shift+click ranges span days.
+  const weekChores = days.flatMap(day => choresByDay.get(dayKey(day)) || [])
   const weekHasToday = today.isBetween(weekStartDay, weekEnd, 'day', '[]')
-
-  // Overdue from before this week has no day here to sit under, so it
-  // gathers first — only while looking at the current week.
-  const overdue = weekHasToday
-    ? shownChores.filter(
-        chore =>
-          chore.nextDueDate &&
-          moment(chore.nextDueDate).isBefore(weekStartDay, 'day'),
-      )
-    : []
 
   const select = date => onSelectDate(moment(date).toDate())
 
@@ -185,33 +170,8 @@ const ChoreWeek = ({
     select(next)
   }
 
-  const touchStart = useRef(null)
-  const handleTouchStart = event => {
-    const touch = event.touches[0]
-    touchStart.current = { x: touch.clientX, y: touch.clientY }
-  }
-  const handleTouchEnd = event => {
-    const start = touchStart.current
-    touchStart.current = null
-    if (!start) return
-    const touch = event.changedTouches[0]
-    const dx = touch.clientX - start.x
-    const dy = touch.clientY - start.y
-    if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy) * 1.5) return
-    // Swiping towards the start edge brings the next week in from the end.
-    const forward = dx < 0 !== isRtl()
-    page(forward ? 1 : -1)
-  }
-
-  const slideFrom = slide === 0 ? 0 : slide > 0 !== isRtl() ? 32 : -32
-  const pageSx =
-    slide === 0
-      ? fadeInSx
-      : {
-          '--week-slide-from': `${slideFrom}px`,
-          animation: `${slideIn} 220ms cubic-bezier(0.25, 1, 0.5, 1)`,
-          '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
-        }
+  const swipeHandlers = useSwipePaging(page)
+  const pageSx = pageSlideSx(slide)
 
   const header = (
     <Box
@@ -273,8 +233,11 @@ const ChoreWeek = ({
             isMultiSelectMode={isMultiSelectMode}
             membersData={membersData}
             onAddTask={onAddTask}
+            onModifierClickChore={(choreId, isRange) =>
+              onModifierClickChore(choreId, isRange, weekChores)
+            }
             onMoveTask={moveTask}
-            overdue={overdue}
+            onOpenBulkMenu={onOpenBulkMenu}
             selectedChores={selectedChores}
             today={today}
             toggleChoreSelection={toggleChoreSelection}
@@ -290,12 +253,11 @@ const ChoreWeek = ({
 
       {/* Pinned under the app bar, which itself slides away on scroll-down;
           `--app-header-offset` follows it so the strip never hides under it
-          or leaves a gap above. */}
+          or the status bar, or leaves a gap above. */}
       <Box
         ref={stripRef}
         onKeyDown={handleKeyDown}
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
+        {...swipeHandlers}
         sx={{
           bgcolor: 'background.body',
           borderBottom: '1px solid',
@@ -344,8 +306,7 @@ const ChoreWeek = ({
           choresByDay={choresByDay}
           days={days}
           onAddTask={onAddTask}
-          overdue={overdue}
-          renderTasks={renderTasks}
+          renderTasks={dayChores => renderTasks(dayChores, weekChores)}
           today={today}
         />
       </Box>
@@ -360,6 +321,8 @@ ChoreWeek.propTypes = {
   isMultiSelectMode: PropTypes.bool,
   membersData: PropTypes.object,
   onAddTask: PropTypes.func,
+  onModifierClickChore: PropTypes.func.isRequired,
+  onOpenBulkMenu: PropTypes.func,
   onSelectDate: PropTypes.func.isRequired,
   renderTasks: PropTypes.func.isRequired,
   selectedChores: PropTypes.instanceOf(Set).isRequired,
