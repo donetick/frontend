@@ -917,6 +917,28 @@ const DeleteUser = (password, confirmation, transferOptions = []) => {
   })
 }
 
+// Emails a deletion link to accounts that have no password to confirm with.
+const RequestAccountDeletion = () => {
+  return Fetch(`/users/delete/request`, {
+    method: 'POST',
+    headers: HEADERS(),
+  })
+}
+
+// Public: the emailed link may open in a browser that is signed out, or signed
+// in as someone else, so no session headers go with it.
+const ConfirmAccountDeletion = async (token, confirmation) => {
+  await apiClient.init()
+  const baseURL = apiManager.getApiURL()
+  return fetch(`${baseURL}/auth/account-deletion/confirm`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ token, confirmation }),
+  })
+}
+
 const UploadChoreAttachment = (
   file,
   entityType,
@@ -1279,6 +1301,7 @@ export {
   CheckUserDeletion,
   ClearChoreTimer,
   CompleteSubTask,
+  ConfirmAccountDeletion,
   ConfirmMFA,
   ConnectBridge,
   CreateAway,
@@ -1370,6 +1393,7 @@ export {
   RejectChore,
   RejectRedemption,
   RenameProjectSection,
+  RequestAccountDeletion,
   ResetChoreTimer,
   ResetPassword,
   RestoreBackup,

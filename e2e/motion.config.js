@@ -4,6 +4,7 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: './tests',
   testMatch: [
+    'account-deletion.spec.js',
     'board-selection.spec.js',
     'click-selection.spec.js',
     'context-menu.spec.js',

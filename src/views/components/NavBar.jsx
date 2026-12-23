@@ -40,6 +40,7 @@ const SHELL_FREE_PAGES = [
   '/auth/oauth2',
   '/forgot-password',
   '/password/update',
+  '/account/delete',
   '/login/settings',
   '/welcome',
   ...ONBOARDING_ROUTES,

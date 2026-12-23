@@ -16,10 +16,12 @@ import SettingsRoutes from '@/views/Settings/SettingsRoutes'
 import ThemeSettings from '@/views/Settings/ThemeSettings'
 
 import GlobalSearchPage from '../search/GlobalSearchPage'
+import { ACCOUNT_DELETION_PATH } from '../utils/AccountDeletionLink'
 import { BASE_PATH } from '../utils/BasePath'
 import { syncWithHomeAssistantPanel } from '../utils/HomeAssistantPanel'
 import AgendaView from '../views/Agenda/AgendaView'
 import AuthenticationLoading from '../views/Authorization/Authenticating'
+import DeleteAccountView from '../views/Authorization/DeleteAccountView'
 import ForgotPasswordView from '../views/Authorization/ForgotPasswordView'
 import LoginSettings from '../views/Authorization/LoginSettings'
 import LoginView from '../views/Authorization/LoginView'
@@ -333,6 +335,10 @@ const routes = [
       {
         path: '/password/update',
         element: <UpdatePasswordView />,
+      },
+      {
+        path: ACCOUNT_DELETION_PATH,
+        element: <DeleteAccountView />,
       },
       {
         path: '/privacy',
