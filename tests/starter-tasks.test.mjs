@@ -6,8 +6,11 @@ import {
   HOUSEHOLD_TYPES,
   scheduleStarterDue,
   STARTER_INTERESTS,
+  starterDueDate,
   starterImportText,
 } from '../src/data/starterTasks.js'
+import { ON_DUE } from '../src/utils/ReminderDefaults.js'
+import { buildImportPayload } from '../src/utils/taskImport/buildImportPayload.js'
 import {
   parseTaskImportDocument,
   resolveTaskImport,
@@ -169,5 +172,42 @@ test('due dates are spread from today as calendar days', () => {
   const { tasks } = JSON.parse(
     starterImportText([{ ...item, due: 4 }], new Date(2026, 11, 30)),
   )
-  assert.equal(tasks[0].due, '2027-01-03')
+  assert.equal(
+    new Date(tasks[0].due).getTime(),
+    new Date(2027, 0, 3, 18).getTime(),
+  )
+})
+
+test('starter tasks are due at the hour picked for reminders', () => {
+  const now = new Date(2026, 11, 23, 15, 10)
+  const due = (days, hour) => starterDueDate({ due: days }, now, hour).getTime()
+  assert.equal(due(0), new Date(2026, 11, 23, 18).getTime())
+  assert.equal(due(0, 20), new Date(2026, 11, 23, 20).getTime())
+  // 8am has passed, so today's task starts tomorrow. The others don't move.
+  assert.equal(due(0, 8), new Date(2026, 11, 24, 8).getTime())
+  assert.equal(due(2, 8), new Date(2026, 11, 25, 8).getTime())
+})
+
+test('a starter task keeps its hour and reminder in the saved task', () => {
+  const now = new Date(2026, 11, 23, 15, 10)
+  const picked = buildStarterSuggestions({
+    household: 'family',
+    interests: ['kitchen', 'cleaning'],
+  }).filter(item => item.selected)
+  const { errors, tasks } = resolveTaskImport(
+    parseTaskImportDocument(starterImportText(picked, now, 20)),
+    { referenceDate: now },
+  )
+  assert.deepEqual(errors, [])
+  for (const task of tasks) {
+    const payload = buildImportPayload(task, {
+      labelIds: [],
+      projectId: 'default',
+      reminders: [ON_DUE],
+      userId: 1,
+    })
+    assert.equal(new Date(payload.nextDueDate).getHours(), 20)
+    assert.equal(payload.notification, true)
+    assert.deepEqual(payload.notificationMetadata.templates, [ON_DUE])
+  }
 })

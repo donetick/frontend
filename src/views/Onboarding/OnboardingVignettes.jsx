@@ -1659,7 +1659,17 @@ export const ProblemVignette = () => {
   const { t } = useTranslation('common')
   return (
     <Stage>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 1,
+          // Three cards on a small phone, or the buttons below fall off screen.
+          '@media (max-height: 740px)': {
+            '& > :nth-of-type(n + 4)': { display: 'none' },
+          },
+        }}
+      >
         {LITTLE_THINGS.map((thing, index) => (
           <Box
             key={thing.key}

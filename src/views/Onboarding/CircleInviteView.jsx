@@ -1,5 +1,12 @@
-import { ContentCopyRounded, IosShareRounded } from '@mui/icons-material'
-import { Box, Button, IconButton, Typography } from '@mui/joy'
+import { IosShareRounded } from '@mui/icons-material'
+import {
+  Box,
+  Button,
+  FormControl,
+  FormLabel,
+  Input,
+  Typography,
+} from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -12,9 +19,8 @@ import { GetUserCircle } from '../../utils/Fetcher'
 import { buildInviteLink, shareInviteLink } from '../../utils/InviteLink'
 import { findOwnCircle } from '../../utils/JoinRequest'
 import { haptic } from '../../utils/Onboarding'
-import { authButtonSx } from '../Authorization/authStyles'
+import { authButtonSx, authInputSx } from '../Authorization/authStyles'
 import { enter, OnboardingHeading, OnboardingShell } from './OnboardingParts'
-import { CircleVignette } from './OnboardingVignettes'
 
 /**
  * After the starter tasks, for anyone who isn't doing this alone: now there is
@@ -28,9 +34,18 @@ const CircleInviteView = () => {
   const [circles, setCircles] = useState([])
   const [loadFailed, setLoadFailed] = useState(false)
   const [isSharing, setIsSharing] = useState(false)
+  // Only ever goes into the message: not saved, not tracked.
+  const [name, setName] = useState('')
 
   const circle = findOwnCircle(circles, userProfile)
   const inviteCode = circle?.invite_code
+
+  const inviteText = () => {
+    if (name.trim()) return t('circleSetup.shareTextTo', { name: name.trim() })
+    return circle?.name
+      ? t('circleSetup.shareTextNamed', { name: circle.name })
+      : t('circleSetup.shareText')
+  }
 
   useEffect(() => {
     track('onboarding_step_viewed', { step: 'circle_invite' })
@@ -52,9 +67,7 @@ const CircleInviteView = () => {
       const outcome = await shareInviteLink({
         url: buildInviteLink(inviteCode),
         title: t('circleSetup.shareTitle'),
-        text: circle.name
-          ? t('circleSetup.shareTextNamed', { name: circle.name })
-          : t('circleSetup.shareText'),
+        text: inviteText(),
         dialogTitle: t('circleSetup.shareDialogTitle'),
       })
       if (outcome === 'shared' || outcome === 'copied') {
@@ -72,68 +85,61 @@ const CircleInviteView = () => {
   }
 
   return (
-    <OnboardingShell>
-      <Box sx={{ mb: 2, ...enter(0) }}>
-        <CircleVignette />
-      </Box>
+    <OnboardingShell progress={80}>
       <OnboardingHeading
         title={t('circleSetup.inviteTitle')}
         subtitle={t('circleSetup.inviteSubtitle')}
       />
 
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 1.5,
-          ...enter(120),
-        }}
-      >
+      <Box sx={{ ...enter(120) }}>
+        <FormControl>
+          <FormLabel>{t('circleSetup.nameLabel')}</FormLabel>
+          <Input
+            value={name}
+            autoComplete='off'
+            onChange={event => setName(event.target.value)}
+            slotProps={{ input: { enterKeyHint: 'done', maxLength: 40 } }}
+            sx={authInputSx}
+          />
+        </FormControl>
+
+        <Typography
+          level='body-sm'
+          sx={{ mt: 3, mb: 1, fontWeight: 600, color: 'text.secondary' }}
+        >
+          {t('circleSetup.previewLabel')}
+        </Typography>
         <Box
           sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 1.5,
-            px: 2,
-            py: 1.5,
-            mb: 1,
-            borderRadius: '16px',
-            bgcolor: 'background.surface',
-            border: '1px solid',
-            borderColor: 'divider',
+            px: 2.25,
+            py: 1.75,
+            borderRadius: '16px 16px 16px 4px',
+            bgcolor: 'primary.softBg',
           }}
         >
           <Typography
-            className='select-text'
-            sx={
-              inviteCode
-                ? {
-                    fontFamily:
-                      'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-                    fontSize: '1.125rem',
-                    fontWeight: 700,
-                    letterSpacing: '0.06em',
-                    overflowWrap: 'anywhere',
-                  }
-                : { color: 'text.secondary' }
-            }
+            level='body-md'
+            textColor='text.primary'
+            sx={{ overflowWrap: 'anywhere' }}
           >
-            {inviteCode ??
-              (loadFailed
-                ? t('circleSetup.codeUnavailable')
-                : t('circleSetup.loadingCode'))}
+            {inviteText()}
           </Typography>
-          <IconButton
-            variant='soft'
-            color='primary'
-            disabled={!inviteCode}
-            onClick={copyCode}
-            aria-label={t('circleSetup.copyCodeAria')}
+          <Typography
+            level='body-md'
+            sx={{ fontWeight: 600, color: 'primary.plainColor' }}
           >
-            <ContentCopyRounded />
-          </IconButton>
+            {t('circleSetup.previewLink')}
+          </Typography>
         </Box>
+        {loadFailed && (
+          <Typography
+            level='body-sm'
+            role='status'
+            sx={{ mt: 1.5, color: 'text.secondary' }}
+          >
+            {t('circleSetup.codeUnavailable')}
+          </Typography>
+        )}
 
         <Button
           size='lg'
@@ -142,9 +148,19 @@ const CircleInviteView = () => {
           disabled={!inviteCode}
           onClick={shareInvite}
           startDecorator={<IosShareRounded />}
-          sx={authButtonSx}
+          sx={{ ...authButtonSx, mt: 4 }}
         >
           {t('circleSetup.shareInvite')}
+        </Button>
+        <Button
+          size='lg'
+          variant='plain'
+          fullWidth
+          disabled={!inviteCode}
+          onClick={copyCode}
+          sx={{ ...authButtonSx, mt: 1 }}
+        >
+          {t('circleSetup.copyCodeInstead')}
         </Button>
         <Button
           size='lg'

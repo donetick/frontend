@@ -4,7 +4,7 @@ export const DEFAULT_REMINDERS_KEY = 'defaultNotificationTemplate'
 
 // A signed offset from the due date plus 'm' | 'h' | 'd': negative is before,
 // positive is after, zero is when it is due.
-const ON_DUE = { unit: 'm', value: 0 }
+export const ON_DUE = { unit: 'm', value: 0 }
 
 const UNIT_ALIASES = {
   minute: 'm',

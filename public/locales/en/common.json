@@ -475,7 +475,7 @@
     },
     "reminders": {
       "trashTitle": "Take out the trash",
-      "trashBody": "Due in 30 minutes · Bin night",
+      "trashBody": "Due now · Bin night",
       "finishedTitle": "Amalie finished Kitchen deep clean",
       "finishedBody": "Your turn is next Saturday"
     },
@@ -505,7 +505,7 @@
       "circleTitle": "Everyone gets a turn",
       "circleBody": "Donetick remembers who went last, so turns stay fair.",
       "remindersTitle": "A nudge right when it matters",
-      "remindersBody": "Get reminders before things are due, and see today's list on your home screen."
+      "remindersBody": "Get a reminder when something is due, and see today's list on your home screen."
     },
     "carousel": {
       "skip": "Skip",
@@ -586,16 +586,14 @@
     "startOwnBody": "Set up your tasks now and invite people whenever you like.",
     "joinExisting": "Join a circle",
     "joinExistingBody": "Someone already uses Donetick and gave you a code.",
-    "inviteTitle": "Bring your people in",
+    "inviteTitle": "Who's sharing with you?",
     "inviteSubtitle": "Everyone in your circle sees the same tasks and takes their turn.",
     "joinTitle": "Join a circle",
     "joinSubtitle": "Enter the code or paste the link you were given.",
-    "loadingCode": "Loading…",
-    "copyCodeAria": "Copy circle code",
     "shareInvite": "Share invite link",
     "shareTitle": "Join me on Donetick",
-    "shareText": "I set us up on Donetick so we can share chores and take turns. Tap to join:",
-    "shareTextNamed": "I set up {{name}} on Donetick so we can share chores and take turns. Tap to join:",
+    "shareText": "I set us up on Donetick so we can share tasks and take turns. Tap to join:",
+    "shareTextNamed": "I set up {{name}} on Donetick so we can share tasks and take turns. Tap to join:",
     "shareDialogTitle": "Share invite",
     "continue": "Continue",
     "codePlaceholder": "Code or invite link",
@@ -606,7 +604,12 @@
     "alreadyMember": "You're already in this circle",
     "joinFailed": "Couldn't join the circle. Check your connection and try again.",
     "codeNotFound": "That code didn't work. Check it and try again.",
-    "codeUnavailable": "Couldn't load your code. You'll find it in Settings."
+    "codeUnavailable": "Couldn't load your code. You'll find it in Settings.",
+    "shareTextTo": "Hey {{name}}, I set us up on Donetick so we can share tasks and take turns. Tap to join:",
+    "nameLabel": "Their name (optional)",
+    "previewLabel": "What they'll get",
+    "previewLink": "Your invite link",
+    "copyCodeInstead": "Copy code instead"
   },
   "circleWaiting": {
     "title": "Ask them to let you in",
@@ -673,17 +676,21 @@
     "presetLast3Months": "Last 3 Months"
   },
   "workspaceReady": {
-    "allSetNamed": "You're all set, {{name}}",
     "allSet": "You're all set",
-    "subtitle": "Here's what you can do.",
     "continue": "Continue",
     "startFromTemplate": "Start with a ready-made routine",
-    "readyShared": "Share tasks with everyone at home",
-    "readyRecurring": "Repeats that survive real life",
-    "readyCapture": "Add by voice, photo or typing",
-    "readyReminders": "Reminders and home screen widgets",
-    "joined": "You've joined the circle. Here's what you can do.",
-    "joinedNamed": "You've joined {{name}}. Here's what you can do."
+    "joinedTitle": "You've joined the circle",
+    "joinedTitleNamed": "You've joined {{name}}",
+    "joinedSubtitle": "Everything your circle shares is waiting for you.",
+    "seeTasks": "See our tasks",
+    "emptyTitle": "Your list is ready",
+    "emptySubtitle": "Nothing on it yet. Start with a ready-made routine, or add your own first task.",
+    "weekTitle": "Here's your week",
+    "weekSubtitle": "Already done one? Tick it off.",
+    "later": "Later",
+    "anytime": "Anytime",
+    "done": "Done",
+    "updateFailed": "Couldn't update that task. Check your connection and try again."
   },
   "home": {
     "customize": {
@@ -822,7 +829,42 @@
     "addTasks_other": "Add {{count}} tasks",
     "back": "Back",
     "failedTitle": "Couldn't add your tasks",
-    "failedBody": "Check your connection and try again, or skip and add them later."
+    "failedBody": "Check your connection and try again, or skip and add them later.",
+    "remove": "Remove {{name}}",
+    "dayAtTime": "{{day}} at {{time}}",
+    "typed": {
+      "title": "What's on your mind?",
+      "subtitle": "Type a few things you don't want to forget. Add a day or time if there is one.",
+      "subtitlePlain": "Type a few things you don't want to forget.",
+      "label": "Your to-do",
+      "add": "Add",
+      "example": "For example",
+      "reading": "How Donetick reads it",
+      "useExample": "Use this",
+      "noDate": "No date",
+      "plainExamples": {
+        "dentist": "Call the dentist",
+        "rent": "Pay rent",
+        "plants": "Water the plants"
+      }
+    },
+    "reminders": {
+      "title": "When should we remind you?",
+      "subtitle": "One reminder when each task is due. You can change the time on any task later.",
+      "subtitleTyped": "For tasks with a day but no time. You can change it on any task later.",
+      "titleOwnTimes": "Want us to remind you?",
+      "subtitleOwnTimes": "One reminder when each task is due.",
+      "dueNow": "Due now",
+      "times": {
+        "morning": "Morning",
+        "afterWork": "After work",
+        "evening": "Evening"
+      },
+      "first": "Your first reminder: {{when}}",
+      "turnOn": "Turn on reminders",
+      "notNow": "Not now",
+      "continue": "Continue"
+    }
   },
   "bridgeIntro": {
     "title": "Get reminders on your phone",

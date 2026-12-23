@@ -11,7 +11,37 @@ export const enter = (delay = 0) => ({
   '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
 })
 
-export const OnboardingShell = ({ children }) => (
+/**
+ * How far along setup is, in percent. Without step numbers, because the count
+ * depends on the answers. Decorative: every screen has its own heading.
+ */
+export const OnboardingProgress = ({ value }) => (
+  <Box
+    aria-hidden
+    sx={{
+      width: '100%',
+      maxWidth: 420,
+      height: 6,
+      mt: 3,
+      mb: 2,
+      flex: '0 0 auto',
+      borderRadius: '999px',
+      bgcolor: 'neutral.softBg',
+      overflow: 'hidden',
+    }}
+  >
+    <Box
+      sx={{
+        width: `${value}%`,
+        height: '100%',
+        borderRadius: 'inherit',
+        bgcolor: 'primary.500',
+      }}
+    />
+  </Box>
+)
+
+export const OnboardingShell = ({ children, progress }) => (
   <Box
     component='main'
     sx={{
@@ -24,6 +54,7 @@ export const OnboardingShell = ({ children }) => (
       bgcolor: 'background.body',
     }}
   >
+    {progress && <OnboardingProgress value={progress} />}
     <Box
       sx={{
         width: '100%',

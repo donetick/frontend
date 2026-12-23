@@ -17,7 +17,7 @@ const PAYWALL_INVOKER_SCHEMA =
   'enum:onboarding,account_settings,settings,advanced_reminders,' +
   'reminder_channels,history_window,thing_triggers,project_limit,' +
   'quick_filter_limit,file_upload,calendar_sync,realtime_sync,webhooks,' +
-  'api_tokens,child_accounts,unknown'
+  'api_tokens,child_accounts,circle_member_limit,unknown'
 
 // Keep synchronized with TEMPLATE_ENTRY_POINT in src/data/taskTemplates.js.
 const TEMPLATE_ENTRY_POINT_SCHEMA =
@@ -30,7 +30,8 @@ const TEMPLATE_ENTRY_POINT_SCHEMA =
 const ONBOARDING_STEP_SCHEMA =
   'enum:slide_problem,slide_capture,slide_circle,slide_reminders,' +
   'get_started,signup,privacy,circle_setup,circle_waiting,starter,' +
-  'starter_review,circle_invite,bridge,ready,heard_about'
+  'starter_review,starter_typed,starter_reminders,circle_invite,bridge,ready,' +
+  'heard_about'
 
 export const EVENT_SCHEMAS = {
   onboarding_started: withCommon({}),
@@ -79,7 +80,8 @@ export const EVENT_SCHEMAS = {
     // quick_add/voice/scan/share = the AddTaskModal popup; full_page/clone =
     // the dedicated create page (ChoreEdit.jsx with no existing chore id).
     source:
-      'enum:quick_add,voice,scan,share,full_page,clone,bulk_import,starter',
+      'enum:quick_add,voice,scan,share,full_page,clone,bulk_import,starter,' +
+      'starter_typed',
   }),
   // Sent once the server accepts a completion, so an offline completion
   // counts when it syncs, not when it was tapped.

@@ -11,7 +11,6 @@ import { authButtonSx } from '../Authorization/authStyles'
 import {
   CaptureVignette,
   ProblemVignette,
-  RemindersVignette,
   ScheduleVignette,
   TakesTurnsVignette,
 } from './OnboardingVignettes'
@@ -20,9 +19,8 @@ const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 const SWIPE_THRESHOLD = 56
 
 /**
- * Five messages, in the order that sells: the problem first, then the two
- * things Donetick does better than a reminders app, then the reasons to come
- * back. Every title is an outcome — nobody buys "reschedule from completion
+ * In the order that sells: the problem first, then the things Donetick does
+ * better than a reminders app. Every title is an outcome — nobody buys "reschedule from completion
  * date", they buy never arguing about trash day again.
  */
 // Copy lives in `common:onboarding.slides.*` — this array is module-level and
@@ -32,10 +30,8 @@ const SLIDES = [
   { key: 'capture', Visual: CaptureVignette },
   // { key: 'schedule', Visual: ScheduleVignette },
   { key: 'circle', Visual: TakesTurnsVignette },
-  // No permission ask here any more: before an account and a single task
-  // exists there is nothing to remind about. The in-app prompt asks once the
-  // first task with a due date does (NotificationAccessSnackbar).
-  { key: 'reminders', Visual: RemindersVignette },
+  // No reminders slide: StarterRemindersStage shows the same thing after
+  // signup, with one of the person's own tasks.
 ]
 
 const Dots = ({ activeIndex, count, onSelect }) => {
@@ -85,6 +81,7 @@ const OnboardingView = () => {
   const pointerRef = useRef(null)
   const viewportRef = useRef(null)
 
+  const isFirst = activeIndex === 0
   const isLast = activeIndex === SLIDES.length - 1
 
   useEffect(() => {
@@ -106,6 +103,18 @@ const OnboardingView = () => {
     markOnboardingSeen()
     navigate('/get-started', { replace: true })
   }, [navigate])
+
+  // The two ways past the slides for someone who isn't starting from scratch.
+  // Pushed, not replaced, so Back returns here.
+  const leaveFor = (option, path, state) => {
+    haptic()
+    track('onboarding_option_selected', {
+      step: `slide_${SLIDES[activeIndex].key}`,
+      option,
+    })
+    markOnboardingSeen()
+    navigate(path, { state })
+  }
 
   const goTo = useCallback(index => {
     setActiveIndex(current => {
@@ -199,12 +208,19 @@ const OnboardingView = () => {
 
         <Button
           variant='plain'
-          color='neutral'
+          color={isFirst ? 'primary' : 'neutral'}
           size='sm'
-          onClick={skip}
-          sx={{ fontWeight: 600, borderRadius: '999px' }}
+          onClick={
+            isFirst
+              ? () =>
+                  leaveFor('join_circle', '/circle/join', {
+                    fromOnboarding: true,
+                  })
+              : skip
+          }
+          sx={{ fontWeight: 600, borderRadius: '999px', minHeight: 44 }}
         >
-          {t('onboarding.carousel.skip')}
+          {isFirst ? t('circleSetup.joinTitle') : t('onboarding.carousel.skip')}
         </Button>
       </Box>
 
@@ -326,10 +342,9 @@ const OnboardingView = () => {
         sx={{
           px: 3,
           pt: 1,
-          pb: 3,
+          pb: isFirst ? 1.5 : 3,
           display: 'flex',
           flexDirection: 'column',
-          gap: 2.5,
         }}
       >
         <Dots count={SLIDES.length} activeIndex={activeIndex} onSelect={goTo} />
@@ -338,11 +353,27 @@ const OnboardingView = () => {
           size='lg'
           fullWidth
           onClick={handleNext}
-          endDecorator={!isLast ? <ArrowForwardRounded /> : null}
-          sx={authButtonSx}
+          endDecorator={isFirst || isLast ? null : <ArrowForwardRounded />}
+          sx={{ ...authButtonSx, mt: 2.5 }}
         >
-          {isLast ? t('getStarted') : t('onboarding.carousel.next')}
+          {isFirst
+            ? t('getStarted')
+            : isLast
+              ? t('circleSetup.continue')
+              : t('onboarding.carousel.next')}
         </Button>
+        {isFirst && (
+          <Button
+            size='lg'
+            fullWidth
+            variant='plain'
+            color='neutral'
+            onClick={() => leaveFor('have_account', '/login')}
+            sx={{ ...authButtonSx, mt: 0.5 }}
+          >
+            {t('onboarding.getStarted.alreadyHaveAccount')}
+          </Button>
+        )}
       </Box>
     </Box>
   )

@@ -1,13 +1,14 @@
 import { Box, Button, CircularProgress, Input, Typography } from '@mui/joy'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 import useAcknowledgmentModal from '../../hooks/useAcknowledgmentModal'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { JoinCircle } from '../../utils/Fetcher'
-import { setJoinRequest } from '../../utils/JoinRequest'
+import { parseInviteCode, setJoinRequest } from '../../utils/JoinRequest'
+import { markOnboardingSeen } from '../../utils/Onboarding'
 import {
   clearPendingInvite,
   getPendingInvite,
@@ -16,6 +17,7 @@ import {
 import { isFreshAccount } from '../../utils/PostAuth'
 import { authButtonSx } from '../Authorization/authStyles'
 import AcknowledgmentModal from '../Modals/Inputs/AcknowledgmentModal'
+import { QuietLink } from '../Onboarding/OnboardingParts'
 import { CircleVignette } from '../Onboarding/OnboardingVignettes'
 
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
@@ -41,8 +43,11 @@ const JoinCircleView = () => {
   const { ackModalConfig, showAcknowledgment } = useAcknowledgmentModal()
   const [isJoining, setIsJoining] = useState(false)
 
-  const [searchParams] = useSearchParams()
+  const [typedCode, setTypedCode] = useState('')
+
+  const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const code = searchParams.get('code')
   // `auto=1` is on the link we send the user back to after they authenticate,
   // and only there — someone who opens an invite while already signed in gets
@@ -104,7 +109,15 @@ const JoinCircleView = () => {
   // leave the app entirely.
   const goToAuth = destination => {
     setPendingInvite(code)
+    // Otherwise the first-launch gate sends them from here to the slides.
+    markOnboardingSeen()
     navigate(destination)
+  }
+
+  const submitTypedCode = event => {
+    event.preventDefault()
+    const parsed = parseInviteCode(typedCode)
+    if (parsed) setSearchParams({ code: parsed })
   }
 
   const inviteCodeField = (
@@ -120,7 +133,53 @@ const JoinCircleView = () => {
   let subtitle = null
   let body = null
 
-  if (!code) {
+  if (!code && !isAuthenticated) {
+    // Reached from "Join a circle" on the first onboarding screen, or from a
+    // link that lost its code. Either way the code can be typed here.
+    title = t('circleSetup.joinTitle')
+    subtitle = t('circleSetup.joinSubtitle')
+    body = (
+      <Box
+        component='form'
+        onSubmit={submitTypedCode}
+        sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}
+      >
+        <Input
+          placeholder={t('circleSetup.codePlaceholder')}
+          value={typedCode}
+          onChange={event => setTypedCode(event.target.value)}
+          size='lg'
+          fullWidth
+          slotProps={{
+            input: {
+              'aria-label': t('circleSetup.codePlaceholder'),
+              autoCapitalize: 'none',
+              autoComplete: 'off',
+              autoCorrect: 'off',
+              enterKeyHint: 'go',
+              spellCheck: false,
+            },
+          }}
+        />
+        <Button
+          type='submit'
+          fullWidth
+          size='lg'
+          disabled={!typedCode.trim()}
+          sx={authButtonSx}
+        >
+          {t('circleSetup.continue')}
+        </Button>
+        {location.state?.fromOnboarding && (
+          <Box sx={{ textAlign: 'center' }}>
+            <QuietLink onClick={() => navigate(-1)}>
+              {t('circleSetup.back')}
+            </QuietLink>
+          </Box>
+        )}
+      </Box>
+    )
+  } else if (!code) {
     title = t('joinCircle.incompleteTitle')
     subtitle = t('joinCircle.incompleteSubtitle')
     body = (

@@ -23,16 +23,21 @@ import { useNavigate } from 'react-router-dom'
 import { track } from '../../analytics'
 import {
   buildStarterSuggestions,
+  DEFAULT_REMINDER_HOUR,
   HOUSEHOLD_TYPES,
   scheduleStarterDue,
   STARTER_INTERESTS,
+  starterDueDate,
   starterImportText,
 } from '../../data/starterTasks'
 import { useCreateChore } from '../../queries/ChoreQueries'
 import { useResource } from '../../queries/ResourceQueries'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
-import { haptic } from '../../utils/Onboarding'
+import { hasNotificationPermission } from '../../utils/NotificationPermission'
+import { haptic, isNativeApp } from '../../utils/Onboarding'
+import { ON_DUE } from '../../utils/ReminderDefaults'
+import { hasOwnTime, withReminderHour } from '../../utils/StarterTyped'
 import { buildImportPayload } from '../../utils/taskImport/buildImportPayload'
 import { createImportTasks } from '../../utils/taskImport/createImportTasks'
 import {
@@ -40,17 +45,10 @@ import {
   resolveTaskImport,
 } from '../../utils/taskImport/parseTaskImport'
 import { authButtonSx } from '../Authorization/authStyles'
-
-const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
-
-const enter = (delay = 0) => ({
-  animation: `starterIn 520ms ${EASE} ${delay}ms both`,
-  '@keyframes starterIn': {
-    from: { opacity: 0, transform: 'translateY(12px)' },
-    to: { opacity: 1, transform: 'none' },
-  },
-  '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
-})
+import { buildChorePayload } from '../components/VoiceToTask/parseVoiceTask'
+import { EASE, enter, Heading, Shell } from './StarterParts'
+import StarterRemindersStage from './StarterRemindersStage'
+import StarterTypedStage from './StarterTypedStage'
 
 const HOUSEHOLD_ICONS = {
   solo: <PersonRounded />,
@@ -71,55 +69,6 @@ const INTEREST_ICONS = {
   documents: <DescriptionRounded />,
   todos: <ChecklistRounded />,
 }
-
-const Shell = ({ children }) => (
-  <Box
-    component='main'
-    sx={{
-      minHeight: 'calc(100dvh - var(--safe-area-inset-top, 0px))',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      px: 3,
-      py: 3,
-      bgcolor: 'background.body',
-    }}
-  >
-    <Box
-      sx={{
-        width: '100%',
-        maxWidth: 420,
-        my: 'auto',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      {children}
-    </Box>
-  </Box>
-)
-
-const Heading = ({ subtitle, title }) => (
-  <Box sx={{ textAlign: 'center', mb: 3, ...enter(0) }}>
-    <Typography
-      level='h1'
-      sx={{
-        fontSize: '1.75rem',
-        fontWeight: 700,
-        letterSpacing: '-0.02em',
-        textWrap: 'balance',
-      }}
-    >
-      {title}
-    </Typography>
-    <Typography
-      level='body-md'
-      sx={{ mt: 1, color: 'text.secondary', textWrap: 'pretty' }}
-    >
-      {subtitle}
-    </Typography>
-  </Box>
-)
 
 const SectionLabel = ({ children }) => (
   <Typography
@@ -181,6 +130,7 @@ const Tick = ({ active }) => (
       borderColor: active ? 'primary.500' : 'neutral.outlinedBorder',
       bgcolor: active ? 'primary.500' : 'transparent',
       color: 'common.white',
+      '--Icon-color': 'currentColor',
       '& svg': { fontSize: '0.9rem' },
     }}
   >
@@ -188,13 +138,21 @@ const Tick = ({ active }) => (
   </Box>
 )
 
+const STAGE_STEPS = {
+  questions: 'starter',
+  review: 'starter_review',
+  typed: 'starter_typed',
+  reminders: 'starter_reminders',
+}
+
 const capitalize = text => text.charAt(0).toUpperCase() + text.slice(1)
 
 /**
  * For someone starting their own circle: turns "what do you want remembered" into a
  * handful of real, recurring tasks, so the first visit to the task list is not
- * an empty page. Two beats: the questions, then the suggestions to tick.
- * Skippable throughout.
+ * an empty page. The questions, then the suggestions to tick (or, for someone
+ * who only has their own to-dos, a field to type them in), then when to be
+ * reminded. Tasks are saved at the end. Skippable throughout.
  */
 const StarterTasksView = () => {
   const { t } = useTranslation()
@@ -208,12 +166,13 @@ const StarterTasksView = () => {
   const [household, setHousehold] = useState(null)
   const [interests, setInterests] = useState([])
   const [suggestions, setSuggestions] = useState([])
+  const [typed, setTyped] = useState([])
   const [isAdding, setIsAdding] = useState(false)
+  const [isAllowed, setIsAllowed] = useState(false)
 
   useEffect(() => {
-    track('onboarding_step_viewed', {
-      step: stage === 'questions' ? 'starter' : 'starter_review',
-    })
+    track('onboarding_step_viewed', { step: STAGE_STEPS[stage] })
+    window.scrollTo(0, 0)
   }, [stage])
 
   // A solo household has nobody to invite, and a single-circle server has no
@@ -233,7 +192,6 @@ const StarterTasksView = () => {
     )
   }
 
-  const selectedCount = suggestions.filter(item => item.selected).length
   const onlyTodos = interests.length > 0 && interests.every(i => i === 'todos')
 
   const recordAnswers = () => {
@@ -254,10 +212,12 @@ const StarterTasksView = () => {
   const showSuggestions = () => {
     haptic('medium')
     recordAnswers()
+    if (onlyTodos) {
+      setStage('typed')
+      return
+    }
     const next = buildStarterSuggestions({ household, interests })
     if (!next.length) {
-      // Only "my own to-dos": nothing to suggest, the task list's own input
-      // is the right next step.
       goNext()
       return
     }
@@ -266,9 +226,7 @@ const StarterTasksView = () => {
   }
 
   const skip = () => {
-    track('onboarding_skipped', {
-      step: stage === 'questions' ? 'starter' : 'starter_review',
-    })
+    track('onboarding_skipped', { step: STAGE_STEPS[stage] })
     if (stage === 'questions') recordAnswers()
     goNext()
   }
@@ -286,59 +244,151 @@ const StarterTasksView = () => {
     )
   }
 
-  const addTasks = async () => {
-    const picked = suggestions.filter(item => item.selected)
-    if (!picked.length || !userProfile?.id) return
-    setIsAdding(true)
-    haptic('medium')
+  const picked = suggestions.filter(item => item.selected)
 
+  /** The payloads to save, once it is known when to remind them. */
+  const buildTasks = (hour, typedList) => {
+    if (onlyTodos) {
+      return typedList.map(({ key, parsed }) => ({
+        key,
+        payload: {
+          ...withReminderHour(
+            buildChorePayload(parsed, {
+              notificationTemplates: [ON_DUE],
+              projectId: 'default',
+              userProfile,
+            }),
+            hour,
+          ),
+          source: 'starter_typed',
+        },
+      }))
+    }
+    const document = parseTaskImportDocument(
+      starterImportText(picked, new Date(), hour),
+    )
+    const { errors, tasks } = resolveTaskImport(document)
+    if (errors.length) console.error('Starter tasks did not resolve', errors)
+    return tasks.map(task => ({
+      key: task.key,
+      payload: {
+        ...buildImportPayload(task, {
+          labelIds: [],
+          projectId: 'default',
+          reminders: [ON_DUE],
+          userId: userProfile.id,
+        }),
+        source: 'starter',
+      },
+    }))
+  }
+
+  /** Resolves to whether at least one task was saved. */
+  const saveTasks = async (hour, typedList = typed) => {
+    if (!userProfile?.id) return false
     const results = new Map()
     try {
-      const document = parseTaskImportDocument(starterImportText(picked))
-      const { errors, tasks } = resolveTaskImport(document)
-      if (errors.length) console.error('Starter tasks did not resolve', errors)
-
       await createImportTasks({
-        tasks,
+        tasks: buildTasks(hour, typedList),
         successful: new Set(),
-        buildPayload: task => ({
-          ...buildImportPayload(task, {
-            labelIds: [],
-            projectId: 'default',
-            userId: userProfile.id,
-          }),
-          source: 'starter',
-        }),
+        buildPayload: task => task.payload,
         create: payload => createChore.mutateAsync(payload),
         onResult: (key, result) => results.set(key, result),
       })
     } catch (error) {
       console.error('Starter tasks failed', error)
-    } finally {
-      setIsAdding(false)
     }
-
-    const created = [...results.values()].filter(result => result.ok).length
-    if (!created) {
+    const isSaved = [...results.values()].some(result => result.ok)
+    if (!isSaved) {
       showError({
         title: t('starterTasks.failedTitle'),
         message: t('starterTasks.failedBody'),
       })
-      return
     }
-    goNext()
+    return isSaved
   }
 
-  const dueLabel = days =>
-    days === 0
-      ? t('starterTasks.dueToday')
-      : days === 1
-        ? t('starterTasks.dueTomorrow')
-        : t('starterTasks.dueInDays', { count: days })
+  // The reminder question needs a phone to remind on and something to remind
+  // about. Otherwise the tasks are saved here, for the default time.
+  const continueWithTasks = async (tasks, typedList) => {
+    setIsAdding(true)
+    haptic('medium')
+    const isDated = tasks.some(task => task.dueAt(DEFAULT_REMINDER_HOUR))
+    if (isNativeApp() && isDated) {
+      const allowed = await hasNotificationPermission()
+      if (!allowed || tasks.some(task => task.usesHour)) {
+        setIsAllowed(allowed)
+        setIsAdding(false)
+        setStage('reminders')
+        return
+      }
+    }
+    const isSaved = await saveTasks(DEFAULT_REMINDER_HOUR, typedList)
+    setIsAdding(false)
+    if (isSaved) goNext()
+  }
+
+  const pickedPlan = picked.map(item => ({
+    title: item.title,
+    dueAt: hour => starterDueDate(item, new Date(), hour),
+    usesHour: true,
+  }))
+  const typedPlan = list =>
+    list.map(({ parsed }) => {
+      const task = buildChorePayload(parsed, { userProfile })
+      return {
+        title: task.name,
+        dueAt: hour => withReminderHour(task, hour).nextDueDate,
+        usesHour: Boolean(task.nextDueDate) && !hasOwnTime(task),
+      }
+    })
+
+  const dueLabel = item => {
+    const now = new Date()
+    // Today's task starts tomorrow once it is too late in the day.
+    const days =
+      item.due === 0 && starterDueDate(item, now).getDate() !== now.getDate()
+        ? 1
+        : item.due
+    if (days === 0) return t('starterTasks.dueToday')
+    if (days === 1) return t('starterTasks.dueTomorrow')
+    return t('starterTasks.dueInDays', { count: days })
+  }
+
+  if (stage === 'typed') {
+    return (
+      <StarterTypedStage
+        isSaving={isAdding}
+        list={typed}
+        userProfile={userProfile}
+        onBack={() => setStage('questions')}
+        onChange={setTyped}
+        onContinue={list => {
+          setTyped(list)
+          continueWithTasks(typedPlan(list), list)
+        }}
+        onSkip={skip}
+      />
+    )
+  }
+
+  if (stage === 'reminders') {
+    return (
+      <StarterRemindersStage
+        isAllowed={isAllowed}
+        isTyped={onlyTodos}
+        tasks={onlyTodos ? typedPlan(typed) : pickedPlan}
+        onBack={() => setStage(onlyTodos ? 'typed' : 'review')}
+        onDone={goNext}
+        onSave={saveTasks}
+        onSkip={skip}
+      />
+    )
+  }
 
   if (stage === 'review') {
     return (
-      <Shell>
+      <Shell progress={40}>
         <Heading
           title={t('starterTasks.reviewTitle')}
           subtitle={t('starterTasks.reviewSubtitle')}
@@ -394,7 +444,7 @@ const StarterTasksView = () => {
                 <Typography level='body-xs' sx={{ color: 'text.secondary' }}>
                   {[
                     item.repeat ? capitalize(item.repeat) : null,
-                    dueLabel(item.due),
+                    dueLabel(item),
                   ]
                     .filter(Boolean)
                     .join(' · ')}
@@ -409,11 +459,11 @@ const StarterTasksView = () => {
             size='lg'
             fullWidth
             loading={isAdding}
-            disabled={!selectedCount}
-            onClick={addTasks}
+            disabled={!picked.length || !userProfile?.id}
+            onClick={() => continueWithTasks(pickedPlan)}
             sx={authButtonSx}
           >
-            {t('starterTasks.addTasks', { count: selectedCount })}
+            {t('starterTasks.addTasks', { count: picked.length })}
           </Button>
         </Box>
         <Box
@@ -453,7 +503,7 @@ const StarterTasksView = () => {
   }
 
   return (
-    <Shell>
+    <Shell progress={20}>
       <Heading
         title={t('starterTasks.title')}
         subtitle={t('starterTasks.subtitle')}
