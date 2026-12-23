@@ -4,26 +4,34 @@ import React from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
+import { track } from '../../analytics'
 import { useAuth } from '../../hooks/useAuth.jsx'
 import { useNotification } from '../../service/NotificationProvider'
 import { signUp } from '../../utils/Fetcher'
-import { getPendingInvite, joinCirclePath } from '../../utils/PendingInvite'
+import { getPendingInvite } from '../../utils/PendingInvite'
+import { pathAfterSignup, trackSignupCompleted } from '../../utils/PostAuth'
 import {
+  getSignupUsernameError,
+  nameFromEmail,
+} from '../../utils/SignupIdentity'
+import {
+  AuthDivider,
   AuthPasswordField,
   AuthSubmitButton,
   AuthTextField,
   LegalLinks,
 } from './AuthFields'
 import AuthShell from './AuthShell'
+import SocialAuthButtons, { hasSocialProviders } from './SocialAuthButtons'
 
 const SignupView = () => {
   const { t } = useTranslation('auth')
-  const [username, setUsername] = React.useState('')
-  const [password, setPassword] = React.useState('')
   const Navigate = useNavigate()
   const queryClient = useQueryClient()
   const [displayName, setDisplayName] = React.useState('')
   const [email, setEmail] = React.useState('')
+  const [password, setPassword] = React.useState('')
+  const [username, setUsername] = React.useState('')
   const [usernameError, setUsernameError] = React.useState('')
   const [passwordError, setPasswordError] = React.useState('')
   const [emailError, setEmailError] = React.useState('')
@@ -31,6 +39,11 @@ const SignupView = () => {
   const [isSubmitting, setIsSubmitting] = React.useState(false)
   const { showError } = useNotification()
   const { login: authLogin } = useAuth()
+
+  React.useEffect(() => {
+    track('onboarding_step_viewed', { step: 'signup' })
+  }, [])
+
   // Sign-in goes through the auth context, not a bare fetch: it stores the
   // refresh token and updates the provider's own state, so the rest of the app
   // sees the new session without a reload.
@@ -45,24 +58,12 @@ const SignupView = () => {
       return
     }
 
-    // Invalidate user profile queries to ensure fresh data
+    trackSignupCompleted('email')
     queryClient.invalidateQueries({ queryKey: ['userProfile'] })
-
-    // Someone who signed up from a circle invite is joining an existing
-    // circle, so sending them through "name your circle" is both a dead
-    // end for the invite and the wrong question.
-    const pendingInvite = getPendingInvite()
-    if (pendingInvite) {
-      Navigate(joinCirclePath(pendingInvite), { replace: true })
-      return
-    }
-
-    // "How did you hear about us" (cloud) / privacy preferences (self-hosted)
-    // that view forwards to '/circle-setup' once the user answers.
-    Navigate('/heard-about', { replace: true })
+    Navigate(pathAfterSignup(), { replace: true })
   }
+
   const handleSignUpValidation = () => {
-    // Reset errors before validation
     setUsernameError(null)
     setPasswordError(null)
     setDisplayNameError(null)
@@ -70,55 +71,40 @@ const SignupView = () => {
 
     let isValid = true
 
-    if (!username.trim()) {
-      setUsernameError(t('usernameRequired'))
-      isValid = false
-    }
-    if (username.length < 4) {
-      setUsernameError(t('usernameMinLength'))
-      isValid = false
-    }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setEmailError(t('invalidEmail'))
       isValid = false
     }
 
-    if (password.length < 8) {
+    if (password.length < 8 || password.length > 64) {
       setPasswordError(t('passwordLength'))
       isValid = false
     }
 
-    if (password.length > 64) {
-      setPasswordError(t('passwordLength'))
-      isValid = false
-    }
-
-    if (!displayName.trim()) {
-      setDisplayNameError(t('displayNameRequired'))
-      isValid = false
-    }
-
-    // display name should only contain letters and spaces and numbers (any script):
-    if (!/^[\p{L}\p{M}\p{N} ]+$/u.test(displayName)) {
+    // Optional, but when given it must be letters, numbers and spaces (any
+    // script).
+    if (displayName.trim() && !/^[\p{L}\p{M}\p{N} ]+$/u.test(displayName)) {
       setDisplayNameError(t('displayNameChars'))
       isValid = false
     }
 
-    // username should only contain lowercase letters, numbers, dot and dash:
-    if (!/^[a-z0-9.-]+$/.test(username)) {
-      setUsernameError(t('usernameCharsInvalid'))
+    const usernameErrorKey = getSignupUsernameError(username)
+    if (usernameErrorKey) {
+      setUsernameError(t(usernameErrorKey))
       isValid = false
     }
 
     return isValid
   }
+
   const handleSubmit = async e => {
     e.preventDefault()
     if (!handleSignUpValidation()) {
       return
     }
     setIsSubmitting(true)
-    signUp(username, password, displayName, email)
+    const name = displayName.trim() || nameFromEmail(email)
+    signUp(username, password, name, email)
       .then(response => {
         if (response.status === 201) {
           handleLogin(username, password)
@@ -127,8 +113,10 @@ const SignupView = () => {
             title: t('signupFailed'),
             message: t('signupDisabled'),
           })
+        } else if (response.status === 500) {
+          // The API reports a taken username and a taken email the same way.
+          setUsernameError(t('usernameOrEmailTaken'))
         } else {
-          console.log('Signup failed')
           response.json().then(res => {
             showError({
               title: t('signupFailed'),
@@ -136,6 +124,12 @@ const SignupView = () => {
             })
           })
         }
+      })
+      .catch(() => {
+        showError({
+          title: t('signupFailed'),
+          message: t('signupGenericError'),
+        })
       })
       .finally(() => setIsSubmitting(false))
   }
@@ -151,37 +145,29 @@ const SignupView = () => {
       footer={<LegalLinks />}
       logoSize={0}
     >
+      {hasSocialProviders() && (
+        <>
+          <SocialAuthButtons variant='continue' />
+          <AuthDivider>{t('orSignUpWithEmail')}</AuthDivider>
+        </>
+      )}
+
       <Box
         component='form'
         onSubmit={handleSubmit}
         sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}
       >
         <AuthTextField
-          label={t('displayNameLabel')}
+          label={t('nameOptionalLabel')}
           id='displayName'
           name='displayName'
           autoComplete='name'
           placeholder={t('displayNamePlaceholder')}
-          autoFocus
           value={displayName}
           error={displayNameError}
           onChange={e => {
             setDisplayNameError(null)
             setDisplayName(e.target.value)
-          }}
-        />
-
-        <AuthTextField
-          label={t('username')}
-          id='username'
-          name='username'
-          autoComplete='username'
-          placeholder={t('usernameHint')}
-          value={username}
-          error={usernameError}
-          onChange={e => {
-            setUsernameError(null)
-            setUsername(e.target.value.trim())
           }}
         />
 
@@ -197,6 +183,24 @@ const SignupView = () => {
           onChange={e => {
             setEmailError(null)
             setEmail(e.target.value.trim())
+          }}
+        />
+
+        <AuthTextField
+          label={t('username')}
+          id='username'
+          name='username'
+          autoComplete='username'
+          placeholder={t('usernameHint')}
+          value={username}
+          error={usernameError}
+          helper={t('usernameSignInHelper')}
+          slotProps={{
+            input: { maxLength: 20, autoCapitalize: 'none', spellCheck: false },
+          }}
+          onChange={e => {
+            setUsernameError(null)
+            setUsername(e.target.value.trim().toLowerCase())
           }}
         />
 

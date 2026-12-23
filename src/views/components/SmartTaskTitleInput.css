@@ -28,8 +28,8 @@
 }
 
 .smart-task-common {
-  font-size: 1.2em;
-  line-height: 1.2em;
+  font-size: inherit;
+  line-height: inherit;
   font-family: inherit;
 }
 
@@ -88,21 +88,8 @@
 .task-input {
   position: relative;
   width: 100%;
-  border-radius: 10px;
-  box-sizing: border-box;
-  border: none;
-  background-color: var(--joy-palette-neutral-softBg, #f0f4f8);
-  overflow: auto;
-  transition:
-    box-shadow 0.15s ease,
-    background-color 0.15s ease;
-}
-
-.task-input:focus-within {
-  box-shadow: 0 0 0 2px
-    var(--joy-palette-primary-outlinedBorder, rgba(11, 107, 203, 0.15));
-}
-
-.task-input:hover:not(:focus-within) {
-  background-color: var(--joy-palette-neutral-softHoverBg, #dde7ee);
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow: hidden;
 }

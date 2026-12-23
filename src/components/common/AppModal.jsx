@@ -4,6 +4,8 @@ import { forwardRef, useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { MOTION } from '../../constants/motion'
+import { useHoldPageShortcuts } from '../../contexts/KeyboardShortcutScopeContext'
+import { useKeyboardViewport } from '../../hooks/useKeyboardViewport'
 import { useMotionPresence } from '../../hooks/useMotionPresence'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 
@@ -30,6 +32,8 @@ const AppModal = forwardRef(
       footer,
       footerSx,
       fullWidth = true,
+      headerActions,
+      headerStart,
       isMobile: isMobileProp,
       keepMounted = false,
       maxHeight = '90dvh',
@@ -48,6 +52,7 @@ const AppModal = forwardRef(
     ref,
   ) => {
     const { t } = useTranslation('common')
+    useHoldPageShortcuts(Boolean(open))
     const generatedId = useId()
     const detectedMobile = useResponsiveQuery('mobile')
     const isMobile = isMobileProp ?? detectedMobile
@@ -60,6 +65,9 @@ const AppModal = forwardRef(
       ? Math.min(unmountDelay, MOTION.reduced)
       : unmountDelay
     const { entered, present } = useMotionPresence(open, exitDuration)
+    // Keeps the modal, footer included, in the space the keyboard leaves.
+    const keyboard = useKeyboardViewport(present)
+    const keyboardOpen = keyboard.bottom > 0
     const enterDuration = isSheet ? MOTION.sheet : MOTION.modal
     const duration = open ? enterDuration : exitDuration
     const easing = isSheet ? MOTION.easeDrawer : MOTION.easeOut
@@ -100,6 +108,10 @@ const AppModal = forwardRef(
           alignItems: isSheet ? 'flex-end' : 'center',
           justifyContent: 'center',
           p: isMobile ? 0 : 2,
+          ...(keyboardOpen && {
+            pb: `${keyboard.bottom + (isMobile ? 0 : 16)}px`,
+            pt: `${keyboard.top + (isMobile ? 0 : 16)}px`,
+          }),
           '& .MuiModal-backdrop': {
             backgroundColor: 'rgba(8, 15, 24, 0.52)',
             backdropFilter: backdropBlur ? 'blur(4px)' : 'none',
@@ -141,7 +153,7 @@ const AppModal = forwardRef(
             boxShadow: 'lg',
             outline: 0,
             pt: isFullscreen ? 'env(safe-area-inset-top)' : 0,
-            pb: isMobile ? 'env(safe-area-inset-bottom)' : 0,
+            pb: isMobile && !keyboardOpen ? 'env(safe-area-inset-bottom)' : 0,
             opacity: entered ? 1 : 0,
             transform: entered ? 'none' : closedTransform,
             transformOrigin: 'center',
@@ -152,6 +164,7 @@ const AppModal = forwardRef(
               transition: `opacity ${MOTION.reduced}ms ${MOTION.easeOut}`,
             },
             ...sx,
+            ...(keyboardOpen && { maxHeight: '100%' }),
           }}
         >
           {isSheet && showHandle && (
@@ -170,35 +183,75 @@ const AppModal = forwardRef(
             </Box>
           )}
 
-          {(title || description || showCloseButton) && (
+          {(title ||
+            description ||
+            headerActions ||
+            headerStart ||
+            showCloseButton) && (
             <Box
               component='header'
               sx={{
                 position: 'relative',
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 1,
                 flexShrink: 0,
+                minHeight:
+                  !title && !description && showCloseButton ? 52 : undefined,
                 px: { xs: 2, sm: 3 },
                 pt: isSheet && showHandle ? 1.25 : { xs: 2, sm: 2.5 },
                 pb: description ? 1.5 : 2,
                 pr: showCloseButton ? { xs: 7, sm: 8 } : { xs: 2, sm: 3 },
               }}
             >
-              {title && (
-                <Typography
-                  id={titleId}
-                  level='title-lg'
-                  sx={{ fontWeight: 650 }}
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                {title && (
+                  <Typography
+                    id={titleId}
+                    level='title-lg'
+                    sx={{ fontWeight: 650 }}
+                  >
+                    {title}
+                  </Typography>
+                )}
+                {description && (
+                  <Typography
+                    id={descriptionId}
+                    level='body-sm'
+                    sx={{ color: 'text.tertiary', mt: 0.5 }}
+                  >
+                    {description}
+                  </Typography>
+                )}
+                {headerStart && (
+                  <Box
+                    sx={{
+                      alignItems: 'center',
+                      display: 'flex',
+                      minHeight: 44,
+                      // In line with the close button, without adding height.
+                      mb: -1,
+                      mt: isSheet && showHandle ? -0.5 : { xs: -0.5, sm: -1 },
+                    }}
+                  >
+                    {headerStart}
+                  </Box>
+                )}
+              </Box>
+              {headerActions && (
+                <Box
+                  sx={{
+                    alignItems: 'center',
+                    display: 'flex',
+                    flexShrink: 0,
+                    // In line with the close button, without adding height.
+                    mb: -1,
+                    mr: showCloseButton ? { xs: -1, sm: -1.25 } : 0,
+                    mt: isSheet && showHandle ? -0.5 : { xs: -0.5, sm: -1 },
+                  }}
                 >
-                  {title}
-                </Typography>
-              )}
-              {description && (
-                <Typography
-                  id={descriptionId}
-                  level='body-sm'
-                  sx={{ color: 'text.tertiary', mt: 0.5 }}
-                >
-                  {description}
-                </Typography>
+                  {headerActions}
+                </Box>
               )}
               {showCloseButton && (
                 <IconButton

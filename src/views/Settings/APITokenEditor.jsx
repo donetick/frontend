@@ -67,10 +67,12 @@ const APITokenEditor = ({ onClose, onSave, token }) => {
   const [name, setName] = useState(token?.name || '')
   const [scopes, setScopes] = useState(token?.scopes || [])
   const [catalog, setCatalog] = useState([])
+  const [neverExpires, setNeverExpires] = useState(
+    token ? !token.expiresAt : false,
+  )
   const [expiresAt, setExpiresAt] = useState(() =>
     localDateTime(token?.expiresAt || Date.now() + 90 * 86400000),
   )
-  const [circleOnly, setCircleOnly] = useState(token?.circleId != null)
   const [mfaCode, setMfaCode] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -107,9 +109,10 @@ const APITokenEditor = ({ onClose, onSave, token }) => {
       (!token && !name.trim()) ||
       !scopes.length ||
       scopes.some(scope => !catalog.includes(scope)) ||
-      !expiresAt ||
-      !Number.isFinite(new Date(expiresAt).getTime()) ||
-      new Date(expiresAt).getTime() <= Date.now()
+      (!neverExpires &&
+        (!expiresAt ||
+          !Number.isFinite(new Date(expiresAt).getTime()) ||
+          new Date(expiresAt).getTime() <= Date.now()))
     ) {
       setError(t('apiTokens.invalidPermissions'))
       return
@@ -120,8 +123,9 @@ const APITokenEditor = ({ onClose, onSave, token }) => {
       await onSave({
         ...(token ? {} : { name: name.trim() }),
         scopes,
-        expiresAt: new Date(expiresAt).toISOString(),
-        circleId: circleOnly ? userProfile.circleID : null,
+        expiresAt: neverExpires ? null : new Date(expiresAt).toISOString(),
+        // Existing restriction is kept as is; new tokens aren't restricted.
+        circleId: token?.circleId ?? null,
         mfaCode,
       })
     } catch (err) {
@@ -374,25 +378,22 @@ const APITokenEditor = ({ onClose, onSave, token }) => {
           )}
           <Typography level='body-xs'>{t('apiTokens.scopeHelp')}</Typography>
         </Box>
-        <FormControl required>
+        <FormControl required={!neverExpires}>
           <FormLabel>{t('apiTokens.expiresAt')}</FormLabel>
           <Input
             type='datetime-local'
-            required
+            required={!neverExpires}
+            disabled={neverExpires || saving}
             value={expiresAt}
             onChange={event => setExpiresAt(event.target.value)}
           />
         </FormControl>
         <Checkbox
-          label={t('apiTokens.currentCircleOnly')}
-          checked={circleOnly}
-          disabled={!userProfile?.circleID || saving}
-          onChange={event => setCircleOnly(event.target.checked)}
+          label={t('apiTokens.neverExpires')}
+          checked={neverExpires}
+          disabled={saving}
+          onChange={event => setNeverExpires(event.target.checked)}
         />
-        {token?.circleId != null &&
-          token.circleId !== userProfile?.circleID && (
-            <Alert color='warning'>{t('apiTokens.circleChanged')}</Alert>
-          )}
         {userProfile?.mfaEnabled && (
           <FormControl required>
             <FormLabel>{t('apiTokens.mfaCode')}</FormLabel>

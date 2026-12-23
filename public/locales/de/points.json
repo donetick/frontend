@@ -1,5 +1,8 @@
 {
   "redeem": "Punkte abziehen",
+  "sections": {
+    "overview": "Übersicht"
+  },
   "redeemModal": {
     "redeemButton": "Abziehen",
     "pointsAvailable": "{{count}} Punkte verfügbar",
@@ -63,6 +66,7 @@
   },
   "summary": {
     "showingFor": "Punkte werden angezeigt für",
+    "selectUser": "Mitglied auswählen, dessen Punkte angezeigt werden sollen",
     "unknownUser": "Unbekannter Benutzer",
     "overThe": "im Zeitraum",
     "allTime": "Gesamter Zeitraum",

@@ -13,6 +13,7 @@ import moment from 'moment'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { cardRepeatFields, cardRepeatValue } from '../../../utils/QuickAddDraft'
 import AssigneePickerField from '../AssigneePickerField'
 import DueDatePickerField from '../DueDatePickerField'
 import LabelsPickerField from '../LabelsPickerField'
@@ -100,6 +101,7 @@ const TaskPreviewCard = ({
     [effective, frequencyLabel, parseCtx, t],
   )
 
+  const repeatValue = useMemo(() => cardRepeatValue(effective), [effective])
   const due = effective.dueDate ? moment(effective.dueDate) : null
   const dueDateOnly = due ? due.format('YYYY-MM-DD') : null
   const hasCustomTime = !!due && due.format('HH:mm') !== '23:59'
@@ -258,8 +260,10 @@ const TaskPreviewCard = ({
           />
           <RepeatPickerField
             emptyDisplay='icon'
-            value={effective.frequency}
-            onChange={f => onPatch({ frequency: f })}
+            value={repeatValue}
+            onChange={frequency =>
+              onPatch(cardRepeatFields(frequency, effective.dueDate))
+            }
             onClear={() => onPatch({ frequency: null })}
           />
           <PriorityPickerField
@@ -295,6 +299,7 @@ const TaskPreviewCard = ({
             labels={parseCtx.userLabels}
           />
           <NotificationPickerField
+            dueDate={effective.dueDate}
             emptyDisplay='icon'
             value={effective.notificationMetadata}
             onChange={metadata => onPatch({ notificationMetadata: metadata })}

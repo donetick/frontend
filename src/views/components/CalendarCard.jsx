@@ -8,6 +8,7 @@ import { useNavigate } from 'react-router-dom'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { getPriorityColor, TASK_COLOR } from '../../utils/Colors'
+import { activeDueDate } from '../../utils/TaskDates'
 import CalendarMonthly from './CalendarMonthly'
 
 const getAssigneeColor = (assignee, userProfile) => {
@@ -206,6 +207,7 @@ const CalendarCard = ({ chores }) => {
             <Chip variant='soft' color='primary' size='md'>
               {(() => {
                 const count = chores.filter(chore => {
+                  if (!activeDueDate(chore)) return false
                   const choreDate = new Date(
                     chore.nextDueDate,
                   ).toLocaleDateString()
@@ -231,6 +233,7 @@ const CalendarCard = ({ chores }) => {
           >
             {chores
               .filter(chore => {
+                if (!activeDueDate(chore)) return false
                 const choreDate = new Date(
                   chore.nextDueDate,
                 ).toLocaleDateString()

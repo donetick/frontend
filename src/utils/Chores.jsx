@@ -1,6 +1,7 @@
 import moment from 'moment'
 
 import { TASK_COLOR } from './Colors.jsx'
+import { activeDueDate, isOnHold } from './TaskDates.js'
 
 export const priorityOrder = [1, 2, 3, 4, 0]
 // ChoreGrouperOptions enum:
@@ -109,11 +110,24 @@ const buildPastDateGroups = (chores, dateField) => {
   return { dateGroups, anytime }
 }
 
+// Tasks on hold are not due on any day, so they never join a date's group.
+const onHoldGroup = chores => ({
+  name: 'On hold',
+  content: chores,
+  color: TASK_COLOR.ANYTIME,
+  isOnHold: true,
+})
+
 const buildActualDateGroups = (chores, dateField = 'nextDueDate') => {
   const groupedByDate = {}
   const anytime = []
+  const onHold = []
 
   chores.forEach(chore => {
+    if (isOnHold(chore)) {
+      onHold.push(chore)
+      return
+    }
     if (!chore[dateField]) {
       anytime.push(chore)
       return
@@ -137,7 +151,7 @@ const buildActualDateGroups = (chores, dateField = 'nextDueDate') => {
       color: getDateGroupColor(dateKey),
     }))
 
-  return { dateGroups, anytime }
+  return { dateGroups, anytime, onHold }
 }
 
 export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
@@ -162,6 +176,7 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
         'Later This Month': [],
         Future: [],
         Overdue: [],
+        OnHold: [],
         Anytime: [],
       }
       chores.forEach(chore => {
@@ -169,6 +184,8 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
           groupRaw['Started'].push(chore)
         } else if (chore.status === 3) {
           groupRaw['PendingApproval'].push(chore)
+        } else if (isOnHold(chore)) {
+          groupRaw['OnHold'].push(chore)
         } else if (chore.nextDueDate === null) {
           groupRaw['Anytime'].push(chore)
         } else if (new Date(chore.nextDueDate) < new Date()) {
@@ -256,6 +273,9 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
           color: TASK_COLOR.FUTURE,
         })
       }
+      if (groupRaw['OnHold'].length > 0) {
+        groups.push(onHoldGroup(groupRaw['OnHold']))
+      }
       if (groupRaw['Anytime'].length > 0) {
         groups.push({
           name: 'Anytime',
@@ -267,9 +287,13 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
     }
 
     case 'due_date': {
-      var { anytime: dueAnytime, dateGroups: dueDateGroups } =
-        buildActualDateGroups(chores)
+      var {
+        anytime: dueAnytime,
+        dateGroups: dueDateGroups,
+        onHold: dueOnHold,
+      } = buildActualDateGroups(chores)
       groups = [...dueDateGroups]
+      if (dueOnHold.length > 0) groups.push(onHoldGroup(dueOnHold))
       if (dueAnytime.length > 0) {
         groups.push({
           name: 'Anytime',
@@ -388,6 +412,9 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
   return groups
 }
 export const ChoreSorter = (a, b) => {
+  // Nothing to do about these yet, whatever their priority.
+  if (isOnHold(a) !== isOnHold(b)) return isOnHold(a) ? 1 : -1
+
   const priorityA = priorityOrder.indexOf(a.priority)
   const priorityB = priorityOrder.indexOf(b.priority)
   if (priorityA !== priorityB) {
@@ -400,11 +427,13 @@ export const ChoreSorter = (a, b) => {
   }
 
   // Due date sorting (earlier dates first, null/undefined last)
-  if (!a.nextDueDate && !b.nextDueDate) return 0
-  if (!a.nextDueDate) return 1
-  if (!b.nextDueDate) return -1
+  const dueA = activeDueDate(a)
+  const dueB = activeDueDate(b)
+  if (!dueA && !dueB) return 0
+  if (!dueA) return 1
+  if (!dueB) return -1
 
-  return new Date(a.nextDueDate) - new Date(b.nextDueDate)
+  return new Date(dueA) - new Date(dueB)
 }
 export const notInCompletionWindow = chore => {
   return (

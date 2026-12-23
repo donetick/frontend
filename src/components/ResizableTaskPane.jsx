@@ -2,6 +2,8 @@ import { Box } from '@mui/joy'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { MOTION } from '../constants/motion'
+import { setTaskPaneInset } from '../utils/taskPaneInset'
 import {
   getTaskPaneSize,
   parseTaskPaneWidth,
@@ -25,7 +27,7 @@ function savePreferredWidth(width) {
   }
 }
 
-export default function ResizableTaskPane({ children }) {
+export default function ResizableTaskPane({ children, ...props }) {
   const { t } = useTranslation()
   const root = useRef(null)
   const drag = useRef(null)
@@ -41,6 +43,19 @@ export default function ResizableTaskPane({ children }) {
     })
     observer.observe(parent)
     return () => observer.disconnect()
+  }, [])
+
+  // Keep the list's fixed bars clear of the pane, including while resizing.
+  useEffect(() => {
+    const node = root.current
+    const observer = new ResizeObserver(() =>
+      setTaskPaneInset(node.offsetWidth),
+    )
+    observer.observe(node)
+    return () => {
+      observer.disconnect()
+      setTaskPaneInset(0)
+    }
   }, [])
 
   const size = getTaskPaneSize(
@@ -62,6 +77,7 @@ export default function ResizableTaskPane({ children }) {
 
   return (
     <Box
+      {...props}
       ref={root}
       component='aside'
       aria-label={t('taskDetails', { defaultValue: 'Task details' })}
@@ -75,6 +91,19 @@ export default function ResizableTaskPane({ children }) {
         borderLeft: '1px solid',
         borderColor: 'divider',
         bgcolor: 'background.body',
+        // Settles in from its own edge on open. Switching tasks keeps the pane
+        // mounted, so it only plays once. `translate` ends at none so the pane
+        // never becomes a containing block for fixed descendants.
+        opacity: 1,
+        translate: 'none',
+        transition: `opacity ${MOTION.popup}ms ${MOTION.easeOut}, translate ${MOTION.popup}ms ${MOTION.easeOut}`,
+        '@starting-style': { opacity: 0, translate: '24px 0' },
+        '[dir="rtl"] &': {
+          '@starting-style': { translate: '-24px 0' },
+        },
+        '@media (prefers-reduced-motion: reduce)': {
+          transition: `opacity ${MOTION.reduced}ms ${MOTION.easeOut}`,
+        },
       }}
     >
       <Box
@@ -163,7 +192,18 @@ export default function ResizableTaskPane({ children }) {
           },
         }}
       />
-      <Box sx={{ height: '100%', overflowY: 'auto', overflowX: 'hidden' }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          height: '100%',
+          overflowY: 'auto',
+          overflowX: 'hidden',
+          // Direct children after the close row fill the pane, so a page's
+          // bottom bar can sit at the pane's bottom edge.
+          '& > :last-child': { flexGrow: 1 },
+        }}
+      >
         {children}
       </Box>
     </Box>

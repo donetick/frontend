@@ -4,16 +4,12 @@ import { useLocation, useNavigate } from 'react-router-dom'
 
 import { useGlobalShortcutScope } from '../contexts/KeyboardShortcutScopeContext'
 import { QuickAddModalContext } from '../contexts/QuickAddModalContext'
+import { ONBOARDING_ROUTES } from '../utils/Onboarding'
 import TaskInput from '../views/components/AddTaskModal'
+import ShortcutTips from './ShortcutTips'
+import UndoShortcut from './UndoShortcut'
 
-const BLOCKED_ROUTES = [
-  '/login',
-  '/signup',
-  '/welcome',
-  '/onboarding',
-  '/get-started',
-  '/ready',
-]
+const BLOCKED_ROUTES = ['/login', '/signup', '/welcome', ...ONBOARDING_ROUTES]
 const onChoreUpdate = () => {} // useCreateChore invalidates the shared task cache.
 
 const GlobalQuickAdd = ({ children }) => {
@@ -22,6 +18,9 @@ const GlobalQuickAdd = ({ children }) => {
   const isActive = useGlobalShortcutScope()
   const location = useLocation()
   const navigate = useNavigate()
+  const isBlocked = BLOCKED_ROUTES.some(route =>
+    location.pathname.startsWith(route),
+  )
   const register = useCallback(() => {
     openModals.current += 1
     return () => {
@@ -36,7 +35,7 @@ const GlobalQuickAdd = ({ children }) => {
         !(event.metaKey || event.ctrlKey) ||
         event.altKey ||
         event.key.toLowerCase() !== 'j' ||
-        BLOCKED_ROUTES.some(route => location.pathname.startsWith(route))
+        isBlocked
       ) {
         return
       }
@@ -58,11 +57,13 @@ const GlobalQuickAdd = ({ children }) => {
     // Capture also reaches shortcuts typed in inputs or dialogs that stop bubbling.
     window.addEventListener('keydown', handleKeyDown, true)
     return () => window.removeEventListener('keydown', handleKeyDown, true)
-  }, [isActive, location.pathname, navigate])
+  }, [isActive, isBlocked, navigate])
 
   return (
     <QuickAddModalContext.Provider value={register}>
       {children}
+      <ShortcutTips disabled={isBlocked} />
+      <UndoShortcut />
       {isOpen && (
         <TaskInput
           isModalOpen

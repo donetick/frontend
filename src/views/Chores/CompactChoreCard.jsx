@@ -16,13 +16,7 @@ import { useTranslation } from 'react-i18next'
 import ExternalLinkChip from '../../components/common/ExternalLinkChip'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useThemeSkin } from '../../contexts/ThemeSkinContext'
-import { useChorePermissions } from '../../hooks/useChorePermissions'
-import { usePendingCommands } from '../../hooks/usePendingCommands'
-import {
-  getDueDateChipColor,
-  getDueDateChipText,
-  getRecurrentChipText,
-} from '../../utils/ChoreCardHelpers.jsx'
+import { getRecurrentChipText } from '../../utils/ChoreCardHelpers.jsx'
 import { notInCompletionWindow } from '../../utils/Chores.jsx'
 import {
   getPriorityColor,
@@ -33,11 +27,12 @@ import {
   splitTextAtFirstLink,
 } from '../../utils/ExternalLinks.js'
 import { visibleLabels as getVisibleLabels } from '../../utils/Labels'
-import ChoreActionMenu, {
-  ChoreActionMenuTrigger,
-} from '../components/ChoreActionMenu'
+import { useDueChip } from '../Away/useDueChip'
+import { ChoreActionMenuTrigger } from '../components/ChoreActionMenu'
 import ChoreStatusChip from '../components/ChoreStatusChip'
 import PendingBadge from '../components/PendingBadge'
+
+const NO_PERMISSIONS = {}
 
 // Hoisted so emotion isn't re-serializing an identical object for every row
 const ACTION_MENU_SX = {
@@ -58,14 +53,14 @@ const CompactChoreCard = ({
   isSelected = false,
   onAction,
   onChipClick,
-  // When given, the row renders only a trigger and the list owns one shared
-  // action menu; without it the card falls back to carrying its own.
+  // The card renders only a trigger; the list owns one shared action menu.
   onOpenActionMenu,
   onSelectionToggle,
-  onlyClickable = false,
-  // Multi-select props
+  // Permissions and pending commands come from the list: subscribing to them
+  // in every card means several query observers per row.
+  pendingCommands,
   performers,
-  sections,
+  permissions = NO_PERMISSIONS,
   showActions = true,
   // Undefined leaves the old `&:last-child` CSS rule in charge (the card is a
   // direct sibling of its neighbours). Pass explicitly once a wrapper — like a
@@ -76,12 +71,11 @@ const CompactChoreCard = ({
   viewOnly,
 }) => {
   const { t } = useTranslation('chores')
-  const permissions = useChorePermissions(chore)
   const { skin } = useThemeSkin()
   const completionColor = skin === 'default' ? 'success' : 'primary'
 
   const { timeFormat } = useLocalization()
-  const { data: pendingCmds } = usePendingCommands(chore.id)
+  const due = useDueChip(chore, timeFormat)
 
   const canApproveReject = () => permissions.approve
 
@@ -348,7 +342,8 @@ const CompactChoreCard = ({
             )}
           </Box>
         )}
-        {/* Multi-select Checkbox */}
+        {/* Multi-select Checkbox. The slot stays mounted so it can animate; the
+            checkbox itself is only built while selecting. */}
         <Box
           sx={{
             position: 'absolute',
@@ -367,31 +362,33 @@ const CompactChoreCard = ({
             pointerEvents: isMultiSelectMode ? 'auto' : 'none',
           }}
         >
-          <Checkbox
-            checked={isSelected}
-            onChange={onSelectionToggle}
-            sx={{
-              bgcolor: 'background.surface',
-              borderRadius: 'md',
-              boxShadow: 'sm',
-              border: '2px solid',
-              borderColor: 'divider',
-              '&:hover': {
-                bgcolor: 'background.level1',
-                borderColor: 'primary.300',
-              },
-              '&.Mui-checked': {
-                bgcolor: 'primary.500',
-                borderColor: 'primary.500',
-                color: 'primary.solidColor',
+          {isMultiSelectMode && (
+            <Checkbox
+              checked={isSelected}
+              onChange={onSelectionToggle}
+              sx={{
+                bgcolor: 'background.surface',
+                borderRadius: 'md',
+                boxShadow: 'sm',
+                border: '2px solid',
+                borderColor: 'divider',
                 '&:hover': {
-                  bgcolor: 'primary.600',
-                  borderColor: 'primary.600',
+                  bgcolor: 'background.level1',
+                  borderColor: 'primary.300',
                 },
-              },
-            }}
-            onClick={e => e.stopPropagation()}
-          />
+                '&.Mui-checked': {
+                  bgcolor: 'primary.500',
+                  borderColor: 'primary.500',
+                  color: 'primary.solidColor',
+                  '&:hover': {
+                    bgcolor: 'primary.600',
+                    borderColor: 'primary.600',
+                  },
+                },
+              }}
+              onClick={e => e.stopPropagation()}
+            />
+          )}
         </Box>
       </Box>
 
@@ -444,15 +441,19 @@ const CompactChoreCard = ({
             />
             {titleAfterLink}
           </Typography>
-          {(chore._pending || (pendingCmds && pendingCmds.length > 0)) && (
-            <PendingBadge commands={pendingCmds} size='xs' sx={{ mr: -0.5 }} />
+          {pendingCommands?.length > 0 && (
+            <PendingBadge
+              commands={pendingCommands}
+              size='xs'
+              sx={{ mr: -0.5 }}
+            />
           )}
           {/* Due Date - Inline with name */}
           {chore.nextDueDate && (
             <Chip
               variant='soft'
               size='sm'
-              color={getDueDateChipColor(chore.nextDueDate, chore)}
+              color={due.color}
               sx={{
                 fontSize: 10,
                 height: 18,
@@ -461,7 +462,7 @@ const CompactChoreCard = ({
                 ml: 1,
               }}
             >
-              {getDueDateChipText(chore.nextDueDate, chore, timeFormat, t)}
+              {due.text}
             </Chip>
           )}
         </Box>
@@ -574,34 +575,16 @@ const CompactChoreCard = ({
           pointerEvents: showTrailingSlot ? 'auto' : 'none',
         }}
       >
-        {showActions &&
-          (onOpenActionMenu ? (
-            <ChoreActionMenuTrigger
-              variant='plain'
-              onClick={event => {
-                event.stopPropagation()
-                onOpenActionMenu(event.currentTarget, chore)
-              }}
-              sx={ACTION_MENU_SX}
-            />
-          ) : (
-            <ChoreActionMenu
-              variant='plain'
-              chore={chore}
-              sections={sections}
-              onAction={onAction}
-              onCompleteWithNote={() => onAction('completeWithNote', chore)}
-              onCompleteWithPastDate={() =>
-                onAction('completeWithPastDate', chore)
-              }
-              onChangeAssignee={() => onAction('changeAssignee', chore)}
-              onChangeDueDate={() => onAction('changeDueDate', chore)}
-              onWriteNFC={() => onAction('writeNFC', chore)}
-              onNudge={() => onAction('nudge', chore)}
-              onDelete={() => onAction('delete', chore)}
-              sx={ACTION_MENU_SX}
-            />
-          ))}
+        {showActions && (
+          <ChoreActionMenuTrigger
+            variant='plain'
+            onClick={event => {
+              event.stopPropagation()
+              onOpenActionMenu(event.currentTarget, chore)
+            }}
+            sx={ACTION_MENU_SX}
+          />
+        )}
       </Box>
     </Box>
   )

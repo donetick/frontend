@@ -19,11 +19,7 @@ function AcknowledgmentModal({ config }) {
 
       if (event.ctrlKey || event.metaKey) setShowKeyboardShortcuts(true)
 
-      if (
-        ((event.ctrlKey || event.metaKey) && event.key === 'y') ||
-        event.key === 'Escape' ||
-        event.key === 'Enter'
-      ) {
+      if (event.key === 'Escape' || event.key === 'Enter') {
         event.preventDefault()
         handleAction()
       }
@@ -57,9 +53,13 @@ function AcknowledgmentModal({ config }) {
             label: config?.acknowledgeText,
             color: config?.color || 'primary',
             onClick: handleAction,
-            endDecorator: showKeyboardShortcuts ? (
-              <KeyboardShortcutHint shortcut='Y' />
-            ) : undefined,
+            hint: (
+              <KeyboardShortcutHint
+                corner
+                shortcut='Enter'
+                show={showKeyboardShortcuts}
+              />
+            ),
           }}
         />
       }

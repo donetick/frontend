@@ -156,11 +156,12 @@ export const useNotificationPreferences = ({ enabled = true } = {}) => {
   }
 }
 
-export const useChildUsers = () => {
+export const useChildUsers = ({ enabled = true } = {}) => {
   const queryClient = useQueryClient()
 
   const { data, error, isLoading } = useQuery({
     queryKey: ['childUsers'],
+    enabled,
     queryFn: async () => {
       if (!isTokenValid()) {
         return null

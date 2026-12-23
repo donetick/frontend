@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useMemo,
   useState,
 } from 'react'
 
@@ -27,8 +28,9 @@ import {
 //   visually covers the page and should own the keyboard while open.
 // - Page   (usePageShortcutScope):   the current route's own shortcuts (list
 //   navigation, bulk actions, "open the add-task modal", ...). Active
-//   whenever no Modal-tier scope is open. Pages don't need to coordinate
-//   with each other — routing already ensures only one page is mounted.
+//   whenever no Modal-tier scope is open. The desktop split view mounts two
+//   pages at once (list + task pane); each sits in a ShortcutPane, and only
+//   the pane in use is active, so pages still don't check for each other.
 // - Global (useGlobalShortcutScope): always active, everywhere, regardless
 //   of what page or modal is open (e.g. Cmd+K search). Reach for this only
 //   when the shortcut is genuinely meant to work no matter what — it's the
@@ -38,6 +40,15 @@ import {
 // self-documenting wrappers so a shortcut's tier is visible at its call site
 // instead of being an implicit "well, it just didn't check anything."
 const KeyboardShortcutScopeContext = createContext(null)
+const ShortcutPaneContext = createContext(true)
+
+// Wraps one of several pages shown side by side. Page-tier shortcuts inside it
+// stay silent unless `active`.
+export const ShortcutPane = ({ active, children }) => (
+  <ShortcutPaneContext.Provider value={active}>
+    {children}
+  </ShortcutPaneContext.Provider>
+)
 
 export const KeyboardShortcutScopeProvider = ({ children }) => {
   const [stack, setStack] = useState([])
@@ -50,8 +61,21 @@ export const KeyboardShortcutScopeProvider = ({ children }) => {
     setStack(prev => prev.filter(entry => entry !== id))
   }, [])
 
+  // Dialogs without shortcuts of their own. Kept apart from the stack so a
+  // dialog never outranks the feature modal that renders it.
+  const [dialogs, setDialogs] = useState(0)
+  const holdPage = useCallback(() => {
+    setDialogs(count => count + 1)
+    return () => setDialogs(count => count - 1)
+  }, [])
+
+  const value = useMemo(
+    () => ({ dialogs, holdPage, pop, push, stack }),
+    [dialogs, holdPage, pop, push, stack],
+  )
+
   return (
-    <KeyboardShortcutScopeContext.Provider value={{ push, pop, stack }}>
+    <KeyboardShortcutScopeContext.Provider value={value}>
       {children}
     </KeyboardShortcutScopeContext.Provider>
   )
@@ -86,14 +110,24 @@ export const useModalShortcutScope = active => {
   return active && stack[stack.length - 1] === id
 }
 
-// Page tier. True whenever no Modal-tier scope currently owns the keyboard.
+// Silences page shortcuts while a dialog is open. AppModal calls this for every
+// modal; one with shortcuts of its own also uses useModalShortcutScope. Works
+// outside the provider too, where there are no pages to silence.
+export const useHoldPageShortcuts = open => {
+  const holdPage = useContext(KeyboardShortcutScopeContext)?.holdPage
+  useEffect(() => (open && holdPage ? holdPage() : undefined), [holdPage, open])
+}
+
+// Page tier. True whenever no dialog is open, no Modal-tier scope currently owns the keyboard and
+// the page's pane, if it is in one, is the pane in use.
 // Page-level shortcuts (list navigation, bulk actions, opening a modal in
 // the first place, ...) should gate on this instead of each hardcoding a
 // check like `if (someModalOpen) return` for every modal that happens to
 // exist today.
 export const usePageShortcutScope = () => {
-  const { stack } = useScopeStack()
-  return stack.length === 0
+  const { dialogs, stack } = useScopeStack()
+  const isPaneActive = useContext(ShortcutPaneContext)
+  return isPaneActive && dialogs === 0 && stack.length === 0
 }
 
 // Global tier. Always active — bypasses scoping entirely. Exists so a

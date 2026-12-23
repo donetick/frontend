@@ -5,6 +5,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 
 import StartupScreen from './components/StartupScreen.jsx'
+import { captureDeletionToken } from './utils/AccountDeletionLink'
 
 const marketingHosts = new Set(['donetick.com', 'www.donetick.com'])
 // ?site=marketing works in every build, not just dev, so preview deploys on
@@ -14,6 +15,10 @@ const marketingHosts = new Set(['donetick.com', 'www.donetick.com'])
 const isMarketingSite =
   marketingHosts.has(window.location.hostname) ||
   new URLSearchParams(window.location.search).get('site') === 'marketing'
+
+// Before the router, analytics or error reporting can see the URL. The marketing
+// host only forwards the link to the app, so it keeps the token in place.
+if (!isMarketingSite) captureDeletionToken()
 
 export const Site = React.lazy(async () => {
   if (isMarketingSite) return import('./MarketingApp.jsx')

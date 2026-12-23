@@ -6,7 +6,9 @@ import {
   recordApiFailure,
   recordServerVersionFromResponse,
 } from '../service/DiagnosticsSession'
+import { isAccountDeletionPage } from './AccountDeletionLink'
 import { clearSession } from './AuthSession'
+import { appPathname, withBasePath } from './BasePath'
 import { logout, RefreshToken } from './Fetcher'
 import { isOAuthExchangeInProgress } from './OAuthExchangeState'
 import { recordServerResponse, recordServerUnreachable } from './ServerHealth'
@@ -100,7 +102,11 @@ class ApiClient {
 
         return { success: true, token: newToken }
       } else {
-        return { success: false, error: 'Refresh failed' }
+        return {
+          success: false,
+          error: 'Refresh failed',
+          status: refreshReq.status,
+        }
       }
     } catch (error) {
       return { success: false, error: error.message }
@@ -198,9 +204,22 @@ class ApiClient {
     }
 
     try {
+      const { clearJoinRequest } = await import('./JoinRequest')
+      clearJoinRequest()
+    } catch (e) {
+      console.error('Error clearing join request on logout', e)
+    }
+
+    try {
       await clearSession()
     } catch (e) {
       console.error('Error clearing session on logout', e)
+    }
+    try {
+      const { resetIdentity } = await import('../analytics')
+      await resetIdentity()
+    } catch (e) {
+      console.error('Error resetting analytics identity on logout', e)
     }
     try {
       // Dynamic import sidesteps the ApiClient <-> ImageCache module cycle
@@ -222,7 +241,20 @@ class ApiClient {
       console.error('Error during logout', e)
     }
 
-    if (window.location.pathname !== '/login') window.location.href = '/login'
+    // An emailed deletion link has to work even if the session in this browser
+    // just expired or belonged to the account that was deleted, so the page
+    // stays put and offers its own way to sign in.
+    if (isAccountDeletionPage()) return
+
+    // Assigning the same URL is a no-op in most browsers, so a logout
+    // triggered from the login page itself (e.g. "use a different account")
+    // would otherwise leave the stale "Welcome back" UI on screen since
+    // nothing else forces this page to re-render after the token is cleared.
+    if (appPathname() !== '/login') {
+      window.location.href = withBasePath('/login')
+    } else {
+      window.location.reload()
+    }
   }
   async request(endpoint, options = {}) {
     await this.init()

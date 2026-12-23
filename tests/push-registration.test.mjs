@@ -9,7 +9,7 @@ const source = readFileSync(
   'utf8',
 )
 const logicStart = source.indexOf('let forceNextRegistration')
-const logicEnd = source.indexOf('let launchUrlHandled')
+const logicEnd = source.indexOf('// getLaunchUrl() keeps returning')
 assert.ok(
   logicStart !== -1 && logicEnd > logicStart,
   'push registration slice markers not found in CapacitorListener.js; update the sentinels above',

@@ -28,8 +28,9 @@ test.describe('AddTaskModal (quick-add)', () => {
     await page.goto('/chores')
     await page.getByTestId('open-add-task-modal').click()
 
-    const dialog = page.getByRole('dialog', { name: 'Create new task' })
+    const dialog = page.getByRole('dialog', { name: 'Create a task' })
     await expect(dialog).toBeVisible()
+    await expect(dialog.locator('header')).toHaveText('')
 
     // ── Type a plain title (no parseable tokens) and submit with Enter ──────
     const input = dialog.locator('textarea')
@@ -57,7 +58,7 @@ test.describe('AddTaskModal (quick-add)', () => {
     await page.goto('/chores')
     await page.getByTestId('open-add-task-modal').click()
 
-    const dialog = page.getByRole('dialog', { name: 'Create new task' })
+    const dialog = page.getByRole('dialog', { name: 'Create a task' })
     await expect(dialog).toBeVisible()
 
     const input = dialog.locator('textarea')
@@ -94,7 +95,7 @@ test.describe('AddTaskModal (quick-add)', () => {
     await page.goto('/chores')
     await page.getByTestId('open-add-task-modal').click()
 
-    const dialog = page.getByRole('dialog', { name: 'Create new task' })
+    const dialog = page.getByRole('dialog', { name: 'Create a task' })
     await expect(dialog).toBeVisible()
 
     // Plain title only — none of "due date"/"priority"/"repeat" tokens.
@@ -147,7 +148,7 @@ test.describe('AddTaskModal (quick-add)', () => {
     await page.goto('/chores')
     await page.getByTestId('open-add-task-modal').click()
 
-    const dialog = page.getByRole('dialog', { name: 'Create new task' })
+    const dialog = page.getByRole('dialog', { name: 'Create a task' })
     await expect(dialog).toBeVisible()
 
     const createButton = dialog.getByRole('button', {
@@ -167,8 +168,8 @@ test.describe('AddTaskModal (quick-add)', () => {
     await input.fill('E2E Enable Check')
     await expect(createButton).toBeEnabled()
 
-    // No task should be created by this test — back out via Cancel.
-    await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
+    // No task should be created by this test — back out with Escape.
+    await input.press('Escape')
     await expect(dialog).toBeHidden()
   })
 })

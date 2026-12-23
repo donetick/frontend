@@ -1,8 +1,10 @@
 import {
-  Check,
+  Add,
   FilterAlt,
   FolderOpen,
   KeyboardArrowDown,
+  RadioButtonChecked,
+  RadioButtonUnchecked,
   Settings,
   Style,
 } from '@mui/icons-material'
@@ -26,18 +28,21 @@ import { getIconComponent } from '../../utils/ProjectIcons'
 
 const TYPE_CONFIG = {
   filter: {
+    createKey: 'filters:selector.createNew',
     fallbackColor: '#64748b',
     headerKey: 'common:navigation.filters',
     manageKey: 'common:navigation.filters',
     managePath: '/filters',
   },
   label: {
+    createKey: 'labels:selector.createNew',
     fallbackColor: '#64748b',
     headerKey: 'common:navigation.labels',
     manageKey: 'common:navigation.labels',
     managePath: '/labels',
   },
   project: {
+    createKey: 'projects:selector.createNew',
     fallbackColor: '#1976d2',
     headerKey: 'projects:selector.title',
     manageKey: 'projects:selector.manage',
@@ -80,7 +85,13 @@ const ResourceAvatar = ({ isSelected, item, type }) => {
 }
 
 const NavBarResourceSwitcher = ({ selector, title }) => {
-  const { t } = useTranslation(['common', 'projects', 'chores', 'filters'])
+  const { t } = useTranslation([
+    'common',
+    'projects',
+    'chores',
+    'filters',
+    'labels',
+  ])
   const navigate = useNavigate()
   const { items, onSelect, selectedId, type } = selector
   const config = TYPE_CONFIG[type] || TYPE_CONFIG.project
@@ -216,14 +227,47 @@ const NavBarResourceSwitcher = ({ selector, title }) => {
                   </Typography>
                 )}
               </ListItemContent>
-              {isSelected && (
-                <Check color='primary' sx={{ flexShrink: 0, fontSize: 18 }} />
+              {isSelected ? (
+                <RadioButtonChecked
+                  color='primary'
+                  sx={{ flexShrink: 0, fontSize: 18 }}
+                />
+              ) : (
+                <RadioButtonUnchecked
+                  sx={{ flexShrink: 0, fontSize: 18, color: 'text.tertiary' }}
+                />
               )}
             </MenuItem>
           )
         })}
 
         <Divider sx={{ my: 0.5 }} />
+        <MenuItem
+          onClick={() => navigate(`${config.managePath}?create=1`)}
+          sx={{
+            alignItems: 'center',
+            borderRadius: '12px',
+            gap: 1.75,
+            minHeight: 48,
+            px: 1.25,
+          }}
+        >
+          <ListItemDecorator sx={{ minInlineSize: 0 }}>
+            <Avatar
+              size='sm'
+              variant='soft'
+              color='success'
+              sx={{ width: 26, height: 26, borderRadius: '8px' }}
+            >
+              <Add sx={{ fontSize: 15 }} />
+            </Avatar>
+          </ListItemDecorator>
+          <ListItemContent>
+            <Typography level='title-sm' fontWeight='lg'>
+              {t(config.createKey)}
+            </Typography>
+          </ListItemContent>
+        </MenuItem>
         <MenuItem
           onClick={() => navigate(config.managePath)}
           sx={{

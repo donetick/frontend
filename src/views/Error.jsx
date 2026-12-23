@@ -322,6 +322,7 @@ const Error = () => {
                   <ContentCopyRounded fontSize='small' />
                 </IconButton>
                 <Typography
+                  className='select-text'
                   level='body-xs'
                   sx={{
                     fontFamily: 'monospace',

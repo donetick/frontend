@@ -13,12 +13,24 @@ import { useNavigate } from 'react-router-dom'
  * The `filterId` values must stay in step with INSIGHT_FILTER_DEFS in
  * SmartInsightsCard, which is what /chores reads back out of the URL.
  */
-const TriageRow = ({ comingUp, dueToday, needsReview, overdue, unplanned }) => {
+const TriageRow = ({
+  comingUp,
+  dueToday,
+  needsReview,
+  overdue,
+  taskScope,
+  unplanned,
+}) => {
   const { t } = useTranslation('common')
   const navigate = useNavigate()
 
   const tiles = [
-    { color: 'danger', count: overdue, filterId: 'overdue', key: 'overdue' },
+    {
+      color: 'danger',
+      count: overdue,
+      filterId: `home-overdue-${taskScope}`,
+      key: 'overdue',
+    },
     {
       color: 'warning',
       count: dueToday,
@@ -136,6 +148,7 @@ TriageRow.propTypes = {
   dueToday: PropTypes.number.isRequired,
   needsReview: PropTypes.number.isRequired,
   overdue: PropTypes.number.isRequired,
+  taskScope: PropTypes.oneOf(['mine', 'everyone']).isRequired,
   unplanned: PropTypes.number.isRequired,
 }
 

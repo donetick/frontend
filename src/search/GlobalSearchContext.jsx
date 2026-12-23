@@ -12,19 +12,13 @@ import { useLocation, useNavigate } from 'react-router-dom'
 
 import { useResponsiveQuery } from '../hooks/useResponsiveQuery'
 import { offlineDB } from '../utils/OfflineDB'
+import { ONBOARDING_ROUTES } from '../utils/Onboarding'
 import { isParentUser } from '../utils/UserHelpers'
 import GlobalSearchPalette from './GlobalSearchPalette'
 import { getSearchProviders } from './searchProviders'
 
 const GlobalSearchContext = createContext(null)
-const BLOCKED_ROUTES = [
-  '/login',
-  '/signup',
-  '/welcome',
-  '/onboarding',
-  '/get-started',
-  '/ready',
-]
+const BLOCKED_ROUTES = ['/login', '/signup', '/welcome', ...ONBOARDING_ROUTES]
 
 const unwrap = value => (Array.isArray(value) ? value : value?.res || [])
 const uniqueBy = (items, getId) => [
@@ -112,6 +106,7 @@ export const GlobalSearchProvider = ({ children }) => {
         labels,
         members,
         isParent: isParentUser(profile),
+        hasAway: Array.isArray(queryClient.getQueryData(['away'])),
         t,
         choresById: new Map(chores.map(item => [String(item.id), item])),
         projectsById: new Map(projects.map(item => [String(item.id), item])),

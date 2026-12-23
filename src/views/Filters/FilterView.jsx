@@ -3,14 +3,21 @@ import '@meauxt/react-swipeable-list/dist/styles.css'
 import { SwipeableList, Type as ListType } from '@meauxt/react-swipeable-list'
 import {
   Add,
+  AllInclusive,
+  AutoAwesome,
   Close,
   FilterAlt,
   MoreVert,
+  PushPin,
+  PushPinOutlined,
+  Schedule,
   Search,
   SearchOff,
+  Sort,
   Star,
   StarBorder,
   Task,
+  TrendingUp,
 } from '@mui/icons-material'
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
@@ -37,13 +44,11 @@ import { TrailingSwipeActions as TrailingActions } from '../../components/common
 import SwipeListItem, {
   SWIPE_COMMIT_THRESHOLD,
 } from '../../components/common/SwipeListItem'
-import { viewportMedia } from '../../constants/responsive'
 import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
 import { useChores } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { canCreateQuickFilter } from '../../utils/entitlements'
 import { getFilterCount, getFilterOverdueCount } from '../../utils/FilterEngine'
-import { getSafeBottom, getSafeBottomStyles } from '../../utils/SafeAreaUtils'
 import ScrollHideFab from '../components/ScrollHideFab'
 import { useLabels } from '../Labels/LabelQueries'
 import AdvancedFilterBuilder from '../Modals/Inputs/AdvancedFilterBuilder'
@@ -550,11 +555,15 @@ const FilterView = () => {
           />
           <SortAndFilterPageActions
             sortOptions={[
-              { name: t('sort.smart'), value: 'smart' },
-              { name: t('sort.name'), value: 'name' },
-              { name: t('sort.usage'), value: 'usage' },
-              { name: t('sort.lastUsed'), value: 'lastUsed' },
-              { name: t('sort.created'), value: 'created' },
+              { name: t('sort.smart'), value: 'smart', icon: <AutoAwesome /> },
+              { name: t('sort.name'), value: 'name', icon: <Sort /> },
+              { name: t('sort.usage'), value: 'usage', icon: <TrendingUp /> },
+              {
+                name: t('sort.lastUsed'),
+                value: 'lastUsed',
+                icon: <Schedule />,
+              },
+              { name: t('sort.created'), value: 'created', icon: <Schedule /> },
             ]}
             selectedSort={sortBy}
             onSortChange={setSortBy}
@@ -562,9 +571,13 @@ const FilterView = () => {
             onSortDirectionChange={setSortDirection}
             filterTitle={t('show.title')}
             filterOptions={[
-              { name: t('show.all'), value: 'all' },
-              { name: t('show.pinned'), value: 'pinned' },
-              { name: t('show.unpinned'), value: 'unpinned' },
+              { name: t('show.all'), value: 'all', icon: <AllInclusive /> },
+              { name: t('show.pinned'), value: 'pinned', icon: <PushPin /> },
+              {
+                name: t('show.unpinned'),
+                value: 'unpinned',
+                icon: <PushPinOutlined />,
+              },
             ]}
             selectedFilter={pinnedFilter}
             onFilterChange={value => {
@@ -698,14 +711,7 @@ const FilterView = () => {
         />
       )}
 
-      <ScrollHideFab
-        sx={{
-          ...getSafeBottomStyles({ bottom: 0, padding: 16 }),
-          [viewportMedia.mobile]: {
-            bottom: getSafeBottom(56, 16),
-          },
-        }}
-      >
+      <ScrollHideFab>
         <IconButton
           data-testid='open-add-filter-modal'
           color='primary'

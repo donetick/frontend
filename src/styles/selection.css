@@ -1,0 +1,44 @@
+/*
+ * Text selection, app only (loaded through utils/textSelection.js, never
+ * by the marketing bundle).
+ *
+ * Labels, buttons, rows and headings are controls, so a long press or a stray
+ * drag must not highlight them. Anything people type in, and anything they
+ * would want to copy, stays selectable:
+ *
+ *   - fields and contenteditable text: automatic
+ *   - rich text, read or edited (`ql-editor`): automatic
+ *   - codes, keys, error details, legal pages: add Tailwind's `select-text`
+ */
+body {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* WebKit lets fields inherit `none`, which stops them taking any input. */
+input,
+textarea,
+[contenteditable]:not([contenteditable='false']) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+.ql-editor,
+.select-text,
+[data-select-all] {
+  -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* No ghost image when a drag starts on a logo, avatar or illustration. */
+img {
+  -webkit-user-drag: none;
+}
+
+.ql-editor img,
+.select-text img,
+img.select-text {
+  -webkit-user-drag: auto;
+}

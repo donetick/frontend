@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import SubscriptionModal from '../../components/SubscriptionModal'
+import { AUTH_PROVIDER } from '../../constants/authProvider'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
@@ -31,17 +32,7 @@ const surfaceSx = {
   bgcolor: 'background.surface',
   border: '1px solid',
   borderColor: 'divider',
-  borderRadius: 'xl',
-}
-
-// Mirrors AuthProviderType in dt-core (internal/user/model/model.go): a
-// non-zero provider means the account has no Donetick password at all --
-// credentials live with Google/Apple/the SSO server.
-const AUTH_PROVIDER = {
-  DONETICK: 0,
-  OAUTH2: 1,
-  GOOGLE: 2,
-  APPLE: 3,
+  borderRadius: 'lg',
 }
 
 const AccountSettings = () => {
@@ -188,31 +179,12 @@ const AccountSettings = () => {
   return (
     <SettingsLayout title={t('accountSettings.title')}>
       <Box sx={{ maxWidth: 720, pb: 4 }}>
-        <Typography
-          level='body-md'
-          textColor='text.secondary'
-          sx={{ maxWidth: 600, mb: 3, mt: -1, textWrap: 'pretty' }}
-        >
-          {t('accountSettings.description')}
-        </Typography>
-
         <Sheet
           sx={{
             ...surfaceSx,
             overflow: 'hidden',
             position: 'relative',
             p: { xs: 2, sm: 2.5 },
-            '&::after': {
-              bgcolor: hasPlusAccess ? 'primary.softBg' : 'neutral.softBg',
-              borderRadius: '50%',
-              content: '""',
-              height: 180,
-              opacity: 0.7,
-              position: 'absolute',
-              right: -70,
-              top: -100,
-              width: 180,
-            },
           }}
         >
           <Box
@@ -311,7 +283,7 @@ const AccountSettings = () => {
           </Box>
         </Sheet>
 
-        <Box component='section' sx={{ mt: 3.5 }}>
+        <Box component='section' sx={{ mt: 2.5 }}>
           <Typography
             level='title-md'
             sx={{ fontWeight: 650, letterSpacing: '-0.01em', mb: 1.25 }}
@@ -395,12 +367,12 @@ const AccountSettings = () => {
           </Sheet>
         </Box>
 
-        <Box component='section' sx={{ mt: 4 }}>
+        <Box component='section' sx={{ mt: 2.5 }}>
           <Sheet
             variant='outlined'
             color='danger'
             sx={{
-              borderRadius: 'xl',
+              borderRadius: 'lg',
               p: { xs: 2, sm: 2.5 },
             }}
           >

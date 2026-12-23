@@ -1,4 +1,6 @@
 import { customDueDateBounds } from './CustomDueDate.js'
+import { activeDueDate, countOverdue, isOverdue } from './TaskDates.js'
+import { isAssignedToUser } from './TaskScope.js'
 
 /**
  * Filter Engine - Evaluates filter conditions against chores
@@ -60,15 +62,15 @@ const evaluateAssignee = (chore, operator, value, context) => {
   // the whole condition value is exactly one sentinel string.
   const matchesEntry = entry => {
     switch (entry) {
+      case 'assigned_to_me':
+        return isAssignedToUser(chore, userId)
       case 'me':
         return Boolean(userId && String(chore.assignedTo) === String(userId))
       case 'others':
         return Boolean(userId && String(chore.assignedTo) !== String(userId))
       case 'anyone':
         return true
-      // Home's "mine" scope: unassigned chores are everyone's to pick up, so
-      // they count as available to me alongside chores actually assigned to
-      // me.
+      // Available work includes unassigned chores as well as primary assignments.
       case 'available_for_me':
         return Boolean(
           userId &&
@@ -170,7 +172,8 @@ const evaluateDueDate = (chore, operator, value) => {
     return nextDueDate !== null && nextDueDate !== undefined
   }
 
-  if (!nextDueDate) return false
+  // A task on hold has a date but isn't due then, so no window matches it.
+  if (!activeDueDate(chore)) return false
 
   const dueDate = new Date(nextDueDate)
   const now = new Date()
@@ -185,7 +188,7 @@ const evaluateDueDate = (chore, operator, value) => {
     }
 
     case 'isOverdue':
-      return dueDate < now
+      return isOverdue(chore, now)
 
     case 'isDueToday':
       return dueDate.toDateString() === today.toDateString()
@@ -349,10 +352,7 @@ export const getFilterCount = (chores, filter, context = {}) => {
  */
 export const getFilterOverdueCount = (chores, filter, context = {}) => {
   const filtered = applyFilter(chores, filter, context)
-  return filtered.filter(chore => {
-    if (!chore.nextDueDate) return false
-    return new Date(chore.nextDueDate) < new Date()
-  }).length
+  return countOverdue(filtered)
 }
 
 /**

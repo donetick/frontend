@@ -1,220 +1,241 @@
-import { Widgets } from '@mui/icons-material'
 import {
-  Autocomplete,
+  Numbers,
+  RadioButtonChecked,
+  RadioButtonUnchecked,
+  Search,
+  TextFields,
+  ToggleOn,
+  Widgets,
+} from '@mui/icons-material'
+import {
   Box,
-  Button,
-  FormControl,
   Input,
+  List,
+  ListItemButton,
+  ListItemContent,
+  ListItemDecorator,
   Option,
   Select,
   Typography,
 } from '@mui/joy'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
 
+import EmptyState from '../../components/common/EmptyState'
 import NumberInput from '../../components/common/NumberInput'
+import { MOTION } from '../../constants/motion'
+import { startingTrigger, THING_CONDITIONS } from '../../utils/ThingTrigger'
+import { Reveal } from './detail/sheets/FormParts'
+import Pills from './detail/sheets/Pills'
 
-const hasValue = value => value !== null && value !== undefined && value !== ''
+// More than this is quicker to search than to scan.
+const SEARCH_FROM = 8
 
-const isValidTrigger = (thing, condition, triggerState) => {
-  const newErrors = {}
-  if (!thing || !hasValue(triggerState)) {
-    newErrors.thing = 'Please select a thing and trigger state'
-    return false
-  }
-  if (thing.type === 'boolean') {
-    if (['true', 'false'].includes(triggerState)) {
-      return true
-    } else {
-      newErrors.type = 'Boolean type does not require a condition'
-      return false
-    }
-  }
-  if (thing.type === 'number') {
-    if (isNaN(triggerState)) {
-      newErrors.triggerState = 'Trigger state must be a number'
-      return false
-    }
-    if (['eq', 'neq', 'gt', 'gte', 'lt', 'lte'].includes(condition)) {
-      return true
-    }
-  }
-  if (thing.type === 'text') {
-    if (typeof triggerState === 'string') {
-      return true
-    }
-  }
-  newErrors.triggerState = 'Trigger state must be a number'
-
-  return false
+const ICONS = {
+  boolean: <ToggleOn />,
+  number: <Numbers />,
+  text: <TextFields />,
 }
 
-const ThingTriggerSection = ({
-  isAttepmtingToSave,
-  onTriggerUpdate,
-  onValidate,
-  selected,
-  things,
-}) => {
+const fieldSx = { borderRadius: 'md', boxShadow: 'none', minHeight: 44 }
+
+/** The value to wait for, asked the way the Thing's type calls for. */
+const TriggerValue = ({ onChange, thing, trigger }) => {
   const { t } = useTranslation('chores')
-  const [selectedThing, setSelectedThing] = useState(null)
-  const [thingSearch, setThingSearch] = useState('')
-  const [condition, setCondition] = useState(null)
-  const [triggerState, setTriggerState] = useState(null)
-  const navigate = useNavigate()
+  const change = fields => onChange({ ...trigger, ...fields })
 
-  useEffect(() => {
-    if (selected) {
-      setSelectedThing(
-        things?.find(t => t.id === (selected.thingId ?? selected.thingID)),
-      )
-      setCondition(selected.condition)
-      setTriggerState(selected.triggerState)
-    }
-  }, [things])
+  if (thing.type === 'boolean') {
+    return (
+      <Pills
+        aria-label={t('taskPage.trigger.turns')}
+        options={['true', 'false'].map(value => ({
+          label: t(
+            `taskPage.trigger.${value === 'true' ? 'turnsOn' : 'turnsOff'}`,
+          ),
+          value,
+        }))}
+        value={trigger.triggerState}
+        onChange={triggerState => change({ triggerState })}
+      />
+    )
+  }
+  if (thing.type === 'text') {
+    return (
+      <Input
+        aria-label={t('taskPage.trigger.text')}
+        placeholder={t('taskPage.trigger.text')}
+        value={trigger.triggerState ?? ''}
+        variant='soft'
+        onChange={event => change({ triggerState: event.target.value })}
+        sx={fieldSx}
+      />
+    )
+  }
+  return (
+    <Box sx={{ display: 'flex', gap: 1 }}>
+      <Select
+        color='neutral'
+        value={trigger.condition || 'eq'}
+        variant='soft'
+        onChange={(_, condition) => condition && change({ condition })}
+        slotProps={{
+          button: { 'aria-label': t('taskEditor.triggerCondition') },
+        }}
+        sx={{ ...fieldSx, flex: 1, minWidth: 0 }}
+      >
+        {THING_CONDITIONS.map(value => (
+          <Option key={value} value={value} sx={{ minHeight: 44 }}>
+            {t(`taskPage.trigger.conditions.${value}`)}
+          </Option>
+        ))}
+      </Select>
+      <NumberInput
+        allowEmpty
+        emptyValue=''
+        placeholder='0'
+        selectOnFocus
+        slotProps={{ input: { 'aria-label': t('taskEditor.triggerValue') } }}
+        value={trigger.triggerState}
+        variant='soft'
+        // The API takes the state as text, whatever the Thing's type.
+        onValueChange={value => change({ triggerState: String(value) })}
+        sx={{ ...fieldSx, width: 104 }}
+      />
+    </Box>
+  )
+}
 
-  useEffect(() => {
-    setThingSearch(selectedThing?.name || '')
-  }, [selectedThing])
+/** A Thing with its value now, which opens to ask what to wait for. */
+const ThingRow = ({ isSelected, onChange, thing, trigger }) => {
+  const { t } = useTranslation('chores')
+  const editorId = useId()
+  const rowRef = useRef(null)
 
+  // It can open below the end of the sheet. Wait for it to unfold.
   useEffect(() => {
-    if (selectedThing && hasValue(triggerState)) {
-      onTriggerUpdate({
-        thing: selectedThing,
-        condition: condition,
-        triggerState: String(triggerState),
-      })
-    }
-    if (isValidTrigger(selectedThing, condition, triggerState)) {
-      onValidate(true)
-    } else {
-      onValidate(false)
-    }
-  }, [selectedThing, condition, triggerState])
+    if (!isSelected) return undefined
+    const timer = setTimeout(
+      () => rowRef.current?.scrollIntoView({ block: 'nearest' }),
+      MOTION.modal,
+    )
+    return () => clearTimeout(timer)
+  }, [isSelected])
+
+  const state =
+    thing.type === 'boolean'
+      ? t(`thing.${thing.state === 'true' ? 'boolTrue' : 'boolFalse'}`)
+      : thing.state
 
   return (
-    <Box sx={{ mt: 2 }}>
-      {things?.length === 0 ? (
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 1,
-            flexWrap: 'wrap',
-          }}
-        >
-          <Typography level='body-sm'>
-            {t('taskEditor.createAThingToUseItAs')}
+    <Box component='li' ref={rowRef} sx={{ listStyle: 'none' }}>
+      <ListItemButton
+        aria-controls={editorId}
+        aria-pressed={isSelected}
+        onClick={() => !isSelected && onChange(startingTrigger(thing))}
+        sx={{ minHeight: 52 }}
+      >
+        <ListItemDecorator>
+          {ICONS[thing.type] ?? <Widgets />}
+        </ListItemDecorator>
+        <ListItemContent sx={{ minWidth: 0 }}>
+          <Typography noWrap level='body-md' sx={{ color: 'text.primary' }}>
+            {thing.name}
           </Typography>
-          <Button
-            startDecorator={<Widgets />}
-            size='sm'
-            variant='soft'
-            onClick={() => navigate('/things')}
-          >
-            {t('thing.goToThings')}
-          </Button>
-        </Box>
-      ) : (
-        <>
-          <Box
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: {
-                xs: 'minmax(0, 1fr)',
-                sm: 'repeat(2, minmax(0, 1fr))',
-              },
-              gap: 2,
-              alignItems: 'start',
-            }}
-          >
-            <FormControl error={isAttepmtingToSave && !selectedThing}>
-              <Typography level='h4'>{t('taskEditor.thing')}</Typography>
-              <Autocomplete
-                aria-label={t('taskEditor.triggerThing')}
-                options={things}
-                value={selectedThing}
-                inputValue={thingSearch}
-                onInputChange={(_, value, reason) =>
-                  setThingSearch(
-                    reason === 'input' ? value : selectedThing?.name || '',
-                  )
-                }
-                onChange={(_, value) => setSelectedThing(value)}
-                getOptionLabel={option => option.name}
-                isOptionEqualToValue={(option, value) => option.id === value.id}
-                placeholder={t('taskEditor.selectAThing')}
+          {state !== '' && state != null && (
+            <Typography noWrap level='body-sm' sx={{ color: 'text.secondary' }}>
+              {t('taskPage.trigger.now', { value: state })}
+            </Typography>
+          )}
+        </ListItemContent>
+        {isSelected ? (
+          <RadioButtonChecked color='primary' fontSize='small' />
+        ) : (
+          <RadioButtonUnchecked
+            fontSize='small'
+            sx={{ color: 'text.tertiary' }}
+          />
+        )}
+      </ListItemButton>
+      <Box id={editorId}>
+        <Reveal open={isSelected}>
+          {/* In line with the name above it. */}
+          <Box sx={{ pb: 1.5, pl: 6.5, pr: 1.5, pt: 0.5 }}>
+            {isSelected && (
+              <TriggerValue
+                thing={thing}
+                trigger={trigger}
+                onChange={onChange}
               />
-            </FormControl>
-            {selectedThing?.type === 'boolean' && (
-              <FormControl>
-                <Typography level='h4'>{t('taskEditor.becomes')}</Typography>
-                <Select
-                  aria-label={t('taskEditor.triggerState')}
-                  value={triggerState}
-                  onChange={(_, value) => setTriggerState(value)}
-                >
-                  <Option value='true'>{t('thing.boolTrue')}</Option>
-                  <Option value='false'>{t('thing.boolFalse')}</Option>
-                </Select>
-              </FormControl>
-            )}
-            {selectedThing?.type === 'text' && (
-              <FormControl>
-                <Typography level='h4'>
-                  {t('taskEditor.matchesText')}
-                </Typography>
-                <Input
-                  aria-label={t('taskEditor.triggerText')}
-                  value={triggerState || ''}
-                  onChange={e => setTriggerState(e.target.value)}
-                />
-              </FormControl>
-            )}
-            {selectedThing?.type === 'number' && (
-              <FormControl>
-                <Typography level='h4'>{t('taskEditor.condition')}</Typography>
-                <Box sx={{ display: 'flex', gap: 1, minWidth: 0 }}>
-                  <Select
-                    aria-label={t('taskEditor.triggerCondition')}
-                    value={condition}
-                    onChange={(_, value) => setCondition(value)}
-                    sx={{ flex: 1 }}
-                  >
-                    {[
-                      { name: t('thing.conditions.eq'), value: 'eq' },
-                      { name: t('thing.conditions.neq'), value: 'neq' },
-                      { name: t('thing.conditions.gt'), value: 'gt' },
-                      { name: t('thing.conditions.gte'), value: 'gte' },
-                      { name: t('thing.conditions.lt'), value: 'lt' },
-                      { name: t('thing.conditions.lte'), value: 'lte' },
-                    ].map(item => (
-                      <Option key={item.value} value={item.value}>
-                        {item.name}
-                      </Option>
-                    ))}
-                  </Select>
-                  <NumberInput
-                    aria-label={t('taskEditor.triggerValue')}
-                    value={triggerState}
-                    allowEmpty
-                    integer={false}
-                    onValueChange={setTriggerState}
-                    sx={{ width: 88 }}
-                  />
-                </Box>
-              </FormControl>
             )}
           </Box>
-          <Typography
-            level='body-sm'
-            textColor='text.tertiary'
-            sx={{ mt: 1.5 }}
-          >
-            {t('taskEditor.theTaskBecomesDueWhenThisCondition')}
-          </Typography>
-        </>
+        </Reveal>
+      </Box>
+    </Box>
+  )
+}
+
+/**
+ * Which Thing makes a task due, and at what value. `value` is the task's
+ * `thingChore`, or null; `onChange` gets the whole next one, finished or not.
+ * See `isValidTrigger`.
+ */
+const ThingTriggerSection = ({ onChange, things = [], value }) => {
+  const { t } = useTranslation('chores')
+  const [search, setSearch] = useState('')
+
+  if (things.length === 0) {
+    return (
+      <EmptyState
+        icon={<Widgets />}
+        title={t('taskPage.trigger.emptyTitle')}
+        description={t('taskPage.trigger.emptyDescription')}
+        primaryAction={{
+          label: t('thing.goToThings'),
+          to: '/things',
+        }}
+        size='sm'
+      />
+    )
+  }
+
+  const term = search.trim().toLowerCase()
+  const shown = things.filter(
+    thing =>
+      // The chosen one stays, so a search can't hide what will be saved.
+      thing.id === value?.thingId || thing.name.toLowerCase().includes(term),
+  )
+
+  return (
+    <Box>
+      {things.length >= SEARCH_FROM && (
+        <Input
+          aria-label={t('taskPage.trigger.search')}
+          placeholder={t('taskPage.trigger.search')}
+          startDecorator={<Search />}
+          value={search}
+          variant='soft'
+          onChange={event => setSearch(event.target.value)}
+          sx={{ ...fieldSx, mb: 1 }}
+        />
+      )}
+      <List
+        aria-label={t('taskEditor.triggerThing')}
+        sx={{ '--ListItem-radius': '8px', mx: -1, p: 0 }}
+      >
+        {shown.map(thing => (
+          <ThingRow
+            key={thing.id}
+            isSelected={thing.id === value?.thingId}
+            thing={thing}
+            trigger={value}
+            onChange={onChange}
+          />
+        ))}
+      </List>
+      {shown.length === 0 && (
+        <Typography level='body-sm' sx={{ color: 'text.secondary', py: 1 }}>
+          {t('taskPage.trigger.noMatch', { term: search.trim() })}
+        </Typography>
       )}
     </Box>
   )

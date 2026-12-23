@@ -7,6 +7,7 @@ import {
   Label,
   Person,
   PriorityHigh,
+  Schedule,
   SearchOff,
   SelectAll,
   Sort,
@@ -39,18 +40,24 @@ import PageHeader from '../../components/PageHeader'
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext.jsx'
 import { usePageShortcutScope } from '../../contexts/KeyboardShortcutScopeContext'
 import { useFilter } from '../../hooks/useFilter'
+import { useManualRefresh } from '../../hooks/useManualRefresh'
+import {
+  getClickSelectionTips,
+  useShortcutTips,
+} from '../../hooks/useShortcutTips'
 import { useUnArchiveChore } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { commandQueue, CommandType } from '../../utils/CommandQueue'
 import { DeleteChore, GetArchivedChores } from '../../utils/Fetcher'
+import { isTextField } from '../../utils/keyboardTarget'
 import { offlineDB } from '../../utils/OfflineDB'
 import { isOfflineFeatureEnabled } from '../../utils/OfflineFeatureToggle'
 import Priorities from '../../utils/Priorities'
 import LoadingComponent from '../components/Loading'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import ChoreListView from './ChoreListView.jsx'
-import MultiSelectHelp from './MultiSelectHelp'
+import { useMultiSelect } from './hooks/useMultiSelect'
 
 const sortByUpdatedAtDesc = chores =>
   (chores || []).sort((a, b) => {
@@ -108,6 +115,15 @@ const ArchivedTasks = () => {
   const [archivedChores, setArchivedChores] = useState([])
   const [filteredChores, setFilteredChores] = useState([])
   const [searchTerm, setSearchTerm] = useState('')
+
+  // Deletes here go straight to the API, so refresh the task list's
+  // "Archived tasks" link once the user leaves this page.
+  useEffect(
+    () => () => {
+      queryClient.invalidateQueries({ queryKey: ['archivedChores'] })
+    },
+    [queryClient],
+  )
   const [performers, setPerformers] = useState([])
   const navigate = useNavigate()
   const [isLoading, setIsLoading] = useState(true)
@@ -115,8 +131,17 @@ const ArchivedTasks = () => {
   const searchInputRef = useRef(null)
 
   // Multi-select state
-  const [isMultiSelectMode, setIsMultiSelectMode] = useState(false)
-  const [selectedChores, setSelectedChores] = useState(new Set())
+  const {
+    clearSelection,
+    enterMultiSelectWithChore,
+    isMultiSelectMode,
+    selectChoreByClick,
+    selectedChores,
+    setIsMultiSelectMode,
+    setSelectedChores,
+    toggleChoreSelection,
+    toggleMultiSelectMode,
+  } = useMultiSelect()
   const [confirmModelConfig, setConfirmModelConfig] = useState({})
 
   const { data: membersData, isLoading: membersLoading } = useCircleMembers()
@@ -227,10 +252,22 @@ const ArchivedTasks = () => {
     onChange: setSortBy,
     onDirectionChange: setSortDirection,
     options: [
-      { name: t('archived.sortArchivedDate'), value: 'archivedAt' },
-      { name: t('archived.sortName'), value: 'name' },
-      { name: t('archived.sortPriority'), value: 'priority' },
-      { name: t('archived.sortDueDate'), value: 'dueDate' },
+      {
+        name: t('archived.sortArchivedDate'),
+        value: 'archivedAt',
+        icon: <Archive />,
+      },
+      { name: t('archived.sortName'), value: 'name', icon: <Sort /> },
+      {
+        name: t('archived.sortPriority'),
+        value: 'priority',
+        icon: <PriorityHigh />,
+      },
+      {
+        name: t('archived.sortDueDate'),
+        value: 'dueDate',
+        icon: <Schedule />,
+      },
     ],
     value: sortBy,
   })
@@ -263,42 +300,71 @@ const ArchivedTasks = () => {
     })
   }, [filteredByBar, sortBy, sortDirection])
 
-  useEffect(() => {
-    const loadArchivedChores = async () => {
-      if (!membersLoading && userProfile) {
-        setPerformers(membersData.res)
-        try {
-          const response = await GetArchivedChores()
-          const data = await response.json()
-          if (data?.res?.length) {
-            await offlineDB.saveChores(data.res)
-          }
-          const archivedWithPending = await applyPendingArchivedState(
-            data?.res || [],
-          )
-          const sortedChores = sortByUpdatedAtDesc(archivedWithPending)
-          setArchivedChores(sortedChores)
-          setFilteredChores(sortedChores)
-        } catch (error) {
-          try {
-            const cached = await offlineDB.getChores(true)
-            const archivedWithPending = await applyPendingArchivedState(cached)
-            const sortedChores = sortByUpdatedAtDesc(archivedWithPending)
-            setArchivedChores(sortedChores)
-            setFilteredChores(sortedChores)
-          } catch {
-            showError({
-              title: t('archived.loadFailTitle'),
-              message: t('archived.loadFailMsg'),
-            })
-          }
-        } finally {
-          setIsLoading(false)
+  const showArchived = chores => {
+    setArchivedChores(chores)
+    // A refresh can land mid-search, so keep showing that search's matches.
+    const byId = new Map(chores.map(chore => [chore.id, chore]))
+    setFilteredChores(current =>
+      searchTerm ? current.flatMap(chore => byId.get(chore.id) ?? []) : chores,
+    )
+  }
+
+  const loadArchivedChores = async () => {
+    if (!membersLoading && userProfile) {
+      setPerformers(membersData.res)
+      try {
+        const response = await GetArchivedChores()
+        const data = await response.json()
+        if (data?.res?.length) {
+          await offlineDB.saveChores(data.res)
         }
+        const archivedWithPending = await applyPendingArchivedState(
+          data?.res || [],
+        )
+        const sortedChores = sortByUpdatedAtDesc(archivedWithPending)
+        showArchived(sortedChores)
+      } catch (error) {
+        try {
+          const cached = await offlineDB.getChores(true)
+          const archivedWithPending = await applyPendingArchivedState(cached)
+          const sortedChores = sortByUpdatedAtDesc(archivedWithPending)
+          showArchived(sortedChores)
+        } catch {
+          showError({
+            title: t('archived.loadFailTitle'),
+            message: t('archived.loadFailMsg'),
+          })
+        }
+      } finally {
+        setIsLoading(false)
       }
     }
+  }
+
+  useEffect(() => {
     loadArchivedChores()
   }, [membersLoading, userProfile, membersData])
+  useManualRefresh(loadArchivedChores)
+
+  useShortcutTips(
+    () => [
+      { label: t('multiSelect.title'), shortcut: 'S' },
+      { label: t('multiToolbar.selectAll'), shortcut: 'A' },
+      ...getClickSelectionTips(t),
+      ...(isMultiSelectMode && selectedChores.size > 0
+        ? [
+            { label: t('archived.restore'), shortcut: 'R' },
+            { label: t('archived.delete'), shortcut: 'Delete' },
+          ]
+        : []),
+      isMultiSelectMode && {
+        label: t('multiSelect.clearOrExit'),
+        shortcut: 'Esc',
+        withCmd: false,
+      },
+    ],
+    isPageShortcutActive,
+  )
 
   // Keyboard shortcuts
   useEffect(() => {
@@ -324,7 +390,7 @@ const ArchivedTasks = () => {
         isHoldingCmdOrCtrl &&
         !event.shiftKey &&
         event.key === 'a' &&
-        !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)
+        !isTextField(document.activeElement)
       ) {
         event.preventDefault()
         if (!isMultiSelectMode) {
@@ -361,11 +427,12 @@ const ArchivedTasks = () => {
           return
         }
 
-        // "e" key for bulk delete
+        // Bulk delete. While typing, these keys delete text.
         if (
           isHoldingCmdOrCtrl &&
-          event.key === 'e' &&
-          selectedChores.size > 0
+          ['Backspace', 'Delete'].includes(event.key) &&
+          selectedChores.size > 0 &&
+          !isTextField(document.activeElement)
         ) {
           event.preventDefault()
           handleBulkDelete()
@@ -436,7 +503,6 @@ const ArchivedTasks = () => {
 
       showSuccess({
         title: t('archived.restoredTitle'),
-        message: t('archived.restoredMsg'),
       })
     }
   }
@@ -520,52 +586,14 @@ const ArchivedTasks = () => {
 
     showSuccess({
       title: t('archived.deletedTitle'),
-      message: t('archived.deletedMsg'),
     })
   }
 
   // Multi-select helper functions
-  const toggleMultiSelectMode = () => {
-    const newMode = !isMultiSelectMode
-    setIsMultiSelectMode(newMode)
-
-    if (!newMode) {
-      setSelectedChores(new Set())
-    }
-  }
-
-  const toggleChoreSelection = choreId => {
-    const newSelection = new Set(selectedChores)
-    if (newSelection.has(choreId)) {
-      newSelection.delete(choreId)
-    } else {
-      newSelection.add(choreId)
-    }
-    setSelectedChores(newSelection)
-  }
-
-  // Press-and-hold on a task card enters multi-select with that task picked
-  const enterMultiSelectWithChore = choreId => {
-    if (!isMultiSelectMode) {
-      setIsMultiSelectMode(true)
-      setSelectedChores(new Set([choreId]))
-      return
-    }
-    toggleChoreSelection(choreId)
-  }
-
   const selectAllVisibleChores = () => {
     if (finalChores.length > 0) {
       setSelectedChores(new Set(finalChores.map(c => c.id)))
     }
-  }
-
-  const clearSelection = () => {
-    if (selectedChores.size === 0) {
-      setIsMultiSelectMode(false)
-      return
-    }
-    setSelectedChores(new Set())
   }
 
   const getSelectedChoresData = () => {
@@ -812,13 +840,16 @@ const ArchivedTasks = () => {
             padding: 1,
           }}
           onChange={handleSearchChange}
+          onKeyDown={event => {
+            if (event.key !== 'Escape' || !searchTerm) return
+            // Only the search: the page's own Esc leaves selecting.
+            event.preventDefault()
+            event.stopPropagation()
+            handleSearchClose()
+          }}
           endDecorator={
             searchTerm && (
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                <KeyboardShortcutHint
-                  shortcut='X'
-                  show={showKeyboardShortcuts}
-                />
                 <IconButton
                   variant='plain'
                   size='sm'
@@ -962,15 +993,7 @@ const ArchivedTasks = () => {
                 >
                   {t('archived.all')}
                   {showKeyboardShortcuts && (
-                    <KeyboardShortcutHint
-                      shortcut='A'
-                      sx={{
-                        position: 'absolute',
-                        top: -8,
-                        right: -8,
-                        zIndex: 1000,
-                      }}
-                    />
+                    <KeyboardShortcutHint shortcut='A' corner />
                   )}
                 </Button>
                 <Button
@@ -1002,12 +1025,7 @@ const ArchivedTasks = () => {
                     <KeyboardShortcutHint
                       withCtrl={false}
                       shortcut='Esc'
-                      sx={{
-                        position: 'absolute',
-                        top: -8,
-                        right: -8,
-                        zIndex: 1000,
-                      }}
+                      corner
                     />
                   )}
                 </Button>
@@ -1045,15 +1063,7 @@ const ArchivedTasks = () => {
               >
                 {t('archived.restore')}
                 {showKeyboardShortcuts && selectedChores.size > 0 && (
-                  <KeyboardShortcutHint
-                    shortcut='R'
-                    sx={{
-                      position: 'absolute',
-                      top: -8,
-                      right: -8,
-                      zIndex: 1000,
-                    }}
-                  />
+                  <KeyboardShortcutHint shortcut='R' corner />
                 )}
               </Button>
 
@@ -1072,15 +1082,7 @@ const ArchivedTasks = () => {
               >
                 {t('archived.delete')}
                 {showKeyboardShortcuts && selectedChores.size > 0 && (
-                  <KeyboardShortcutHint
-                    shortcut='E'
-                    sx={{
-                      position: 'absolute',
-                      top: -8,
-                      right: -8,
-                      zIndex: 1000,
-                    }}
-                  />
+                  <KeyboardShortcutHint shortcut='Delete' corner />
                 )}
               </Button>
             </Box>
@@ -1143,13 +1145,11 @@ const ArchivedTasks = () => {
               selectedChores={selectedChores}
               toggleChoreSelection={toggleChoreSelection}
               onLongPressChore={enterMultiSelectWithChore}
+              onModifierClickChore={selectChoreByClick}
             />
           </List>
         </Box>
       )}
-
-      {/* Multi-select Help */}
-      <MultiSelectHelp isVisible={isMultiSelectMode} />
 
       {/* Confirmation Modal */}
       {confirmModelConfig?.isOpen && (

@@ -1,0 +1,59 @@
+{
+  "blurb": "Gib deine Punkte für Belohnungen aus oder verwalte als Administrator den Belohnungskatalog. Verfügbar: {{points}} Punkte.",
+  "redeem": "Einlösen",
+  "notEnoughPoints": "Nicht genug Punkte",
+  "approve": "Genehmigen",
+  "reject": "Ablehnen",
+  "actions": {
+    "menu": "Aktionen für {{name}}"
+  },
+  "pointsCost_one": "{{count}} Punkt",
+  "pointsCost_other": "{{count}} Punkte",
+  "tabs": {
+    "store": "Shop",
+    "requests": "Anfragen"
+  },
+  "status": {
+    "pending": "Ausstehend",
+    "approved": "Genehmigt",
+    "rejected": "Abgelehnt"
+  },
+  "delete": {
+    "title": "Belohnung löschen",
+    "message": "Möchtest du diese Belohnung wirklich löschen? Sie kann danach nicht mehr eingelöst werden."
+  },
+  "redeemConfirm": {
+    "title": "Belohnung einlösen",
+    "message": "„{{name}}“ für {{cost}} Punkte anfordern? Ein Administrator muss die Anfrage genehmigen.",
+    "autoApproveMessage": "„{{name}}“ für {{cost}} Punkte einlösen? Die Einlösung wird sofort genehmigt und die Punkte werden abgezogen."
+  },
+  "requests": {
+    "emptyTitle": "Keine Einlöseanfragen",
+    "emptyDescription": "Einlöseanfragen erscheinen hier, sobald jemand eine Belohnung einlöst."
+  },
+  "modal": {
+    "errorEmptyName": "Name darf nicht leer sein",
+    "errorInvalidCost": "Die Punktekosten müssen eine Zahl größer als 0 sein",
+    "saveFailedTitle": "Belohnung konnte nicht gespeichert werden",
+    "saveFailedMessage": "Belohnung konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    "name": "Name",
+    "description": "Beschreibung",
+    "pointsCost": "Punktekosten",
+    "active": "Aktiv",
+    "autoApprove": "Einlösungen automatisch genehmigen",
+    "autoApproveDescription": "Anfragen genehmigen und Punkte sofort abziehen, wenn das Mitglied genug Punkte hat.",
+    "editTitle": "Belohnung bearbeiten",
+    "addTitle": "Belohnung hinzufügen",
+    "saveChanges": "Änderungen speichern",
+    "addReward": "Belohnung hinzufügen"
+  },
+  "view": {
+    "subtitle": "Nutze deine verdienten Punkte für etwas Besonderes.",
+    "availableBalance": "Verfügbares Guthaben",
+    "pointsLabel": "Punkte",
+    "rewardFallbackDescription": "Eine Kleinigkeit, auf die du dich freuen kannst.",
+    "emptyTitle": "Noch keine Belohnungen",
+    "emptyDescription": "Füge eine Belohnung hinzu – etwa einen Filmabend oder eine Leckerei –, für die Mitglieder des Kreises ihre Punkte einlösen können.",
+    "createReward": "Belohnung erstellen"
+  }
+}

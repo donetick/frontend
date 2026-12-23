@@ -2,6 +2,7 @@ import { Capacitor, registerPlugin } from '@capacitor/core'
 
 import { apiClient } from '../utils/ApiClient'
 import { applyFilter } from '../utils/FilterEngine'
+import { activeDueDate } from '../utils/TaskDates'
 
 // Native bridge implemented in ios/App/App/WidgetBridgePlugin.swift and
 // android/.../widget/WidgetBridgePlugin.java. It persists the snapshot in
@@ -16,7 +17,9 @@ const OPACITY_STORAGE_KEY = 'widgetOpacity'
 export const DEFAULT_WIDGET_OPACITY = 100
 
 export const getWidgetOpacity = () => {
-  const stored = Number(localStorage.getItem(OPACITY_STORAGE_KEY))
+  const raw = localStorage.getItem(OPACITY_STORAGE_KEY)
+  if (raw === null || raw.trim() === '') return DEFAULT_WIDGET_OPACITY
+  const stored = Number(raw)
   if (!Number.isFinite(stored)) return DEFAULT_WIDGET_OPACITY
   return Math.min(100, Math.max(0, Math.round(stored)))
 }
@@ -58,6 +61,12 @@ const compareDueDateThenPriority = (a, b) => {
 
 const isNative = () => Capacitor.isNativePlatform()
 
+// Widgets work out overdue and today from this alone, so a task on hold has none.
+const dueTime = chore => {
+  const due = activeDueDate(chore)
+  return due ? new Date(due).getTime() : null
+}
+
 // The snapshot carries every circle member's actionable tasks (due inside the
 // 7-day window, overdue included, or awaiting approval — status 3). Each task
 // records its assignee so the widgets can filter down to "mine" (the default)
@@ -74,9 +83,7 @@ export const buildWidgetTasks = chores => {
     .map(chore => {
       if (!chore || chore.id == null) return null
       const approval = chore.status === 3
-      const dueDate = chore.nextDueDate
-        ? new Date(chore.nextDueDate).getTime()
-        : null
+      const dueDate = dueTime(chore)
       const inWindow = dueDate !== null && dueDate <= cutoff
       if (!approval && !inWindow) return null
       return {
@@ -108,7 +115,7 @@ export const buildProjectWidgetTasks = chores =>
       projectId: String(chore.projectId || chore.project_id || 'default'),
       assignedTo: chore.assignedTo == null ? null : String(chore.assignedTo),
       completed: false,
-      dueDate: chore.nextDueDate ? new Date(chore.nextDueDate).getTime() : null,
+      dueDate: dueTime(chore),
       priority: chore.priority || 0,
     }))
     .sort(compareDueDateThenPriority)
@@ -135,9 +142,7 @@ export const buildFilterWidgetTasks = (chores, filters, userId) =>
         filterId: filter.id,
         assignedTo: chore.assignedTo == null ? null : String(chore.assignedTo),
         completed: false,
-        dueDate: chore.nextDueDate
-          ? new Date(chore.nextDueDate).getTime()
-          : null,
+        dueDate: dueTime(chore),
         priority: chore.priority || 0,
       }))
       .sort(compareDueDateThenPriority)

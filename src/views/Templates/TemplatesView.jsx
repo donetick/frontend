@@ -17,6 +17,7 @@ const ENTRY_POINTS = Object.values(TEMPLATE_ENTRY_POINT)
  * Query parameters:
  *   q        seeds the search box
  *   category seeds the category filter (ignored unless it names a real one)
+ *   project  preselects the project tasks are added to
  *   from     which surface linked here, for entry-point attribution
  */
 const TemplatesView = () => {
@@ -32,15 +33,24 @@ const TemplatesView = () => {
   // Closing should return where you came from, but a cold open — a shared
   // link, a refresh — has nothing behind it, and `navigate(-1)` would leave
   // the app. React Router marks that first entry with the key 'default'.
+  // Screens that replace themselves on the way here name a `closeTo` instead.
   const close = () => {
-    if (location.key === 'default') navigate('/chores', { replace: true })
+    if (location.state?.closeTo)
+      navigate(location.state.closeTo, { replace: true })
+    else if (location.key === 'default') navigate('/chores', { replace: true })
     else navigate(-1)
   }
 
   return (
     <TemplateLibraryModal
       onClose={close}
+      onViewTasks={projectId =>
+        navigate(`/chores?project=${encodeURIComponent(projectId)}`, {
+          replace: true,
+        })
+      }
       entryPoint={entryPoint}
+      initialProjectId={searchParams.get('project') ?? undefined}
       initialQuery={searchParams.get('q') ?? ''}
       initialCategory={searchParams.get('category') ?? 'all'}
     />

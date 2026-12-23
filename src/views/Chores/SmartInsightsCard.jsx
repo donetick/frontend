@@ -11,12 +11,11 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { TASK_COLOR } from '../../utils/Colors'
+import { activeDueDate, isOverdue } from '../../utils/TaskDates'
+import { homeOverdueFilter } from '../../utils/TaskScope'
 
-// Home's triage tiles (overdue / due-today / coming-up) only count chores
-// that are "mine" — unassigned or assigned to me — and exclude anything
-// already awaiting approval, since a finished-but-unapproved task isn't
-// actionable the same way. These insight filters have to apply the same two
-// conditions, or clicking a tile opens a wider set than the number it showed.
+// Legacy insights use available-to-me scope. Home overdue links below carry
+// Home's explicit mine/everyone scope instead.
 const MINE_NOT_PENDING_APPROVAL = [
   { type: 'assignee', operator: 'is', value: 'available_for_me' },
   { type: 'status', operator: 'isNot', value: 3 },
@@ -120,6 +119,14 @@ export const INSIGHT_FILTER_DEFS = {
   },
 }
 
+// Home links carry their own scope instead of inheriting the list's last filters.
+for (const scope of ['mine', 'everyone']) {
+  INSIGHT_FILTER_DEFS[`home-overdue-${scope}`] = {
+    name: 'Overdue',
+    filter: homeOverdueFilter(scope),
+  }
+}
+
 const SmartInsightsCard = ({
   applyTempFilter,
   chores,
@@ -141,9 +148,7 @@ const SmartInsightsCard = ({
     const detectedInsights = []
 
     // 1. Overdue tasks (Highest Priority)
-    const overdueTasks = chores.filter(
-      chore => chore.nextDueDate && new Date(chore.nextDueDate) < now,
-    )
+    const overdueTasks = chores.filter(chore => isOverdue(chore, now))
     if (overdueTasks.length > 0) {
       detectedInsights.push({
         id: 'overdue',
@@ -168,11 +173,10 @@ const SmartInsightsCard = ({
     }
 
     // 2. Due today (High Priority)
-    const dueTodayTasks = chores.filter(
-      chore =>
-        chore.nextDueDate &&
-        new Date(chore.nextDueDate).toDateString() === today.toDateString(),
-    )
+    const dueTodayTasks = chores.filter(chore => {
+      const due = activeDueDate(chore)
+      return due && new Date(due).toDateString() === today.toDateString()
+    })
     if (dueTodayTasks.length > 0) {
       detectedInsights.push({
         id: 'due-today',
@@ -227,8 +231,9 @@ const SmartInsightsCard = ({
 
     // 4. Due this week (excluding today) (Medium Priority)
     const dueThisWeekTasks = chores.filter(chore => {
-      if (!chore.nextDueDate) return false
-      const dueDate = new Date(chore.nextDueDate)
+      const due = activeDueDate(chore)
+      if (!due) return false
+      const dueDate = new Date(due)
       return dueDate >= tomorrow && dueDate < nextWeek
     })
     if (dueThisWeekTasks.length > 0) {

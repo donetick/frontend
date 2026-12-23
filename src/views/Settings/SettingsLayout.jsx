@@ -1,4 +1,5 @@
-import { Box, Breadcrumbs, Container, Link, Typography } from '@mui/joy'
+import { ChevronLeft } from '@mui/icons-material'
+import { Box, Chip, Container, Link, Typography } from '@mui/joy'
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink, useLocation } from 'react-router-dom'
@@ -11,35 +12,48 @@ const SettingsLayout = ({ children, title }) => {
   const { pathname } = useLocation()
   const id = pathname.split('/').filter(Boolean).at(-1)
   const section = SETTINGS_SECTIONS.find(section => section.id === id)
-  const parent = SETTINGS_SECTIONS.find(item => item.id === section?.parent)
   const related = SETTINGS_SECTIONS.filter(item => item.parent === id).map(
     item => item.id,
   )
 
   return (
-    <Container maxWidth='lg'>
-      <Box sx={{ py: { xs: 2, sm: 3 } }}>
-        <Breadcrumbs
-          aria-label={t('navigation.breadcrumbs')}
-          sx={{ px: 0, mb: 2, fontSize: 'sm' }}
-        >
-          <Link component={RouterLink} to='/settings'>
-            {t('overview.title')}
+    <Container maxWidth={false} sx={{ maxWidth: 760, mx: 'auto' }}>
+      <Box sx={{ py: 2 }}>
+        {/* Only nested pages need a way up: the app bar and, on desktop, the
+            settings sidebar already cover the top level. */}
+        {section?.parent && (
+          <Link
+            component={RouterLink}
+            level='body-sm'
+            startDecorator={
+              <ChevronLeft className='rtl-flip' sx={{ fontSize: 18 }} />
+            }
+            to={`/settings/${section.parent}`}
+            sx={{ minHeight: 32, ml: -0.5 }}
+          >
+            {t(`overview.sections.${section.parent}.title`)}
           </Link>
-          {parent && (
-            <Link component={RouterLink} to={`/settings/${parent.id}`}>
-              {t(`overview.sections.${parent.id}.title`)}
-            </Link>
-          )}
-          <Typography level='body-sm' aria-current='page'>
+        )}
+        <Box
+          sx={{
+            alignItems: 'center',
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 1,
+            mb: 2,
+          }}
+        >
+          <Typography component='h1' level='h3'>
             {section ? t(`overview.sections.${id}.title`) : title}
           </Typography>
-        </Breadcrumbs>
-        <Typography level='h2' sx={{ mb: 3 }}>
-          {section ? t(`overview.sections.${id}.title`) : title}
-        </Typography>
+          {section?.isBeta && (
+            <Chip color='warning' size='sm' variant='soft'>
+              {t('common.earlyAccess')}
+            </Chip>
+          )}
+        </Box>
         {related.length > 0 && (
-          <Box sx={{ mb: 3 }}>
+          <Box sx={{ mb: 2 }}>
             <SettingsLinks ids={related} />
           </Box>
         )}

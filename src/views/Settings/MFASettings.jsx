@@ -180,9 +180,7 @@ const MFASettings = () => {
 
   return (
     <SettingsLayout title={t('mfa.title')}>
-      <div className='grid gap-4 py-4' id='mfa'>
-        <Typography level='body-md'>{t('mfa.description')}</Typography>
-
+      <div className='grid gap-4' id='mfa'>
         {success && (
           <Alert color='success' onClose={() => setSuccess('')}>
             {success}
@@ -303,7 +301,7 @@ const MFASettings = () => {
                 {t('mfa.setup.step1')}
               </Typography>
 
-              <Box className='flex justify-center rounded bg-white p-4'>
+              <Box className='flex select-text justify-center rounded bg-white p-4'>
                 {qrCodeDataUrl || setupData.qrCode ? (
                   <img
                     src={
@@ -331,6 +329,7 @@ const MFASettings = () => {
                   <strong>{t('mfa.setup.manualKey')}</strong>
                 </Typography>
                 <Typography
+                  className='select-text'
                   level='body-sm'
                   sx={{ wordBreak: 'break-all', whiteSpace: 'pre-wrap' }}
                 >
@@ -394,7 +393,7 @@ const MFASettings = () => {
               </Alert>
 
               <Card variant='outlined' sx={{ p: 2 }}>
-                <Box className='grid grid-cols-2 gap-2 font-mono text-sm'>
+                <Box className='grid select-text grid-cols-2 gap-2 font-mono text-sm'>
                   {backupCodes?.map((code, index) => (
                     <Typography
                       key={index}
@@ -494,7 +493,7 @@ const MFASettings = () => {
             </Alert>
 
             <Card variant='outlined' sx={{ p: 2 }}>
-              <Box className='grid grid-cols-2 gap-2 font-mono text-sm'>
+              <Box className='grid select-text grid-cols-2 gap-2 font-mono text-sm'>
                 {backupCodes?.map((code, index) => (
                   <Typography
                     key={index}

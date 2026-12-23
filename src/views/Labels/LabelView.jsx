@@ -3,10 +3,17 @@ import '@meauxt/react-swipeable-list/dist/styles.css'
 import { SwipeableList, Type as ListType } from '@meauxt/react-swipeable-list'
 import {
   Add,
+  AllInclusive,
   Close,
+  Group,
+  Lock,
   MoreVert,
+  Palette,
+  Person,
+  Schedule,
   Search,
   SearchOff,
+  Sort,
   Style,
 } from '@mui/icons-material'
 import DeleteIcon from '@mui/icons-material/Delete'
@@ -34,12 +41,10 @@ import { TrailingSwipeActions as TrailingActions } from '../../components/common
 import SwipeListItem, {
   SWIPE_COMMIT_THRESHOLD,
 } from '../../components/common/SwipeListItem'
-import { viewportMedia } from '../../constants/responsive'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { getTextColorFromBackgroundColor } from '../../utils/Colors'
 import { DeleteLabel } from '../../utils/Fetcher'
 import { isSystemLabel } from '../../utils/Labels'
-import { getSafeBottom, getSafeBottomStyles } from '../../utils/SafeAreaUtils'
 import HiddenLabelIndicator from '../components/HiddenLabelIndicator'
 import ScrollHideFab from '../components/ScrollHideFab'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
@@ -369,9 +374,13 @@ const LabelView = () => {
           />
           <SortAndFilterPageActions
             sortOptions={[
-              { name: t('view.sortName'), value: 'name' },
-              { name: t('view.sortColor'), value: 'color' },
-              { name: t('view.sortRecent'), value: 'created' },
+              { name: t('view.sortName'), value: 'name', icon: <Sort /> },
+              { name: t('view.sortColor'), value: 'color', icon: <Palette /> },
+              {
+                name: t('view.sortRecent'),
+                value: 'created',
+                icon: <Schedule />,
+              },
             ]}
             selectedSort={sortBy}
             onSortChange={setSortBy}
@@ -379,10 +388,22 @@ const LabelView = () => {
             onSortDirectionChange={setSortDirection}
             filterTitle={t('view.filterTitle')}
             filterOptions={[
-              { name: t('view.filterAll'), value: 'all' },
-              { name: t('view.filterMine'), value: 'mine' },
-              { name: t('common:itemPrivacy.shared'), value: 'shared' },
-              { name: t('common:itemPrivacy.private'), value: 'private' },
+              {
+                name: t('view.filterAll'),
+                value: 'all',
+                icon: <AllInclusive />,
+              },
+              { name: t('view.filterMine'), value: 'mine', icon: <Person /> },
+              {
+                name: t('common:itemPrivacy.shared'),
+                value: 'shared',
+                icon: <Group />,
+              },
+              {
+                name: t('common:itemPrivacy.private'),
+                value: 'private',
+                icon: <Lock />,
+              },
             ]}
             selectedFilter={ownershipFilter}
             onFilterChange={value => {
@@ -488,14 +509,7 @@ const LabelView = () => {
         />
       )}
 
-      <ScrollHideFab
-        sx={{
-          ...getSafeBottomStyles({ bottom: 0, padding: 16 }),
-          [viewportMedia.mobile]: {
-            bottom: getSafeBottom(56, 16),
-          },
-        }}
-      >
+      <ScrollHideFab>
         <IconButton
           color='primary'
           variant='solid'
