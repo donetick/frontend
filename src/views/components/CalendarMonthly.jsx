@@ -2,6 +2,7 @@ import Calendar from 'react-calendar'
 
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { getPriorityColor } from '../../utils/Colors'
+import { activeDueDate } from '../../utils/TaskDates'
 import styles from './Calendar.module.css'
 const CalendarMonthly = ({ chores, onDateChange }) => {
   const { firstDayOfWeek, language } = useLocalization()
@@ -14,6 +15,7 @@ const CalendarMonthly = ({ chores, onDateChange }) => {
   const tileContent = ({ date, view }) => {
     if (view === 'month') {
       const dayChores = chores.filter(chore => {
+        if (!activeDueDate(chore)) return false
         const choreDate = new Date(chore.nextDueDate).toLocaleDateString()
         const tileDate = date.toLocaleDateString()
         return choreDate === tileDate

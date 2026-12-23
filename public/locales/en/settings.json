@@ -81,6 +81,11 @@
         "title": "Profile",
         "description": "Name, photo and timezone"
       },
+      "away": {
+        "title": "Away",
+        "description": "Pause tasks while you’re gone",
+        "keywords": "vacation holiday travel trip sick break pause time off"
+      },
       "circle": {
         "title": "Circle",
         "description": "Members, invites and linked accounts"

@@ -29,6 +29,7 @@ import { useNavigate } from 'react-router-dom'
 
 import { useNotification } from '../service/NotificationProvider'
 import { GetAllUsers, GetChores, MarkChoreComplete } from '../utils/Fetcher'
+import { activeDueDate } from '../utils/TaskDates'
 import DateModal from './Modals/Inputs/DateModal'
 // import moment from 'moment'
 
@@ -53,7 +54,7 @@ const ChoresOverview = () => {
   const Navigate = useNavigate()
 
   const getChoreStatus = chore => {
-    if (chore.nextDueDate === null) {
+    if (activeDueDate(chore) === null) {
       return CHORE_STATUS.NO_DUE_DATE
     }
     const dueDate = new Date(chore.nextDueDate)

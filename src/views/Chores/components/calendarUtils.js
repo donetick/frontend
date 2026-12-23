@@ -2,6 +2,8 @@ import { keyframes } from '@mui/system'
 import moment from 'moment'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
+import { activeDueDate } from '../../../utils/TaskDates'
+
 export const DAY_KEY = 'YYYY-MM-DD'
 
 export const fadeIn = keyframes`
@@ -108,7 +110,7 @@ export const useChoresByDay = chores =>
   useMemo(() => {
     const map = new Map()
     for (const chore of chores) {
-      if (!chore.nextDueDate) continue
+      if (!activeDueDate(chore)) continue
       const key = dayKey(chore.nextDueDate)
       if (!map.has(key)) map.set(key, [])
       map.get(key).push(chore)
@@ -121,7 +123,7 @@ export const useBusyMonths = chores =>
   useMemo(() => {
     const months = new Set()
     for (const chore of chores) {
-      if (chore.nextDueDate)
+      if (activeDueDate(chore))
         months.add(moment(chore.nextDueDate).format('YYYY-MM'))
     }
     return months

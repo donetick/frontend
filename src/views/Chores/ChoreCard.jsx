@@ -27,11 +27,7 @@ import { useTranslation } from 'react-i18next'
 import ExternalLinkChip from '../../components/common/ExternalLinkChip'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useThemeSkin } from '../../contexts/ThemeSkinContext'
-import {
-  getDueDateChipColor,
-  getDueDateChipText,
-  getRecurrentChipText,
-} from '../../utils/ChoreCardHelpers.jsx'
+import { getRecurrentChipText } from '../../utils/ChoreCardHelpers.jsx'
 import { notInCompletionWindow } from '../../utils/Chores.jsx'
 import { getTextColorFromBackgroundColor } from '../../utils/Colors.jsx'
 import {
@@ -40,6 +36,7 @@ import {
 } from '../../utils/ExternalLinks.js'
 import { visibleLabels } from '../../utils/Labels'
 import Priorities from '../../utils/Priorities'
+import { useDueChip } from '../Away/useDueChip'
 import { ChoreActionMenuTrigger } from '../components/ChoreActionMenu'
 import ChoreStatusChip from '../components/ChoreStatusChip'
 import PendingBadge from '../components/PendingBadge'
@@ -80,6 +77,7 @@ const ChoreCard = ({
   const { skin } = useThemeSkin()
   const completionColor = skin === 'default' ? 'success' : 'primary'
   const { timeFormat } = useLocalization()
+  const due = useDueChip(chore, timeFormat)
 
   const canApproveReject = () => permissions.approve
 
@@ -127,9 +125,9 @@ const ChoreCard = ({
             zIndex: 3,
             left: 10,
           }}
-          color={getDueDateChipColor(chore.nextDueDate, chore)}
+          color={due.color}
         >
-          {getDueDateChipText(chore.nextDueDate, chore, timeFormat)}
+          {due.text}
         </Chip>
       )}
 
