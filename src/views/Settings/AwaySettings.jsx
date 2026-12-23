@@ -62,7 +62,7 @@ const AwaySettings = () => {
           level='body-sm'
           sx={{ color: 'text.secondary', maxWidth: '60ch', mb: 2 }}
         >
-          {isAlone ? t('away.settings.introAlone') : t('away.settings.intro')}
+          {isAlone ? t('away.effect.alone') : t('away.effect.you')}
         </Typography>
       )}
 

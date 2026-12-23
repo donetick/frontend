@@ -6,15 +6,13 @@ import ModalActions from '../../../../components/common/ModalActions'
 /**
  * Several settings that are saved together, with Done. One reached from another
  * sheet gives `onBack`, which takes Cancel's place; the cross still closes it.
- * Without `onDone` there is nothing to save yet, and no button for it. A step
- * that leads to another names its button with `doneLabel`.
+ * Without `onDone` there is nothing to save yet, and no button for it.
  */
 const FormSheet = ({
   children,
   contentSx,
   description,
   disabled,
-  doneLabel,
   loading,
   onBack,
   onClose,
@@ -45,7 +43,7 @@ const FormSheet = ({
           primary={
             onDone && {
               disabled,
-              label: doneLabel ?? t('done'),
+              label: t('done'),
               loading,
               onClick: onDone,
             }

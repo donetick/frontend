@@ -912,8 +912,8 @@
     "back": {
       "title": "Are you back?",
       "nameTitle": "Is {{name}} back?",
-      "body": "Your tasks and reminders start again now.",
-      "nameBody": "Their tasks and reminders start again now.",
+      "body": "Tasks on hold and your reminders start again now.",
+      "nameBody": "Tasks on hold and their reminders start again now.",
       "notYet": "Not yet"
     },
     "cancel": {
@@ -924,9 +924,12 @@
       "confirm": "Cancel time away",
       "keep": "Keep it"
     },
+    "effect": {
+      "you": "Shared tasks that rotate go to the next person. Your other tasks wait until you’re back.",
+      "others": "Shared tasks that rotate go to the next person. Their other tasks wait until they’re back.",
+      "alone": "Your tasks wait until you’re back. No reminders, and nothing gets overdue."
+    },
     "settings": {
-      "intro": "Your tasks can wait or go to someone else until you’re back.",
-      "introAlone": "Your tasks wait until you’re back. No reminders, and nothing gets overdue.",
       "add": "Set time away",
       "addOther": "Set time away for someone else",
       "loadFailed": "Couldn’t load time away.",
@@ -949,65 +952,11 @@
       "needsBack": "Pick your first day back, or “Not sure yet”.",
       "nameNeedsBack": "Pick the first day back, or “Not sure yet”.",
       "days_one": "{{count}} day away",
-      "days_other": "{{count}} days away",
-      "next": "Next"
-    },
-    "review": {
-      "title": "While you’re away",
-      "nameTitle": "While {{name}} is away",
-      "severalTitle": "While they’re away",
-      "loading": "Checking tasks…",
-      "failed": "Couldn’t check your tasks.",
-      "nothing": "No tasks are due while you’re away.",
-      "nameNothing": "No tasks are due in that time.",
-      "nothingVisible": "None of the tasks you can see are due in that time.",
-      "openEnded": "Tasks due in the first 30 days.",
-      "hidden_one": "{{count}} private task you can’t see is affected.",
-      "hidden_other": "{{count}} private tasks you can’t see are affected.",
-      "summary": {
-        "coverFirst_one": "{{count}} task goes to {{name}}",
-        "coverFirst_other": "{{count}} tasks go to {{name}}",
-        "cover_one": "{{count}} goes to {{name}}",
-        "cover_other": "{{count}} go to {{name}}",
-        "coverYouFirst_one": "{{count}} task goes to you",
-        "coverYouFirst_other": "{{count}} tasks go to you",
-        "coverYou_one": "{{count}} goes to you",
-        "coverYou_other": "{{count}} go to you",
-        "othersFirst_one": "{{count}} task goes to others",
-        "othersFirst_other": "{{count}} tasks go to others",
-        "waitFirst_one": "{{count}} task will wait",
-        "waitFirst_other": "{{count}} tasks will wait",
-        "wait_one": "{{count}} will wait",
-        "wait_other": "{{count}} will wait",
-        "keepFirst_one": "{{count}} task keeps its reminders",
-        "keepFirst_other": "{{count}} tasks keep their reminders",
-        "keep_one": "{{count}} keeps its reminders",
-        "keep_other": "{{count}} keep their reminders"
-      },
-      "group": {
-        "cover": "Goes to {{name}}",
-        "coverYou": "Goes to you",
-        "wait": "Waits until you’re back",
-        "nameWait": "Waits until {{name}} is back",
-        "severalWait": "Waits until they’re back",
-        "keep": "Keeps reminding you",
-        "nameKeep": "Keeps reminding {{name}}",
-        "severalKeep": "Keeps reminding them"
-      }
-    },
-    "choice": {
-      "change": "Change what happens to {{task}}",
-      "wait": "Wait",
-      "waitHint": "On hold, no reminders",
-      "keep": "Keep reminding me",
-      "nameKeep": "Keep reminding {{name}}",
-      "keepHint": "Nothing changes",
-      "cover": "Give to {{name}}",
-      "coverMe": "Give to me"
+      "days_other": "{{count}} days away"
     },
     "errors": {
       "offline": "You’re offline. Connect to change time away.",
-      "dates": "Those dates or choices don’t work. Check them and try again.",
+      "dates": "Those dates don’t work. Check them and try again.",
       "permission": "You can’t set time away for this person.",
       "gone": "This time away has already ended.",
       "exists": "Time away is already set for this person.",

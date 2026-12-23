@@ -3,13 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useImpersonateUser } from '../contexts/ImpersonateUserContext'
 import { networkManager } from '../hooks/NetworkManager'
 import { currentAway, getAwayPeople, isAwayNow } from '../utils/Away'
-import {
-  CreateAway,
-  EndAway,
-  GetAway,
-  PreviewAway,
-  UpdateAway,
-} from '../utils/Fetcher'
+import { CreateAway, EndAway, GetAway, UpdateAway } from '../utils/Fetcher'
 import { offlineDB } from '../utils/OfflineDB'
 import { isParentUser } from '../utils/UserHelpers'
 import { useChildUsers, useCircleMembers, useUserProfile } from './UserQueries'
@@ -112,18 +106,6 @@ export const awayErrorKey = error => {
     ] ?? 'unknown'
   )
 }
-
-export const useAwayPreview = (request, { enabled }) =>
-  useQuery({
-    queryKey: ['awayPreview', request],
-    networkMode: 'always',
-    enabled,
-    gcTime: 0,
-    staleTime: 0,
-    // Only a hiccup is worth another try, not a refusal.
-    retry: (count, error) => count < 1 && !error.status && !error.isOffline,
-    queryFn: () => online(() => PreviewAway(request)),
-  })
 
 const useAwayMutation = mutationFn => {
   const queryClient = useQueryClient()

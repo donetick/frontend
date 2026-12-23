@@ -1172,20 +1172,11 @@ const MoveProjectChore = (projectId, choreId, sectionId, afterChoreId) => {
   })
 }
 
-// Away: who is away, and what happens to their tasks. A plain Fetch for the
-// list, because an older server answers 404 and that is not a failure.
+// Away: who is away, and when. A plain Fetch for the list, because an older server answers 404 and that is not a failure.
 const GetAway = () => {
   return Fetch(`/away`, {
     method: 'GET',
     headers: HEADERS(),
-  })
-}
-
-const PreviewAway = body => {
-  return ActionFetch(`/away/preview`, {
-    method: 'POST',
-    headers: HEADERS(),
-    body: JSON.stringify(body),
   })
 }
 
@@ -1368,7 +1359,6 @@ export {
   MoveProjectSection,
   NudgeChore,
   PauseChore,
-  PreviewAway,
   PreviewProjectAccess,
   PutNotificationTarget,
   PutWebhookURL,

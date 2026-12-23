@@ -20,23 +20,17 @@ import {
 } from '../src/utils/TaskDates.js'
 
 const {
-  applyChoices,
   awayWindow,
-  choicesFromPeriod,
-  choicesToSave,
   currentAway,
   findAway,
   getAwayPeople,
-  groupByOutcome,
   isAwayNow,
   onHoldReturnDate,
   reminderBlocks,
-  setChoice,
   shouldRemind,
 } = away
 
 const period = (rest = {}) => ({
-  choices: [],
   id: 1,
   returnDate: '2027-01-04',
   startDate: '2026-12-24',
@@ -240,97 +234,10 @@ test('who can set whose time away', () => {
   assert.deepEqual(ids({ childIds: [3], userId: 2 }), [2, 3])
 })
 
-// ── Review ──
-
-const task = (choreId, rest = {}) => ({
-  choreId,
-  coverOptions: [2, 3],
-  defaultAction: 'wait',
-  defaultCoverUserId: null,
-  name: `Task ${choreId}`,
-  nextDueDate: `2026-12-${20 + choreId}T18:00:00Z`,
-  userId: 1,
-  ...rest,
-})
-const covered = (choreId, by, rest) =>
-  task(choreId, { defaultAction: 'cover', defaultCoverUserId: by, ...rest })
-const pick = (action, coverUserId = null) => ({ action, coverUserId })
-
-test('tasks are grouped by outcome, the busiest cover first', () => {
-  const tasks = applyChoices(
-    [task(5), covered(1, 3), covered(4, 2), covered(2, 2), task(3)],
-    setChoice({}, task(3), pick('keep')),
-  )
-  assert.deepEqual(
-    groupByOutcome(tasks).map(group => [
-      group.key,
-      group.tasks.map(({ choreId }) => choreId),
-    ]),
-    [
-      ['cover:2', [2, 4]],
-      ['cover:3', [1]],
-      ['wait', [5]],
-      ['keep', [3]],
-    ],
-  )
-  assert.deepEqual(groupByOutcome([]), [])
-})
-
-test('only what differs from the default is kept and saved', () => {
-  const tasks = [covered(1, 2), task(2)]
-  let choices = setChoice({}, tasks[0], pick('cover', 3))
-  choices = setChoice(choices, tasks[1], pick('keep'))
-  assert.deepEqual(choicesToSave(tasks, choices), [
-    { action: 'cover', choreId: 1, coverUserId: 3, userId: 1 },
-    { action: 'keep', choreId: 2, userId: 1 },
-  ])
-  choices = setChoice(choices, tasks[0], pick('cover', 2))
-  choices = setChoice(choices, tasks[1], pick('wait'))
-  assert.deepEqual(choices, {})
-  assert.deepEqual(choicesToSave(tasks, choices), [])
-})
-
-test('the same task can be decided separately for two people', () => {
-  const tasks = [task(1), task(1, { userId: 2 })]
-  const choices = setChoice({}, tasks[1], pick('keep'))
-  assert.deepEqual(
-    applyChoices(tasks, choices).map(({ action }) => action),
-    ['wait', 'keep'],
-  )
-})
-
-test('editing starts from saved choices and drops ones no longer possible', () => {
-  const saved = period({
-    choices: [
-      { action: 'cover', choreId: 1, coverUserId: 9, userId: 1 },
-      { action: 'keep', choreId: 2, userId: 1 },
-      { action: 'wait', choreId: 8, userId: 1 },
-    ],
-  })
-  const choices = choicesFromPeriod(saved)
-  const tasks = [task(1), task(2), covered(3, 2)]
-  assert.deepEqual(
-    applyChoices(tasks, choices).map(({ action }) => action),
-    ['wait', 'keep', 'cover'],
-  )
-  // Person 9 can't cover any more. Task 8 isn't on the list, so nobody
-  // changed their mind about it.
-  assert.deepEqual(choicesToSave(tasks, choices, saved), [
-    { action: 'keep', choreId: 2, userId: 1 },
-    { action: 'wait', choreId: 8, userId: 1 },
-  ])
-  // In a new period, a task that dropped off the list has nothing saved yet.
-  assert.deepEqual(choicesToSave([task(1)], choices), [])
-})
-
 // ── Reminders on this device ──
 
 const reminds = (chore, at, periods, userId = 1) =>
-  shouldRemind(
-    { id: 10, ...chore },
-    new Date(at),
-    reminderBlocks(periods, userId),
-  )
+  shouldRemind(chore, new Date(at), reminderBlocks(periods, userId))
 
 test('nobody is reminded of a task on hold', () => {
   const chore = { nextDueDate: '2026-12-10T18:00:00Z' }
@@ -370,20 +277,10 @@ test('planned time away already stops the reminders inside it', () => {
   )
 })
 
-test('open-ended time away has no end, and kept tasks still remind', () => {
-  const periods = [
-    period({
-      choices: [
-        { action: 'keep', choreId: 10, userId: 1 },
-        { action: 'wait', choreId: 11, userId: 1 },
-      ],
-      returnDate: null,
-    }),
-  ]
+test('open-ended time away has no end', () => {
   const chore = { nextDueDate: '2027-06-01T18:00:00Z' }
-  assert.equal(reminds(chore, '2027-06-01T17:00:00Z', periods), true)
   assert.equal(
-    reminds({ ...chore, id: 11 }, '2027-06-01T17:00:00Z', periods),
+    reminds(chore, '2027-06-01T17:00:00Z', [period({ returnDate: null })]),
     false,
   )
 })
@@ -422,14 +319,12 @@ test('the scheduler plans only what is still wanted', async () => {
   const chores = [
     chore('before', 1),
     chore('during', 6),
-    chore('kept', 6),
     chore('anyone', 6, { assignedTo: null, assignees: [] }),
     chore('held', 1, { onHold: true }),
     chore('after', 20),
   ]
   const periods = [
     period({
-      choices: [{ action: 'keep', choreId: 'kept', userId: 1 }],
       returnDate: day(12).slice(0, 10),
       startDate: day(3).slice(0, 10),
       timezone: 'UTC',
@@ -440,13 +335,7 @@ test('the scheduler plans only what is still wanted', async () => {
     await scheduleChoreNotification(chores, { id: 1 }, null, {}, awayPeriods)
     return scheduled.map(({ title }) => title)
   }
-  assert.deepEqual(await plan(periods), ['before', 'kept', 'after'])
+  assert.deepEqual(await plan(periods), ['before', 'after'])
   // An older server, or nobody away.
-  assert.deepEqual(await plan(null), [
-    'before',
-    'during',
-    'kept',
-    'anyone',
-    'after',
-  ])
+  assert.deepEqual(await plan(null), ['before', 'during', 'anyone', 'after'])
 })

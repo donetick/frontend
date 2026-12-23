@@ -1,12 +1,6 @@
-// Rules for people being away: whose dates count, who may change them, what a
-// person decided per task, and which reminders this device should still plan.
-// Dates are civil ("2026-12-24") in the period's own timezone.
-
-export const AWAY_ACTION = Object.freeze({
-  COVER: 'cover',
-  KEEP: 'keep',
-  WAIT: 'wait',
-})
+// Rules for people being away: whose dates count, who may change them, and which
+// reminders this device should still plan. Dates are civil ("2026-12-24") in the
+// period's own timezone.
 
 const partsIn = (instant, timeZone) =>
   Object.fromEntries(
@@ -108,134 +102,19 @@ export const getAwayPeople = ({ childIds = [], members = [], userId }) => {
     .sort((a, b) => (b.userId === userId) - (a.userId === userId))
 }
 
-// ── Review ──
-// Choices are held as { [choiceKey]: { action, coverUserId } } and only for
-// tasks that differ from what would happen anyway.
-
-export const choiceKey = ({ choreId, userId }) => `${choreId}:${userId}`
-
-const ids = ({ choreId, userId }) => ({ choreId, userId })
-
-export const choicesFromPeriod = period =>
-  Object.fromEntries(
-    (period?.choices || []).map(choice => [
-      choiceKey(choice),
-      { action: choice.action, coverUserId: choice.coverUserId ?? null },
-    ]),
-  )
-
-const defaultOf = task => ({
-  action: task.defaultAction,
-  coverUserId: task.defaultCoverUserId ?? null,
-})
-
-const isSame = (a, b) =>
-  a.action === b.action &&
-  (a.action !== AWAY_ACTION.COVER || a.coverUserId === b.coverUserId)
-
-// Someone picked earlier may have left, or be going away too.
-const isPossible = (task, choice) =>
-  choice.action !== AWAY_ACTION.COVER ||
-  Boolean(task.coverOptions?.includes(choice.coverUserId))
-
-const outcomeOf = (task, choices) => {
-  const choice = choices[choiceKey(task)]
-  return choice && isPossible(task, choice) ? choice : defaultOf(task)
-}
-
-export const applyChoices = (tasks, choices) =>
-  tasks.map(task => ({ ...task, ...outcomeOf(task, choices) }))
-
-export const setChoice = (choices, task, outcome) => {
-  const { [choiceKey(task)]: _previous, ...others } = choices
-  return isSame(outcome, defaultOf(task))
-    ? others
-    : { ...others, [choiceKey(task)]: outcome }
-}
-
-/**
- * What to send. Saving replaces every choice, so the ones in `period` for tasks
- * outside this list (due later than it looks ahead, say) are sent along as they
- * were. Nothing else is saved that wasn't shown.
- */
-export const choicesToSave = (tasks, choices, period) => {
-  const listed = new Set(tasks.map(choiceKey))
-  const unlisted = (period?.choices || []).filter(
-    choice => !listed.has(choiceKey(choice)),
-  )
-  const chosen = tasks
-    .map(task => ({ ...outcomeOf(task, choices), task }))
-    .filter(({ task, ...outcome }) => !isSame(outcome, defaultOf(task)))
-    .map(({ task, ...outcome }) => ({ ...outcome, ...ids(task) }))
-  return [...chosen, ...unlisted].map(({ action, coverUserId, ...choice }) => ({
-    action,
-    ...ids(choice),
-    ...(action === AWAY_ACTION.COVER && { coverUserId }),
-  }))
-}
-
-/**
- * Tasks grouped by what happens to them: handed over, one group per person and
- * the busiest first, then waiting, then kept.
- */
-export const groupByOutcome = tasks => {
-  const groups = new Map()
-  for (const task of tasks) {
-    const isCover = task.action === AWAY_ACTION.COVER
-    const key = isCover ? `cover:${task.coverUserId}` : task.action
-    if (!groups.has(key)) {
-      groups.set(key, {
-        action: task.action,
-        coverUserId: isCover ? task.coverUserId : null,
-        key,
-        tasks: [],
-      })
-    }
-    groups.get(key).tasks.push(task)
-  }
-  const order = [AWAY_ACTION.COVER, AWAY_ACTION.WAIT, AWAY_ACTION.KEEP]
-  for (const group of groups.values()) {
-    group.tasks.sort(
-      (a, b) => new Date(a.nextDueDate) - new Date(b.nextDueDate),
-    )
-  }
-  return [...groups.values()].sort(
-    (a, b) =>
-      order.indexOf(a.action) - order.indexOf(b.action) ||
-      b.tasks.length - a.tasks.length,
-  )
-}
-
-// ── Reminders planned on this device ──
-
-/** This person's periods, ready to test many reminders against. */
+/** When this person is away, ready to test many reminders against. */
 export const reminderBlocks = (periods, userId) =>
-  (periods || [])
-    .filter(period => period.userId === userId)
-    .map(period => ({
-      ...awayWindow(period),
-      keeps: new Set(
-        (period.choices || [])
-          .filter(
-            choice =>
-              choice.userId === userId && choice.action === AWAY_ACTION.KEEP,
-          )
-          .map(choice => choice.choreId),
-      ),
-    }))
+  (periods || []).filter(period => period.userId === userId).map(awayWindow)
 
 /**
- * Whether a reminder should still arrive. None do for a task on hold. While its
- * person is away they hear only about tasks they kept, so a reminder is dropped
- * when it would arrive then, or is about something due then, which will wait or
- * be done by someone else.
+ * Whether a reminder should still arrive. None do for a task on hold, or while
+ * its person is away. One about something due in that time is dropped too: by
+ * then the task waits or is someone else's.
  */
 export const shouldRemind = (chore, remindAt, blocks) => {
   if (chore.onHold) return false
   const due = new Date(chore.nextDueDate)
   return !blocks.some(
-    block =>
-      !block.keeps.has(chore.id) &&
-      (contains(block, remindAt) || contains(block, due)),
+    block => contains(block, remindAt) || contains(block, due),
   )
 }
