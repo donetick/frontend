@@ -81,6 +81,11 @@
         "title": "Profile",
         "description": "Name, photo and timezone"
       },
+      "away": {
+        "title": "Away",
+        "description": "Pause tasks while you’re gone",
+        "keywords": "vacation holiday travel trip sick break pause time off"
+      },
       "circle": {
         "title": "Circle",
         "description": "Members, invites and linked accounts"
@@ -987,6 +992,14 @@
           "name": "Home",
           "description": "What needs you today"
         },
+        "today": {
+          "name": "Today",
+          "description": "Your tasks due today"
+        },
+        "upcoming": {
+          "name": "Next 7 days",
+          "description": "Your tasks for the week ahead"
+        },
         "tasks": {
           "name": "Tasks",
           "description": "Your full list"
@@ -1235,7 +1248,7 @@
     "selectedFile": "Selected: {{name}}"
   },
   "deletion": {
-    "passwordResetHelp": "Signed in with Apple or Google? Set a password first, then enter it here.",
+    "passwordResetHelp": "Forgot your password?",
     "sendPasswordReset": "Email me a link",
     "passwordResetSent": "We sent a link to {{email}}. Set your password, then come back here.",
     "passwordResetFailed": "Couldn't send the email. Try again.",
@@ -1260,7 +1273,24 @@
     "newOwner": "New owner",
     "logoutNotice": "You'll be signed out.",
     "passwordLabel": "Password",
-    "typeToConfirm": "Type \"{{word}}\" to confirm"
+    "typeToConfirm": "Type \"{{word}}\" to confirm",
+    "linkTitle": "Delete account",
+    "linkIntro": "To make sure it's you, we'll email a link to {{email}}. Nothing is deleted until you open it and confirm.",
+    "linkIntroNoAddress": "To make sure it's you, we'll email you a link. Nothing is deleted until you open it and confirm.",
+    "linkSend": "Email me a link",
+    "linkSentTitle": "Check your inbox",
+    "linkSent": "We sent a link to {{email}}.",
+    "linkSentHelp": "Open it within 30 minutes to finish deleting your account. If you ask for another, only the newest link works.",
+    "linkResend": "Send again",
+    "linkResent": "We sent a new link.",
+    "linkDone": "Done",
+    "linkCooldown": "We just sent you a link. Wait a minute before asking for another.",
+    "linkRateLimited": "Too many tries. Wait a minute and try again.",
+    "linkNoEmail": "This account has no email address, so we can't send a link.",
+    "linkNeedsOwner": "You own a circle that needs a new owner first: {{circles}}. Contact support to change the owner.",
+    "linkNeedsOwnerGeneric": "You own a circle that needs a new owner first. Contact support to change the owner.",
+    "linkUnsupported": "Your server can't email deletion links yet. It needs to be updated first.",
+    "linkFailed": "Couldn't send the link. Try again."
   },
   "realtime": {
     "titleSse": "Live updates",

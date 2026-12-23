@@ -44,7 +44,8 @@ export const searchSettings = (sections, query, t) => {
     if (
       !matches(title) &&
       !controls.length &&
-      matches(t(`overview.sections.${section.id}.description`))
+      (matches(t(`overview.sections.${section.id}.description`)) ||
+        (section.awayOnly && matches(t('overview.sections.away.keywords'))))
     )
       byDescription.push(page)
   }

@@ -3,7 +3,9 @@ import {
   Archive,
   Checklist,
   DeleteSweep,
+  EventAvailable,
   HourglassEmpty,
+  PauseCircleOutline,
 } from '@mui/icons-material'
 import { Box, Button, Container, Typography } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
@@ -65,13 +67,16 @@ import {
 } from '../../utils/Fetcher'
 import { offlineDB } from '../../utils/OfflineDB'
 import { withDefaultReminders } from '../../utils/ReminderDefaults'
+import { hasEnded, keepRepeatingFields } from '../../utils/RepeatBounds'
 import { getSafeBottom } from '../../utils/SafeAreaUtils.js'
 import {
+  getLastCompletion,
   getRecentActivity,
   getTaskKind,
   TASK_KIND,
 } from '../../utils/TaskDetail'
-import { dueDateFields } from '../../utils/TaskDraft'
+import { rescheduleFields } from '../../utils/TaskDraft'
+import { useOnHoldText } from '../Away/useAwayText'
 import ChoreActionMenu from '../components/ChoreActionMenu'
 import LoadingComponent from '../components/Loading.jsx'
 import PendingBadge from '../components/PendingBadge'
@@ -114,14 +119,17 @@ const ChoreView = () => {
   const { isPlanKnown, isPlus } = usePaywall()
   const [choreRecord, setChore] = useState({})
   const { data: choreHistoryData } = useChoreHistory(choreId)
-  const chore = useMemo(
-    () => ({
+  const chore = useMemo(() => {
+    const summary = summarizeChoreHistory(choreHistoryData?.res || [])
+    return {
       ...choreRecord,
-      ...summarizeChoreHistory(choreHistoryData?.res || []),
-    }),
-    [choreRecord, choreHistoryData],
-  )
+      ...summary,
+      // Null until known: how many times are left is worked out from it.
+      completedCount: choreHistoryData ? summary.totalCompletedCount : null,
+    }
+  }, [choreRecord, choreHistoryData])
   const permissions = useChorePermissions(chore)
+  const onHoldText = useOnHoldText(chore)
   const navigate = useNavigate()
   const [performers, setPerformers] = useState([])
   const queryClient = useQueryClient()
@@ -235,7 +243,9 @@ const ChoreView = () => {
         setChore(data.res)
         await refreshTask()
         showSuccess({
-          title: t('choreView.taskCompleted'),
+          title: hasEnded(data.res)
+            ? t('taskPage.bounds.endedToast')
+            : t('choreView.taskCompleted'),
           undoAction: async () => {
             try {
               const undoResponse = await UndoChoreAction(choreId)
@@ -467,7 +477,20 @@ const ChoreView = () => {
   const handleApproveChore = () => reviewChore(ApproveChore)
   const handleRejectChore = () => reviewChore(RejectChore)
 
+  // Restored as it is, it would have no date and end again right away.
+  const handleKeepRepeating = async () => {
+    const last = getLastCompletion(choreHistoryData?.res)
+    const saved = await save(task => keepRepeatingFields(task, last), {
+      undo: true,
+    })
+    if (saved) queryClient.invalidateQueries({ queryKey: ['archivedChores'] })
+  }
+
   const handleUnarchiveChore = async () => {
+    if (hasEnded(choreRecord) && permissions.edit) {
+      await handleKeepRepeating()
+      return
+    }
     try {
       const response = await UnArchiveChore(choreId)
       if (response.ok) {
@@ -628,9 +651,13 @@ const ChoreView = () => {
       case 'changeDueDate':
         save(
           task =>
-            withDefaultReminders(task, dueDateFields(task, extraData?.date), {
-              isPlus: isPlus || !isPlanKnown,
-            }),
+            withDefaultReminders(
+              task,
+              rescheduleFields(task, extraData?.date),
+              {
+                isPlus: isPlus || !isPlanKnown,
+              },
+            ),
           { undo: true },
         )
         break
@@ -779,8 +806,12 @@ const ChoreView = () => {
 
       {isArchived && (
         <StatusBanner
-          icon={<Archive />}
-          title={t('choreView.archivedBanner')}
+          icon={hasEnded(chore) ? <EventAvailable /> : <Archive />}
+          title={t(
+            hasEnded(chore)
+              ? 'taskPage.bounds.ended'
+              : 'choreView.archivedBanner',
+          )}
         />
       )}
       {!isArchived && chore.status === ChoreStatus.PENDING_APPROVAL && (
@@ -800,6 +831,13 @@ const ChoreView = () => {
             })}
         </StatusBanner>
       )}
+      {!isArchived &&
+        onHoldText &&
+        chore.status !== ChoreStatus.PENDING_APPROVAL && (
+          <StatusBanner icon={<PauseCircleOutline />} title={onHoldText}>
+            {t('common:away.onHoldBody')}
+          </StatusBanner>
+        )}
       {!isArchived && hasTimer && (
         <TimePassedCard
           disabled={

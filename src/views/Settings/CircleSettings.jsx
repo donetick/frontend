@@ -50,6 +50,7 @@ import {
 } from '../../utils/Fetcher'
 import { resolvePhotoURL } from '../../utils/Helpers'
 import { buildInviteLink, shareInviteLink } from '../../utils/InviteLink'
+import AwayChip from '../Away/AwayChip'
 import LoadingComponent from '../components/Loading'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import SettingsLayout from './SettingsLayout'
@@ -430,6 +431,7 @@ const CircleSettings = () => {
               }}
             >
               <Typography
+                className='select-text'
                 sx={{
                   fontFamily:
                     'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
@@ -657,6 +659,7 @@ const CircleSettings = () => {
                             ? roleLabel(member.role)
                             : t('circleSettings.pendingApproval')}
                         </Chip>
+                        <AwayChip userId={member.userId} />
                       </Box>
                       <Typography
                         level='body-xs'

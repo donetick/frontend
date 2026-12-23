@@ -45,14 +45,24 @@ const SearchBar = ({
       startDecorator={
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
           <SearchRounded sx={{ fontSize: 18, color: 'text.secondary' }} />
-          <KeyboardShortcutHint shortcut='K' show={showKeyboardShortcuts} />
+          <KeyboardShortcutHint
+            corner
+            shortcut='K'
+            show={showKeyboardShortcuts}
+            // The other corner is for clearing the search.
+            sx={{ insetInlineEnd: 'auto', insetInlineStart: -6 }}
+          />
         </Box>
       }
       endDecorator={
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
           {value && (
             <>
-              <KeyboardShortcutHint shortcut='X' show={showKeyboardShortcuts} />
+              <KeyboardShortcutHint
+                corner
+                shortcut='Esc'
+                show={showKeyboardShortcuts}
+              />
               <CancelRounded
                 aria-label={t('searchBar.clearAria')}
                 onMouseDown={event => event.stopPropagation()}

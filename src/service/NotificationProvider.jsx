@@ -48,7 +48,7 @@ const NOTIFICATION_TYPES = {
   undo: {
     color: 'success',
     icon: UndoRounded,
-    autoHideDuration: null,
+    autoHideDuration: 4000,
     defaultTitle: 'notification.undoneSuccessfully',
   },
   warning: {

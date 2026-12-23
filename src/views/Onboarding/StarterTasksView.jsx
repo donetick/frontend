@@ -220,7 +220,7 @@ const StarterTasksView = () => {
   // invites: skip that screen. An unanswered question keeps it.
   const nextPath =
     household === 'solo' || resource?.single_circle_instance
-      ? '/ready'
+      ? '/bridge-intro'
       : '/circle-invite'
   const goNext = () => navigate(nextPath, { replace: true })
 

@@ -33,6 +33,7 @@ const AppModal = forwardRef(
       footerSx,
       fullWidth = true,
       headerActions,
+      headerStart,
       isMobile: isMobileProp,
       keepMounted = false,
       maxHeight = '90dvh',
@@ -182,44 +183,71 @@ const AppModal = forwardRef(
             </Box>
           )}
 
-          {(title || description || headerActions || showCloseButton) && (
+          {(title ||
+            description ||
+            headerActions ||
+            headerStart ||
+            showCloseButton) && (
             <Box
               component='header'
               sx={{
                 position: 'relative',
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: 1,
                 flexShrink: 0,
+                minHeight:
+                  !title && !description && showCloseButton ? 52 : undefined,
                 px: { xs: 2, sm: 3 },
                 pt: isSheet && showHandle ? 1.25 : { xs: 2, sm: 2.5 },
                 pb: description ? 1.5 : 2,
                 pr: showCloseButton ? { xs: 7, sm: 8 } : { xs: 2, sm: 3 },
               }}
             >
-              {title && (
-                <Typography
-                  id={titleId}
-                  level='title-lg'
-                  sx={{ fontWeight: 650 }}
-                >
-                  {title}
-                </Typography>
-              )}
-              {description && (
-                <Typography
-                  id={descriptionId}
-                  level='body-sm'
-                  sx={{ color: 'text.tertiary', mt: 0.5 }}
-                >
-                  {description}
-                </Typography>
-              )}
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                {title && (
+                  <Typography
+                    id={titleId}
+                    level='title-lg'
+                    sx={{ fontWeight: 650 }}
+                  >
+                    {title}
+                  </Typography>
+                )}
+                {description && (
+                  <Typography
+                    id={descriptionId}
+                    level='body-sm'
+                    sx={{ color: 'text.tertiary', mt: 0.5 }}
+                  >
+                    {description}
+                  </Typography>
+                )}
+                {headerStart && (
+                  <Box
+                    sx={{
+                      alignItems: 'center',
+                      display: 'flex',
+                      minHeight: 44,
+                      // In line with the close button, without adding height.
+                      mb: -1,
+                      mt: isSheet && showHandle ? -0.5 : { xs: -0.5, sm: -1 },
+                    }}
+                  >
+                    {headerStart}
+                  </Box>
+                )}
+              </Box>
               {headerActions && (
                 <Box
                   sx={{
                     alignItems: 'center',
                     display: 'flex',
-                    position: 'absolute',
-                    right: { xs: 48, sm: 54 },
-                    top: isSheet && showHandle ? 6 : 12,
+                    flexShrink: 0,
+                    // In line with the close button, without adding height.
+                    mb: -1,
+                    mr: showCloseButton ? { xs: -1, sm: -1.25 } : 0,
+                    mt: isSheet && showHandle ? -0.5 : { xs: -0.5, sm: -1 },
                   }}
                 >
                   {headerActions}

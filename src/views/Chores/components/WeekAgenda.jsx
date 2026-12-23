@@ -12,31 +12,12 @@ import { dayKey, relativeDayName, shortDate } from './calendarUtils'
  * quiet line.
  */
 const WeekAgenda = forwardRef(function WeekAgenda(
-  { choresByDay, days, onAddTask, overdue, renderTasks, today },
+  { choresByDay, days, onAddTask, renderTasks, today },
   ref,
 ) {
   const { t } = useTranslation(['chores', 'common'])
   return (
     <Box ref={ref}>
-      {overdue.length > 0 && (
-        <Box component='section' sx={{ mb: 3 }}>
-          <Typography
-            component='h3'
-            level='title-md'
-            textColor='danger.plainColor'
-            endDecorator={
-              <Typography level='body-xs' textColor='text.tertiary'>
-                {overdue.length}
-              </Typography>
-            }
-            sx={{ mb: 1 }}
-          >
-            {t('common:agenda.overdue')}
-          </Typography>
-          {renderTasks(overdue)}
-        </Box>
-      )}
-
       {days.map((day, index) => {
         const key = dayKey(day)
         const tasks = choresByDay.get(key) || []
@@ -123,7 +104,6 @@ WeekAgenda.propTypes = {
   choresByDay: PropTypes.instanceOf(Map).isRequired,
   days: PropTypes.array.isRequired,
   onAddTask: PropTypes.func,
-  overdue: PropTypes.array.isRequired,
   renderTasks: PropTypes.func.isRequired,
   today: PropTypes.object.isRequired,
 }

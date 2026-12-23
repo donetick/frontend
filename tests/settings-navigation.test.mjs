@@ -23,6 +23,7 @@ const {
 } = exports
 const visible = overrides =>
   getVisibleSettings({
+    hasAway: true,
     isParent: true,
     isNative: false,
     isCloud: true,
@@ -85,6 +86,14 @@ test('settings search finds pages, the controls inside them, and descriptions', 
   assert.equal(find('calendar sync')[0].trail, 'Integrations')
   assert.deepEqual(find('zzzz'), [])
   assert.deepEqual(find('   '), [])
+})
+
+test('Away is there for everyone, found by other names, and gone on older servers', () => {
+  assert.ok(ids(visible({ isParent: false })).includes('away'))
+  assert.ok(!ids(visible({ hasAway: false })).includes('away'))
+  for (const word of ['away', 'vacation', 'holiday', 'travel', 'sick'])
+    assert.equal(find(word)[0]?.id, 'away', word)
+  assert.ok(!find('vacation', { hasAway: false }).length)
 })
 
 test('settings search never offers a page the user cannot open', () => {

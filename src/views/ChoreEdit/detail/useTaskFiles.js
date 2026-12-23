@@ -80,6 +80,7 @@ export const useTaskFiles = ({ choreId, draftId, onAdded, onRemoved }) => {
     await upload(file)
   }
 
+  // Resolves to whether the file is gone.
   const remove = async attachment => {
     try {
       const response = await (choreId
@@ -88,11 +89,13 @@ export const useTaskFiles = ({ choreId, draftId, onAdded, onRemoved }) => {
       if (!response?.ok) throw new Error('Failed to delete attachment')
       removeCachedImage(attachment.file_path)
       await onRemoved(attachment)
+      return true
     } catch {
       showError({
         title: t('choreEdit.deleteFailedTitle'),
         message: t('choreEdit.deleteAttachmentFailed'),
       })
+      return false
     }
   }
 

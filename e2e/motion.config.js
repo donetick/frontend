@@ -4,9 +4,16 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: './tests',
   testMatch: [
+    'account-deletion.spec.js',
+    'board-selection.spec.js',
+    'click-selection.spec.js',
+    'context-menu.spec.js',
     'motion.spec.js',
     'motion-theme.spec.js',
     'page-transition.spec.js',
+    'photo-task.spec.js',
+    'reminders.spec.js',
+    'schedule.spec.js',
     'split-pane-shortcuts.spec.js',
   ],
   workers: 1,

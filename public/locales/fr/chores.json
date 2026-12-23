@@ -1022,7 +1022,6 @@
     "errAssignedToRequired": "Choisissez la personne assignée à cette tâche."
   },
   "addTask": {
-    "title": "Créer une nouvelle tâche",
     "defaultProject": "Projet par défaut",
     "selectSection": "Sélectionner une section",
     "anyone": "Tout le monde",

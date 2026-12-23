@@ -395,15 +395,7 @@
   "thing": {
     "goToThings": "Go to Things",
     "boolTrue": "On",
-    "boolFalse": "Off",
-    "conditions": {
-      "eq": "Equal",
-      "neq": "Not equal",
-      "gt": "Greater than",
-      "gte": "Greater than or equal",
-      "lt": "Less than",
-      "lte": "Less than or equal"
-    }
+    "boolFalse": "Off"
   },
   "activity": {
     "showMore": "Show more",
@@ -657,18 +649,8 @@
     "delete": "Delete filter"
   },
   "multiSelect": {
-    "showShortcuts": "Show keyboard shortcuts",
     "title": "Select several",
-    "selection": "Selection",
-    "selectAll": "Select all visible tasks",
-    "clearOrExit": "Clear selection or exit selecting",
-    "actions": "Actions",
-    "markCompleted": "Mark selected tasks as completed",
-    "deleteSelected": "Delete selected tasks",
-    "interface": "Interface",
-    "quickAdd": "Quick add new task",
-    "helpDescription": "Use these keyboard shortcuts to work more efficiently.",
-    "gotIt": "Got it"
+    "clearOrExit": "Clear selection or exit selecting"
   },
   "notifications": {
     "needTitle": "Turn on notifications?",
@@ -780,6 +762,14 @@
     "couldNotScanDocument": "Try again.",
     "couldNotReadScannedImage": "Couldn't read the scan. Try again."
   },
+  "shortcutTips": {
+    "description": "Write a description",
+    "addSubtask": "Add a subtask",
+    "dueTomorrow": "Due tomorrow",
+    "selectOne": "Select a task",
+    "selectRange": "Select the tasks in between",
+    "click": "Click"
+  },
   "searchBar": {
     "placeholder": "Search Donetick",
     "clearAria": "Clear task search"
@@ -871,28 +861,11 @@
     "image": "Add image"
   },
   "notificationTemplate": {
-    "onDueDate": "On due date",
     "timing": {
       "before": "Before",
-      "ondue": "Due",
       "after": "After"
     },
-    "unitName": {
-      "m": "minutes",
-      "h": "hours",
-      "d": "days"
-    },
-    "unitShort": {
-      "m": "Mins",
-      "h": "Hours",
-      "d": "Days"
-    },
     "errDuplicate": "You already have this reminder.",
-    "errOneDue": "You already have a reminder at the due time.",
-    "errAllConfigured": "You've added all the common {{type}} times.",
-    "reminder": "Reminder",
-    "dueAlert": "When due",
-    "followUp": "Follow-up",
     "rememberFuture": "Use for new tasks"
   },
   "choreEdit": {
@@ -916,7 +889,6 @@
   },
   "addTask": {
     "descriptionLabel": "Description:",
-    "title": "New task",
     "defaultProject": "Default Project",
     "selectSection": "Select section",
     "date": "Date",
@@ -930,17 +902,17 @@
     "processing": "Processing",
     "create": "Create",
     "findingDetails": "Reading your photo…",
-    "findingDetailsHint": "You can keep typing.",
     "detailsFound": "Found some details",
-    "suggestedDue": "Suggested due date: {{date}}",
     "useSuggestion": "Use suggestion",
-    "useAndKeepAttachment": "Use suggestion & keep photo",
-    "dismissSuggestion": "Dismiss suggestion",
+    "replaceWithSuggestion": "Replace with suggestion",
+    "dismiss": "Dismiss",
+    "tryAgain": "Try again",
+    "photo": "Photo",
+    "photoReview": "Details from your photo",
+    "viewPhoto": "View photo",
     "noDetailsFound": "Nothing found in the photo",
     "analysisFailed": "Couldn't read this photo",
-    "attachmentStillAdded": "It's still attached.",
-    "continueManually": "You can fill in the task yourself.",
-    "dismissAnalysis": "Dismiss photo analysis"
+    "continueManually": "You can fill in the task yourself."
   },
   "repeat": {
     "days": {
@@ -1290,30 +1262,18 @@
     "repeatingTask": "Repeating task",
     "triggeredByAThing": "When a Thing changes",
     "alwaysAvailable": "Anytime",
-    "createAThingToUseItAs": "Create a Thing first to use it here.",
     "thing": "Thing",
     "triggerThing": "Trigger Thing",
     "selectAThing": "Select a Thing",
-    "becomes": "Becomes",
-    "triggerState": "Value",
-    "matchesText": "Matches text",
-    "triggerText": "Trigger text",
-    "condition": "Condition",
     "triggerCondition": "Trigger condition",
     "triggerValue": "Value",
-    "theTaskBecomesDueWhenThisCondition": "The task becomes due when this happens.",
     "unableToLoadThingsReloadToTry": "Couldn't load Things. Reload and try again.",
     "createAThingOnTheThingsPage": "Create a Thing first, on the Things page.",
-    "removeCompletionAction": "Remove completion action",
     "action": "Action",
-    "setValue": "Set value",
-    "increaseDecrease": "Increase / decrease",
-    "useANegativeAmountToDecreaseThe": "Use a minus number to decrease.",
     "selectAThingAndEnterAValid": "Choose a Thing and enter a value.",
     "changeAThing": "Change a Thing",
     "amount": "Amount",
     "value": "Value",
-    "chooseThingCondition": "Choose when",
     "conditionSummary": {
       "eq": "When {{name}} is {{value}}",
       "neq": "When {{name}} is not {{value}}",
@@ -1372,10 +1332,10 @@
     "updated": "Task updated",
     "when": {
       "title": "When is it due?",
-      "weekend": "This weekend",
       "noDate": "No date",
       "time": "Time",
-      "noTime": "No time"
+      "noTime": "No time",
+      "otherTime": "Other time"
     },
     "repeat": {
       "title": "Repeat",
@@ -1383,15 +1343,6 @@
       "never": "Doesn't repeat",
       "afterDone": "Counted from when it's done",
       "noSchedule": "Without a fixed schedule",
-      "countFrom": "Count the next date from",
-      "from": {
-        "due": "The due date",
-        "done": "The day it's done"
-      },
-      "fromHint": {
-        "due": "Finishing late does not move the schedule.",
-        "done": "Finishing late moves the next date too."
-      },
       "options": {
         "once": "Doesn't repeat",
         "daily": "Every day",
@@ -1406,7 +1357,8 @@
       },
       "hints": {
         "adaptive": "Picks the next date from how often you do it.",
-        "always": "No due date. Do it anytime, as often as you like."
+        "always": "No due date. Do it anytime, as often as you like.",
+        "trigger": "Due when a Thing reaches a value you choose."
       },
       "errInterval": "Enter a number above 0",
       "onDays": "Every {{days}}",
@@ -1418,7 +1370,98 @@
       },
       "customOption": "Custom…",
       "customTitle": "Custom repeat",
-      "other": "Other ways to schedule"
+      "other": "Other ways to schedule",
+      "form": {
+        "every": "Every",
+        "less": "Decrease",
+        "more": "Increase",
+        "units": {
+          "hours_one": "hour",
+          "hours_other": "hours",
+          "days_one": "day",
+          "days_other": "days",
+          "weeks_one": "week",
+          "weeks_other": "weeks",
+          "months_one": "month",
+          "months_other": "months",
+          "years_one": "year",
+          "years_other": "years"
+        },
+        "on": "On",
+        "monthBy": {
+          "date": "Day of the month",
+          "weekday": "Day of the week"
+        },
+        "everyMonth": "Every month",
+        "someMonths": "Some months",
+        "shortMonths": "Shorter months use their last day.",
+        "nextDate": "Next date",
+        "nextFrom": {
+          "schedule": "Stays on schedule",
+          "skip": "Skips missed dates",
+          "done": "Counts from when it's done"
+        },
+        "nextFromHint": {
+          "schedule": "Even if this one is done late.",
+          "skip": "When this one is done late.",
+          "done": "The wait starts once you finish."
+        },
+        "restDepend": "The rest depend on when it's done.",
+        "late": {
+          "title": "For example, if it's done late:",
+          "due": "Due",
+          "done": "Done",
+          "next": "Next due",
+          "why": {
+            "schedule": "{{date}} was missed, so it's still to do.",
+            "skip": "{{date}} was missed, so it's skipped.",
+            "done": "The wait starts from the day it's done."
+          }
+        },
+        "comingUp": "Coming up"
+      }
+    },
+    "bounds": {
+      "title": "Start and end",
+      "none": "No end",
+      "starts": "Starts",
+      "next": "Next",
+      "dueDate": "The due date",
+      "firstInSeason": "The first one in that part of the year",
+      "ends": "Ends",
+      "endsOn": {
+        "never": "Never",
+        "date": "On a date",
+        "times": "Number of times"
+      },
+      "lastDay": "Last day",
+      "toDo": "Times",
+      "moreToDo": "More times",
+      "timesHint": "Counts each time it’s done. If you skip one, the last date gets later.",
+      "timeOfYear": "Time of year",
+      "allYear": "All year",
+      "someOfYear": "Part of the year",
+      "from": "From",
+      "to": "To",
+      "day": "Day",
+      "month": "Month",
+      "seasonHint": "Takes a break the rest of the year, then starts again.",
+      "last": "Last one",
+      "lastOne": "last one",
+      "until": "until {{date}}",
+      "times_one": "{{count}} time",
+      "times_other": "{{count}} times",
+      "moreTimes_one": "{{count}} more time",
+      "moreTimes_other": "{{count}} more times",
+      "season": "{{from}} to {{to}}",
+      "onlyMonth": "only in {{month}}",
+      "ended": "This task has finished repeating",
+      "endedToast": "Done. That was the last one",
+      "keepRepeating": "Keep repeating",
+      "errDate": "Choose the last day",
+      "errTimes": "Enter a number above 0",
+      "errEndsBefore": "Choose a last day on or after {{date}}",
+      "errSeason": "It’s never due in that part of the year"
     },
     "who": {
       "title": "Who does it?",
@@ -1457,16 +1500,76 @@
         "h_other": "Reminder {{count}} hours after",
         "d_one": "Reminder {{count}} day after",
         "d_other": "Reminder {{count}} days after"
-      }
+      },
+      "add": "Remind me",
+      "whenDue": "When it's due",
+      "offset": {
+        "before": {
+          "m_one": "{{count}} minute before",
+          "m_other": "{{count}} minutes before",
+          "h_one": "{{count}} hour before",
+          "h_other": "{{count}} hours before",
+          "d_one": "{{count}} day before",
+          "d_other": "{{count}} days before"
+        },
+        "after": {
+          "m_one": "{{count}} minute after",
+          "m_other": "{{count}} minutes after",
+          "h_one": "{{count}} hour after",
+          "h_other": "{{count}} hours after",
+          "d_one": "{{count}} day after",
+          "d_other": "{{count}} days after"
+        }
+      },
+      "units": {
+        "m_one": "minute",
+        "m_other": "minutes",
+        "h_one": "hour",
+        "h_other": "hours",
+        "d_one": "day",
+        "d_other": "days"
+      },
+      "custom": "Custom",
+      "howLong": "How long",
+      "direction": "Before or after",
+      "remove": "Remove: {{reminder}}",
+      "passed": "{{when}} (already passed)",
+      "none": "No reminders",
+      "noTime": "No time is set, so the task is due at {{time}}.",
+      "plusHint": "Reminders before or after the due date come with Plus.",
+      "limit": "You can have up to {{count}} reminders."
     },
     "completion": {
       "title": "When it's done",
       "pointsHint": "Go to whoever does the task",
-      "approvalHint": "An admin confirms it before it counts as done",
+      "usualPoints": "Common amounts",
+      "pointsUnit_one": "point",
+      "pointsUnit_other": "points",
+      "worthPoints_one": "Worth {{count}} point",
+      "worthPoints_other": "Worth {{count}} points",
+      "pointsOnceApproved_one": "Worth {{count}} point, once it's approved",
+      "pointsOnceApproved_other": "Worth {{count}} points, once it's approved",
+      "onceApproved": "Counts as done once it's approved",
+      "rightAway": "Counts as done right away",
+      "approvalHint": "Any admin or manager can approve it",
+      "approvedBy": "{{names}} can approve it",
+      "ifRejected": "If it's rejected, it has to be done again.",
+      "steps": {
+        "title": "How it goes:",
+        "marked": "Marked done",
+        "approved": "Approved",
+        "done": "Done"
+      },
       "fewerPoints": "Fewer points",
       "morePoints": "More points",
       "things": "Change Things",
-      "thingsHint": "Update a Thing each time this is done. Skipping doesn't count."
+      "thingsHint": "Update a Thing each time this is done. Skipping doesn't count.",
+      "add": "Add",
+      "subtract": "Take away",
+      "setTo": "Set to",
+      "turnOn": "Turn on",
+      "turnOff": "Turn off",
+      "removeThing": "Remove: {{name}}"
     },
     "availability": {
       "title": "When can it be done?",
@@ -1510,6 +1613,27 @@
       "defaultSaved": "Saved for new tasks",
       "copyFailed": "Couldn't copy this task",
       "created": "Task created"
+    },
+    "trigger": {
+      "now": "Now {{value}}",
+      "turns": "Turns on or off",
+      "turnsOn": "Turns on",
+      "turnsOff": "Turns off",
+      "text": "Matches this text",
+      "conditions": {
+        "gte": "Is at least",
+        "lte": "Is at most",
+        "eq": "Is exactly",
+        "neq": "Is not",
+        "gt": "Is greater than",
+        "lt": "Is less than"
+      },
+      "errThing": "Choose a Thing",
+      "errValue": "Enter a value for {{name}}",
+      "search": "Search Things",
+      "noMatch": "Nothing matches \"{{term}}\".",
+      "emptyTitle": "No Things yet",
+      "emptyDescription": "A Thing keeps track of a value, like a counter or an on/off switch. Create one, then a task can be due when it changes."
     }
   }
 }

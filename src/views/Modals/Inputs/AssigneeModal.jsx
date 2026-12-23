@@ -6,10 +6,13 @@ import {
   ListItemButton,
   ListItemContent,
   ListItemDecorator,
+  Typography,
 } from '@mui/joy'
 
 import AppModal from '../../../components/common/AppModal'
+import { useAwayPeriods } from '../../../queries/AwayQueries'
 import { resolvePhotoURL } from '../../../utils/Helpers'
+import { useAwayText } from '../../Away/useAwayText'
 
 /**
  * Assignee picker used by the "delegate" action. Lists every circle member —
@@ -27,6 +30,8 @@ function AssigneeModal({
   onSave,
   title,
 }) {
+  const { awayNow } = useAwayPeriods()
+  const { status } = useAwayText()
   const handleSelect = member => {
     onSave(member.userId)
     onClose()
@@ -45,6 +50,7 @@ function AssigneeModal({
       <List sx={{ '--ListItem-radius': '8px', px: 1 }}>
         {members.map(member => {
           const isCurrent = member.userId === assignedTo
+          const away = awayNow(member.userId)
           return (
             <ListItem key={member.userId}>
               <ListItemButton
@@ -56,7 +62,17 @@ function AssigneeModal({
                     {member.displayName?.[0]}
                   </Avatar>
                 </ListItemDecorator>
-                <ListItemContent>{member.displayName}</ListItemContent>
+                <ListItemContent>
+                  {member.displayName}
+                  {away && (
+                    <Typography
+                      level='body-sm'
+                      sx={{ color: 'text.secondary' }}
+                    >
+                      {status(away)}
+                    </Typography>
+                  )}
+                </ListItemContent>
                 {isCurrent ? (
                   <RadioButtonChecked color='success' fontSize='small' />
                 ) : (

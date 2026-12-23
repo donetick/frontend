@@ -789,7 +789,6 @@
     "notificationsFreePlanNote": "Tu plan incluye un recordatorio en la fecha de vencimiento. Plus añade recordatorios antes del vencimiento y seguimientos después."
   },
   "addTask": {
-    "title": "Crear nueva tarea",
     "defaultProject": "Proyecto por defecto",
     "anyone": "Cualquiera",
     "taskPlaceholder": "Escribe tu tarea...",

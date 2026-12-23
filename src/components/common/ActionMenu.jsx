@@ -17,6 +17,7 @@ import { useTranslation } from 'react-i18next'
 import { MOTION } from '../../constants/motion'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useSwipeBack } from '../../hooks/useSwipeBack'
+import { POINTER_POSITION_MODIFIERS } from '../../utils/contextMenuAnchor'
 import PanelTransition from '../animations/PanelTransition'
 import AppModal from './AppModal'
 
@@ -93,7 +94,8 @@ const prepare = items => collapseDividers((items || []).filter(Boolean))
  * Rendering its own trigger and owning its open state is the default. Passing
  * `anchorEl` switches it to controlled mode: the trigger is left to the caller
  * and the menu is driven from outside. That lets a long list keep a single
- * menu instance instead of one per row — see ChoreListView.
+ * menu instance instead of one per row — see ChoreListView. It can also be the
+ * virtual element from `openAtPointer`, for a right-click menu.
  */
 const ActionMenu = ({
   anchorEl: controlledAnchorEl,
@@ -124,7 +126,10 @@ const ActionMenu = ({
   const open = Boolean(anchorEl)
   // A modal keeps the focus inside itself, so a menu opened from one has to be
   // in there too or the keyboard can't reach it.
-  const disablePortal = Boolean(anchorEl?.closest?.('[aria-modal="true"]'))
+  const anchorNode = anchorEl?.contextElement || anchorEl
+  const disablePortal = Boolean(anchorNode?.closest?.('[aria-modal="true"]'))
+  // A right-click menu hangs from the pointer, not from a trigger button.
+  const atPointer = Boolean(anchorEl?.contextElement)
 
   const clearCloseTimer = () => {
     if (closeTimerRef.current) {
@@ -177,7 +182,8 @@ const ActionMenu = ({
 
     const handleMenuOutsideClick = event => {
       if (
-        !anchorEl.contains(event.target) &&
+        // A press on the trigger is its own toggle; a right-clicked card isn't.
+        (atPointer || !anchorEl.contains(event.target)) &&
         !menuRef.current?.contains(event.target) &&
         !submenuRef.current?.contains(event.target)
       ) {
@@ -213,7 +219,7 @@ const ActionMenu = ({
     )
     return () => {
       cancelAnimationFrame(frame)
-      if (menuRef.current?.contains(document.activeElement)) anchorEl.focus()
+      if (menuRef.current?.contains(document.activeElement)) anchorNode.focus()
     }
   }, [anchorEl, disablePortal, isSmallScreen])
 
@@ -428,9 +434,11 @@ const ActionMenu = ({
             disablePortal={disablePortal}
             open={open}
             onClose={handleClose}
-            placement='bottom-end'
+            placement={atPointer ? 'bottom-start' : 'bottom-end'}
             popperOptions={FIXED_POSITION}
-            modifiers={MENU_POSITION_MODIFIERS}
+            modifiers={
+              atPointer ? POINTER_POSITION_MODIFIERS : MENU_POSITION_MODIFIERS
+            }
             sx={{
               '--ListItem-minHeight': '36px',
               ...menuRevealSx,

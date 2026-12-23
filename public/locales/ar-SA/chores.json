@@ -789,7 +789,6 @@
     "notifyForTaskUnavailable": "الإشعارات غير متوفرة للمهام القائمة على مشغل أو المتاحة دائماً"
   },
   "addTask": {
-    "title": "Create new task",
     "defaultProject": "Default Project",
     "anyone": "Anyone",
     "taskPlaceholder": "Type your task...",

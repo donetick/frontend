@@ -64,17 +64,10 @@ function NudgeModal({ config }) {
         setShowKeyboardShortcuts(true)
       }
 
-      // Ctrl/Cmd + Y for confirm
-      if ((event.ctrlKey || event.metaKey) && event.key === 'y') {
+      // Ctrl/Cmd + Enter to send; Enter alone is a new line in the message.
+      if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
         event.preventDefault()
-        handleAction(true)
-        return
-      }
-
-      // Ctrl/Cmd + X for cancel
-      if ((event.ctrlKey || event.metaKey) && event.key === 'x') {
-        event.preventDefault()
-        handleAction(false)
+        if (isOfficialInstance && !event.repeat) handleAction(true)
         return
       }
 
@@ -101,7 +94,7 @@ function NudgeModal({ config }) {
       document.removeEventListener('keydown', handleKeyDown)
       document.removeEventListener('keyup', handleKeyUp)
     }
-  }, [config?.isOpen, handleAction])
+  }, [config?.isOpen, handleAction, isOfficialInstance])
 
   return (
     <ResponsiveModal
@@ -117,17 +110,25 @@ function NudgeModal({ config }) {
           secondary={{
             label: t('choreView.cancel'),
             onClick: () => handleAction(false),
-            endDecorator: showKeyboardShortcuts ? (
-              <KeyboardShortcutHint shortcut='X' />
-            ) : undefined,
+            hint: (
+              <KeyboardShortcutHint
+                corner
+                shortcut='Esc'
+                show={showKeyboardShortcuts}
+              />
+            ),
           }}
           primary={{
             label: t('nudge.title'),
             onClick: () => handleAction(true),
             disabled: !isOfficialInstance,
-            endDecorator: showKeyboardShortcuts ? (
-              <KeyboardShortcutHint shortcut='Y' />
-            ) : undefined,
+            hint: (
+              <KeyboardShortcutHint
+                corner
+                shortcut='Enter'
+                show={showKeyboardShortcuts}
+              />
+            ),
           }}
         />
       }

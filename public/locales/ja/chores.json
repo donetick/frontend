@@ -789,7 +789,6 @@
     "notificationsFreePlanNote": "あなたのプランでは期限日にリマインダーが届きます。Plusにすると、期限前のリマインダーと期限後のフォローアップが追加されます。"
   },
   "addTask": {
-    "title": "",
     "defaultProject": "",
     "anyone": "",
     "taskPlaceholder": "",

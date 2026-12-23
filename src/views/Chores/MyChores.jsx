@@ -49,6 +49,7 @@ import {
   filterByProject,
 } from '../../utils/Chores'
 import Priorities from '../../utils/Priorities'
+import { activeDueDate, isOnHold } from '../../utils/TaskDates'
 import AcquisitionSurveyPrompt from '../components/AcquisitionSurveyPrompt'
 import TaskInput from '../components/AddTaskModal'
 import FeedbackPrompt from '../components/FeedbackPrompt.jsx'
@@ -101,6 +102,9 @@ const ASSIGNEE_FILTER_KEYS = [
 const sortChores = (a, b, sortBy, direction) => {
   const multiplier = direction === 'desc' ? -1 : 1
 
+  // Last in either direction.
+  if (isOnHold(a) !== isOnHold(b)) return isOnHold(a) ? 1 : -1
+
   if (sortBy === 'smart') return ChoreSorter(a, b) * multiplier
 
   if (sortBy === 'priority') {
@@ -115,8 +119,12 @@ const sortChores = (a, b, sortBy, direction) => {
       : sortBy === 'created_date'
         ? 'createdAt'
         : 'updatedAt'
-  const dateA = a[dateField] || a[`${dateField.replace('At', '')}_at`]
-  const dateB = b[dateField] || b[`${dateField.replace('At', '')}_at`]
+  const dateOf = chore =>
+    dateField === 'nextDueDate'
+      ? activeDueDate(chore)
+      : chore[dateField] || chore[`${dateField.replace('At', '')}_at`]
+  const dateA = dateOf(a)
+  const dateB = dateOf(b)
 
   // Unscheduled/unknown dates remain at the end in either direction.
   if (!dateA && !dateB) return 0
@@ -221,12 +229,16 @@ const MyChores = () => {
   })
 
   const {
+    bulkMenuAnchor,
     clearSelection,
+    closeBulkMenu,
     enterMultiSelectWithChore,
     getSelectedChoresData,
     getSelectionSummary,
     isMultiSelectMode,
+    openBulkMenu,
     selectAllVisibleChores,
+    selectChoreByClick,
     selectedChores,
     toggleChoreSelection,
     toggleMultiSelectMode,
@@ -278,6 +290,9 @@ const MyChores = () => {
   // elsewhere made the reset effect below re-render the whole list right
   // after it mounted.
   const isDateView = viewMode === 'calendar' || viewMode === 'week'
+  const isProjectWorkflowView =
+    viewMode === 'board' || viewMode === 'project-list'
+  const isListView = !isDateView && !isProjectWorkflowView
   const [selectedCalendarDate, setSelectedCalendarDate] = useState(() =>
     isDateView ? new Date() : null,
   )
@@ -434,7 +449,8 @@ const MyChores = () => {
         ],
         filterFn: (item, value) => {
           const now = new Date()
-          const d = item.nextDueDate ? new Date(item.nextDueDate) : null
+          const due = activeDueDate(item)
+          const d = due ? new Date(due) : null
           switch (value) {
             case 'Overdue':
               return d !== null && d < now
@@ -892,9 +908,7 @@ const MyChores = () => {
     openChoreSections,
     handlers: {
       onFocusSearch: () => searchInputRef.current?.focus(),
-      onCloseSearch: () => {
-        setSearchTerm('')
-      },
+      onCloseSearch: () => handleSearchClose(),
       onToggleMultiSelect: toggleMultiSelectMode,
       onEnableMultiSelectAndSelectAll: () => {
         toggleMultiSelectMode()
@@ -906,8 +920,6 @@ const MyChores = () => {
         selectAllVisibleChores(null, choreSections, openChoreSections),
       onClearSelection: clearSelection,
       onBulkComplete: handleBulkComplete,
-      onBulkSkip: handleBulkSkip,
-      onBulkArchive: handleBulkArchive,
       onBulkDelete: handleBulkDelete,
       onNavigateToArchived: () => Navigate('/archived'),
       onShowMessage: showSuccess,
@@ -1055,9 +1067,6 @@ const MyChores = () => {
     activeFilterId ||
     hasAssigneeFilter,
   )
-  const isProjectWorkflowView =
-    viewMode === 'board' || viewMode === 'project-list'
-  const isListView = !isDateView && !isProjectWorkflowView
   // The archive is circle-wide, so the way in sits under the plain list only,
   // not under a search, a filter or a single project.
   const showArchivedLink =
@@ -1133,8 +1142,9 @@ const MyChores = () => {
     clearQuickFilters()
   }
 
-  // Both date views list a day's tasks as compact rows.
-  const renderDateViewTasks = dayChores => (
+  // Both date views list a day's tasks as compact rows. Shift+click ranges run
+  // over `rangeChores`, which may cover more days.
+  const renderDateViewTasks = (dayChores, rangeChores = dayChores) => (
     <ChoreListView
       chores={dayChores}
       viewMode='compact'
@@ -1145,7 +1155,11 @@ const MyChores = () => {
       isMultiSelectMode={isMultiSelectMode}
       selectedChores={selectedChores}
       toggleChoreSelection={toggleChoreSelection}
+      onOpenBulkMenu={openBulkMenu}
       onLongPressChore={enterMultiSelectWithChore}
+      onModifierClickChore={(choreId, isRange) =>
+        selectChoreByClick(choreId, isRange, rangeChores)
+      }
     />
   )
 
@@ -1298,6 +1312,8 @@ const MyChores = () => {
 
         <MultiSelectToolbar
           isVisible={isMultiSelectMode}
+          menuAnchor={bulkMenuAnchor}
+          onMenuClose={closeBulkMenu}
           selectedCount={selectedChores.size}
           onSelectAll={() =>
             selectAllVisibleChores(
@@ -1452,7 +1468,9 @@ const MyChores = () => {
             isMultiSelectMode={isMultiSelectMode}
             selectedChores={selectedChores}
             toggleChoreSelection={toggleChoreSelection}
+            onOpenBulkMenu={openBulkMenu}
             onLongPressChore={enterMultiSelectWithChore}
+            onModifierClickChore={selectChoreByClick}
           />
         )}
         {isProjectWorkflowView && isCustomProjectSelected && (
@@ -1466,7 +1484,9 @@ const MyChores = () => {
             isMultiSelectMode={isMultiSelectMode}
             selectedChores={selectedChores}
             toggleChoreSelection={toggleChoreSelection}
+            onOpenBulkMenu={openBulkMenu}
             toggleSectionSelection={toggleSectionSelection}
+            onModifierClickChore={selectChoreByClick}
             onLongPressChore={enterMultiSelectWithChore}
             onTaskCreated={updateChores}
             userLabels={userLabels || []}
@@ -1508,6 +1528,8 @@ const MyChores = () => {
             isMultiSelectMode={isMultiSelectMode}
             selectedChores={selectedChores}
             toggleChoreSelection={toggleChoreSelection}
+            onOpenBulkMenu={openBulkMenu}
+            onModifierClickChore={selectChoreByClick}
           />
         )}
         {searchTerm.length === 0 && isListView && (
@@ -1632,7 +1654,9 @@ const MyChores = () => {
                               </Chip>
                             }
                           >
-                            {section.name}
+                            {section.isOnHold
+                              ? t('common:away.onHold')
+                              : section.name}
                           </Chip>
                         </Box>
                       )
@@ -1657,7 +1681,18 @@ const MyChores = () => {
                         isMultiSelectMode={isMultiSelectMode}
                         selectedChores={selectedChores}
                         toggleChoreSelection={toggleChoreSelection}
+                        onOpenBulkMenu={openBulkMenu}
                         onLongPressChore={enterMultiSelectWithChore}
+                        onModifierClickChore={(choreId, isRange) =>
+                          // A range can run across the open sections.
+                          selectChoreByClick(
+                            choreId,
+                            isRange,
+                            choreSections
+                              .filter((_section, i) => openChoreSections[i])
+                              .flatMap(({ content }) => content),
+                          )
+                        }
                       />
                     )}
                   </AccordionDetails>
@@ -1702,17 +1737,10 @@ const MyChores = () => {
           >
             <Add />
             <KeyboardShortcutHint
-              sx={{
-                position: 'absolute',
-                top: -12,
-                // Anchored left so the label grows to the right instead of off
-                // the left edge of the viewport.
-                left: 2,
-                whiteSpace: 'nowrap',
-                zIndex: 1000,
-              }}
+              corner
               show={showKeyboardShortcuts}
               shortcut='J'
+              sx={{ insetInlineEnd: 0, top: -4 }}
             />
           </IconButton>
         </ScrollHideFab>
