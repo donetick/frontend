@@ -5,8 +5,6 @@ import moment from 'moment'
 
 import {
   applyParsedText,
-  isUsableRepeat,
-  normalizeRepeat,
   voiceOverrideFields,
 } from '../src/utils/QuickAddDraft.js'
 import { newTask } from '../src/utils/TaskDraft.js'
@@ -134,16 +132,6 @@ test('a typed repeat becomes one the pickers know, with a date and no made-up ti
   assert.deepEqual(monday.frequencyMetadata.days, ['monday'])
   assert.equal(moment(monday.nextDueDate).day(), 1)
   assert.equal(moment(monday.nextDueDate).format('HH:mm'), '23:59')
-})
-
-test('"2 of those" is not a repeat', () => {
-  const repeat = normalizeRepeat({
-    frequency: 2,
-    frequencyMetadata: { days: [], months: [], unit: 'days' },
-    frequencyType: 'day_of_the_month',
-  })
-  assert.equal(isUsableRepeat(repeat), false)
-  assert.equal(isUsableRepeat(normalizeRepeat(null)), false)
 })
 
 test('voice card choices win over what was said', () => {

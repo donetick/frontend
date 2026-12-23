@@ -5,7 +5,6 @@ import {
   applyTaskRules,
   dueDateFields,
   firstMatchingDay,
-  getRepeatError,
   repeatFields,
 } from './TaskDraft.js'
 
@@ -36,10 +35,6 @@ export const normalizeRepeat = repeat => {
     ? { frequency: 1, frequencyMetadata: {}, frequencyType: simple }
     : { ...repeat, frequencyMetadata: metadata }
 }
-
-/** Words like "2 of those" look like a repeat but don't amount to one. */
-export const isUsableRepeat = repeat =>
-  Boolean(repeat) && !getRepeatError(repeat)
 
 const scheduleFields = (task, { dueDate, frequency }, { isPlus }) => {
   const repeat = normalizeRepeat(frequency)
