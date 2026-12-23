@@ -58,7 +58,7 @@ export const findPoints = (text, { pointsWord }) => {
   if (!match) return { spans: [], value: null }
   return {
     spans: [toSpan(match)],
-    value: parseInt(match.groups[1], 10),
+    value: parseInt(match.captures[1], 10),
   }
 }
 
@@ -67,12 +67,12 @@ export const findPriority = (text, { priorityWords }) => {
   const marks = findSymbols(text, '!p([1-4])')
   const findWords = level => findPhrases(text, priorityWords[level].join('|'))
   const level =
-    marks[0]?.groups[1] ||
+    marks[0]?.captures[1] ||
     Object.keys(priorityWords).find(key => findWords(key).length)
   if (!level) return { spans: [], value: 0 }
   return {
     spans: [
-      ...marks.filter(({ groups }) => groups[1] === level),
+      ...marks.filter(({ captures }) => captures[1] === level),
       ...findWords(level),
     ].map(toSpan),
     value: Number(level),

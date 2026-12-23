@@ -25,7 +25,7 @@ const findAll = (text, source, canStart) => {
   while ((match = regex.exec(text)) !== null) {
     const start = match.index
     if (canStart(start)) {
-      found.push({ end: start + match[0].length, groups: match, start })
+      found.push({ end: start + match[0].length, captures: match, start })
     } else {
       regex.lastIndex = start + 1
     }

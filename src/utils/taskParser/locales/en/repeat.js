@@ -1,3 +1,4 @@
+import { monthDay } from '../../dates.js'
 import { findPhrases } from '../../text.js'
 
 // English repeats. Whatever the language, a repeat comes out the way the
@@ -95,7 +96,7 @@ const plural = unit => `${unit.toLowerCase().replace(/s$/, '')}s`
 
 const nextMonthDay = (day, now) => {
   const inMonth = offset =>
-    new Date(now.getFullYear(), now.getMonth() + offset, day, 23, 59, 0)
+    monthDay(now.getFullYear(), now.getMonth() + offset, day)
   return inMonth(0) > now ? inMonth(0) : inMonth(1)
 }
 
@@ -105,6 +106,7 @@ const RULES = [
     source: `(?:(?:on\\s+)?(?:every|the)\\s+)?${DAY_NUMBER}(?:st|nd|rd|th)?\\s+of\\s+(?:every|each)\\s+month`,
     read: ([, day], now) => ({
       ...interval(1, 'months', `Every ${Number(day)} of every month`),
+      dayOfMonth: Number(day),
       dueDate: nextMonthDay(Number(day), now),
     }),
   },
@@ -205,13 +207,15 @@ export const findRepeat = (text, now = new Date()) => {
     const [match] = findPhrases(text, source)
     if (!match) continue
     const {
+      dayOfMonth,
       dueDate = null,
       frequency = 1,
       frequencyType,
       metadata,
       name,
-    } = read(match.groups, now)
+    } = read(match.captures, now)
     return {
+      dayOfMonth,
       dueDate,
       name,
       span: { end: match.end, start: match.start },

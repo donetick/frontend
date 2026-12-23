@@ -10,6 +10,33 @@ const WEEKDAYS = [
   'saturday',
 ]
 
+// A date with no time of its own means "sometime that day".
+const endOfDay = date => {
+  date.setHours(23, 59, 59, 0)
+  return date
+}
+
+/** `day` of a month, or the month's last day when it is shorter than that. */
+export const monthDay = (year, month, day) => {
+  const last = new Date(year, month + 1, 0).getDate()
+  return endOfDay(new Date(year, month, Math.min(day, last)))
+}
+
+// `due` moved on by `count` repeats. Months keep to `day` where they have it.
+const addRepeats = (due, { frequency, frequencyMetadata }, count, day) => {
+  const amount = frequency * count
+  const next = new Date(due)
+  const { unit } = frequencyMetadata
+  if (unit === 'days') next.setDate(due.getDate() + amount)
+  else if (unit === 'weeks') next.setDate(due.getDate() + amount * 7)
+  else {
+    const months = unit === 'years' ? amount * 12 : amount
+    const date = monthDay(due.getFullYear(), due.getMonth() + months, day)
+    next.setFullYear(date.getFullYear(), date.getMonth(), date.getDate())
+  }
+  return next
+}
+
 const hasDay = ({ start }) =>
   ['day', 'weekday'].some(part => start.isCertain(part))
 // "mon-fri at 9am" is read as a range with the time on its end.
@@ -18,9 +45,7 @@ const clockOf = ({ end, start }) =>
 
 const toDate = start => {
   const date = start.date()
-  // 23:59:59 stands for "sometime that day".
-  if (!start.isCertain('hour')) date.setHours(23, 59, 59, 0)
-  return date
+  return start.isCertain('hour') ? date : endOfDay(date)
 }
 
 const findDates = (text, { language, now }) =>
@@ -55,16 +80,19 @@ const isRepeatDay = (date, { days, occurrences }) => {
 }
 
 // The first time from `due` on that is still ahead and fits the repeat.
-const nextOccurrence = (due, { frequencyMetadata, frequencyType }, now) => {
-  const next = new Date(due)
+const nextOccurrence = (due, repeat, now, day = due.getDate()) => {
+  const { frequencyMetadata, frequencyType } = repeat
+  let next = new Date(due)
   if (frequencyType === 'days_of_the_week') {
     while (next <= now || !isRepeatDay(next, frequencyMetadata)) {
       next.setDate(next.getDate() + 1)
     }
   } else if (next <= now && frequencyType === 'daily') {
     next.setDate(next.getDate() + 1)
-  } else if (next <= now && frequencyType === 'interval') {
-    next.setDate(next.getDate() + 7)
+  } else if (frequencyType === 'interval') {
+    for (let count = 1; next <= now; count++) {
+      next = addRepeats(due, repeat, count, day)
+    }
   }
   return next
 }
@@ -105,6 +133,6 @@ export const findDueDate = (text, { language, now, repeat }) => {
   }
   return {
     spans: [own, time].filter(Boolean).map(({ span }) => span),
-    value: nextOccurrence(due, repeat.value, now),
+    value: nextOccurrence(due, repeat.value, now, repeat.dayOfMonth),
   }
 }

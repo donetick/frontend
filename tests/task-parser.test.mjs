@@ -136,7 +136,7 @@ const CASES = {
     ],
     [
       'rent 1st of every month',
-      { due: '01-01 23:59:00', repeat: every(1, 'months'), title: 'rent' },
+      { due: '01-01 23:59:59', repeat: every(1, 'months'), title: 'rent' },
     ],
     [
       'rent 1st of every month at 5pm',
@@ -360,4 +360,18 @@ test('the lists passed in are left in their order', () => {
   const people = [...members]
   parseTaskText('call @Al Smith', { members: people, now })
   assert.deepEqual(people, members)
+})
+
+test('a monthly day stays inside short months and ahead of now', () => {
+  const due = (text, at) =>
+    moment(parseTaskText(text, { now: at }).dueDate).format('MM-DD HH:mm')
+  const february = new Date(2027, 1, 10, 10)
+
+  assert.equal(due('rent 31st of every month', february), '02-28 23:59')
+  assert.equal(due('rent 30th of every month', february), '02-28 23:59')
+  assert.equal(due('rent 21st of every month at 9am', now), '01-21 09:00')
+  assert.equal(
+    due('rent 31st of every month at 9am', new Date(2027, 1, 28, 10)),
+    '03-31 09:00',
+  )
 })
