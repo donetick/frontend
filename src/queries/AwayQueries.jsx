@@ -58,8 +58,16 @@ export const useAwayPeriods = () => {
 
 /** Who "me" is here, and whose time away they may set. */
 export const useAwayPeople = () => {
-  const { data: profile } = useUserProfile()
-  const { data: membersData } = useCircleMembers()
+  const {
+    data: profile,
+    isLoading: isProfileLoading,
+    refetch: refetchProfile,
+  } = useUserProfile()
+  const {
+    data: membersData,
+    handleRefetch: refetchMembers,
+    isLoading: isMembersLoading,
+  } = useCircleMembers()
   const { impersonatedUser } = useImpersonateUser()
   const { data: children } = useChildUsers({ enabled: isParentUser(profile) })
   const members = (membersData?.res || []).filter(
@@ -73,10 +81,12 @@ export const useAwayPeople = () => {
   return {
     canSet: userId => people.some(person => person.userId === userId),
     isAlone: members.length < 2,
+    isLoading: isProfileLoading || isMembersLoading,
     /** The signed-in person. Changes are always made as them. */
     meId: profile?.id,
     members,
     people,
+    refetch: () => Promise.all([refetchProfile(), refetchMembers()]),
     /** Whoever the app is being viewed as. */
     viewedId: impersonatedUser?.userId || profile?.id,
   }
@@ -87,7 +97,9 @@ const online = async request => {
   if (!networkManager.deviceOnline) throw offlineError()
   try {
     const response = await request()
-    return (await response.json()).res
+    // The change is already made, so an unreadable answer is not a failure.
+    const body = await response.json().catch(() => null)
+    return body?.res
   } catch (error) {
     throw error instanceof TypeError || error?.name === 'AbortError'
       ? offlineError()

@@ -95,9 +95,11 @@ const LabelDetailView = () => {
         chore.labelsV2?.some(item => String(item.id) === String(labelId)),
       )
       .sort((a, b) => {
-        if (!activeDueDate(a)) return 1
-        if (!activeDueDate(b)) return -1
-        return new Date(a.nextDueDate) - new Date(b.nextDueDate)
+        const dueA = activeDueDate(a)
+        const dueB = activeDueDate(b)
+        if (!dueA) return 1
+        if (!dueB) return -1
+        return new Date(dueA) - new Date(dueB)
       })
   }, [choresData, labelId])
 

@@ -1,6 +1,5 @@
 import { Avatar, Box, Typography } from '@mui/joy'
 import moment from 'moment'
-import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { findAway } from '../../utils/Away'
@@ -76,7 +75,6 @@ const AwayDates = ({
 }) => {
   const { t } = useTranslation('common')
   const { day } = useAwayText()
-  const whoId = useId()
 
   const today = dayKey(moment())
   const dayAfterStart = dayKey(moment(startDate).add(1, 'day'))
@@ -90,7 +88,7 @@ const AwayDates = ({
     <Box sx={{ display: 'grid', gap: 2, '& li': { minHeight: 44 } }}>
       {people.length > 1 && (
         <Box>
-          <Typography id={whoId} level='title-sm' sx={{ mb: 1 }}>
+          <Typography level='title-sm' sx={{ mb: 1 }}>
             {t('away.setUp.who')}
           </Typography>
           <Pills

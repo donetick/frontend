@@ -23,13 +23,28 @@ const AwaySettings = () => {
   const [searchParams, setSearchParams] = useSearchParams()
   const { data, isError, refetch } = useAway()
   const { periods } = useAwayPeriods()
-  const { canSet, isAlone, meId, members, people } = useAwayPeople()
+  const {
+    canSet,
+    isAlone,
+    isLoading: isPeopleLoading,
+    meId,
+    members,
+    people,
+    refetch: refetchPeople,
+  } = useAwayPeople()
   const { status } = useAwayText()
   const { askToEnd, dialog, isEnding } = useEndAwayDialog()
   // The open form: a period to change, or true for a new one.
   const [editing, setEditing] = useState(null)
 
   const isReady = Array.isArray(data) && people.length > 0
+  // You are always one of the people, so none means they didn't load.
+  const hasNoPeople = !isPeopleLoading && people.length === 0
+  const hasFailed = (isError && !data) || hasNoPeople
+  const retry = () => {
+    refetch()
+    if (hasNoPeople) refetchPeople()
+  }
   const canAdd = people.some(person => !findAway(periods, person.userId))
 
   // "Going away?" in the menu comes straight to the form.
@@ -45,6 +60,10 @@ const AwaySettings = () => {
 
   const nameOf = id =>
     members.find(member => member.userId === id)?.displayName ?? ''
+  const endLabel = (isActive, isMe, name) => {
+    if (!isActive) return t('cancel')
+    return isMe ? t('away.imBack') : t('away.nameIsBack', { name })
+  }
   // Yours first, then in the order people leave.
   const shown = periods
     .filter(period => members.some(member => member.userId === period.userId))
@@ -66,17 +85,12 @@ const AwaySettings = () => {
         </Typography>
       )}
 
-      {isError && !data ? (
+      {hasFailed ? (
         <Box sx={{ display: 'grid', gap: 1.5, justifyItems: 'start' }}>
           <Typography level='body-md'>
             {t('away.settings.loadFailed')}
           </Typography>
-          <Button
-            color='neutral'
-            variant='soft'
-            onClick={() => refetch()}
-            sx={actionSx}
-          >
+          <Button color='neutral' variant='soft' onClick={retry} sx={actionSx}>
             {t('away.settings.retry')}
           </Button>
         </Box>
@@ -129,11 +143,7 @@ const AwaySettings = () => {
                           }
                           sx={actionSx}
                         >
-                          {!isActive
-                            ? t('cancel')
-                            : isMe
-                              ? t('away.imBack')
-                              : t('away.nameIsBack', { name })}
+                          {endLabel(isActive, isMe, name)}
                         </Button>
                       </Box>
                     )}

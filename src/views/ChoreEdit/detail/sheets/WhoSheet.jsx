@@ -184,23 +184,26 @@ const WhoSheet = ({
       onClose={onClose}
       onSelect={select}
       options={[
-        ...people.map(person => ({
-          description: awayNow(person.userId) && status(awayNow(person.userId)),
-          icon: (
-            <Avatar
-              size='sm'
-              alt=''
-              src={resolvePhotoURL(person.image) || undefined}
-            >
-              {person.displayName?.[0]?.toUpperCase()}
-            </Avatar>
-          ),
-          label:
-            person.userId === currentUserId
-              ? t('choreView.you', { name: person.displayName })
-              : person.displayName,
-          value: person.userId,
-        })),
+        ...people.map(person => {
+          const away = awayNow(person.userId)
+          return {
+            description: away ? status(away) : undefined,
+            icon: (
+              <Avatar
+                size='sm'
+                alt=''
+                src={resolvePhotoURL(person.image) || undefined}
+              >
+                {person.displayName?.[0]?.toUpperCase()}
+              </Avatar>
+            ),
+            label:
+              person.userId === currentUserId
+                ? t('choreView.you', { name: person.displayName })
+                : person.displayName,
+            value: person.userId,
+          }
+        }),
         {
           description: t('taskPage.who.anyoneHint'),
           icon: <Group />,

@@ -45,30 +45,31 @@ const AwaySheet = ({ onClose, period }) => {
       ? members.find(member => member.userId === userIds[0])?.displayName
       : undefined
 
-  const missing =
-    userIds.length === 0
-      ? t('away.setUp.needsWho')
-      : returnDate === undefined
-        ? isMe
-          ? t('away.setUp.needsBack')
-          : t('away.setUp.nameNeedsBack')
-        : null
-  const status =
-    missing ??
-    (returnDate
-      ? t('away.setUp.days', {
-          count: moment(returnDate).diff(moment(startDate), 'days'),
-        })
-      : isMe
-        ? t('away.setUp.notSureHint')
-        : t('away.setUp.nameNotSureHint'))
-  const title = !period
-    ? isMe || isAlone
-      ? t('away.setUp.title')
-      : t('away.setUp.addTitle')
-    : name
-      ? t('away.setUp.nameEditTitle', { name })
-      : t('away.setUp.editTitle')
+  const getMissing = () => {
+    if (userIds.length === 0) return t('away.setUp.needsWho')
+    if (returnDate !== undefined) return null
+    return isMe ? t('away.setUp.needsBack') : t('away.setUp.nameNeedsBack')
+  }
+  const missing = getMissing()
+
+  const getStatus = () => {
+    if (missing) return missing
+    if (returnDate) {
+      return t('away.setUp.days', {
+        count: moment(returnDate).diff(moment(startDate), 'days'),
+      })
+    }
+    return isMe ? t('away.setUp.notSureHint') : t('away.setUp.nameNotSureHint')
+  }
+
+  const getTitle = () => {
+    if (period) {
+      return name
+        ? t('away.setUp.nameEditTitle', { name })
+        : t('away.setUp.editTitle')
+    }
+    return isMe || isAlone ? t('away.setUp.title') : t('away.setUp.addTitle')
+  }
 
   const save = () => {
     setIsRefused(Boolean(missing))
@@ -97,13 +98,13 @@ const AwaySheet = ({ onClose, period }) => {
 
   return (
     <FormSheet
-      title={title}
+      title={getTitle()}
       description={
         <SheetSummary
           isAlert={isRefused && Boolean(missing)}
           isMissing={Boolean(missing)}
         >
-          {status}
+          {getStatus()}
         </SheetSummary>
       }
       loading={saveAway.isPending}

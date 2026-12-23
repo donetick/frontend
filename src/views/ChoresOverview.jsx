@@ -54,10 +54,11 @@ const ChoresOverview = () => {
   const Navigate = useNavigate()
 
   const getChoreStatus = chore => {
-    if (activeDueDate(chore) === null) {
+    const due = activeDueDate(chore)
+    if (due === null) {
       return CHORE_STATUS.NO_DUE_DATE
     }
-    const dueDate = new Date(chore.nextDueDate)
+    const dueDate = new Date(due)
     const now = new Date()
     const diff = dueDate - now
     if (diff < 0) {
