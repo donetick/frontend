@@ -3,6 +3,7 @@ import {
   EditNote,
   Pause,
   PlayArrow,
+  Repeat,
   ThumbDown,
   ThumbUp,
   Unarchive,
@@ -16,6 +17,7 @@ import { useThemeSkin } from '../../../contexts/ThemeSkinContext'
 import { usePageShortcuts } from '../../../hooks/usePageShortcuts'
 import { useShortcutTips } from '../../../hooks/useShortcutTips'
 import { ChoreStatus } from '../../../utils/Chores'
+import { hasEnded } from '../../../utils/RepeatBounds'
 import ActionBar from './ActionBar'
 
 /**
@@ -70,10 +72,14 @@ const TaskActionBar = ({
         <Button
           size='lg'
           onClick={onRestore}
-          startDecorator={<Unarchive />}
+          startDecorator={hasEnded(chore) ? <Repeat /> : <Unarchive />}
           sx={{ flex: 1 }}
         >
-          {t('choreView.unarchive')}
+          {t(
+            hasEnded(chore)
+              ? 'taskPage.bounds.keepRepeating'
+              : 'choreView.unarchive',
+          )}
         </Button>
       )
     } else {

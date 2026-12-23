@@ -1,10 +1,12 @@
 import moment from 'moment'
 
 import {
-  firstMatchingDay,
-  isCustomFrequency,
-  repeatFields,
-} from './TaskDraft.js'
+  MONTHS,
+  nextOccurrence,
+  SIMPLE_BY_UNIT,
+  UNIT_BY_SIMPLE,
+} from './RepeatPattern.js'
+import { repeatFields } from './TaskDraft.js'
 import { DAYS, sortWeekdays } from './WeekdayUtils.js'
 
 // The custom repeat form asks "every how many of what, and on which days". The
@@ -12,35 +14,10 @@ import { DAYS, sortWeekdays } from './WeekdayUtils.js'
 // weekdays only work every week and picked dates only every month. Anything
 // longer keeps to the due date. This is where one becomes the other.
 
-export const MONTHS = [
-  'january',
-  'february',
-  'march',
-  'april',
-  'may',
-  'june',
-  'july',
-  'august',
-  'september',
-  'october',
-  'november',
-  'december',
-]
+export { isSimpleFrequency } from './RepeatPattern.js'
+export { MONTHS, nextOccurrence }
 export const OCCURRENCES = [1, 2, 3, 4, -1]
 export const UNITS = ['days', 'weeks', 'months', 'years', 'hours']
-
-// "Every 1 week" is just "every week", which reads better and is set in a tap.
-const SIMPLE_BY_UNIT = {
-  days: 'daily',
-  months: 'monthly',
-  weeks: 'weekly',
-  years: 'yearly',
-}
-const UNIT_BY_SIMPLE = Object.fromEntries(
-  Object.entries(SIMPLE_BY_UNIT).map(([unit, type]) => [type, unit]),
-)
-
-export const isSimpleFrequency = type => type in UNIT_BY_SIMPLE
 
 const weekdayOf = day => DAYS[day.isoWeekday() - 1]
 const byMonth = (a, b) => MONTHS.indexOf(a) - MONTHS.indexOf(b)
@@ -156,24 +133,6 @@ export const fromRepeatForm = (form, anchor) => {
     frequencyType: 'days_of_the_week',
     isRolling: form.skipMissed,
   }
-}
-
-/** The occurrence after `date`, counted the way the server does. */
-export const nextOccurrence = (repeat, date) => {
-  const { frequency, frequencyMetadata, frequencyType } = repeat
-  const day = moment(date)
-  if (isCustomFrequency(frequencyType) && frequencyType !== 'interval') {
-    return firstMatchingDay(repeat, day.add(1, 'day'))
-  }
-  const unit = UNIT_BY_SIMPLE[frequencyType] || frequencyMetadata.unit
-  const count = Number(frequency)
-  if (unit === 'days' || unit === 'weeks') return day.add(count, unit)
-  // A month too short for the day runs over into the next one there, where
-  // moment would stop at its end.
-  const next = day.toDate()
-  if (unit === 'months') next.setMonth(next.getMonth() + count)
-  else next.setFullYear(next.getFullYear() + count)
-  return moment(next)
 }
 
 /** The first few days a task would be due on if this repeat were saved. */

@@ -7,48 +7,31 @@ import {
 } from './AssignmentRotation.js'
 import { sanitizeRemindersForPlan } from './entitlements.js'
 import { filterMembersForProject } from './ProjectAccess.js'
+import {
+  boundsFields,
+  boundsOf,
+  firstInSeason,
+  keepStopAhead,
+  supportsBounds,
+  timesLeft,
+  withBounds,
+} from './RepeatBounds.js'
+import {
+  firstMatchingDay,
+  isCustomFrequency,
+  matchesPattern,
+} from './RepeatPattern.js'
 import { getTaskKind, TASK_KIND } from './TaskDetail.js'
 
 // One shape and one set of rules for a task being edited, whether it is saved
 // field by field on its own page or held as a draft on the create page. The
 // shape is the one the API returns; toTaskRequest turns it into what it takes.
 
-export const CUSTOM_FREQUENCIES = [
-  'interval',
-  'days_of_the_week',
-  'day_of_the_month',
-]
+export { firstMatchingDay, isCustomFrequency }
 
 const DATE_ONLY_TIME = '23:59'
 export const DEFAULT_TIME = '18:00'
 const DAY_ONLY = 'YYYY-MM-DD'
-
-const MONTHS = [
-  'january',
-  'february',
-  'march',
-  'april',
-  'may',
-  'june',
-  'july',
-  'august',
-  'september',
-  'october',
-  'november',
-  'december',
-]
-// Indexed like Date.getDay().
-const WEEKDAYS = [
-  'sunday',
-  'monday',
-  'tuesday',
-  'wednesday',
-  'thursday',
-  'friday',
-  'saturday',
-]
-
-export const isCustomFrequency = type => CUSTOM_FREQUENCIES.includes(type)
 
 const hasReminders = task =>
   (task.notificationMetadata?.templates?.length ?? 0) > 0
@@ -57,8 +40,16 @@ const hasReminders = task =>
 export const applyTaskRules = task => {
   const kind = getTaskKind(task)
   const scheduled = kind === TASK_KIND.ONCE || kind === TASK_KIND.REPEATING
-  const next = { ...task }
+  let next = { ...task }
 
+  if (kind === TASK_KIND.REPEATING && next.nextDueDate) {
+    const { season } = boundsOf(next)
+    // A new task starts in season. Later on, one date can be moved out of it.
+    const start =
+      season && !next.id && firstInSeason(next, next.nextDueDate, season)
+    if (start) next.nextDueDate = start.toISOString()
+    next = keepStopAhead(next)
+  }
   if (kind === TASK_KIND.ALWAYS) next.nextDueDate = null
   if (kind !== TASK_KIND.TRIGGER) next.thingChore = null
   if (kind !== TASK_KIND.REPEATING) next.isRolling = false
@@ -189,43 +180,6 @@ export const initialRepeatTime = task => {
   ).format()
 }
 
-// Typed repeats store "Monday", the pickers "monday"; the server takes either.
-const includesName = (names, name) =>
-  Boolean(names?.some(value => value.toLowerCase() === name))
-
-const matchesPattern = (
-  day,
-  { frequency, frequencyMetadata, frequencyType },
-) => {
-  const metadata = frequencyMetadata || {}
-  if (frequencyType === 'days_of_the_week') {
-    if (!includesName(metadata.days, WEEKDAYS[day.day()])) return false
-    if (metadata.weekPattern !== 'week_of_month') return true
-    const nth = Math.ceil(day.date() / 7)
-    const isLast = day.date() + 7 > day.daysInMonth()
-    return (metadata.occurrences || []).some(
-      value => Number(value) === nth || (Number(value) === -1 && isLast),
-    )
-  }
-  if (frequencyType === 'day_of_the_month') {
-    return (
-      includesName(metadata.months, MONTHS[day.month()]) &&
-      day.date() === Math.min(Number(frequency), day.daysInMonth())
-    )
-  }
-  return true
-}
-
-/** The first day, from today on, that fits a repeat pattern. */
-export const firstMatchingDay = (repeat, from = moment()) => {
-  const day = moment(from).startOf('day')
-  for (let i = 0; i < 366; i++) {
-    if (matchesPattern(day, repeat)) return day
-    day.add(1, 'day')
-  }
-  return moment(from).startOf('day')
-}
-
 /** i18n key of what is missing from a repeat, or null when it can be saved. */
 export const getRepeatError = ({
   frequency,
@@ -251,8 +205,28 @@ export const getRepeatError = ({
   return null
 }
 
+// When it ends and its time of year aren't up to the pattern, so they stay. A
+// time of year that the new pattern never falls in can't.
+const keepBounds = (task, fields) => {
+  const next = { ...task, ...fields }
+  const { season, stop } = boundsOf({
+    ...next,
+    frequencyMetadata: task.frequencyMetadata,
+  })
+  if (!supportsBounds(next) || (!season && !stop)) return fields
+  const fits =
+    season && next.nextDueDate && firstInSeason(next, next.nextDueDate, season)
+  return {
+    ...fields,
+    ...boundsFields(next, { season: fits ? season : null, stop }),
+  }
+}
+
 /** Everything a change of repeat touches, ready to save together. */
-export const repeatFields = (task, repeat) => {
+export const repeatFields = (task, repeat) =>
+  keepBounds(task, patternFields(task, repeat))
+
+const patternFields = (task, repeat) => {
   const { frequency, frequencyMetadata, frequencyType, isRolling } = repeat
   const kind = getTaskKind(repeat)
   const fields = {
@@ -311,6 +285,7 @@ const EDITABLE_FIELDS = [
   'frequency',
   'frequencyMetadata',
   'frequencyType',
+  'isActive',
   'isPrivate',
   'isRolling',
   'labelsV2',
@@ -380,9 +355,20 @@ export const copyTask = (source, name) => {
       source[key],
     ]),
   )
+  const { season, stop } = boundsOf(source)
+  const left = timesLeft(source)
+  const isPast = stop?.date && moment().format(DAY_ONLY) > stop.date
   return applyTaskRules({
     ...EMPTY_TASK,
     ...copy,
+    // What is left to do is left for the copy too, unless that is nothing.
+    ...(stop && {
+      frequencyMetadata: withBounds(source.frequencyMetadata, {
+        season,
+        stop: left > 0 ? { limit: left } : stop.limit || isPast ? null : stop,
+      }),
+    }),
+    isActive: true,
     name,
     subTasks: (source.subTasks || []).map(item => ({
       ...item,
