@@ -1,5 +1,5 @@
 import { customDueDateBounds } from './CustomDueDate.js'
-import { countOverdue, isOverdue } from './TaskDates.js'
+import { activeDueDate, countOverdue, isOverdue } from './TaskDates.js'
 import { isAssignedToUser } from './TaskScope.js'
 
 /**
@@ -172,7 +172,8 @@ const evaluateDueDate = (chore, operator, value) => {
     return nextDueDate !== null && nextDueDate !== undefined
   }
 
-  if (!nextDueDate) return false
+  // A task on hold has a date but isn't due then, so no window matches it.
+  if (!activeDueDate(chore)) return false
 
   const dueDate = new Date(nextDueDate)
   const now = new Date()

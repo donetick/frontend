@@ -10,6 +10,7 @@ import {
   Hub,
   Language,
   Link,
+  Luggage,
   Notifications,
   Palette,
   Person,
@@ -42,6 +43,8 @@ export const SETTINGS_SECTIONS = [
       'profile.changePhoto',
     ],
   },
+  // Other words people search for are in its translated `keywords`.
+  { id: 'away', icon: Luggage, group: 'account', awayOnly: true },
   {
     id: 'account',
     icon: AccountCircle,
@@ -181,10 +184,12 @@ export const SETTINGS_SECTIONS = [
   { id: 'developer', icon: Code, parent: 'advanced' },
 ]
 
-export const getVisibleSettings = ({ isCloud, isNative, isParent }) =>
+export const getVisibleSettings = ({ hasAway, isCloud, isNative, isParent }) =>
   SETTINGS_SECTIONS.filter(
     section =>
       (!section.parentOnly || isParent) &&
       (!section.nativeOnly || isNative) &&
+      // Older servers don't have it.
+      (!section.awayOnly || hasAway) &&
       (!section.selfHostedOnly || isCloud === false),
   )

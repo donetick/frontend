@@ -3,6 +3,7 @@ import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
+import { useAwayPeriods } from '../../../queries/AwayQueries'
 import { resolvePhotoURL } from '../../../utils/Helpers'
 
 // Geometry for the ring. Kept as constants because the radius, the stroke and
@@ -46,13 +47,16 @@ const arc = (length, offset) => ({
 const CircleStrip = ({ members }) => {
   const { t } = useTranslation('common')
   const navigate = useNavigate()
+  const { awayNow } = useAwayPeriods()
 
   /**
    * The line under the name says the one thing worth acting on, in the order
    * you would act on it. Lateness first, then a plain open count, then the
-   * week's work — a person with nothing open has still had a week.
+   * week's work — a person with nothing open has still had a week. For someone
+   * away, none of it is worth acting on.
    */
   const summarize = member => {
+    if (awayNow(member.userId)) return t('away.title')
     if (member.late > 0) return t('home.circle.late', { count: member.late })
     if (member.open > 0) return t('home.circle.open', { count: member.open })
     if (member.done > 0) return t('home.circle.done', { count: member.done })
@@ -207,7 +211,9 @@ const CircleStrip = ({ members }) => {
               level='body-xs'
               noWrap
               textColor={
-                member.late > 0 ? 'danger.plainColor' : 'text.tertiary'
+                member.late > 0 && !awayNow(member.userId)
+                  ? 'danger.plainColor'
+                  : 'text.tertiary'
               }
               sx={{
                 fontSize: 11,

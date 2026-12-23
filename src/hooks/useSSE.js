@@ -209,6 +209,14 @@ export const useSSE = () => {
 
             break
 
+          case 'away.updated':
+            // Someone's time away changed, started or ended. That can hand
+            // over, hold or bring back any number of tasks.
+            queryClient.invalidateQueries({ queryKey: ['away'] })
+            queryClient.invalidateQueries({ queryKey: ['chores'] })
+            queryClient.invalidateQueries({ queryKey: ['chore'] })
+            break
+
           case 'project.updated':
             // A project or who can see it changed. The event carries no project
             // details on purpose: refetch what this user may see now, and let the

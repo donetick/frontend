@@ -3,12 +3,14 @@ import { Avatar, Box, Typography } from '@mui/joy'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useAwayPeriods } from '../../../../queries/AwayQueries'
 import {
   canConfigureHandOff,
   isRepeatingFrequency,
   normalizeAssignStrategy,
 } from '../../../../utils/AssignmentRotation'
 import { resolvePhotoURL } from '../../../../utils/Helpers'
+import { useAwayText } from '../../../Away/useAwayText'
 import AssigneeRoster from '../../../components/AssigneeRoster'
 import AssignmentRotationFields from '../../../components/AssignmentRotationFields'
 import ChoiceSheet from './ChoiceSheet'
@@ -133,6 +135,8 @@ const WhoSheet = ({
   task,
 }) => {
   const { t } = useTranslation('chores')
+  const { awayNow } = useAwayPeriods()
+  const { status } = useAwayText()
   const [several, setSeveral] = useState(task.assignees?.length > 1)
 
   if (several) {
@@ -180,22 +184,26 @@ const WhoSheet = ({
       onClose={onClose}
       onSelect={select}
       options={[
-        ...people.map(person => ({
-          icon: (
-            <Avatar
-              size='sm'
-              alt=''
-              src={resolvePhotoURL(person.image) || undefined}
-            >
-              {person.displayName?.[0]?.toUpperCase()}
-            </Avatar>
-          ),
-          label:
-            person.userId === currentUserId
-              ? t('choreView.you', { name: person.displayName })
-              : person.displayName,
-          value: person.userId,
-        })),
+        ...people.map(person => {
+          const away = awayNow(person.userId)
+          return {
+            description: away ? status(away) : undefined,
+            icon: (
+              <Avatar
+                size='sm'
+                alt=''
+                src={resolvePhotoURL(person.image) || undefined}
+              >
+                {person.displayName?.[0]?.toUpperCase()}
+              </Avatar>
+            ),
+            label:
+              person.userId === currentUserId
+                ? t('choreView.you', { name: person.displayName })
+                : person.displayName,
+            value: person.userId,
+          }
+        }),
         {
           description: t('taskPage.who.anyoneHint'),
           icon: <Group />,

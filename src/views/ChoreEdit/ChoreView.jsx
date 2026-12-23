@@ -4,6 +4,7 @@ import {
   Checklist,
   DeleteSweep,
   HourglassEmpty,
+  PauseCircleOutline,
 } from '@mui/icons-material'
 import { Box, Button, Container, Typography } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
@@ -72,6 +73,7 @@ import {
   TASK_KIND,
 } from '../../utils/TaskDetail'
 import { rescheduleFields } from '../../utils/TaskDraft'
+import { useOnHoldText } from '../Away/useAwayText'
 import ChoreActionMenu from '../components/ChoreActionMenu'
 import LoadingComponent from '../components/Loading.jsx'
 import PendingBadge from '../components/PendingBadge'
@@ -122,6 +124,7 @@ const ChoreView = () => {
     [choreRecord, choreHistoryData],
   )
   const permissions = useChorePermissions(chore)
+  const onHoldText = useOnHoldText(chore)
   const navigate = useNavigate()
   const [performers, setPerformers] = useState([])
   const queryClient = useQueryClient()
@@ -804,6 +807,13 @@ const ChoreView = () => {
             })}
         </StatusBanner>
       )}
+      {!isArchived &&
+        onHoldText &&
+        chore.status !== ChoreStatus.PENDING_APPROVAL && (
+          <StatusBanner icon={<PauseCircleOutline />} title={onHoldText}>
+            {t('common:away.onHoldBody')}
+          </StatusBanner>
+        )}
       {!isArchived && hasTimer && (
         <TimePassedCard
           disabled={

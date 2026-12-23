@@ -10,6 +10,7 @@ const MAX_DOTS = 3
 const CalendarDayCell = ({
   count,
   day,
+  disabled = false,
   inMonth = true,
   isSelected,
   isTabStop = isSelected,
@@ -39,6 +40,7 @@ const CalendarDayCell = ({
       aria-label={label}
       aria-pressed={isSelected}
       aria-current={isToday ? 'date' : undefined}
+      disabled={disabled}
       tabIndex={isTabStop ? 0 : -1}
       onClick={onPick}
       sx={{
@@ -58,6 +60,11 @@ const CalendarDayCell = ({
         p: 0,
         transition: 'background-color 150ms ease-out',
         '&:hover': { bgcolor: 'neutral.plainHoverBg' },
+        '&:disabled': {
+          bgcolor: 'transparent',
+          color: 'neutral.plainDisabledColor',
+          cursor: 'default',
+        },
         '&:focus-visible': {
           outline: '2px solid',
           outlineColor: 'focusVisible',
@@ -123,6 +130,7 @@ const CalendarDayCell = ({
 CalendarDayCell.propTypes = {
   count: PropTypes.number.isRequired,
   day: PropTypes.object.isRequired,
+  disabled: PropTypes.bool,
   inMonth: PropTypes.bool,
   isSelected: PropTypes.bool.isRequired,
   isTabStop: PropTypes.bool,

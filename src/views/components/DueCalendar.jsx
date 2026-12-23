@@ -39,9 +39,10 @@ const monthOf = date => moment(date).startOf('month')
  * Picks one day. It starts as this week and the next, where most due dates
  * land, and opens into the whole month once you look any further. A swipe pages
  * it like the arrows do. `value` and the day given to `onChange` are
- * `YYYY-MM-DD` strings, or null for none.
+ * `YYYY-MM-DD` strings, or null for none. Days before `min` can't be picked.
+ * Without a value it opens on this week, or on the month of `openAt`.
  */
-const DueCalendar = ({ onChange, value }) => {
+const DueCalendar = ({ min, onChange, openAt, value }) => {
   const { t } = useTranslation('chores')
   const { firstDayOfWeek } = useLocalization()
   const weekStart = normalizeWeekStart(firstDayOfWeek)
@@ -55,9 +56,12 @@ const DueCalendar = ({ onChange, value }) => {
 
   // The month on show, or null for just the near weeks. An overdue date still
   // starts there: it is being moved to a day ahead.
-  const [month, setMonth] = useState(() =>
-    value && moment(value).isAfter(nearEnd, 'day') ? monthOf(value) : null,
-  )
+  const [month, setMonth] = useState(() => {
+    const start = value ?? openAt
+    return start && moment(start).isAfter(nearEnd, 'day')
+      ? monthOf(start)
+      : null
+  })
   const expanded = month !== null
   const shownMonth = month ?? nearMonth
 
@@ -106,9 +110,11 @@ const DueCalendar = ({ onChange, value }) => {
       : isNear(day)
 
   // One day can be reached with Tab; the arrow keys go on from there.
+  const canPick = day => !min || dayKey(day) >= min
   const tabStop = dayKey(
-    [value && moment(value), today].find(day => day && isVisible(day)) ||
-      shownMonth,
+    [value && moment(value), today, min && moment(min)].find(
+      day => day && isVisible(day) && canPick(day),
+    ) || shownMonth,
   )
 
   const gridRef = useRef(null)
@@ -129,8 +135,10 @@ const DueCalendar = ({ onChange, value }) => {
       step = -step
     }
     event.preventDefault()
+    const next = moment(from).add(step, 'days')
+    if (!canPick(next)) return
     focusAfterMove.current = true
-    onChange(dayKey(moment(from).add(step, 'days')))
+    onChange(dayKey(next))
   }
 
   return (
@@ -210,6 +218,7 @@ const DueCalendar = ({ onChange, value }) => {
                         key={key}
                         count={0}
                         day={day}
+                        disabled={!canPick(day)}
                         // Two weeks across a month's end are equally near.
                         inMonth={!expanded || day.isSame(shownMonth, 'month')}
                         isSelected={key === value}
@@ -230,7 +239,9 @@ const DueCalendar = ({ onChange, value }) => {
 }
 
 DueCalendar.propTypes = {
+  min: PropTypes.string,
   onChange: PropTypes.func.isRequired,
+  openAt: PropTypes.string,
   value: PropTypes.string,
 }
 

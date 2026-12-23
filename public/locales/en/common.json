@@ -888,5 +888,80 @@
     },
     "viewUpcoming": "View next 7 days",
     "viewTasks": "View all tasks"
+  },
+  "away": {
+    "title": "Away",
+    "goingAway": "Going away?",
+    "goingAwayHint": "Pause your tasks until you’re back",
+    "you": "You",
+    "onHold": "On hold",
+    "onHoldUntil": "On hold until {{date}}",
+    "onHoldBody": "No reminders for now. You can still mark it as done.",
+    "awayUntil": "Away until {{date}}",
+    "awayFrom": "Away from {{date}}",
+    "awayFromUntil": "Away from {{from}} until {{until}}",
+    "line": {
+      "youUntil": "You’re away until {{date}}",
+      "youOpen": "You’re away",
+      "nameUntil": "{{name}} is away until {{date}}",
+      "nameOpen": "{{name}} is away",
+      "nameFrom": "{{name}}: away from {{date}}"
+    },
+    "imBack": "I’m back",
+    "nameIsBack": "{{name}} is back",
+    "back": {
+      "title": "Are you back?",
+      "nameTitle": "Is {{name}} back?",
+      "body": "Tasks on hold and your reminders start again now.",
+      "nameBody": "Tasks on hold and their reminders start again now.",
+      "notYet": "Not yet"
+    },
+    "cancel": {
+      "title": "Cancel your time away?",
+      "nameTitle": "Cancel {{name}}’s time away?",
+      "body": "Your tasks stay as they are.",
+      "nameBody": "Their tasks stay as they are.",
+      "confirm": "Cancel time away",
+      "keep": "Keep it"
+    },
+    "effect": {
+      "you": "Shared tasks that rotate go to the next person. Your other tasks wait until you’re back.",
+      "others": "Shared tasks that rotate go to the next person. Their other tasks wait until they’re back.",
+      "alone": "Your tasks wait until you’re back. No reminders, and nothing gets overdue."
+    },
+    "settings": {
+      "add": "Set time away",
+      "addOther": "Set time away for someone else",
+      "loadFailed": "Couldn’t load time away.",
+      "retry": "Try again"
+    },
+    "setUp": {
+      "title": "Going away?",
+      "addTitle": "Set time away",
+      "editTitle": "Your time away",
+      "nameEditTitle": "{{name}}’s time away",
+      "who": "Who’s going away?",
+      "whoAway": "{{name}} (already set)",
+      "leaving": "Leaving",
+      "firstDayBack": "First day back",
+      "pickDay": "Pick a day",
+      "notSure": "Not sure yet",
+      "notSureHint": "Tap “I’m back” when you’re home again.",
+      "nameNotSureHint": "Mark them as back when they’re home again.",
+      "needsWho": "Choose who’s going away.",
+      "needsBack": "Pick your first day back, or “Not sure yet”.",
+      "nameNeedsBack": "Pick the first day back, or “Not sure yet”.",
+      "days_one": "{{count}} day away",
+      "days_other": "{{count}} days away"
+    },
+    "errors": {
+      "offline": "You’re offline. Connect to change time away.",
+      "dates": "Those dates don’t work. Check them and try again.",
+      "permission": "You can’t set time away for this person.",
+      "gone": "This time away has already ended.",
+      "exists": "Time away is already set for this person.",
+      "unknown": "That didn’t work. Try again."
+    },
+    "saved": "Time away is set"
   }
 }

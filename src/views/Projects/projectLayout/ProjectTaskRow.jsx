@@ -14,11 +14,7 @@ import { LinkTypeIcon } from '../../../components/common/ExternalLinkChip'
 import { useLocalization } from '../../../contexts/LocalizationContext'
 import { useChorePermissions } from '../../../hooks/useChorePermissions'
 import { usePendingCommands } from '../../../hooks/usePendingCommands'
-import {
-  getDueDateChipColor,
-  getDueDateChipText,
-  getRecurrentChipText,
-} from '../../../utils/ChoreCardHelpers'
+import { getRecurrentChipText } from '../../../utils/ChoreCardHelpers'
 import { notInCompletionWindow } from '../../../utils/Chores'
 import { getPriorityColor } from '../../../utils/Colors'
 import {
@@ -27,6 +23,7 @@ import {
   splitTextAtFirstLink,
 } from '../../../utils/ExternalLinks'
 import { visibleLabels } from '../../../utils/Labels'
+import { useDueChip } from '../../Away/useDueChip'
 import { ChoreActionMenuTrigger } from '../../components/ChoreActionMenu'
 import ChoreStatusChip from '../../components/ChoreStatusChip'
 import PendingBadge from '../../components/PendingBadge'
@@ -81,7 +78,7 @@ const ProjectTaskRow = memo(function ProjectTaskRow({
         .map(item => [item.href, item]),
     ).values(),
   ]
-  const dueColor = getDueDateChipColor(chore.nextDueDate, chore)
+  const due = useDueChip(chore, timeFormat)
 
   return (
     <Box
@@ -314,19 +311,19 @@ const ProjectTaskRow = memo(function ProjectTaskRow({
           dateTime={chore.nextDueDate}
           level='body-xs'
           noWrap
-          title={getDueDateChipText(chore.nextDueDate, chore, timeFormat)}
+          title={due.text}
           sx={{
             flexShrink: 0,
             maxWidth: { xs: 90, sm: 150 },
             color:
-              dueColor === 'neutral'
+              due.color === 'neutral'
                 ? 'text.tertiary'
-                : `${dueColor}.plainColor`,
+                : `${due.color}.plainColor`,
             fontSize: 11,
             fontVariantNumeric: 'tabular-nums',
           }}
         >
-          {getDueDateChipText(chore.nextDueDate, chore, timeFormat)}
+          {due.text}
         </Typography>
       )}
 

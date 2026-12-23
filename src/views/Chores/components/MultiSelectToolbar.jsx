@@ -41,6 +41,7 @@ import KeyboardShortcutHint from '../../../components/common/KeyboardShortcutHin
 import { viewportMedia } from '../../../constants/responsive'
 import { useThemeSkin } from '../../../contexts/ThemeSkinContext'
 import { useResponsiveQuery } from '../../../hooks/useResponsiveQuery'
+import { useAwayPeriods } from '../../../queries/AwayQueries'
 import LABEL_COLORS, {
   getTextColorFromBackgroundColor,
 } from '../../../utils/Colors'
@@ -49,6 +50,7 @@ import Priorities from '../../../utils/Priorities'
 import { getIconComponent } from '../../../utils/ProjectIcons'
 import { getSafeBottom } from '../../../utils/SafeAreaUtils'
 import { createTaskPaneInsetRef } from '../../../utils/taskPaneInset'
+import AwayChip from '../../Away/AwayChip'
 import DueDatePickerModal, {
   splitDueDate,
 } from '../../components/DueDatePickerModal'
@@ -302,6 +304,7 @@ const MultiSelectToolbar = ({
   showKeyboardShortcuts,
 }) => {
   const { t } = useTranslation('chores')
+  const { awayNow } = useAwayPeriods()
   const [paneInsetRef] = useState(createTaskPaneInsetRef)
   const { skin } = useThemeSkin()
   const completionColor = skin === 'default' ? 'success' : 'primary'
@@ -506,6 +509,7 @@ const MultiSelectToolbar = ({
             {member.displayName || member.username}
           </Typography>
         </ListItemContent>
+        <AwayChip userId={member.userId} />
       </MenuItem>
     ))
 
@@ -989,6 +993,8 @@ const MultiSelectToolbar = ({
                         sx={selectableChipSx}
                       >
                         {member.displayName || member.username}
+                        {awayNow(member.userId) &&
+                          ` · ${t('common:away.title')}`}
                       </Chip>
                     )
                   })}

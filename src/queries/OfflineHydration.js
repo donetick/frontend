@@ -32,7 +32,7 @@ export const hydrateQueriesFromOfflineCache = async queryClient => {
     // Start optional reads independently. Startup only waits for the profile
     // and task snapshot; a project/section read must never hold the app shell.
     void Promise.all([
-      ...['labels', 'filters'].map(key =>
+      ...['labels', 'filters', 'away'].map(key =>
         restore(async () => seed([key], asList(await offlineDB.getKV(key)))),
       ),
       restore(async () => {

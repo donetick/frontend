@@ -13,6 +13,7 @@ const FormSheet = ({
   contentSx,
   description,
   disabled,
+  loading,
   onBack,
   onClose,
   onDone,
@@ -39,7 +40,14 @@ const FormSheet = ({
               ? { label: t('back'), onClick: onBack }
               : { label: t('cancel'), onClick: onClose }
           }
-          primary={onDone && { disabled, label: t('done'), onClick: onDone }}
+          primary={
+            onDone && {
+              disabled,
+              label: t('done'),
+              loading,
+              onClick: onDone,
+            }
+          }
         />
       }
     >

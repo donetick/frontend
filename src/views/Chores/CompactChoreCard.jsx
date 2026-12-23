@@ -16,11 +16,7 @@ import { useTranslation } from 'react-i18next'
 import ExternalLinkChip from '../../components/common/ExternalLinkChip'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useThemeSkin } from '../../contexts/ThemeSkinContext'
-import {
-  getDueDateChipColor,
-  getDueDateChipText,
-  getRecurrentChipText,
-} from '../../utils/ChoreCardHelpers.jsx'
+import { getRecurrentChipText } from '../../utils/ChoreCardHelpers.jsx'
 import { notInCompletionWindow } from '../../utils/Chores.jsx'
 import {
   getPriorityColor,
@@ -31,6 +27,7 @@ import {
   splitTextAtFirstLink,
 } from '../../utils/ExternalLinks.js'
 import { visibleLabels as getVisibleLabels } from '../../utils/Labels'
+import { useDueChip } from '../Away/useDueChip'
 import { ChoreActionMenuTrigger } from '../components/ChoreActionMenu'
 import ChoreStatusChip from '../components/ChoreStatusChip'
 import PendingBadge from '../components/PendingBadge'
@@ -78,6 +75,7 @@ const CompactChoreCard = ({
   const completionColor = skin === 'default' ? 'success' : 'primary'
 
   const { timeFormat } = useLocalization()
+  const due = useDueChip(chore, timeFormat)
 
   const canApproveReject = () => permissions.approve
 
@@ -455,7 +453,7 @@ const CompactChoreCard = ({
             <Chip
               variant='soft'
               size='sm'
-              color={getDueDateChipColor(chore.nextDueDate, chore)}
+              color={due.color}
               sx={{
                 fontSize: 10,
                 height: 18,
@@ -464,7 +462,7 @@ const CompactChoreCard = ({
                 ml: 1,
               }}
             >
-              {getDueDateChipText(chore.nextDueDate, chore, timeFormat)}
+              {due.text}
             </Chip>
           )}
         </Box>

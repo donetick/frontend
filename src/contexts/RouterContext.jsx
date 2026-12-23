@@ -52,6 +52,7 @@ import PaymentSuccessView from '../views/Payments/PaymentSuccessView'
 import PrivacyPolicyView from '../views/PrivacyPolicy/PrivacyPolicyView'
 import ProjectView from '../views/Projects/ProjectView'
 import APITokenSettings from '../views/Settings/APITokenSettings'
+import AwaySettings from '../views/Settings/AwaySettings'
 import CalendarSettings from '../views/Settings/CalendarSettings'
 import ConnectionSettings from '../views/Settings/ConnectionSettings'
 import HomeSectionsSettings from '../views/Settings/HomeSectionsSettings'
@@ -117,6 +118,10 @@ const routes = [
           {
             path: 'profile',
             element: <ProfileSettings />,
+          },
+          {
+            path: 'away',
+            element: <AwaySettings />,
           },
           {
             path: 'circle',

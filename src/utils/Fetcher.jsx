@@ -1172,6 +1172,37 @@ const MoveProjectChore = (projectId, choreId, sectionId, afterChoreId) => {
   })
 }
 
+// Away: who is away, and when. A plain Fetch for the list, because an older server answers 404 and that is not a failure.
+const GetAway = () => {
+  return Fetch(`/away`, {
+    method: 'GET',
+    headers: HEADERS(),
+  })
+}
+
+const CreateAway = body => {
+  return ActionFetch(`/away`, {
+    method: 'POST',
+    headers: HEADERS(),
+    body: JSON.stringify(body),
+  })
+}
+
+const UpdateAway = (id, body) => {
+  return ActionFetch(`/away/${id}`, {
+    method: 'PUT',
+    headers: HEADERS(),
+    body: JSON.stringify(body),
+  })
+}
+
+const EndAway = id => {
+  return ActionFetch(`/away/${id}/end`, {
+    method: 'POST',
+    headers: HEADERS(),
+  })
+}
+
 // Filter-related API functions
 const GetFilters = () => {
   return Fetch(`/filters`, {
@@ -1250,6 +1281,7 @@ export {
   CompleteSubTask,
   ConfirmMFA,
   ConnectBridge,
+  CreateAway,
   CreateBackup,
   CreateCalendarURL,
   CreateChildUser,
@@ -1280,10 +1312,12 @@ export {
   DeleteUser,
   DisableMFA,
   DisconnectBridge,
+  EndAway,
   GetAllCircleMembers,
   GetAllUsers,
   GetAPITokenScopes,
   GetArchivedChores,
+  GetAway,
   GetBridgeStatus,
   GetCalendarURL,
   GetChildUsers,
@@ -1355,6 +1389,7 @@ export {
   UndoChoreAction,
   UnregisterDeviceToken,
   UpdateAPIToken,
+  UpdateAway,
   UpdateChildPassword,
   UpdateChoreAssignee,
   UpdateChoreHistory,

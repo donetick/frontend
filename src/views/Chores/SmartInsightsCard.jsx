@@ -11,7 +11,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { TASK_COLOR } from '../../utils/Colors'
-import { isOverdue } from '../../utils/TaskDates'
+import { activeDueDate, isOverdue } from '../../utils/TaskDates'
 import { homeOverdueFilter } from '../../utils/TaskScope'
 
 // Legacy insights use available-to-me scope. Home overdue links below carry
@@ -173,11 +173,10 @@ const SmartInsightsCard = ({
     }
 
     // 2. Due today (High Priority)
-    const dueTodayTasks = chores.filter(
-      chore =>
-        chore.nextDueDate &&
-        new Date(chore.nextDueDate).toDateString() === today.toDateString(),
-    )
+    const dueTodayTasks = chores.filter(chore => {
+      const due = activeDueDate(chore)
+      return due && new Date(due).toDateString() === today.toDateString()
+    })
     if (dueTodayTasks.length > 0) {
       detectedInsights.push({
         id: 'due-today',
@@ -232,8 +231,9 @@ const SmartInsightsCard = ({
 
     // 4. Due this week (excluding today) (Medium Priority)
     const dueThisWeekTasks = chores.filter(chore => {
-      if (!chore.nextDueDate) return false
-      const dueDate = new Date(chore.nextDueDate)
+      const due = activeDueDate(chore)
+      if (!due) return false
+      const dueDate = new Date(due)
       return dueDate >= tomorrow && dueDate < nextWeek
     })
     if (dueThisWeekTasks.length > 0) {

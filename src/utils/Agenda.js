@@ -1,4 +1,5 @@
 import { applyFilter } from './FilterEngine.js'
+import { activeDueDate } from './TaskDates.js'
 
 // Work the user could pick up: theirs or nobody's, and not already handed in
 // for approval.
@@ -20,7 +21,7 @@ const startOfDay = (date, offset = 0) =>
  */
 export const buildAgenda = (chores, { days, now = new Date(), userId }) => {
   const due = applyFilter(chores, ACTIONABLE, { userId })
-    .filter(chore => chore.nextDueDate)
+    .filter(chore => activeDueDate(chore))
     .sort((a, b) => new Date(a.nextDueDate) - new Date(b.nextDueDate))
 
   const today = startOfDay(now)
