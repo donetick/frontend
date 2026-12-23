@@ -100,18 +100,11 @@ const assigneeFields = ({ assignees, isAnyone }, { project }) => ({
 const GROUPS = {
   schedule: {
     fields: scheduleFields,
-    // `dueDateText` as well, because a date that overlaps the repeat ("every
-    // 2 days at 9am") has no highlight of its own.
-    key: ({ dueDateText, highlights, raw }) =>
-      [
-        ...highlights
-          .filter(({ type }) => type === 'repeat' || type === 'dueDate')
-          .map(({ end, start }) => raw.slice(start, end)),
-        dueDateText,
-      ]
-        .filter(Boolean)
-        .join('|')
-        .toLowerCase(),
+    key: ({ highlights, raw }) =>
+      highlights
+        .filter(({ type }) => type === 'repeat' || type === 'dueDate')
+        .map(({ end, start }) => raw.slice(start, end).toLowerCase())
+        .join('|'),
   },
   assignees: {
     fields: (_task, parsed, context) => assigneeFields(parsed, context),

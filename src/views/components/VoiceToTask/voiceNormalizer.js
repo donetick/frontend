@@ -1,5 +1,5 @@
 // Deterministic transforms that turn spoken language into the typed syntax
-// CustomParsers understands. No LLM — instant, predictable, fully offline.
+// taskParser understands. No LLM — instant, predictable, fully offline.
 //
 // "label groceries"     → "#groceries"   (only when it matches an existing label)
 // "assign to Sarah"     → "@Sarah"        (only when Sarah is a circle member)
@@ -131,10 +131,7 @@ const findMemberFuzzy = (candidate, members) =>
 // "label groceries" / "tag groceries" / "labeled as groceries" — only ever
 // converts to a label that already exists (matched exactly or as the closest
 // existing one), never invents a new one. Restricted to single-word label
-// names: CustomParsers' hashtag pattern (#([\p{L}\p{N}_]+)) can't span a
-// space, so a multi-word label like "Home Maintenance" could never be
-// represented as "#Home Maintenance" anyway — same limitation typing it by
-// hand would hit.
+// names, because nothing in speech marks where a longer name would end.
 const LABEL_VERB =
   '(?:with\\s+)?(?:hash\\s?tag|labell?ed(?:\\s+as)?|label|tagged(?:\\s+as)?|tag)'
 

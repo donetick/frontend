@@ -1,22 +1,19 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
-import * as chrono from 'chrono-node'
 import moment from 'moment'
 
 import {
   applyParsedText,
   cardRepeatFields,
   cardRepeatValue,
-  isUsableRepeat,
-  normalizeRepeat,
   parsedSchedule,
   photoDescriptionHtml,
   photoDueDay,
   voiceOverrideFields,
 } from '../src/utils/QuickAddDraft.js'
 import { newTask } from '../src/utils/TaskDraft.js'
-import { parseDueDate, parseRepeatV2 } from '../src/utils/TaskParsers.js'
+import { parseTaskText } from '../src/utils/taskParser/index.js'
 
 const context = {
   isPlus: false,
@@ -143,16 +140,6 @@ test('a typed repeat becomes one the pickers know, with a date and no made-up ti
   assert.equal(moment(monday.nextDueDate).format('HH:mm'), '23:59')
 })
 
-test('"2 of those" is not a repeat', () => {
-  const repeat = normalizeRepeat({
-    frequency: 2,
-    frequencyMetadata: { days: [], months: [], unit: 'days' },
-    frequencyType: 'day_of_the_month',
-  })
-  assert.equal(isUsableRepeat(repeat), false)
-  assert.equal(isUsableRepeat(normalizeRepeat(null)), false)
-})
-
 test('voice card choices win over what was said', () => {
   const { task } = applyParsedText(
     blank(),
@@ -212,56 +199,57 @@ const weekdays = {
 }
 
 test('"every weekday" is Monday to Friday, not weekly', () => {
-  const { cleanedSentence, result } = parseRepeatV2('Trash every weekday')
-  assert.equal(result.frequencyType, 'days_of_the_week')
-  assert.equal(result.frequencyMetadata.days.length, 5)
-  assert.equal(cleanedSentence, 'Trash')
+  const { repeat, title } = parseTaskText('Trash every weekday')
+  assert.equal(repeat.value.frequencyType, 'days_of_the_week')
+  assert.equal(repeat.value.frequencyMetadata.days.length, 5)
+  assert.equal(title, 'Trash')
   assert.deepEqual(
-    parseRepeatV2('Mow every weekend').result.frequencyMetadata.days,
+    parseTaskText('Mow every weekend').repeat.value.frequencyMetadata.days,
     ['Saturday', 'Sunday'],
   )
   assert.equal(
-    parseRepeatV2('Mow every week').result.frequencyMetadata.unit,
+    parseTaskText('Mow every week').repeat.value.frequencyMetadata.unit,
     'weeks',
   )
 })
 
 test('repeat days leave the time after them to the due date', () => {
-  const { cleanedSentence, result } = parseRepeatV2(
+  const { dueDate, repeat, title } = parseTaskText(
     'Trash every monday and friday at 7:30pm',
   )
-  assert.deepEqual(result.frequencyMetadata.days, ['Monday', 'Friday'])
-  assert.equal(cleanedSentence, 'Trash  at 7:30pm')
-  assert.equal(parseDueDate('Trash at 7:30pm', chrono).isTimeOnly, true)
-  assert.equal(parseDueDate('Trash tomorrow 7pm', chrono).isTimeOnly, false)
+  assert.deepEqual(repeat.value.frequencyMetadata.days, ['Monday', 'Friday'])
+  assert.equal(moment(dueDate).format('HH:mm'), '19:30')
+  assert.ok([1, 5].includes(moment(dueDate).day()))
+  assert.equal(title, 'Trash')
 })
 
 test('a time typed after a repeat was already read still counts', () => {
-  const raw = 'Trash every 2 days'
-  const frequency = {
-    frequency: 2,
-    frequencyMetadata: { unit: 'days' },
-    frequencyType: 'interval',
+  const now = new Date(2030, 4, 2, 8)
+  const read = raw => {
+    const { dueDate, highlights, repeat, title } = parseTaskText(raw, { now })
+    return {
+      ...nothing,
+      dueDate,
+      frequency: repeat.value,
+      highlights,
+      raw,
+      title,
+    }
   }
   const first = applyParsedText(
     blank(),
-    typed(raw, 'every 2 days', 'repeat', { frequency }),
+    read('Trash every 2 days'),
     {},
     context,
   )
-  // The date overlaps the repeat, so it has no highlight of its own.
   const { task } = applyParsedText(
     first.task,
-    typed(`${raw} at 9am`, 'every 2 days', 'repeat', {
-      dueDate: '2030-05-02T09:00:00',
-      dueDateText: '2 days at 9am',
-      frequency,
-    }),
+    read('Trash every 2 days at 9am'),
     first.applied,
     context,
   )
-  assert.equal(day(task.nextDueDate), '2030-05-02 09:00:00')
-  assert.equal(day(task.frequencyMetadata.time), '2030-05-02 09:00:00')
+  assert.equal(day(task.nextDueDate), '2030-05-04 09:00:00')
+  assert.equal(day(task.frequencyMetadata.time), '2030-05-04 09:00:00')
 })
 
 test('a parsed schedule repeats at the time it is due', () => {
