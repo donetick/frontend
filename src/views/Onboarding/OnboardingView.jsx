@@ -17,6 +17,7 @@ import {
   TakesTurnsVignette,
 } from './OnboardingVignettes'
 import { clearTravel, useScreenNavigate } from './screenMotion'
+import { ViewsVignette } from './ViewsVignette'
 
 /**
  * In the order that sells: the problem first, then the things Donetick does
@@ -29,6 +30,7 @@ const SLIDES = [
   { key: 'problem', Visual: ProblemVignette },
   { key: 'capture', Visual: CaptureVignette },
   // { key: 'schedule', Visual: ScheduleVignette },
+  { key: 'views', Visual: ViewsVignette },
   { key: 'circle', Visual: TakesTurnsVignette },
   // No reminders slide: StarterRemindersStage shows the same thing after
   // signup, with one of the person's own tasks.
@@ -283,7 +285,7 @@ const OnboardingView = () => {
           sx={{
             flex: 1,
             display: 'flex',
-            // Without an explicit min-width the 300%-wide track would size to
+            // Without an explicit min-width the track would size to
             // its content and push the slides past the viewport.
             minWidth: 0,
             minHeight: 0,
@@ -325,7 +327,7 @@ const OnboardingView = () => {
                     justifyContent: 'center',
                   }}
                 >
-                  <Visual key={played.times[index]} />
+                  <Visual key={played.times[index]} isActive={active} />
                 </Box>
 
                 <Box

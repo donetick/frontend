@@ -495,6 +495,14 @@
       "tagPets": "Pets",
       "tagCooking": "Cooking"
     },
+    "views": {
+      "list": "List",
+      "timeline": "Timeline",
+      "week": "Week",
+      "calendar": "Calendar",
+      "board": "Board",
+      "toDo": "To do"
+    },
     "slides": {
       "problemTitle": "Stop forgetting the little things",
       "problemBody": "Donetick remembers when things were last done and when they're due next, so you don't have to.",
@@ -502,6 +510,8 @@
       "captureBody": "Type it, say it, or snap a photo. Donetick fills in the rest.",
       "scheduleTitle": "It comes back exactly when it should",
       "scheduleBody": "Every week, every 3 months, or a month after you last did it. Finishing late won't throw it off.",
+      "viewsTitle": "See it your way",
+      "viewsBody": "A list, a timeline, a week, a calendar or a board. Switch any time.",
       "circleTitle": "Everyone gets a turn",
       "circleBody": "Donetick remembers who went last, so turns stay fair.",
       "remindersTitle": "A nudge right when it matters",
