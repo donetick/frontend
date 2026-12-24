@@ -9,6 +9,7 @@ import {
 import { isAccountDeletionPage } from './AccountDeletionLink'
 import { clearSession } from './AuthSession'
 import { appPathname, withBasePath } from './BasePath'
+import { applyCustomHeaders, loadCustomHeaders } from './CustomHeaders'
 import { logout, RefreshToken } from './Fetcher'
 import { isOAuthExchangeInProgress } from './OAuthExchangeState'
 import { recordServerResponse, recordServerUnreachable } from './ServerHealth'
@@ -48,6 +49,9 @@ class ApiClient {
     })
 
     this.customServerURL = `${normalizeServerUrl(serverURL || API_URL)}/api/v1`
+    // Proxy headers are read synchronously while building requests, so the
+    // cache has to be warm before the first request goes out.
+    await loadCustomHeaders()
     this.initialized = true
   }
   getApiURL() {
@@ -268,7 +272,7 @@ class ApiClient {
     const config = {
       // credentials: 'include',
       ...fetchOptions,
-      headers: this.getHeaders(fetchOptions.headers),
+      headers: applyCustomHeaders(this.getHeaders(fetchOptions.headers), url),
       signal: fetchOptions.signal ?? controller.signal,
     }
 
@@ -308,10 +312,12 @@ class ApiClient {
                 return
               }
               try {
-                const newHeaders = this.getHeaders(options?.headers)
                 const retryConfig = {
                   ...config,
-                  headers: newHeaders,
+                  headers: applyCustomHeaders(
+                    this.getHeaders(options?.headers),
+                    url,
+                  ),
                 }
                 const retryResponse = await fetch(url, retryConfig)
                 resolve(retryResponse)

@@ -10,6 +10,7 @@ import { useUserProfile } from '../../queries/UserQueries'
 import { apiClient } from '../../utils/ApiClient'
 import { SessionStorageError, startSession } from '../../utils/AuthSession'
 import { absoluteAppUrl } from '../../utils/BasePath'
+import { applyCustomHeaders } from '../../utils/CustomHeaders'
 import { GetUserProfile } from '../../utils/Fetcher'
 import { endOAuthExchange } from '../../utils/OAuthExchangeState'
 import { pathAfterProviderAuth } from '../../utils/PostAuth'
@@ -104,11 +105,15 @@ const AuthenticationLoading = () => {
         ? 'donetick://auth/oauth2'
         : absoluteAppUrl('/auth/oauth2')
       try {
-        const response = await fetch(`${baseURL}/auth/oauth2/callback`, {
+        const callbackURL = `${baseURL}/auth/oauth2/callback`
+        const response = await fetch(callbackURL, {
           method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
+          headers: applyCustomHeaders(
+            {
+              'Content-Type': 'application/json',
+            },
+            callbackURL,
+          ),
           body: JSON.stringify({
             code,
             verifier,
