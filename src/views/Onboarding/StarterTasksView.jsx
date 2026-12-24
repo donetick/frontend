@@ -298,8 +298,15 @@ const StarterTasksView = () => {
     } catch (error) {
       console.error('Starter tasks failed', error)
     }
-    const isSaved = [...results.values()].some(result => result.ok)
-    if (!isSaved) {
+    const savedCount = [...results.values()].filter(result => result.ok).length
+    const isSaved = savedCount > 0
+    if (isSaved) {
+      track('starter_tasks_added', {
+        task_source: onlyTodos ? 'typed' : 'suggested',
+        task_count: savedCount,
+        ...(household && { household }),
+      })
+    } else {
       showError({
         title: t('starterTasks.failedTitle'),
         message: t('starterTasks.failedBody'),

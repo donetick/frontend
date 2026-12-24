@@ -24,14 +24,13 @@ const TEMPLATE_ENTRY_POINT_SCHEMA =
   'enum:empty_state,project_empty_state,home_empty_state,onboarding,add_task,' +
   'settings,navigation,direct_link,developer,unknown'
 
-// Every screen of the first-run flow, in order. slide_* are the carousel;
-// heard_about is the attribution question, now asked after the first
-// completion rather than during signup (official instance only).
+// Every screen of the first-run flow, in order. slide_* are the carousel.
+// After signup the official instance shows heard_about (the attribution
+// question) and self-hosted shows privacy.
 const ONBOARDING_STEP_SCHEMA =
   'enum:slide_problem,slide_capture,slide_circle,slide_reminders,' +
-  'get_started,signup,privacy,circle_setup,circle_waiting,starter,' +
-  'starter_review,starter_typed,starter_reminders,circle_invite,bridge,ready,' +
-  'heard_about'
+  'get_started,signup,heard_about,privacy,circle_setup,circle_waiting,starter,' +
+  'starter_review,starter_typed,starter_reminders,circle_invite,bridge,ready'
 
 export const EVENT_SCHEMAS = {
   onboarding_started: withCommon({}),
@@ -54,6 +53,15 @@ export const EVENT_SCHEMAS = {
   onboarding_option_selected: withCommon({
     option: 'string',
     step: 'string',
+  }),
+  // Sent once when starter tasks are saved: whether they were typed in or
+  // picked from our suggestions, and who they are for. `household` is missing
+  // when that question was left blank. Never the task names.
+  starter_tasks_added: withCommon({
+    task_source: 'enum:typed,suggested',
+    // Keep synchronized with HOUSEHOLD_TYPES in src/data/starterTasks.js.
+    household: 'enum:solo,partner,roommates,family',
+    task_count: 'number',
   }),
   paywall_result: withCommon({
     invoker: PAYWALL_INVOKER_SCHEMA,

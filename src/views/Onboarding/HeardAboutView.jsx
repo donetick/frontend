@@ -8,7 +8,6 @@ import { track } from '../../analytics'
 import { isOfficialDonetickInstance } from '../../utils/FeatureToggle'
 import {
   haptic,
-  markAcquisitionSurveyPending,
   recordAcquisitionSource,
   recordPrivacyPreferences,
 } from '../../utils/Onboarding'
@@ -62,12 +61,11 @@ const Shell = ({ children }) => (
 /**
  * A one-question attribution survey. Answering is optional: blocking a user on
  * a marketing question would cost more than the data is worth, so Continue is
- * always enabled. Shown only on the official donetick.com instance, after the
- * user's first completed task (AcquisitionSurveyPrompt): a self-hosted server
- * has no marketing funnel to attribute, so it gets the privacy prompt below
- * instead, during signup.
+ * always enabled. Shown only on the official donetick.com instance: a
+ * self-hosted server has no marketing funnel to attribute, so it gets the
+ * privacy prompt below instead.
  */
-export const AcquisitionSurvey = ({ onDone }) => {
+const AcquisitionSurvey = ({ onDone }) => {
   const { t } = useTranslation()
   const [selected, setSelected] = useState(null)
   const [detail, setDetail] = useState('')
@@ -305,11 +303,9 @@ const PrivacyPreferences = ({ onDone }) => {
 }
 
 /**
- * The post-signup step between account creation and circle setup. Self-hosted
- * asks for privacy consent here, before anything is sent. The official
- * instance asks nothing: its attribution question waits for the first
- * completed task, so it is only flagged as owed and the user moves straight on
- * to circle setup.
+ * The post-signup step between account creation and circle setup. The official
+ * instance asks where the user heard about Donetick; self-hosted asks for
+ * privacy consent, before anything is sent.
  */
 const HeardAboutView = () => {
   const navigate = useNavigate()
@@ -326,24 +322,25 @@ const HeardAboutView = () => {
   }, [])
 
   useEffect(() => {
-    if (isOfficial === true) {
-      markAcquisitionSurveyPending()
-      navigate('/circle-setup', { replace: true })
-    } else if (isOfficial === false) {
-      track('onboarding_step_viewed', { step: 'privacy' })
-    }
-  }, [isOfficial, navigate])
+    if (isOfficial === null) return
+    track('onboarding_step_viewed', {
+      step: isOfficial ? 'heard_about' : 'privacy',
+    })
+  }, [isOfficial])
 
   const onDone = () => navigate('/circle-setup', { replace: true })
 
-  // Nothing to render mid-check, or while the official instance moves on: the
-  // read is a local preferences lookup, so this resolves before the entrance
-  // animation would even be noticed.
-  if (isOfficial !== false) return <Shell />
+  // Nothing to render mid-check: the read is a local preferences lookup, so
+  // this resolves before the entrance animation would even be noticed.
+  if (isOfficial === null) return <Shell />
 
   return (
     <Shell>
-      <PrivacyPreferences onDone={onDone} />
+      {isOfficial ? (
+        <AcquisitionSurvey onDone={onDone} />
+      ) : (
+        <PrivacyPreferences onDone={onDone} />
+      )}
     </Shell>
   )
 }
