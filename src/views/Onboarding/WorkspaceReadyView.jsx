@@ -6,6 +6,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 
 import { track } from '../../analytics'
 import { TEMPLATE_ENTRY_POINT } from '../../data/taskTemplates'
+import Logo from '../../Logo'
 import { useChores } from '../../queries/ChoreQueries'
 import { useUserProfile } from '../../queries/UserQueries'
 import { isOfficialDonetickInstance } from '../../utils/FeatureToggle'
@@ -17,8 +18,8 @@ import {
 } from '../../utils/NativePaywall'
 import { haptic } from '../../utils/Onboarding'
 import { authButtonSx } from '../Authorization/authStyles'
-import { OnboardingHeading, OnboardingShell } from './OnboardingParts'
-import WeekPreview from './WeekPreview'
+import { IconHalo, OnboardingHeading, OnboardingShell } from './OnboardingParts'
+import WeekPreview, { WeekStrip } from './WeekPreview'
 
 /**
  * The last screen of setup, before the upgrade offer. Shows people the tasks
@@ -146,32 +147,43 @@ const WorkspaceReadyView = () => {
     </Button>
   )
 
+  const buttons = (
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+      {offersRoutine && (
+        <Button
+          size='lg'
+          fullWidth
+          loading={busy === 'templates'}
+          disabled={Boolean(busy)}
+          onClick={() => handleContinue('templates')}
+          sx={authButtonSx}
+        >
+          {t('workspaceReady.startFromTemplate')}
+        </Button>
+      )}
+      {enterButton}
+    </Box>
+  )
+
+  if (hasTasks) {
+    return (
+      <OnboardingShell progress={100} footer={buttons}>
+        {ownTasks.some(task => task.nextDueDate) && (
+          <WeekStrip tasks={ownTasks} />
+        )}
+        <OnboardingHeading {...heading()} />
+        <WeekPreview tasks={ownTasks} />
+      </OnboardingShell>
+    )
+  }
+
   return (
     <OnboardingShell progress={100}>
+      <IconHalo>
+        <Logo size='84px' />
+      </IconHalo>
       <OnboardingHeading {...heading()} />
-      {hasTasks && <WeekPreview tasks={ownTasks} />}
-      <Box
-        sx={{
-          mt: hasTasks ? 4 : 0,
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 1,
-        }}
-      >
-        {offersRoutine && (
-          <Button
-            size='lg'
-            fullWidth
-            loading={busy === 'templates'}
-            disabled={Boolean(busy)}
-            onClick={() => handleContinue('templates')}
-            sx={authButtonSx}
-          >
-            {t('workspaceReady.startFromTemplate')}
-          </Button>
-        )}
-        {enterButton}
-      </Box>
+      {buttons}
     </OnboardingShell>
   )
 }

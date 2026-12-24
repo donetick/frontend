@@ -1,6 +1,5 @@
 import {
   ChecklistRounded,
-  CheckRounded,
   CleaningServicesRounded,
   ComputerRounded,
   DescriptionRounded,
@@ -15,7 +14,7 @@ import {
   PetsRounded,
   SavingsRounded,
 } from '@mui/icons-material'
-import { Box, Button, Link, Typography } from '@mui/joy'
+import { Box, Button, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -46,7 +45,18 @@ import {
 } from '../../utils/taskImport/parseTaskImport'
 import { authButtonSx } from '../Authorization/authStyles'
 import { buildChorePayload } from '../components/VoiceToTask/parseVoiceTask'
-import { EASE, enter, Heading, Shell } from './StarterParts'
+import { INTEREST_COLORS } from './interestColors'
+import {
+  ChoiceTile,
+  EASE,
+  enter,
+  FooterLinks,
+  OnboardingHeading,
+  OnboardingShell,
+  QuietLink,
+} from './OnboardingParts'
+import { Stage, TaskCard } from './OnboardingVignettes'
+import StarterDeck from './StarterDeck'
 import StarterRemindersStage from './StarterRemindersStage'
 import StarterTypedStage from './StarterTypedStage'
 
@@ -79,32 +89,31 @@ const SectionLabel = ({ children }) => (
   </Typography>
 )
 
-// A pill that toggles. `role` and `aria-checked` come from the caller: radio
-// for the single-choice household question, checkbox for interests.
-const ChoicePill = ({ active, children, icon, onClick, role }) => (
+const InterestPill = ({ active, children, color, icon, onClick }) => (
   <Box
     component='button'
     type='button'
-    role={role}
+    role='checkbox'
     aria-checked={active}
     onClick={onClick}
     sx={{
       display: 'inline-flex',
       alignItems: 'center',
       gap: 0.75,
-      px: 1.5,
-      py: 1,
+      minHeight: 44,
+      px: 1.25,
       borderRadius: '999px',
       border: '1px solid',
       borderColor: active ? 'primary.500' : 'divider',
       bgcolor: active ? 'primary.softBg' : 'background.surface',
-      color: active ? 'primary.plainColor' : 'text.primary',
+      boxShadow: active ? 'none' : 'xs',
+      color: 'text.primary',
       font: 'inherit',
       fontWeight: 600,
-      fontSize: '0.875rem',
+      fontSize: '0.8125rem',
       cursor: 'pointer',
       transition: `border-color 200ms ${EASE}, background-color 200ms ${EASE}`,
-      '& svg': { fontSize: '1.15rem' },
+      '& svg': { fontSize: '1.15rem', color },
       '&:focus-visible': {
         outline: '2px solid',
         outlineColor: 'primary.500',
@@ -114,27 +123,6 @@ const ChoicePill = ({ active, children, icon, onClick, role }) => (
   >
     {icon}
     {children}
-  </Box>
-)
-
-const Tick = ({ active }) => (
-  <Box
-    sx={{
-      flex: '0 0 auto',
-      width: 22,
-      height: 22,
-      borderRadius: '6px',
-      display: 'grid',
-      placeItems: 'center',
-      border: '1.5px solid',
-      borderColor: active ? 'primary.500' : 'neutral.outlinedBorder',
-      bgcolor: active ? 'primary.500' : 'transparent',
-      color: 'common.white',
-      '--Icon-color': 'currentColor',
-      '& svg': { fontSize: '0.9rem' },
-    }}
-  >
-    {active && <CheckRounded />}
   </Box>
 )
 
@@ -153,8 +141,10 @@ const capitalize = text => text.charAt(0).toUpperCase() + text.slice(1)
  * an empty page. The questions, then the suggestions to tick (or, for someone
  * who only has their own to-dos, a field to type them in), then when to be
  * reminded. Tasks are saved at the end. Skippable throughout.
+ *
+ * `startAt` opens it part-way through, for the onboarding preview.
  */
-const StarterTasksView = () => {
+const StarterTasksView = ({ startAt }) => {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const { showError } = useNotification()
@@ -162,10 +152,12 @@ const StarterTasksView = () => {
   const { data: resource } = useResource()
   const createChore = useCreateChore()
 
-  const [stage, setStage] = useState('questions')
-  const [household, setHousehold] = useState(null)
-  const [interests, setInterests] = useState([])
-  const [suggestions, setSuggestions] = useState([])
+  const [stage, setStage] = useState(startAt?.stage ?? 'questions')
+  const [household, setHousehold] = useState(startAt?.household ?? null)
+  const [interests, setInterests] = useState(startAt?.interests ?? [])
+  const [suggestions, setSuggestions] = useState(() =>
+    startAt ? buildStarterSuggestions(startAt) : [],
+  )
   const [typed, setTyped] = useState([])
   const [isAdding, setIsAdding] = useState(false)
   const [isAllowed, setIsAllowed] = useState(false)
@@ -393,141 +385,118 @@ const StarterTasksView = () => {
     )
   }
 
+  const footerLinks = (
+    <FooterLinks>
+      {stage !== 'questions' && (
+        <QuietLink disabled={isAdding} onClick={() => setStage('questions')}>
+          {t('starterTasks.back')}
+        </QuietLink>
+      )}
+      <QuietLink disabled={isAdding} onClick={skip}>
+        {t('starterTasks.skip')}
+      </QuietLink>
+    </FooterLinks>
+  )
+
   if (stage === 'review') {
     return (
-      <Shell progress={40}>
-        <Heading
+      <OnboardingShell
+        key='review'
+        progress={40}
+        footer={
+          <>
+            <Button
+              size='lg'
+              fullWidth
+              loading={isAdding}
+              disabled={!picked.length || !userProfile?.id}
+              onClick={() => continueWithTasks(pickedPlan)}
+              sx={authButtonSx}
+            >
+              {t('starterTasks.addTasks', { count: picked.length })}
+            </Button>
+            {footerLinks}
+          </>
+        }
+      >
+        <OnboardingHeading
           title={t('starterTasks.reviewTitle')}
           subtitle={t('starterTasks.reviewSubtitle')}
         />
 
-        <Box
-          role='group'
-          aria-label={t('starterTasks.reviewTitle')}
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 1,
-            ...enter(60),
-          }}
-        >
-          {suggestions.map(item => (
-            <Box
-              key={item.key}
-              component='button'
-              type='button'
-              role='checkbox'
-              aria-checked={item.selected}
-              onClick={() => toggleSuggestion(item.key)}
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1.5,
-                px: 1.75,
-                py: 1.25,
-                borderRadius: '14px',
-                border: '1px solid',
-                borderColor: item.selected ? 'primary.500' : 'divider',
-                bgcolor: item.selected
-                  ? 'primary.softBg'
-                  : 'background.surface',
-                color: 'text.primary',
-                font: 'inherit',
-                textAlign: 'left',
-                cursor: 'pointer',
-                transition: `border-color 200ms ${EASE}, background-color 200ms ${EASE}`,
-                '&:focus-visible': {
-                  outline: '2px solid',
-                  outlineColor: 'primary.500',
-                  outlineOffset: '2px',
-                },
-              }}
-            >
-              <Tick active={item.selected} />
-              <Box sx={{ minWidth: 0 }}>
-                <Typography level='body-sm' sx={{ fontWeight: 600 }}>
-                  {item.title}
-                </Typography>
-                <Typography level='body-xs' sx={{ color: 'text.secondary' }}>
-                  {[
-                    item.repeat ? capitalize(item.repeat) : null,
-                    dueLabel(item),
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </Typography>
-              </Box>
-            </Box>
-          ))}
-        </Box>
-
-        <Box sx={{ mt: 3, ...enter(120) }}>
-          <Button
-            size='lg'
-            fullWidth
-            loading={isAdding}
-            disabled={!picked.length || !userProfile?.id}
-            onClick={() => continueWithTasks(pickedPlan)}
-            sx={authButtonSx}
+        <Stage isLive sx={{ maxWidth: 'none' }}>
+          <Box
+            role='group'
+            aria-label={t('starterTasks.reviewTitle')}
+            sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}
           >
-            {t('starterTasks.addTasks', { count: picked.length })}
-          </Button>
-        </Box>
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'center',
-            gap: 2.5,
-            mt: 1.5,
-            ...enter(150),
-          }}
-        >
-          <Link
-            component='button'
-            type='button'
-            level='body-sm'
-            color='neutral'
-            underline='hover'
-            disabled={isAdding}
-            onClick={() => setStage('questions')}
-          >
-            {t('starterTasks.back')}
-          </Link>
-          <Link
-            component='button'
-            type='button'
-            level='body-sm'
-            color='neutral'
-            underline='hover'
-            disabled={isAdding}
-            onClick={skip}
-          >
-            {t('starterTasks.skip')}
-          </Link>
-        </Box>
-      </Shell>
+            {suggestions.map((item, index) => (
+              <TaskCard
+                key={item.key}
+                color={INTEREST_COLORS[item.interest]}
+                enterDelay={120 + index * 70}
+                enterFrom={
+                  index % 2 ? '26px, 22px, 4deg' : '-26px, 22px, -4deg'
+                }
+                isMuted={!item.selected}
+                isTicked={item.selected}
+                label={t(`starterTasks.interests.${item.interest}`)}
+                meta={[
+                  item.repeat ? capitalize(item.repeat) : null,
+                  dueLabel(item),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+                repeats={Boolean(item.repeat)}
+                title={item.title}
+                onToggle={() => toggleSuggestion(item.key)}
+              />
+            ))}
+          </Box>
+        </Stage>
+      </OnboardingShell>
     )
   }
 
   return (
-    <Shell progress={20}>
-      <Heading
+    <OnboardingShell
+      key='questions'
+      progress={20}
+      footer={
+        <>
+          <Button
+            size='lg'
+            fullWidth
+            disabled={!interests.length}
+            onClick={showSuggestions}
+            sx={authButtonSx}
+          >
+            {onlyTodos
+              ? t('starterTasks.continue')
+              : t('starterTasks.showSuggestions')}
+          </Button>
+          {footerLinks}
+        </>
+      }
+    >
+      <StarterDeck household={household} interests={interests} />
+      <OnboardingHeading
+        mb={3}
         title={t('starterTasks.title')}
         subtitle={t('starterTasks.subtitle')}
       />
 
-      <Box sx={{ mb: 3, ...enter(60) }}>
+      <Box sx={{ mb: 3, ...enter(120) }}>
         <SectionLabel>{t('starterTasks.householdLabel')}</SectionLabel>
         <Box
           role='radiogroup'
           aria-label={t('starterTasks.householdLabel')}
-          sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}
+          sx={{ display: 'flex', gap: 1 }}
         >
           {HOUSEHOLD_TYPES.map(type => (
-            <ChoicePill
+            <ChoiceTile
               key={type}
-              role='radio'
-              active={household === type}
+              isActive={household === type}
               icon={HOUSEHOLD_ICONS[type]}
               onClick={() => {
                 haptic()
@@ -535,12 +504,12 @@ const StarterTasksView = () => {
               }}
             >
               {t(`starterTasks.household.${type}`)}
-            </ChoicePill>
+            </ChoiceTile>
           ))}
         </Box>
       </Box>
 
-      <Box sx={{ ...enter(100) }}>
+      <Box sx={{ ...enter(180) }}>
         <SectionLabel>{t('starterTasks.interestsLabel')}</SectionLabel>
         <Box
           role='group'
@@ -548,45 +517,19 @@ const StarterTasksView = () => {
           sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}
         >
           {STARTER_INTERESTS.map(interest => (
-            <ChoicePill
+            <InterestPill
               key={interest}
-              role='checkbox'
               active={interests.includes(interest)}
+              color={INTEREST_COLORS[interest]}
               icon={INTEREST_ICONS[interest]}
               onClick={() => toggleInterest(interest)}
             >
               {t(`starterTasks.interests.${interest}`)}
-            </ChoicePill>
+            </InterestPill>
           ))}
         </Box>
       </Box>
-
-      <Box sx={{ mt: 4, ...enter(140) }}>
-        <Button
-          size='lg'
-          fullWidth
-          disabled={!interests.length}
-          onClick={showSuggestions}
-          sx={authButtonSx}
-        >
-          {onlyTodos
-            ? t('starterTasks.continue')
-            : t('starterTasks.showSuggestions')}
-        </Button>
-      </Box>
-      <Box sx={{ textAlign: 'center', mt: 1.5, ...enter(170) }}>
-        <Link
-          component='button'
-          type='button'
-          level='body-sm'
-          color='neutral'
-          underline='hover'
-          onClick={skip}
-        >
-          {t('starterTasks.skip')}
-        </Link>
-      </Box>
-    </Shell>
+    </OnboardingShell>
   )
 }
 

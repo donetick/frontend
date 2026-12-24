@@ -1,4 +1,9 @@
-import { NotificationsActiveRounded } from '@mui/icons-material'
+import {
+  NightsStayRounded,
+  NotificationsActiveRounded,
+  WbSunnyRounded,
+  WbTwilightRounded,
+} from '@mui/icons-material'
 import { Box, Button, Typography } from '@mui/joy'
 import moment from 'moment'
 import { useState } from 'react'
@@ -14,55 +19,64 @@ import {
 import { haptic } from '../../utils/Onboarding'
 import { authButtonSx } from '../Authorization/authStyles'
 import { describeDue } from './describeDue'
-import { QuietLink } from './OnboardingParts'
-import { EASE, enter, Heading, Shell } from './StarterParts'
+import {
+  ChoiceTile,
+  EASE,
+  enter,
+  FooterLinks,
+  OnboardingHeading,
+  OnboardingShell,
+  QuietLink,
+} from './OnboardingParts'
+import { NotificationBanner, Stage } from './OnboardingVignettes'
 
-const SampleNotification = ({ time, title }) => {
+const TIME_ICONS = {
+  morning: <WbSunnyRounded />,
+  afterWork: <WbTwilightRounded />,
+  evening: <NightsStayRounded />,
+}
+
+/** The phone at that hour, with one of their own tasks on it. */
+const LockScreen = ({ day, time, title }) => {
   const { t } = useTranslation()
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 1.5,
-        p: 1.75,
-        mb: 3,
-        borderRadius: '16px',
-        bgcolor: 'neutral.softBg',
-        ...enter(60),
-      }}
-    >
+    <Stage sx={{ mb: 4, '@media (max-height: 740px)': { mb: 2 } }}>
       <Box
+        // Remounting replays the entrance, so each pick rings again.
+        key={time}
         sx={{
-          flex: '0 0 auto',
-          width: 38,
-          height: 38,
-          borderRadius: '10px',
-          display: 'grid',
-          placeItems: 'center',
-          bgcolor: 'primary.500',
-          color: 'common.white',
-          '--Icon-color': 'currentColor',
+          textAlign: 'center',
+          animation: `clockIn 460ms ${EASE} both`,
+          '@keyframes clockIn': {
+            from: { opacity: 0, transform: 'translateY(8px)' },
+            to: { opacity: 1, transform: 'none' },
+          },
         }}
       >
-        <NotificationsActiveRounded />
-      </Box>
-      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Typography level='body-sm' textColor='text.secondary'>
+          {day}
+        </Typography>
         <Typography
-          level='body-sm'
-          sx={{ fontWeight: 600 }}
           textColor='text.primary'
+          sx={{
+            fontSize: '3.25rem',
+            fontWeight: 700,
+            letterSpacing: '-0.03em',
+            lineHeight: 1.15,
+            fontVariantNumeric: 'tabular-nums',
+          }}
         >
-          {title}
-        </Typography>
-        <Typography level='body-xs' sx={{ color: 'text.secondary' }}>
-          {t('starterTasks.reminders.dueNow')}
+          {time}
         </Typography>
       </Box>
-      <Typography level='body-xs' sx={{ alignSelf: 'flex-start' }}>
-        {time}
-      </Typography>
-    </Box>
+      <NotificationBanner
+        key={`banner-${time}`}
+        icon={<NotificationsActiveRounded />}
+        title={title}
+        body={t('starterTasks.reminders.dueNow')}
+        delay={220}
+      />
+    </Stage>
   )
 }
 
@@ -132,66 +146,79 @@ const StarterRemindersStage = ({
   else if (isTyped) subtitle = 'subtitleTyped'
 
   return (
-    <Shell progress={60}>
-      <Heading
+    <OnboardingShell
+      progress={60}
+      footer={
+        <>
+          <Button
+            size='lg'
+            fullWidth
+            loading={busy === 'on'}
+            disabled={Boolean(busy)}
+            onClick={() => finish(true)}
+            sx={authButtonSx}
+          >
+            {isAllowed
+              ? t('starterTasks.reminders.continue')
+              : t('starterTasks.reminders.turnOn')}
+          </Button>
+          {!isAllowed && (
+            <Button
+              size='lg'
+              variant='plain'
+              color='neutral'
+              fullWidth
+              loading={busy === 'off'}
+              disabled={Boolean(busy)}
+              onClick={() => finish(false)}
+              sx={{ ...authButtonSx, mt: 0.5 }}
+            >
+              {t('starterTasks.reminders.notNow')}
+            </Button>
+          )}
+          <FooterLinks>
+            <QuietLink disabled={Boolean(busy)} onClick={onBack}>
+              {t('starterTasks.back')}
+            </QuietLink>
+            <QuietLink disabled={Boolean(busy)} onClick={onSkip}>
+              {t('starterTasks.skip')}
+            </QuietLink>
+          </FooterLinks>
+        </>
+      }
+    >
+      <LockScreen
+        day={describeDue(sample.due, { fmt, t, withTime: false })}
+        time={fmt.time(sample.due)}
+        title={sample.title}
+      />
+      <OnboardingHeading
+        mb={3}
         title={t(`starterTasks.reminders.${title}`)}
         subtitle={t(`starterTasks.reminders.${subtitle}`)}
       />
-
-      <SampleNotification time={fmt.time(sample.due)} title={sample.title} />
 
       {asksForTime && (
         <Box
           role='radiogroup'
           aria-label={t('starterTasks.reminders.title')}
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 1.25,
-            ...enter(100),
-          }}
+          sx={{ display: 'flex', gap: 1, ...enter(120) }}
         >
-          {REMINDER_TIMES.map(time => {
-            const active = time.hour === hour
-            return (
-              <Box
-                key={time.key}
-                component='button'
-                type='button'
-                role='radio'
-                aria-checked={active}
-                disabled={Boolean(busy)}
-                onClick={() => {
-                  haptic()
-                  setHour(time.hour)
-                }}
-                sx={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  minHeight: 54,
-                  px: 2.25,
-                  borderRadius: '14px',
-                  border: '1px solid',
-                  borderColor: active ? 'primary.500' : 'divider',
-                  bgcolor: active ? 'primary.softBg' : 'background.surface',
-                  color: active ? 'primary.plainColor' : 'text.primary',
-                  font: 'inherit',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  transition: `border-color 200ms ${EASE}, background-color 200ms ${EASE}`,
-                  '&:focus-visible': {
-                    outline: '2px solid',
-                    outlineColor: 'primary.500',
-                    outlineOffset: '2px',
-                  },
-                }}
-              >
-                <span>{t(`starterTasks.reminders.times.${time.key}`)}</span>
-                <span>{clock(time.hour)}</span>
-              </Box>
-            )
-          })}
+          {REMINDER_TIMES.map(time => (
+            <ChoiceTile
+              key={time.key}
+              detail={clock(time.hour)}
+              disabled={Boolean(busy)}
+              icon={TIME_ICONS[time.key]}
+              isActive={time.hour === hour}
+              onClick={() => {
+                haptic()
+                setHour(time.hour)
+              }}
+            >
+              {t(`starterTasks.reminders.times.${time.key}`)}
+            </ChoiceTile>
+          ))}
         </Box>
       )}
 
@@ -204,46 +231,7 @@ const StarterRemindersStage = ({
           when: describeDue(byDue[0].due, { fmt, t }),
         })}
       </Typography>
-
-      <Box sx={{ mt: 4, ...enter(140) }}>
-        <Button
-          size='lg'
-          fullWidth
-          loading={busy === 'on'}
-          disabled={Boolean(busy)}
-          onClick={() => finish(true)}
-          sx={authButtonSx}
-        >
-          {isAllowed
-            ? t('starterTasks.reminders.continue')
-            : t('starterTasks.reminders.turnOn')}
-        </Button>
-        {!isAllowed && (
-          <Button
-            size='lg'
-            variant='plain'
-            color='neutral'
-            fullWidth
-            loading={busy === 'off'}
-            disabled={Boolean(busy)}
-            onClick={() => finish(false)}
-            sx={{ ...authButtonSx, mt: 1 }}
-          >
-            {t('starterTasks.reminders.notNow')}
-          </Button>
-        )}
-      </Box>
-      <Box
-        sx={{ display: 'flex', justifyContent: 'center', gap: 2.5, mt: 0.5 }}
-      >
-        <QuietLink disabled={Boolean(busy)} onClick={onBack}>
-          {t('starterTasks.back')}
-        </QuietLink>
-        <QuietLink disabled={Boolean(busy)} onClick={onSkip}>
-          {t('starterTasks.skip')}
-        </QuietLink>
-      </Box>
-    </Shell>
+    </OnboardingShell>
   )
 }
 

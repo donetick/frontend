@@ -51,7 +51,7 @@ const reducedMotion = {
   },
 }
 
-const cardSx = {
+export const cardSx = {
   bgcolor: 'background.surface',
   border: '1px solid',
   borderColor: 'divider',
@@ -59,9 +59,13 @@ const cardSx = {
   boxShadow: 'sm',
 }
 
-const Stage = ({ children }) => (
+/**
+ * The soft glow every onboarding picture sits on. Decorative unless `isLive`,
+ * for the ones built from the person's own answers or that can be tapped.
+ */
+export const Stage = ({ children, isLive = false, sx }) => (
   <Box
-    aria-hidden='true'
+    aria-hidden={isLive ? undefined : 'true'}
     sx={{
       position: 'relative',
       width: '100%',
@@ -82,13 +86,14 @@ const Stage = ({ children }) => (
       },
       '& > *': { position: 'relative', zIndex: 1 },
       ...reducedMotion,
+      ...sx,
     }}
   >
     {children}
   </Box>
 )
 
-const Chip = ({ children, color = 'primary', icon, sx }) => (
+export const Chip = ({ children, color = 'primary', icon, sx }) => (
   <Box
     sx={{
       display: 'inline-flex',
@@ -114,7 +119,7 @@ const Chip = ({ children, color = 'primary', icon, sx }) => (
 
 // Mirrors CompactChoreCard's solid, label-coloured chip (not the soft-tinted
 // `Chip` above) so a MiniChoreCard can fake a real label instead of a generic tag.
-const LabelChip = ({ color, label, sx }) => (
+export const LabelChip = ({ color, label, sx }) => (
   <Box
     sx={{
       display: 'inline-flex',
@@ -149,7 +154,7 @@ const getName = name => {
  * ChoreCard in miniature: the chips ride on top of the card's edge exactly as
  * they do in the task list.
  */
-const MiniChoreCard = ({
+export const MiniChoreCard = ({
   due,
   dueColor = 'primary',
   footer,
@@ -160,7 +165,7 @@ const MiniChoreCard = ({
 }) => (
   <Box>
     <Box sx={{ display: 'flex', gap: 0.5, ml: 1.25, mb: -1.25, zIndex: 2 }}>
-      <Chip color={dueColor}>{due}</Chip>
+      {due && <Chip color={dueColor}>{due}</Chip>}
       {repeat && (
         <Chip color='neutral' icon={<Repeat />}>
           {repeat}
@@ -1405,11 +1410,12 @@ const TodayWidget = () => {
 
 /* ------------------- notification banners, stacked over the Today widget */
 
-const NotificationBanner = ({
+export const NotificationBanner = ({
   body,
   color = 'primary',
   delay,
   icon,
+  time,
   title,
 }) => (
   <Box
@@ -1444,7 +1450,7 @@ const NotificationBanner = ({
     >
       {icon}
     </Box>
-    <Box sx={{ minWidth: 0 }}>
+    <Box sx={{ flex: 1, minWidth: 0 }}>
       <Typography level='title-sm' sx={{ fontWeight: 600, lineHeight: 1.3 }}>
         {title}
       </Typography>
@@ -1455,6 +1461,11 @@ const NotificationBanner = ({
         {body}
       </Typography>
     </Box>
+    {time && (
+      <Typography level='body-xs' sx={{ flex: '0 0 auto' }}>
+        {time}
+      </Typography>
+    )}
   </Box>
 )
 
@@ -1602,16 +1613,166 @@ export const BridgeVignette = () => {
   )
 }
 
+/**
+ * The task card of the first slide, and of every list in setup, so what people
+ * add looks like what they were promised. Mirrors CompactChoreCard: a coloured
+ * bar on the leading edge, the complete button, the schedule and a label.
+ *
+ * With `onToggle` the whole card is a checkbox. `isMuted` is for one that was
+ * left out.
+ */
+export const TaskCard = ({
+  action,
+  barColor,
+  color,
+  component,
+  disabled,
+  enterDelay = 0,
+  enterFrom = '0px, 14px, 0deg',
+  isMuted = false,
+  isTicked = false,
+  label,
+  meta,
+  onToggle,
+  repeats = false,
+  title,
+}) => {
+  const [x, y, turn] = enterFrom.split(',')
+  return (
+    <Box
+      {...(onToggle
+        ? {
+            'aria-checked': isTicked,
+            component: 'button',
+            disabled,
+            onClick: onToggle,
+            role: 'checkbox',
+            type: 'button',
+          }
+        : { component })}
+      sx={{
+        ...cardSx,
+        position: 'relative',
+        overflow: 'hidden',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 1.25,
+        width: '100%',
+        minHeight: 52,
+        pl: 1.75,
+        pr: action ? 0.5 : 1.25,
+        py: 1,
+        font: 'inherit',
+        textAlign: 'start',
+        ...(isMuted && { bgcolor: 'transparent', boxShadow: 'none' }),
+        ...(onToggle && {
+          cursor: 'pointer',
+          transition: `background-color 200ms ${EASE}, box-shadow 200ms ${EASE}, transform 200ms ${EASE}`,
+          '&:active': { transform: 'scale(0.985)' },
+          '&:focus-visible': {
+            outline: '2px solid',
+            outlineColor: 'primary.500',
+            outlineOffset: '2px',
+          },
+        }),
+        // Not `both`: a held last frame would override the pressed state.
+        animation: `thingLand 620ms ${EASE} ${enterDelay}ms backwards`,
+        '@keyframes thingLand': {
+          from: {
+            opacity: 0,
+            transform: `translate3d(var(--land-x), var(--land-y), 0) rotate(var(--land-turn))`,
+          },
+          to: { opacity: 1, transform: 'none' },
+        },
+        '&::before': {
+          content: '""',
+          position: 'absolute',
+          insetInlineStart: 0,
+          top: 0,
+          bottom: 0,
+          width: '4px',
+          bgcolor: barColor ?? color ?? 'primary.500',
+          opacity: isMuted ? 0.35 : 1,
+        },
+        ...reducedMotion,
+      }}
+      style={{
+        '--land-x': x.trim(),
+        '--land-y': y.trim(),
+        '--land-turn': turn.trim(),
+      }}
+    >
+      <Box
+        aria-hidden='true'
+        sx={{
+          flex: '0 0 auto',
+          width: 22,
+          height: 22,
+          borderRadius: '50%',
+          display: 'grid',
+          placeItems: 'center',
+          border: '2px solid',
+          borderColor: isTicked ? 'primary.500' : 'neutral.outlinedBorder',
+          bgcolor: isTicked ? 'primary.500' : 'transparent',
+          color: 'common.white',
+          '--Icon-color': 'currentColor',
+          transition: `background-color 200ms ${EASE}, border-color 200ms ${EASE}`,
+          '& svg': { fontSize: '0.9rem' },
+        }}
+      >
+        {isTicked && <CheckRounded />}
+      </Box>
+
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Typography
+          level='title-sm'
+          textColor={isMuted ? 'text.secondary' : 'text.primary'}
+          sx={{
+            fontWeight: 600,
+            fontSize: '0.8125rem',
+            overflowWrap: 'anywhere',
+          }}
+        >
+          {title}
+        </Typography>
+        {meta && (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.375 }}>
+            {repeats && (
+              <Repeat sx={{ fontSize: 12, color: 'text.tertiary' }} />
+            )}
+            <Typography
+              level='body-xs'
+              sx={{ color: 'text.tertiary', fontSize: '0.6875rem' }}
+            >
+              {meta}
+            </Typography>
+          </Box>
+        )}
+      </Box>
+
+      {label && (
+        <LabelChip
+          label={label}
+          color={color}
+          sx={{
+            flex: '0 0 auto',
+            alignSelf: 'center',
+            px: 0.875,
+            fontSize: '0.6875rem',
+            opacity: isMuted ? 0.55 : 1,
+          }}
+        />
+      )}
+      {action}
+    </Box>
+  )
+}
+
 /* -------------------------------------------- slide 1: the problem itself */
 
 // The mess in your head, in the order it usually arrives: each item flies in
 // from its own angle and lands in a tidy column. Base style is the landed
 // state, so with reduced motion it's simply a neat list.
-//
-// Each row now mirrors CompactChoreCard's own grammar: a priority bar on the
-// leading edge, an (unchecked, decorative) complete button, a frequency line,
-// and a trailing label chip — the same signals, just in a self-contained card
-// instead of a full-width list row.
 const LITTLE_THINGS = [
   {
     key: 'waterBill',
@@ -1671,85 +1832,17 @@ export const ProblemVignette = () => {
         }}
       >
         {LITTLE_THINGS.map((thing, index) => (
-          <Box
+          <TaskCard
             key={thing.key}
-            sx={{
-              ...cardSx,
-              position: 'relative',
-              overflow: 'hidden',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1.25,
-              pl: 1.75,
-              pr: 1.25,
-              py: 1,
-              animation: `thingLand 620ms ${EASE} ${index * 130}ms both`,
-              '@keyframes thingLand': {
-                from: {
-                  opacity: 0,
-                  transform: `translate3d(${thing.from.split(',').slice(0, 2).join(',')}, 0) rotate(${thing.from.split(',')[2]})`,
-                },
-                to: { opacity: 1, transform: 'none' },
-              },
-              '&::before': {
-                content: '""',
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                bottom: 0,
-                width: '4px',
-                bgcolor: getPriorityColor(thing.priority),
-              },
-            }}
-          >
-            <Box
-              aria-hidden='true'
-              sx={{
-                flex: '0 0 auto',
-                width: 22,
-                height: 22,
-                borderRadius: '50%',
-                border: '2px solid',
-                borderColor: 'neutral.outlinedBorder',
-              }}
-            />
-
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography
-                level='title-sm'
-                noWrap
-                sx={{ fontWeight: 600, fontSize: '0.8125rem' }}
-              >
-                {t(`onboarding.things.${thing.key}`)}
-              </Typography>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.375 }}>
-                <Repeat sx={{ fontSize: 12, color: 'text.tertiary' }} />
-                <Typography
-                  level='body-xs'
-                  sx={{ color: 'text.tertiary', fontSize: '0.6875rem' }}
-                >
-                  {t(`onboarding.things.${thing.frequencyKey}`)}
-                </Typography>
-              </Box>
-            </Box>
-
-            <Box
-              sx={{
-                flex: '0 0 auto',
-                px: 0.875,
-                py: 0.125,
-                borderRadius: '999px',
-                fontSize: '0.6875rem',
-                fontWeight: 700,
-                lineHeight: 1.6,
-                whiteSpace: 'nowrap',
-                bgcolor: thing.tagColor,
-                color: getTextColorFromBackgroundColor(thing.tagColor),
-              }}
-            >
-              {t(`onboarding.things.${thing.tagKey}`)}
-            </Box>
-          </Box>
+            color={thing.tagColor}
+            barColor={getPriorityColor(thing.priority)}
+            enterDelay={index * 130}
+            enterFrom={thing.from}
+            label={t(`onboarding.things.${thing.tagKey}`)}
+            meta={t(`onboarding.things.${thing.frequencyKey}`)}
+            repeats
+            title={t(`onboarding.things.${thing.key}`)}
+          />
         ))}
       </Box>
     </Stage>

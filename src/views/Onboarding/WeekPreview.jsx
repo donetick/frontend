@@ -1,4 +1,3 @@
-import { CheckRounded } from '@mui/icons-material'
 import { Box, Typography } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import moment from 'moment'
@@ -11,111 +10,69 @@ import { useNotification } from '../../service/NotificationProvider'
 import { UndoChoreAction } from '../../utils/Fetcher'
 import { haptic } from '../../utils/Onboarding'
 import { enter } from './OnboardingParts'
+import { cardSx, Stage, TaskCard } from './OnboardingVignettes'
 import TaskSchedule from './TaskSchedule'
 
 const DAYS_SHOWN = 7
 
-const WeekStrip = () => {
+/** The next seven days, with a dot under each one that has something due. */
+export const WeekStrip = ({ tasks }) => {
   const { fmt } = useLocalization()
   return (
-    <Box
-      aria-hidden
-      sx={{ display: 'flex', justifyContent: 'space-between', mb: 2.5 }}
-    >
-      {Array.from({ length: DAYS_SHOWN }, (_, index) => {
-        const day = moment().add(index, 'days')
-        const isToday = index === 0
-        return (
-          <Box
-            key={index}
-            sx={{
-              width: 44,
-              py: 0.75,
-              borderRadius: '12px',
-              textAlign: 'center',
-              bgcolor: isToday ? 'primary.softBg' : 'transparent',
-              color: isToday ? 'primary.plainColor' : 'text.primary',
-            }}
-          >
-            <Typography
-              level='body-xs'
-              textColor={isToday ? 'inherit' : 'text.secondary'}
-            >
-              {fmt.date(day, 'ddd')}
-            </Typography>
-            <Typography textColor='inherit' sx={{ fontWeight: 700 }}>
-              {fmt.date(day, 'D')}
-            </Typography>
-          </Box>
-        )
-      })}
-    </Box>
-  )
-}
-
-const TaskRow = ({ isDone, isSaving, onToggle, task }) => {
-  const { t } = useTranslation()
-
-  return (
-    <Box
-      component='button'
-      type='button'
-      role='checkbox'
-      aria-checked={isDone}
-      disabled={isSaving}
-      onClick={onToggle}
-      sx={{
-        display: 'flex',
-        alignItems: 'center',
-        gap: 1.5,
-        width: '100%',
-        px: 1.75,
-        py: 1.25,
-        borderRadius: '14px',
-        border: '1px solid',
-        borderColor: isDone ? 'primary.500' : 'divider',
-        bgcolor: isDone ? 'primary.softBg' : 'background.surface',
-        font: 'inherit',
-        textAlign: 'start',
-        cursor: 'pointer',
-        '&:focus-visible': {
-          outline: '2px solid',
-          outlineColor: 'primary.500',
-          outlineOffset: '2px',
-        },
-      }}
-    >
+    <Stage sx={{ maxWidth: 'none', mb: 4, ...enter(0) }}>
       <Box
         sx={{
-          flex: '0 0 auto',
-          width: 22,
-          height: 22,
-          borderRadius: '6px',
-          display: 'grid',
-          placeItems: 'center',
-          border: '1.5px solid',
-          borderColor: isDone ? 'primary.500' : 'neutral.outlinedBorder',
-          bgcolor: isDone ? 'primary.500' : 'transparent',
-          color: 'common.white',
-          '--Icon-color': 'currentColor',
-          '& svg': { fontSize: '0.9rem' },
+          ...cardSx,
+          display: 'flex',
+          justifyContent: 'space-between',
+          px: 1,
+          py: 1.25,
         }}
       >
-        {isDone && <CheckRounded />}
+        {Array.from({ length: DAYS_SHOWN }, (_, index) => {
+          const day = moment().add(index, 'days')
+          const isToday = index === 0
+          const isBusy = tasks.some(
+            task => task.nextDueDate && day.isSame(task.nextDueDate, 'day'),
+          )
+          return (
+            <Box
+              key={index}
+              sx={{
+                flex: 1,
+                maxWidth: 44,
+                py: 0.75,
+                borderRadius: '14px',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                bgcolor: isToday ? 'primary.softBg' : 'transparent',
+              }}
+            >
+              <Typography level='body-xs' textColor='text.secondary'>
+                {fmt.date(day, 'ddd')}
+              </Typography>
+              <Typography textColor='text.primary' sx={{ fontWeight: 700 }}>
+                {fmt.date(day, 'D')}
+              </Typography>
+              <Box
+                sx={{
+                  width: 6,
+                  height: 6,
+                  mt: 0.5,
+                  borderRadius: '50%',
+                  bgcolor: isBusy ? 'primary.500' : 'transparent',
+                  animation: `dotIn 420ms cubic-bezier(0.22, 1, 0.36, 1) ${300 + index * 70}ms backwards`,
+                  '@keyframes dotIn': {
+                    from: { opacity: 0, transform: 'scale(0)' },
+                  },
+                }}
+              />
+            </Box>
+          )
+        })}
       </Box>
-      <Box sx={{ minWidth: 0 }}>
-        <Typography
-          level='body-sm'
-          textColor='text.primary'
-          sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}
-        >
-          {task.name}
-        </Typography>
-        <Typography level='body-xs' sx={{ color: 'text.secondary' }}>
-          {isDone ? t('workspaceReady.done') : <TaskSchedule task={task} />}
-        </Typography>
-      </Box>
-    </Box>
+    </Stage>
   )
 }
 
@@ -193,35 +150,39 @@ const WeekPreview = ({ tasks }) => {
     }
   }
 
-  return (
-    <Box sx={{ ...enter(120) }}>
-      {shown.some(task => task.nextDueDate) && <WeekStrip />}
-      {groups.map(group => (
-        <Box key={group.key}>
-          {group.label && (
-            <Typography
-              level='title-sm'
-              component='h2'
-              sx={{ mb: 1, mt: 2, color: 'text.secondary', fontWeight: 600 }}
-            >
-              {group.label}
-            </Typography>
-          )}
-          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-            {group.tasks.map(task => (
-              <TaskRow
-                key={task.id}
-                isDone={Boolean(done[task.id])}
-                isSaving={saving.includes(task.id) || task._pendingCreate}
-                task={task}
-                onToggle={() => toggle(task)}
-              />
-            ))}
-          </Box>
-        </Box>
-      ))}
+  return groups.map(group => (
+    <Box key={group.key}>
+      {group.label && (
+        <Typography
+          level='title-sm'
+          component='h2'
+          sx={{ mb: 1, mt: 2.5, color: 'text.secondary', fontWeight: 600 }}
+        >
+          {group.label}
+        </Typography>
+      )}
+      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+        {group.tasks.map((task, index) => (
+          <TaskCard
+            key={task.id}
+            disabled={saving.includes(task.id) || task._pendingCreate}
+            enterDelay={120 + index * 70}
+            isTicked={Boolean(done[task.id])}
+            meta={
+              done[task.id] ? (
+                t('workspaceReady.done')
+              ) : (
+                <TaskSchedule task={task} />
+              )
+            }
+            repeats={!done[task.id] && task.frequencyType !== 'once'}
+            title={task.name}
+            onToggle={() => toggle(task)}
+          />
+        ))}
+      </Box>
     </Box>
-  )
+  ))
 }
 
 export default WeekPreview

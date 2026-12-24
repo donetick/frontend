@@ -13,16 +13,16 @@ export const enter = (delay = 0) => ({
 
 /**
  * How far along setup is, in percent. Without step numbers, because the count
- * depends on the answers. Decorative: every screen has its own heading.
+ * depends on the answers. Drawn like the dots under the slides. Decorative:
+ * every screen has its own heading.
  */
-export const OnboardingProgress = ({ value }) => (
+const OnboardingProgress = ({ value }) => (
   <Box
     aria-hidden
     sx={{
-      width: '100%',
-      maxWidth: 420,
+      width: 96,
       height: 6,
-      mt: 3,
+      mt: 2.5,
       mb: 2,
       flex: '0 0 auto',
       borderRadius: '999px',
@@ -36,12 +36,18 @@ export const OnboardingProgress = ({ value }) => (
         height: '100%',
         borderRadius: 'inherit',
         bgcolor: 'primary.500',
+        transition: `width 520ms ${EASE}`,
+        '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
       }}
     />
   </Box>
 )
 
-export const OnboardingShell = ({ children, progress }) => (
+/**
+ * `footer` holds the buttons of a screen that can grow past the phone: it
+ * stays at the bottom, where the slides have theirs.
+ */
+export const OnboardingShell = ({ children, footer, progress }) => (
   <Box
     component='main'
     sx={{
@@ -50,8 +56,10 @@ export const OnboardingShell = ({ children, progress }) => (
       flexDirection: 'column',
       alignItems: 'center',
       px: 3,
-      pb: 'calc(var(--safe-area-inset-bottom, 0px) + 24px)',
+      pb: footer ? 0 : 'calc(var(--safe-area-inset-bottom, 0px) + 24px)',
       bgcolor: 'background.body',
+      // The glow behind the pictures is wider than a phone.
+      overflowX: 'clip',
     }}
   >
     {progress && <OnboardingProgress value={progress} />}
@@ -66,18 +74,39 @@ export const OnboardingShell = ({ children, progress }) => (
     >
       {children}
     </Box>
+    {footer && (
+      <Box
+        sx={{
+          position: 'sticky',
+          bottom: 0,
+          zIndex: 2,
+          width: '100%',
+          maxWidth: 420,
+          pt: 3,
+          pb: 'calc(var(--safe-area-inset-bottom, 0px) + 12px)',
+          textAlign: 'center',
+          background:
+            'linear-gradient(to bottom, transparent, var(--joy-palette-background-body) 20px)',
+        }}
+      >
+        {footer}
+      </Box>
+    )}
   </Box>
 )
 
-export const OnboardingHeading = ({ subtitle, title }) => (
+export const OnboardingHeading = ({ mb = 4, subtitle, title }) => (
   <Box
     sx={{
+      // Above the glow of a picture that comes after it.
+      position: 'relative',
+      zIndex: 1,
       display: 'flex',
       flexDirection: 'column',
       alignItems: 'center',
       textAlign: 'center',
       gap: 1.5,
-      mb: 4,
+      mb,
       ...enter(60),
     }}
   >
@@ -93,21 +122,99 @@ export const OnboardingHeading = ({ subtitle, title }) => (
     >
       {title}
     </Typography>
-    <Typography
-      level='body-md'
-      sx={{ color: 'text.secondary', maxWidth: '34ch', textWrap: 'pretty' }}
-    >
-      {subtitle}
-    </Typography>
+    {subtitle && (
+      <Typography
+        level='body-md'
+        sx={{ color: 'text.secondary', maxWidth: '34ch', textWrap: 'pretty' }}
+      >
+        {subtitle}
+      </Typography>
+    )}
+  </Box>
+)
+
+/**
+ * One of a few answers side by side, in the shape of the Speak / Snap / Type
+ * tiles on the slides. Goes in a `radiogroup`.
+ */
+export const ChoiceTile = ({
+  children,
+  detail,
+  disabled,
+  icon,
+  isActive,
+  onClick,
+}) => (
+  <Box
+    component='button'
+    type='button'
+    role='radio'
+    aria-checked={isActive}
+    disabled={disabled}
+    onClick={onClick}
+    sx={{
+      flex: 1,
+      minWidth: 0,
+      minHeight: 64,
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 0.375,
+      px: 0.5,
+      py: 1,
+      borderRadius: '14px',
+      border: '1px solid',
+      borderColor: isActive ? 'primary.500' : 'divider',
+      bgcolor: isActive ? 'primary.softBg' : 'background.surface',
+      boxShadow: isActive ? 'none' : 'xs',
+      color: 'text.primary',
+      font: 'inherit',
+      fontSize: '0.75rem',
+      fontWeight: 600,
+      lineHeight: 1.3,
+      '@media (max-width: 380px)': { px: 0.25, fontSize: '0.6875rem' },
+      cursor: 'pointer',
+      transform: isActive ? 'translateY(-2px)' : 'none',
+      transition: `transform 200ms ${EASE}, border-color 200ms ${EASE}, background-color 200ms ${EASE}`,
+      '@media (prefers-reduced-motion: reduce)': {
+        transform: 'none',
+        transition: 'none',
+      },
+      '& svg': {
+        fontSize: '1.25rem',
+        color: isActive ? 'primary.plainColor' : 'text.secondary',
+      },
+      '&:focus-visible': {
+        outline: '2px solid',
+        outlineColor: 'primary.500',
+        outlineOffset: '2px',
+      },
+    }}
+  >
+    {icon}
+    <span>{children}</span>
+    {detail && (
+      <Typography level='body-xs' textColor='text.secondary'>
+        {detail}
+      </Typography>
+    )}
+  </Box>
+)
+
+/** The quiet Back / Skip pair under a screen's main button. */
+export const FooterLinks = ({ children }) => (
+  <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2.5, mt: 0.5 }}>
+    {children}
   </Box>
 )
 
 /**
  * A halo'd icon standing in for the vignette on the join path: there is
  * nothing to illustrate about someone else's circle yet, so it borrows the
- * glow WorkspaceReadyView puts behind its logo.
+ * glow of the vignettes. Children replace the icon and its ring.
  */
-export const IconHalo = ({ icon }) => (
+export const IconHalo = ({ children, icon }) => (
   <Box
     sx={{
       position: 'relative',
@@ -131,22 +238,24 @@ export const IconHalo = ({ icon }) => (
       ...enter(0),
     }}
   >
-    <Box
-      sx={{
-        width: 72,
-        height: 72,
-        borderRadius: '50%',
-        display: 'grid',
-        placeItems: 'center',
-        bgcolor: 'background.surface',
-        border: '1px solid',
-        borderColor: 'divider',
-        color: 'primary.plainColor',
-        '& svg': { fontSize: '2rem' },
-      }}
-    >
-      {icon}
-    </Box>
+    {children ?? (
+      <Box
+        sx={{
+          width: 72,
+          height: 72,
+          borderRadius: '50%',
+          display: 'grid',
+          placeItems: 'center',
+          bgcolor: 'background.surface',
+          border: '1px solid',
+          borderColor: 'divider',
+          color: 'primary.plainColor',
+          '& svg': { fontSize: '2rem' },
+        }}
+      >
+        {icon}
+      </Box>
+    )}
   </Box>
 )
 

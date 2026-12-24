@@ -1,6 +1,6 @@
 import '../components/SmartTaskTitleInput.css'
 
-import { CloseRounded } from '@mui/icons-material'
+import { ChecklistRounded, CloseRounded } from '@mui/icons-material'
 import {
   Box,
   Button,
@@ -23,8 +23,15 @@ import {
   buildChorePayload,
   parseVoiceTask,
 } from '../components/VoiceToTask/parseVoiceTask'
-import { QuietLink } from './OnboardingParts'
-import { enter, Heading, Shell } from './StarterParts'
+import {
+  enter,
+  FooterLinks,
+  IconHalo,
+  OnboardingHeading,
+  OnboardingShell,
+  QuietLink,
+} from './OnboardingParts'
+import { cardSx, Stage, TaskCard } from './OnboardingVignettes'
 import TaskSchedule from './TaskSchedule'
 
 const PLAIN_EXAMPLES = ['dentist', 'rent', 'plants']
@@ -58,25 +65,21 @@ const useTypedExample = (examples, isActive) => {
   return { full: examples[index], shown: examples[index].slice(0, length) }
 }
 
+/**
+ * What was typed, then the task it makes. As on the "add it before you forget
+ * it" slide, but with the real parser reading the person's own words.
+ */
 const Preview = ({ highlights, isExample, onUse, task, text }) => {
   const { t } = useTranslation()
   return (
-    <Box
-      sx={{
-        mt: 1.75,
-        px: 2,
-        pt: 0.75,
-        pb: 2,
-        borderRadius: '16px',
-        bgcolor: 'neutral.softBg',
-      }}
-    >
+    <Stage isLive sx={{ mb: 3.5, gap: 1, ...enter(0) }}>
       <Box
         sx={{
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
           minHeight: 44,
+          px: 0.5,
         }}
       >
         <Typography
@@ -93,39 +96,47 @@ const Preview = ({ highlights, isExample, onUse, task, text }) => {
           </Button>
         )}
       </Box>
-      <Typography
-        level='body-md'
-        textColor='text.primary'
-        sx={{ minHeight: '1.5em', overflowWrap: 'anywhere' }}
-      >
-        {highlightText(text, highlights, new Set()).parts}
-      </Typography>
       <Box
         sx={{
-          mt: 1.25,
+          ...cardSx,
+          minHeight: 52,
           px: 1.75,
           py: 1.25,
-          borderRadius: '12px',
-          bgcolor: 'background.surface',
-          border: '1px solid',
-          borderColor: 'divider',
+          display: 'flex',
+          alignItems: 'center',
         }}
       >
         <Typography
+          component='div'
           level='body-sm'
           textColor='text.primary'
-          sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}
+          sx={{
+            minWidth: 0,
+            overflowWrap: 'anywhere',
+            ...(isExample && {
+              '&::after': {
+                content: '""',
+                display: 'inline-block',
+                width: '2px',
+                height: '1em',
+                marginInlineStart: '2px',
+                verticalAlign: '-0.15em',
+                bgcolor: 'primary.500',
+                animation: 'caretBlink 1s steps(1) infinite',
+                '@keyframes caretBlink': { '50%': { opacity: 0 } },
+              },
+            }),
+          }}
         >
-          {task.name}
-        </Typography>
-        <Typography
-          level='body-xs'
-          sx={{ mt: 0.25, color: 'primary.plainColor', fontWeight: 600 }}
-        >
-          <TaskSchedule task={task} />
+          {highlightText(text, highlights, new Set()).parts}
         </Typography>
       </Box>
-    </Box>
+      <TaskCard
+        meta={<TaskSchedule task={task} />}
+        repeats={task.frequencyType !== 'once'}
+        title={task.name}
+      />
+    </Stage>
   )
 }
 
@@ -187,8 +198,51 @@ const StarterTypedStage = ({
   const preview = isRead ? read(shown) : null
 
   return (
-    <Shell progress={40}>
-      <Heading
+    <OnboardingShell
+      progress={40}
+      footer={
+        <>
+          <Button
+            size='lg'
+            fullWidth
+            loading={isSaving}
+            disabled={(!list.length && !text) || !userProfile?.id}
+            onClick={() => {
+              const next = withDraft()
+              setDraft('')
+              onContinue(next)
+            }}
+            sx={authButtonSx}
+          >
+            {t('starterTasks.continue')}
+          </Button>
+          <FooterLinks>
+            <QuietLink disabled={isSaving} onClick={onBack}>
+              {t('starterTasks.back')}
+            </QuietLink>
+            <QuietLink disabled={isSaving} onClick={onSkip}>
+              {t('starterTasks.skip')}
+            </QuietLink>
+          </FooterLinks>
+        </>
+      }
+    >
+      {preview ? (
+        <Preview
+          highlights={preview.highlights}
+          isExample={!draft}
+          task={toTask(preview)}
+          text={shown}
+          onUse={() => {
+            haptic()
+            setDraft(example.full)
+          }}
+        />
+      ) : (
+        <IconHalo icon={<ChecklistRounded />} />
+      )}
+      <OnboardingHeading
+        mb={3}
         title={t('starterTasks.typed.title')}
         subtitle={
           isRead
@@ -203,7 +257,7 @@ const StarterTypedStage = ({
           event.preventDefault()
           add()
         }}
-        sx={enter(60)}
+        sx={enter(120)}
       >
         <FormControl>
           <FormLabel>{t('starterTasks.typed.label')}</FormLabel>
@@ -226,89 +280,45 @@ const StarterTypedStage = ({
         </FormControl>
       </Box>
 
-      {preview && (
-        <Preview
-          highlights={preview.highlights}
-          isExample={!draft}
-          task={toTask(preview)}
-          text={shown}
-          onUse={() => {
-            haptic()
-            setDraft(example.full)
-          }}
-        />
-      )}
-
       {list.length > 0 && (
-        <Box component='ul' sx={{ listStyle: 'none', m: 0, mt: 1.5, p: 0 }}>
+        <Box
+          component='ul'
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 1,
+            listStyle: 'none',
+            m: 0,
+            mt: 2,
+            p: 0,
+          }}
+        >
           {list.map(({ key, parsed }) => (
-            <Box
+            <TaskCard
               key={key}
               component='li'
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1,
-                py: 0.75,
-                pl: 0.5,
-                borderBottom: '1px solid',
-                borderColor: 'divider',
-              }}
-            >
-              <Box sx={{ flex: 1, minWidth: 0 }}>
-                <Typography
-                  level='body-sm'
-                  textColor='text.primary'
-                  sx={{ fontWeight: 600, overflowWrap: 'anywhere' }}
+              meta={isRead && <TaskSchedule task={toTask(parsed)} />}
+              repeats={toTask(parsed).frequencyType !== 'once'}
+              title={parsed.title}
+              action={
+                <IconButton
+                  variant='plain'
+                  color='neutral'
+                  disabled={isSaving}
+                  aria-label={t('starterTasks.remove', { name: parsed.title })}
+                  onClick={() =>
+                    onChange(list.filter(item => item.key !== key))
+                  }
+                  sx={{ minWidth: 44, minHeight: 44, my: -0.5 }}
                 >
-                  {parsed.title}
-                </Typography>
-                {isRead && (
-                  <Typography level='body-xs' sx={{ color: 'text.secondary' }}>
-                    <TaskSchedule task={toTask(parsed)} />
-                  </Typography>
-                )}
-              </Box>
-              <IconButton
-                variant='plain'
-                color='neutral'
-                disabled={isSaving}
-                aria-label={t('starterTasks.remove', { name: parsed.title })}
-                onClick={() => onChange(list.filter(item => item.key !== key))}
-                sx={{ minWidth: 44, minHeight: 44 }}
-              >
-                <CloseRounded />
-              </IconButton>
-            </Box>
+                  <CloseRounded />
+                </IconButton>
+              }
+            />
           ))}
         </Box>
       )}
-
-      <Box sx={{ mt: 4, ...enter(120) }}>
-        <Button
-          size='lg'
-          fullWidth
-          loading={isSaving}
-          disabled={(!list.length && !text) || !userProfile?.id}
-          onClick={() => {
-            const next = withDraft()
-            setDraft('')
-            onContinue(next)
-          }}
-          sx={authButtonSx}
-        >
-          {t('starterTasks.continue')}
-        </Button>
-      </Box>
-      <Box sx={{ display: 'flex', justifyContent: 'center', gap: 2.5, mt: 1 }}>
-        <QuietLink disabled={isSaving} onClick={onBack}>
-          {t('starterTasks.back')}
-        </QuietLink>
-        <QuietLink disabled={isSaving} onClick={onSkip}>
-          {t('starterTasks.skip')}
-        </QuietLink>
-      </Box>
-    </Shell>
+    </OnboardingShell>
   )
 }
 

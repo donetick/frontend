@@ -4,6 +4,7 @@ import { Box, Button, Card, Chip, Divider, Typography } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 
 import { networkManager } from '../../hooks/NetworkManager'
 import useConfirmationModal from '../../hooks/useConfirmationModal'
@@ -32,6 +33,7 @@ import PolicyUpdateModal from '../Modals/PolicyUpdateModal'
 
 const DeveloperSettings = () => {
   const { t } = useTranslation('settings')
+  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { confirmModalConfig, showConfirmation } = useConfirmationModal()
   const { data: userProfile } = useUserProfile()
@@ -467,6 +469,18 @@ const DeveloperSettings = () => {
           {t('chores:bulkImport.title')}
         </Button>
       </Card>
+
+      {import.meta.env.DEV && (
+        <Card variant='outlined'>
+          <Typography level='title-lg'>Onboarding</Typography>
+          <Typography level='body-sm'>
+            Go through every onboarding screen. Nothing you do there is saved.
+          </Typography>
+          <Button onClick={() => navigate('/debug/onboarding')}>
+            Open onboarding preview
+          </Button>
+        </Card>
+      )}
 
       <Card variant='outlined'>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
