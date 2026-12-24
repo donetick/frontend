@@ -356,6 +356,15 @@ const StarterTasksView = ({ startAt }) => {
       }
     })
 
+  // Whether going on is sure to only show the reminder question. Otherwise it
+  // may save the tasks, which takes a tap rather than a swipe.
+  const leadsToReminders = tasks =>
+    isNativeApp() && tasks.some(task => task.usesHour)
+
+  const isPickedReady =
+    picked.length > 0 && Boolean(userProfile?.id) && !isAdding
+  const answerQuestions = onlyTodos ? typeOwn : showSuggestions
+
   const dueLabel = item => {
     const now = new Date()
     // Today's task starts tomorrow once it is too late in the day.
@@ -371,6 +380,7 @@ const StarterTasksView = ({ startAt }) => {
   if (stage === 'typed') {
     return (
       <StarterTypedStage
+        canSwipeOn={list => leadsToReminders(typedPlan(list))}
         isSaving={isAdding}
         list={typed}
         userProfile={userProfile}
@@ -404,6 +414,12 @@ const StarterTasksView = ({ startAt }) => {
       <OnboardingShell
         key='review'
         progress={40}
+        onSwipeBack={isAdding ? undefined : () => goBackTo('questions')}
+        onSwipeForward={
+          isPickedReady && leadsToReminders(pickedPlan)
+            ? () => continueWithTasks(pickedPlan)
+            : undefined
+        }
         footer={
           <>
             <Button
@@ -473,13 +489,20 @@ const StarterTasksView = ({ startAt }) => {
     <OnboardingShell
       key='questions'
       progress={20}
+      // A server with one circle never asked that question.
+      onSwipeBack={
+        resource?.single_circle_instance
+          ? undefined
+          : () => navigate('/circle-setup', { back: true, replace: true })
+      }
+      onSwipeForward={interests.length ? answerQuestions : undefined}
       footer={
         <>
           <Button
             size='lg'
             fullWidth
             disabled={!interests.length}
-            onClick={onlyTodos ? typeOwn : showSuggestions}
+            onClick={answerQuestions}
             sx={authButtonSx}
           >
             {onlyTodos

@@ -132,6 +132,18 @@ const CircleSetupView = () => {
     else moveTo('/starter', { replace: true })
   }
 
+  const backToChoice = () => {
+    clearPendingInvite()
+    moveScreen(
+      () => {
+        setJoinCode('')
+        setJoinError(null)
+        setMode('choose')
+      },
+      { back: true },
+    )
+  }
+
   const joinCircle = async event => {
     event.preventDefault()
     const code = parseInviteCode(joinCode)
@@ -165,7 +177,10 @@ const CircleSetupView = () => {
 
   if (mode === 'join') {
     return (
-      <OnboardingShell key='join'>
+      <OnboardingShell
+        key='join'
+        onSwipeBack={isJoining ? undefined : backToChoice}
+      >
         <IconHalo icon={<GroupAddRounded />} />
         <OnboardingHeading
           title={t('circleSetup.joinTitle')}
@@ -218,20 +233,7 @@ const CircleSetupView = () => {
             {t('circleSetup.joinButton')}
           </Button>
           <Box sx={{ textAlign: 'center' }}>
-            <QuietLink
-              disabled={isJoining}
-              onClick={() => {
-                clearPendingInvite()
-                moveScreen(
-                  () => {
-                    setJoinCode('')
-                    setJoinError(null)
-                    setMode('choose')
-                  },
-                  { back: true },
-                )
-              }}
-            >
+            <QuietLink disabled={isJoining} onClick={backToChoice}>
               {t('circleSetup.back')}
             </QuietLink>
           </Box>

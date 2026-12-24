@@ -118,6 +118,9 @@ const CircleInviteView = () => {
       .catch(() => setLoadFailed(true))
   }, [])
 
+  // The tasks are saved by now, so there is only a way on, not back.
+  const goNext = () => navigate('/bridge-intro', { replace: true })
+
   const copyCode = async () => {
     if (!(await copyText(inviteCode))) return
     showNotification({ type: 'success', message: t('circleSetup.codeCopied') })
@@ -148,7 +151,7 @@ const CircleInviteView = () => {
   }
 
   return (
-    <OnboardingShell progress={80}>
+    <OnboardingShell progress={80} onSwipeForward={goNext}>
       <InviteMessage
         sender={userProfile?.displayName || userProfile?.username}
         text={inviteText}
@@ -196,7 +199,7 @@ const CircleInviteView = () => {
           variant='plain'
           color='neutral'
           fullWidth
-          onClick={() => navigate('/bridge-intro', { replace: true })}
+          onClick={goNext}
           sx={authButtonSx}
         >
           {t('circleSetup.continue')}

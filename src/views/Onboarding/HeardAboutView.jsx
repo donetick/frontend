@@ -10,7 +10,13 @@ import {
   recordPrivacyPreferences,
 } from '../../utils/Onboarding'
 import { authButtonSx } from '../Authorization/authStyles'
-import { CheckCircle, EASE, enter, reveal } from './OnboardingParts'
+import {
+  CheckCircle,
+  EASE,
+  enter,
+  OnboardingShell,
+  reveal,
+} from './OnboardingParts'
 import { useScreenNavigate } from './screenMotion'
 
 // Keys, not labels: the selected value is recorded as the acquisition source,
@@ -27,36 +33,6 @@ const SOURCES = [
 ]
 
 const OTHER = 'other'
-
-const Shell = ({ children }) => (
-  <Box
-    component='main'
-    sx={{
-      minHeight: 'calc(100dvh - var(--safe-area-inset-top, 0px))',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      px: 3,
-      pb: 3,
-      bgcolor: 'background.body',
-      // The next screen slides in from beyond the edge.
-      overflowX: 'clip',
-    }}
-  >
-    <Box
-      data-screen-part='content'
-      sx={{
-        width: '100%',
-        maxWidth: 420,
-        my: 'auto',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      {children}
-    </Box>
-  </Box>
-)
 
 /**
  * A one-question attribution survey. Answering is optional: blocking a user on
@@ -88,7 +64,7 @@ const AcquisitionSurvey = ({ onDone }) => {
   }
 
   return (
-    <>
+    <OnboardingShell onSwipeForward={finish}>
       <Box sx={{ textAlign: 'center', mb: 3, ...enter(0) }}>
         <Typography
           level='h1'
@@ -183,7 +159,7 @@ const AcquisitionSurvey = ({ onDone }) => {
           {t('onboarding.heardAbout.skip')}
         </Link>
       </Box>
-    </>
+    </OnboardingShell>
   )
 }
 
@@ -215,7 +191,8 @@ const PrivacyPreferences = ({ onDone }) => {
   }
 
   return (
-    <>
+    // Consent takes a tap, so no swiping past it.
+    <OnboardingShell>
       <Box sx={{ textAlign: 'center', mb: 3, ...enter(0) }}>
         <Typography
           level='h1'
@@ -285,7 +262,7 @@ const PrivacyPreferences = ({ onDone }) => {
           {t('onboarding.heardAbout.continue')}
         </Button>
       </Box>
-    </>
+    </OnboardingShell>
   )
 }
 
@@ -319,16 +296,12 @@ const HeardAboutView = () => {
 
   // Nothing to render mid-check: the read is a local preferences lookup, so
   // this resolves before the entrance animation would even be noticed.
-  if (isOfficial === null) return <Shell />
+  if (isOfficial === null) return <OnboardingShell />
 
-  return (
-    <Shell>
-      {isOfficial ? (
-        <AcquisitionSurvey onDone={onDone} />
-      ) : (
-        <PrivacyPreferences onDone={onDone} />
-      )}
-    </Shell>
+  return isOfficial ? (
+    <AcquisitionSurvey onDone={onDone} />
+  ) : (
+    <PrivacyPreferences onDone={onDone} />
   )
 }
 

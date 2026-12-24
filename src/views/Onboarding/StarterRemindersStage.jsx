@@ -146,8 +146,10 @@ const StarterRemindersStage = ({
   else if (isTyped) subtitle = 'subtitleTyped'
 
   return (
+    // Going on saves the tasks and brings up the phone's popup: only a tap.
     <OnboardingShell
       progress={60}
+      onSwipeBack={busy ? undefined : onBack}
       footer={
         <>
           <Button

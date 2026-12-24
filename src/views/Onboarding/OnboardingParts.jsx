@@ -3,6 +3,7 @@ import { Box, Link, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
 
 import { MOTION } from '../../constants/motion'
+import { swipeSx, useScreenSwipe } from './useScreenSwipe'
 
 export const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 
@@ -113,63 +114,75 @@ const OnboardingProgress = ({ value }) => {
 /**
  * `footer` holds the buttons of a screen that can grow past the phone: it
  * stays at the bottom, where the slides have theirs. `isTopAligned` keeps a
- * field from moving while what is under it grows.
+ * field from moving while what is under it grows. `onSwipeBack` and
+ * `onSwipeForward` are for screens that can also be swiped (see
+ * useScreenSwipe.js).
  */
 export const OnboardingShell = ({
   children,
   footer,
   isTopAligned,
+  onSwipeBack,
+  onSwipeForward,
   progress,
-}) => (
-  <Box
-    component='main'
-    sx={{
-      minHeight: 'calc(100dvh - var(--safe-area-inset-top, 0px))',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      px: 3,
-      pb: footer ? 0 : 'calc(var(--safe-area-inset-bottom, 0px) + 24px)',
-      bgcolor: 'background.body',
-      // The glow behind the pictures is wider than a phone.
-      overflowX: 'clip',
-    }}
-  >
-    {progress && <OnboardingProgress value={progress} />}
+}) => {
+  const swipe = useScreenSwipe({
+    onBack: onSwipeBack,
+    onForward: onSwipeForward,
+  })
+  return (
     <Box
-      data-screen-part='content'
+      component='main'
+      {...swipe}
       sx={{
-        width: '100%',
-        maxWidth: 420,
-        mt: isTopAligned ? 4 : 'auto',
-        mb: 'auto',
+        ...((onSwipeBack || onSwipeForward) && swipeSx),
+        minHeight: 'calc(100dvh - var(--safe-area-inset-top, 0px))',
         display: 'flex',
         flexDirection: 'column',
+        alignItems: 'center',
+        px: 3,
+        pb: footer ? 0 : 'calc(var(--safe-area-inset-bottom, 0px) + 24px)',
+        bgcolor: 'background.body',
+        // The glow behind the pictures is wider than a phone.
+        overflowX: 'clip',
       }}
     >
-      {children}
-    </Box>
-    {footer && (
+      {progress && <OnboardingProgress value={progress} />}
       <Box
-        data-screen-part='footer'
+        data-screen-part='content'
         sx={{
-          position: 'sticky',
-          bottom: 0,
-          zIndex: 2,
           width: '100%',
           maxWidth: 420,
-          pt: 3,
-          pb: 'calc(var(--safe-area-inset-bottom, 0px) + 12px)',
-          textAlign: 'center',
-          background:
-            'linear-gradient(to bottom, transparent, var(--joy-palette-background-body) 20px)',
+          mt: isTopAligned ? 4 : 'auto',
+          mb: 'auto',
+          display: 'flex',
+          flexDirection: 'column',
         }}
       >
-        {footer}
+        {children}
       </Box>
-    )}
-  </Box>
-)
+      {footer && (
+        <Box
+          data-screen-part='footer'
+          sx={{
+            position: 'sticky',
+            bottom: 0,
+            zIndex: 2,
+            width: '100%',
+            maxWidth: 420,
+            pt: 3,
+            pb: 'calc(var(--safe-area-inset-bottom, 0px) + 12px)',
+            textAlign: 'center',
+            background:
+              'linear-gradient(to bottom, transparent, var(--joy-palette-background-body) 20px)',
+          }}
+        >
+          {footer}
+        </Box>
+      )}
+    </Box>
+  )
+}
 
 export const OnboardingHeading = ({ mb = 4, subtitle, title }) => (
   <Box

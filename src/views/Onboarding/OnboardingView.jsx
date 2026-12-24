@@ -2,11 +2,12 @@ import { ArrowForwardRounded } from '@mui/icons-material'
 import { Box, Button, Typography } from '@mui/joy'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 import { track } from '../../analytics'
 import Logo from '../../Logo'
 import { haptic, markOnboardingSeen } from '../../utils/Onboarding'
+import { readSwipe } from '../../utils/screenSwipe'
 import { authButtonSx } from '../Authorization/authStyles'
 import { EASE } from './OnboardingParts'
 import {
@@ -16,11 +17,6 @@ import {
   TakesTurnsVignette,
 } from './OnboardingVignettes'
 import { clearTravel, useScreenNavigate } from './screenMotion'
-
-const SWIPE_THRESHOLD = 56
-// A quick flick counts too, however short: px per ms, past an accidental nudge.
-const FLICK_VELOCITY = 0.3
-const FLICK_THRESHOLD = 16
 
 /**
  * In the order that sells: the problem first, then the things Donetick does
@@ -81,15 +77,19 @@ const OnboardingView = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const moveTo = useScreenNavigate()
-  const [activeIndex, setActiveIndex] = useState(0)
+  // Swiped back to from the screen after the slides.
+  const isReturning = Boolean(useLocation().state?.atLastSlide)
+  const [activeIndex, setActiveIndex] = useState(
+    isReturning ? SLIDES.length - 1 : 0,
+  )
   const [drag, setDrag] = useState(0)
   const pointerRef = useRef(null)
   const viewportRef = useRef(null)
   // How often each slide was arrived at. Remounting on that replays the
   // entrance of the one coming in and leaves alone the one sliding out.
   const [played, setPlayed] = useState({
-    index: 0,
-    times: SLIDES.map((_, index) => (index === 0 ? 1 : 0)),
+    index: activeIndex,
+    times: SLIDES.map((_, index) => (index === activeIndex ? 1 : 0)),
   })
   if (played.index !== activeIndex) {
     setPlayed({
@@ -104,8 +104,8 @@ const OnboardingView = () => {
   const isLast = activeIndex === SLIDES.length - 1
 
   useEffect(() => {
-    track('onboarding_started')
-  }, [])
+    if (!isReturning) track('onboarding_started')
+  }, [isReturning])
 
   useEffect(() => {
     track('onboarding_step_viewed', {
@@ -195,13 +195,14 @@ const OnboardingView = () => {
     // The browser took the touch over, to scroll: not an answer.
     if (event.type === 'pointercancel') return
 
-    const delta = event.clientX - pointer.startX
-    const distance = Math.abs(delta)
-    const velocity = distance / Math.max(event.timeStamp - pointer.startedAt, 1)
-    const isSwipe =
-      distance >= SWIPE_THRESHOLD ||
-      (distance >= FLICK_THRESHOLD && velocity >= FLICK_VELOCITY)
-    if (isSwipe) goTo(activeIndex - Math.sign(delta) * forward)
+    const swipe = readSwipe({
+      dx: event.clientX - pointer.startX,
+      elapsed: event.timeStamp - pointer.startedAt,
+      isRtl: forward === -1,
+    })
+    // Past the last slide it carries on into setup, like the button.
+    if (swipe === 'forward') handleNext()
+    else if (swipe === 'back') goTo(activeIndex - 1)
   }
 
   const width = viewportRef.current?.offsetWidth || 1

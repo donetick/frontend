@@ -83,6 +83,7 @@ const useExampleDemo = (examples, isActive) => {
  * knows English, so other languages keep exactly what they typed.
  */
 const StarterTypedStage = ({
+  canSwipeOn,
   isSaving,
   list,
   onBack,
@@ -139,6 +140,12 @@ const StarterTypedStage = ({
     clearDraft()
   }
 
+  const goOn = () => {
+    clearDraft()
+    onContinue(withDraft)
+  }
+  const isReady = withDraft.length > 0 && Boolean(userProfile?.id) && !isSaving
+
   const cardProps = parsed => {
     const task = toTask(parsed)
     return {
@@ -152,6 +159,9 @@ const StarterTypedStage = ({
     <OnboardingShell
       isTopAligned
       progress={40}
+      // Not with something half typed, which going back would lose.
+      onSwipeBack={isSaving || text ? undefined : onBack}
+      onSwipeForward={isReady && canSwipeOn(withDraft) ? goOn : undefined}
       footer={
         <>
           <Button
@@ -159,10 +169,7 @@ const StarterTypedStage = ({
             fullWidth
             loading={isSaving}
             disabled={!withDraft.length || !userProfile?.id}
-            onClick={() => {
-              clearDraft()
-              onContinue(withDraft)
-            }}
+            onClick={goOn}
             sx={authButtonSx}
           >
             {t('starterTasks.continue')}

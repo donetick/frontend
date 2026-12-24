@@ -15,7 +15,8 @@ import SocialAuthButtons, {
   hasSocialProviders,
 } from '../Authorization/SocialAuthButtons'
 import { enter } from './OnboardingParts'
-import { clearTravel } from './screenMotion'
+import { clearTravel, useScreenNavigate } from './screenMotion'
+import { swipeSx, useScreenSwipe } from './useScreenSwipe'
 
 /**
  * The fork at the end of onboarding: create an account or sign in. Kept
@@ -25,6 +26,15 @@ import { clearTravel } from './screenMotion'
 const GetStartedView = () => {
   const { t } = useTranslation('common')
   const navigate = useNavigate()
+  const moveTo = useScreenNavigate()
+  const swipe = useScreenSwipe({
+    onBack: () =>
+      moveTo('/onboarding', {
+        back: true,
+        replace: true,
+        state: { atLastSlide: true },
+      }),
+  })
   const { data: resource } = useResource()
   const signupDisabled = Boolean(resource?.is_user_creation_disabled)
 
@@ -59,7 +69,9 @@ const GetStartedView = () => {
   return (
     <Box
       component='main'
+      {...swipe}
       sx={{
+        ...swipeSx,
         minHeight: 'calc(100dvh - var(--safe-area-inset-top, 0px))',
         display: 'flex',
         flexDirection: 'column',
@@ -72,6 +84,7 @@ const GetStartedView = () => {
       }}
     >
       <Box
+        data-screen-part='content'
         sx={{
           width: '100%',
           maxWidth: 420,

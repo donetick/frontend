@@ -145,7 +145,7 @@ const BridgeIntroView = () => {
       'connect',
     ]
     return (
-      <OnboardingShell key='finish' progress={PROGRESS}>
+      <OnboardingShell key='finish' progress={PROGRESS} onSwipeForward={goNext}>
         <IconHalo icon={<TaskAltRounded />} />
         <OnboardingHeading
           title={t('bridgeIntro.finishTitle')}
@@ -177,7 +177,7 @@ const BridgeIntroView = () => {
   }
 
   return (
-    <OnboardingShell key='offer' progress={PROGRESS}>
+    <OnboardingShell key='offer' progress={PROGRESS} onSwipeForward={skip}>
       <Box sx={{ mt: 2, mb: 2, ...enter(0) }}>
         <BridgeVignette />
       </Box>
