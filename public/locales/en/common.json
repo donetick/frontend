@@ -462,11 +462,15 @@
       "takesTurns": "Takes turns"
     },
     "turns": {
-      "binsTitle": "🗑️ Take bins to the curb",
-      "binsDue": "Due Tomorrow",
-      "binsRepeat": "Every week",
-      "completed": "Completed",
-      "metaJustNow": "Just now · ★ 5 pts"
+      "task": "Take bins to the curb",
+      "everyMonday": "Every Monday",
+      "doneBy": "Done by {{name}}",
+      "now": "Now",
+      "next": "Next",
+      "ways": "In order, at random, or whoever's done it least",
+      "yourTurn": "It's your turn, {{name}}",
+      "yourTurnBody": "Take bins to the curb · Due Monday",
+      "completed": "Completed"
     },
     "widget": {
       "schoolForms": "School forms",
@@ -520,7 +524,7 @@
       "viewsTitle": "See it your way",
       "viewsBody": "A list, a timeline, a week, a calendar or a board. Switch any time.",
       "circleTitle": "Everyone gets a turn",
-      "circleBody": "Donetick remembers who went last, so turns stay fair.",
+      "circleBody": "Donetick passes it on and tells the next person, so you don't have to.",
       "remindersTitle": "A nudge right when it matters",
       "remindersBody": "Get a reminder when something is due, and see today's list on your home screen."
     },

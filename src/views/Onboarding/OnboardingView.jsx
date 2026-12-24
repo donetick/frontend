@@ -11,12 +11,9 @@ import { readSwipe } from '../../utils/screenSwipe'
 import { authButtonSx } from '../Authorization/authStyles'
 import { CaptureVignette } from './CaptureVignette'
 import { EASE } from './OnboardingParts'
-import {
-  ProblemVignette,
-  ScheduleVignette,
-  TakesTurnsVignette,
-} from './OnboardingVignettes'
+import { ProblemVignette, ScheduleVignette } from './OnboardingVignettes'
 import { clearTravel, useScreenNavigate } from './screenMotion'
+import { TakesTurnsVignette } from './TakesTurnsVignette'
 import { ViewsVignette } from './ViewsVignette'
 
 /**

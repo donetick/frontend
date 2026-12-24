@@ -741,7 +741,7 @@ export const NfcVignette = () => {
 
 /* ----------------------------------------------- slide 4: share the load */
 
-const MEMBERS = [
+export const MEMBERS = [
   { initial: 'M', name: 'Mo', color: 'primary' },
   { initial: 'A', name: 'Amalie', color: 'success' },
   { initial: 'S', name: 'Sam', color: 'warning' },
@@ -834,104 +834,6 @@ export const CircleVignette = () => {
         <Chip icon={<PeopleAltRounded />} color='neutral'>
           {t('onboarding.circle.takesTurns')}
         </Chip>
-      </Box>
-    </Stage>
-  )
-}
-
-// One member's turn on the task, and one at a time. Slower than the shared
-// CYCLE_MS so each hand-off has room to read.
-const NAG_STEP_MS = 3000
-const NAG_CYCLE_MS = NAG_STEP_MS * MEMBERS.length
-
-// The history entry shown during any given member's turn is the *previous*
-// member's completion — that's the hand-off that put the task on the current
-// person's plate — so this is MEMBERS rotated back by one.
-const NAG_HISTORY_ORDER = [MEMBERS[MEMBERS.length - 1], ...MEMBERS.slice(0, -1)]
-
-// Each entry cycles through the same three depths — front, middle, back —
-// then drops out just before its next lap re-enters at the front. With
-// exactly one entry per member, "back" doubles as the cap on how many stay
-// visible: a 4th completion would simply be this same motion continuing.
-const historyStackKeyframes = {
-  '0%': { opacity: 0, transform: 'translateY(-14px) scale(0.94)', zIndex: 3 },
-  '6%': { opacity: 1, transform: 'translateY(0) scale(1)', zIndex: 3 },
-  '27%': { opacity: 1, transform: 'translateY(0) scale(1)', zIndex: 3 },
-  '33%': {
-    opacity: 0.75,
-    transform: 'translateY(10px) scale(0.94)',
-    zIndex: 2,
-  },
-  '54%': {
-    opacity: 0.75,
-    transform: 'translateY(10px) scale(0.94)',
-    zIndex: 2,
-  },
-  '60%': {
-    opacity: 0.45,
-    transform: 'translateY(20px) scale(0.88)',
-    zIndex: 1,
-  },
-  '88%': {
-    opacity: 0.45,
-    transform: 'translateY(20px) scale(0.88)',
-    zIndex: 1,
-  },
-  '100%': { opacity: 0, transform: 'translateY(30px) scale(0.82)', zIndex: 1 },
-}
-
-/**
- * A tighter cut of "share the load": just the task and whose turn it is.
- * The assignee chip and the history stack ride the same clock, offset by one
- * member, so each hand-off both moves the chip and drops that member's
- * completion onto the top of the stack — pushing the older ones back and
- * capping out at three before the oldest cycles away.
- */
-export const TakesTurnsVignette = () => {
-  const { t } = useTranslation('common')
-  return (
-    <Stage>
-      <MiniChoreCard
-        title={t('onboarding.turns.binsTitle')}
-        due={t('onboarding.turns.binsDue')}
-        repeat={t('onboarding.turns.binsRepeat')}
-        footer={
-          <Cycler cycleMs={NAG_CYCLE_MS}>
-            {MEMBERS.map(member => (
-              <AssigneeChip
-                key={member.name}
-                name={member.name}
-                color={member.color}
-              />
-            ))}
-          </Cycler>
-        }
-      />
-
-      <Box sx={{ position: 'relative', height: 88 }}>
-        {NAG_HISTORY_ORDER.map((member, index) => (
-          <Box
-            key={member.name}
-            sx={{
-              ...cardSx,
-              position: 'absolute',
-              inset: 0,
-              borderRadius: 14,
-              overflow: 'hidden',
-              animation: `historyStack ${NAG_CYCLE_MS}ms ${EASE} ${index * NAG_STEP_MS}ms infinite both`,
-              '@keyframes historyStack': historyStackKeyframes,
-            }}
-          >
-            <HistoryRow
-              status={t('onboarding.turns.completed')}
-              color='success'
-              icon={<CheckRounded />}
-              performer={member.name}
-              meta={t('onboarding.turns.metaJustNow')}
-              divider={false}
-            />
-          </Box>
-        ))}
       </Box>
     </Stage>
   )
