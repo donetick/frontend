@@ -8,6 +8,7 @@ export default defineConfig({
     'board-selection.spec.js',
     'click-selection.spec.js',
     'context-menu.spec.js',
+    'first-launch-theme.spec.js',
     'motion.spec.js',
     'motion-theme.spec.js',
     'page-transition.spec.js',
