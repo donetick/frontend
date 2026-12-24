@@ -20,6 +20,7 @@ class RouteReveal extends Component {
     // Retained split-pane navigation must keep its list position.
     if (previous.disabled || this.props.disabled) return
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
+    if (this.props.hasOwnEntrance) return
 
     const node = this.wrapper.current
     const preference = window.matchMedia(motionQuery)
@@ -66,13 +67,22 @@ class RouteReveal extends Component {
 RouteReveal.propTypes = {
   children: PropTypes.node,
   disabled: PropTypes.bool,
+  hasOwnEntrance: PropTypes.bool,
   pathname: PropTypes.string.isRequired,
 }
 
-const PageTransition = ({ children, disabled = false }) => {
+const PageTransition = ({
+  children,
+  disabled = false,
+  hasOwnEntrance = false,
+}) => {
   const { pathname } = useLocation()
   return (
-    <RouteReveal pathname={pathname} disabled={disabled}>
+    <RouteReveal
+      pathname={pathname}
+      disabled={disabled}
+      hasOwnEntrance={hasOwnEntrance}
+    >
       {children}
     </RouteReveal>
   )
@@ -81,6 +91,8 @@ const PageTransition = ({ children, disabled = false }) => {
 PageTransition.propTypes = {
   children: PropTypes.node,
   disabled: PropTypes.bool,
+  // The page moves its own content in, so only start it at the top.
+  hasOwnEntrance: PropTypes.bool,
 }
 
 export default PageTransition

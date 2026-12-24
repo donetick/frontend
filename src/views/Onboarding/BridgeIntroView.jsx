@@ -24,6 +24,10 @@ import {
   QuietLink,
 } from './OnboardingParts'
 import { BridgeVignette } from './OnboardingVignettes'
+import { useScreenNavigate } from './screenMotion'
+
+// Between the invite and the last screen, so the bar never disappears.
+const PROGRESS = 90
 
 const BENEFITS = [
   { key: 'easy', icon: <PhoneIphoneRounded /> },
@@ -98,6 +102,7 @@ const Rows = ({ children, component }) => (
 const BridgeIntroView = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const moveTo = useScreenNavigate()
   const [offer, setOffer] = useState(null)
   const [hasOpenedBridge, setHasOpenedBridge] = useState(false)
 
@@ -117,7 +122,7 @@ const BridgeIntroView = () => {
     }
   }, [navigate])
 
-  const goNext = () => navigate('/ready', { replace: true })
+  const goNext = () => moveTo('/ready', { replace: true })
 
   const openBridge = () => {
     haptic('medium')
@@ -131,7 +136,7 @@ const BridgeIntroView = () => {
     goNext()
   }
 
-  if (!offer) return <OnboardingShell />
+  if (!offer) return <OnboardingShell progress={PROGRESS} />
 
   if (hasOpenedBridge) {
     const steps = [
@@ -140,7 +145,7 @@ const BridgeIntroView = () => {
       'connect',
     ]
     return (
-      <OnboardingShell key='finish'>
+      <OnboardingShell key='finish' progress={PROGRESS} onSwipeForward={goNext}>
         <IconHalo icon={<TaskAltRounded />} />
         <OnboardingHeading
           title={t('bridgeIntro.finishTitle')}
@@ -172,7 +177,7 @@ const BridgeIntroView = () => {
   }
 
   return (
-    <OnboardingShell key='offer'>
+    <OnboardingShell key='offer' progress={PROGRESS} onSwipeForward={skip}>
       <Box sx={{ mt: 2, mb: 2, ...enter(0) }}>
         <BridgeVignette />
       </Box>

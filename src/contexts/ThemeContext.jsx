@@ -441,7 +441,7 @@ const ThemeContext = ({ children }) => {
   return (
     <ThemeSkinContext.Provider value={skinContext}>
       <CacheProvider value={cache}>
-        <CssVarsProvider theme={theme}>
+        <CssVarsProvider theme={theme} defaultMode='system'>
           <CssBaseline />
           <StartupThemeSync skin={skin} />
           {children}

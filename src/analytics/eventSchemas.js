@@ -17,20 +17,20 @@ const PAYWALL_INVOKER_SCHEMA =
   'enum:onboarding,account_settings,settings,advanced_reminders,' +
   'reminder_channels,history_window,thing_triggers,project_limit,' +
   'quick_filter_limit,file_upload,calendar_sync,realtime_sync,webhooks,' +
-  'api_tokens,child_accounts,unknown'
+  'api_tokens,child_accounts,circle_member_limit,unknown'
 
 // Keep synchronized with TEMPLATE_ENTRY_POINT in src/data/taskTemplates.js.
 const TEMPLATE_ENTRY_POINT_SCHEMA =
   'enum:empty_state,project_empty_state,home_empty_state,onboarding,add_task,' +
   'settings,navigation,direct_link,developer,unknown'
 
-// Every screen of the first-run flow, in order. slide_* are the carousel;
-// heard_about is the attribution question, now asked after the first
-// completion rather than during signup (official instance only).
+// Every screen of the first-run flow, in order. slide_* are the carousel.
+// After signup the official instance shows heard_about (the attribution
+// question) and self-hosted shows privacy.
 const ONBOARDING_STEP_SCHEMA =
   'enum:slide_problem,slide_capture,slide_circle,slide_reminders,' +
-  'get_started,signup,privacy,circle_setup,circle_waiting,starter,' +
-  'starter_review,circle_invite,bridge,ready,heard_about'
+  'get_started,signup,heard_about,privacy,circle_setup,circle_waiting,starter,' +
+  'starter_review,starter_typed,starter_reminders,circle_invite,bridge,ready'
 
 export const EVENT_SCHEMAS = {
   onboarding_started: withCommon({}),
@@ -53,6 +53,15 @@ export const EVENT_SCHEMAS = {
   onboarding_option_selected: withCommon({
     option: 'string',
     step: 'string',
+  }),
+  // Sent once when starter tasks are saved: whether they were typed in or
+  // picked from our suggestions, and who they are for. `household` is missing
+  // when that question was left blank. Never the task names.
+  starter_tasks_added: withCommon({
+    task_source: 'enum:typed,suggested',
+    // Keep synchronized with HOUSEHOLD_TYPES in src/data/starterTasks.js.
+    household: 'enum:solo,partner,roommates,family',
+    task_count: 'number',
   }),
   paywall_result: withCommon({
     invoker: PAYWALL_INVOKER_SCHEMA,
@@ -79,7 +88,8 @@ export const EVENT_SCHEMAS = {
     // quick_add/voice/scan/share = the AddTaskModal popup; full_page/clone =
     // the dedicated create page (ChoreEdit.jsx with no existing chore id).
     source:
-      'enum:quick_add,voice,scan,share,full_page,clone,bulk_import,starter',
+      'enum:quick_add,voice,scan,share,full_page,clone,bulk_import,starter,' +
+      'starter_typed',
   }),
   // Sent once the server accepts a completion, so an offline completion
   // counts when it syncs, not when it was tapped.

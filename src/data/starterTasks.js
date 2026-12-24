@@ -67,7 +67,7 @@ const STARTER_POOLS = {
     { template: 'room-cleaning', task: 8, title: 'Mop the floors' },
   ],
   kitchen: [
-    { template: 'home-reset', task: 0 },
+    { template: 'home-reset', task: 0, title: 'Reset the kitchen' },
     { title: 'Clear out old food from the fridge', repeat: 'every week' },
     {
       template: 'dishwasher',
@@ -292,9 +292,31 @@ export const buildStarterSuggestions = ({ household, interests = [] }) => {
   )
 }
 
-const toDateString = date => {
-  const pad = n => String(n).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+/** What "When should we remind you?" offers. */
+export const REMINDER_TIMES = [
+  { key: 'morning', hour: 8 },
+  { key: 'afterWork', hour: 18 },
+  { key: 'evening', hour: 20 },
+]
+
+/** Preselected, and used where that question isn't asked (the web). */
+export const DEFAULT_REMINDER_HOUR = 18
+
+/**
+ * When a suggestion is first due. Today's moves to tomorrow once the hour has
+ * passed: a repeating task keeps the time it starts with, so it can't just
+ * start later today.
+ */
+export const starterDueDate = (
+  item,
+  now = new Date(),
+  hour = DEFAULT_REMINDER_HOUR,
+) => {
+  const due = new Date(now)
+  due.setDate(due.getDate() + (item.due ?? 0))
+  due.setHours(hour, 0, 0, 0)
+  if (due <= now) due.setDate(due.getDate() + 1)
+  return due
 }
 
 /**
@@ -302,19 +324,15 @@ const toDateString = date => {
  * template library hands to the importer: one parser and one payload builder
  * for every way tasks are created in bulk.
  */
-export const starterImportText = (suggestions, today = new Date()) =>
+export const starterImportText = (suggestions, now = new Date(), hour) =>
   JSON.stringify({
     format: 'donetick',
     version: 2,
     title: 'Starter tasks',
-    tasks: suggestions.map(item => {
-      const due = new Date(today)
-      due.setDate(due.getDate() + (item.due ?? 0))
-      return {
-        title: item.title,
-        ...(item.description ? { description: item.description } : {}),
-        ...(item.repeat ? { repeat: item.repeat } : {}),
-        due: toDateString(due),
-      }
-    }),
+    tasks: suggestions.map(item => ({
+      title: item.title,
+      ...(item.description ? { description: item.description } : {}),
+      ...(item.repeat ? { repeat: item.repeat } : {}),
+      due: starterDueDate(item, now, hour).toISOString(),
+    })),
   })

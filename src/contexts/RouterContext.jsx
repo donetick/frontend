@@ -394,6 +394,19 @@ const routes = [
       },
     ],
   },
+  // Outside App on purpose: no session, nav bar or first-launch redirect.
+  // `DEV` is false in a build, which drops the preview from the bundle.
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: '/debug/onboarding',
+          lazy: async () => ({
+            Component: (await import('../dev/onboarding/OnboardingDebugView'))
+              .default,
+          }),
+        },
+      ]
+    : []),
 ]
 
 // basename lets the app run under a runtime path prefix (e.g. Home Assistant ingress).
