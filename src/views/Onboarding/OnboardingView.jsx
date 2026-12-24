@@ -8,15 +8,19 @@ import { track } from '../../analytics'
 import Logo from '../../Logo'
 import { haptic, markOnboardingSeen } from '../../utils/Onboarding'
 import { authButtonSx } from '../Authorization/authStyles'
+import { EASE } from './OnboardingParts'
 import {
   CaptureVignette,
   ProblemVignette,
   ScheduleVignette,
   TakesTurnsVignette,
 } from './OnboardingVignettes'
+import { clearTravel, useScreenNavigate } from './screenMotion'
 
-const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 const SWIPE_THRESHOLD = 56
+// A quick flick counts too, however short: px per ms, past an accidental nudge.
+const FLICK_VELOCITY = 0.3
+const FLICK_THRESHOLD = 16
 
 /**
  * In the order that sells: the problem first, then the things Donetick does
@@ -76,10 +80,25 @@ const Dots = ({ activeIndex, count, onSelect }) => {
 const OnboardingView = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const moveTo = useScreenNavigate()
   const [activeIndex, setActiveIndex] = useState(0)
   const [drag, setDrag] = useState(0)
   const pointerRef = useRef(null)
   const viewportRef = useRef(null)
+  // How often each slide was arrived at. Remounting on that replays the
+  // entrance of the one coming in and leaves alone the one sliding out.
+  const [played, setPlayed] = useState({
+    index: 0,
+    times: SLIDES.map((_, index) => (index === 0 ? 1 : 0)),
+  })
+  if (played.index !== activeIndex) {
+    setPlayed({
+      index: activeIndex,
+      times: played.times.map((count, index) =>
+        index === activeIndex ? count + 1 : count,
+      ),
+    })
+  }
 
   const isFirst = activeIndex === 0
   const isLast = activeIndex === SLIDES.length - 1
@@ -101,8 +120,8 @@ const OnboardingView = () => {
 
   const finish = useCallback(() => {
     markOnboardingSeen()
-    navigate('/get-started', { replace: true })
-  }, [navigate])
+    moveTo('/get-started', { replace: true })
+  }, [moveTo])
 
   // The two ways past the slides for someone who isn't starting from scratch.
   // Pushed, not replaced, so Back returns here.
@@ -113,6 +132,7 @@ const OnboardingView = () => {
       option,
     })
     markOnboardingSeen()
+    clearTravel()
     navigate(path, { state })
   }
 
@@ -133,19 +153,26 @@ const OnboardingView = () => {
     goTo(activeIndex + 1)
   }
 
+  // In right-to-left languages the next slide waits on the left.
+  const forward = document.documentElement.dir === 'rtl' ? -1 : 1
+
   // Arrow keys for keyboard/desktop parity with swiping.
   useEffect(() => {
     const onKeyDown = event => {
-      if (event.key === 'ArrowRight') goTo(activeIndex + 1)
-      if (event.key === 'ArrowLeft') goTo(activeIndex - 1)
+      if (event.key === 'ArrowRight') goTo(activeIndex + forward)
+      if (event.key === 'ArrowLeft') goTo(activeIndex - forward)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [activeIndex, goTo])
+  }, [activeIndex, forward, goTo])
 
   const onPointerDown = event => {
     if (event.pointerType === 'mouse' && event.button !== 0) return
-    pointerRef.current = { id: event.pointerId, startX: event.clientX }
+    pointerRef.current = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startedAt: event.timeStamp,
+    }
   }
 
   const onPointerMove = event => {
@@ -153,7 +180,8 @@ const OnboardingView = () => {
     if (!pointer || pointer.id !== event.pointerId) return
 
     const delta = event.clientX - pointer.startX
-    const atEdge = (activeIndex === 0 && delta > 0) || (isLast && delta < 0)
+    const atEdge =
+      (isFirst && delta * forward > 0) || (isLast && delta * forward < 0)
     // Rubber-band past the first and last slide instead of hard-stopping.
     setDrag(atEdge ? delta * 0.35 : delta)
   }
@@ -162,12 +190,18 @@ const OnboardingView = () => {
     const pointer = pointerRef.current
     if (!pointer || pointer.id !== event.pointerId) return
 
-    const delta = event.clientX - pointer.startX
     pointerRef.current = null
     setDrag(0)
+    // The browser took the touch over, to scroll: not an answer.
+    if (event.type === 'pointercancel') return
 
-    if (delta <= -SWIPE_THRESHOLD) goTo(activeIndex + 1)
-    else if (delta >= SWIPE_THRESHOLD) goTo(activeIndex - 1)
+    const delta = event.clientX - pointer.startX
+    const distance = Math.abs(delta)
+    const velocity = distance / Math.max(event.timeStamp - pointer.startedAt, 1)
+    const isSwipe =
+      distance >= SWIPE_THRESHOLD ||
+      (distance >= FLICK_THRESHOLD && velocity >= FLICK_VELOCITY)
+    if (isSwipe) goTo(activeIndex - Math.sign(delta) * forward)
   }
 
   const width = viewportRef.current?.offsetWidth || 1
@@ -185,6 +219,7 @@ const OnboardingView = () => {
       }}
     >
       <Box
+        data-screen-part='header'
         sx={{
           display: 'flex',
           alignItems: 'center',
@@ -226,6 +261,7 @@ const OnboardingView = () => {
 
       <Box
         ref={viewportRef}
+        data-screen-part='content'
         role='group'
         aria-roledescription='carousel'
         aria-label={t('onboarding.carousel.ariaLabel')}
@@ -250,7 +286,7 @@ const OnboardingView = () => {
             // its content and push the slides past the viewport.
             minWidth: 0,
             minHeight: 0,
-            transform: `translate3d(calc(${-activeIndex * 100}% + ${dragPercent}%), 0, 0)`,
+            transform: `translate3d(calc(${-activeIndex * 100 * forward}% + ${dragPercent}%), 0, 0)`,
             transition: pointerRef.current ? 'none' : `transform 360ms ${EASE}`,
             '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
           }}
@@ -288,13 +324,11 @@ const OnboardingView = () => {
                     justifyContent: 'center',
                   }}
                 >
-                  {/* Remounting on activation replays the vignette's
-                      entrance instead of it playing off-screen once. */}
-                  <Visual key={active ? 'active' : 'idle'} />
+                  <Visual key={played.times[index]} />
                 </Box>
 
                 <Box
-                  key={active ? 'copy-active' : 'copy-idle'}
+                  key={`copy-${played.times[index]}`}
                   sx={{
                     textAlign: 'center',
                     '@media (prefers-reduced-motion: reduce)': {
@@ -339,6 +373,7 @@ const OnboardingView = () => {
       </Box>
 
       <Box
+        data-screen-part='footer'
         sx={{
           px: 3,
           pt: 1,

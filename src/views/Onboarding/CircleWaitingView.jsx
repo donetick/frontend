@@ -28,6 +28,7 @@ import {
   OnboardingShell,
   QuietLink,
 } from './OnboardingParts'
+import { useScreenNavigate } from './screenMotion'
 
 const CHECK_EVERY_MS = 15 * 1000
 
@@ -52,6 +53,7 @@ const fetchJoinRequest = async code => {
 const CircleWaitingView = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const moveTo = useScreenNavigate()
   const location = useLocation()
   const queryClient = useQueryClient()
   const { showNotification } = useNotification()
@@ -146,15 +148,20 @@ const CircleWaitingView = () => {
     }
   }
 
-  const leaveTo = (path, state) => {
+  const leaveTo = (path, { back, state } = {}) => {
     finished.current = true
     clearJoinRequest()
-    navigate(path, { replace: true, state })
+    moveTo(path, { back, replace: true, state })
   }
+
+  const enterOtherCode = () =>
+    leaveTo('/circle-setup', { back: true, state: { mode: 'join' } })
 
   const lookAround = () => {
     track('onboarding_skipped', { step: 'circle_waiting' })
-    leaveTo('/')
+    finished.current = true
+    clearJoinRequest()
+    navigate('/', { replace: true })
   }
 
   if (!code || status === JOIN_STATUS.APPROVED) return null
@@ -188,7 +195,7 @@ const CircleWaitingView = () => {
             variant='plain'
             color='neutral'
             fullWidth
-            onClick={() => leaveTo('/circle-setup', { mode: 'join' })}
+            onClick={enterOtherCode}
             sx={authButtonSx}
           >
             {t('circleWaiting.differentCode')}
@@ -200,7 +207,7 @@ const CircleWaitingView = () => {
 
   return (
     <OnboardingShell key='waiting'>
-      <IconHalo icon={<HourglassEmptyRounded />} />
+      <IconHalo isWaiting icon={<HourglassEmptyRounded />} />
       <OnboardingHeading
         title={t('circleWaiting.title')}
         subtitle={
@@ -263,7 +270,7 @@ const CircleWaitingView = () => {
             columnGap: 2.5,
           }}
         >
-          <QuietLink onClick={() => leaveTo('/circle-setup', { mode: 'join' })}>
+          <QuietLink onClick={enterOtherCode}>
             {t('circleWaiting.differentCode')}
           </QuietLink>
           <QuietLink onClick={lookAround}>

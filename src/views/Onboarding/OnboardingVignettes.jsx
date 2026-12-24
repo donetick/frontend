@@ -24,6 +24,7 @@ import {
   getPriorityColor,
   getTextColorFromBackgroundColor,
 } from '../../utils/Colors.jsx'
+import { CheckCircle } from './OnboardingParts'
 
 /**
  * Small living previews of the real product, one per onboarding slide.
@@ -1693,6 +1694,7 @@ export const TaskCard = ({
           width: '4px',
           bgcolor: barColor ?? color ?? 'primary.500',
           opacity: isMuted ? 0.35 : 1,
+          transition: `opacity 200ms ${EASE}`,
         },
         ...reducedMotion,
       }}
@@ -1702,26 +1704,7 @@ export const TaskCard = ({
         '--land-turn': turn.trim(),
       }}
     >
-      <Box
-        aria-hidden='true'
-        sx={{
-          flex: '0 0 auto',
-          width: 22,
-          height: 22,
-          borderRadius: '50%',
-          display: 'grid',
-          placeItems: 'center',
-          border: '2px solid',
-          borderColor: isTicked ? 'primary.500' : 'neutral.outlinedBorder',
-          bgcolor: isTicked ? 'primary.500' : 'transparent',
-          color: 'common.white',
-          '--Icon-color': 'currentColor',
-          transition: `background-color 200ms ${EASE}, border-color 200ms ${EASE}`,
-          '& svg': { fontSize: '0.9rem' },
-        }}
-      >
-        {isTicked && <CheckRounded />}
-      </Box>
+      <CheckCircle isChecked={isTicked} />
 
       <Box sx={{ flex: 1, minWidth: 0 }}>
         <Typography

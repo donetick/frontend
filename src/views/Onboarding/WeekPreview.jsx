@@ -64,7 +64,7 @@ export const WeekStrip = ({ tasks }) => {
                   bgcolor: isBusy ? 'primary.500' : 'transparent',
                   animation: `dotIn 420ms cubic-bezier(0.22, 1, 0.36, 1) ${300 + index * 70}ms backwards`,
                   '@keyframes dotIn': {
-                    from: { opacity: 0, transform: 'scale(0)' },
+                    from: { opacity: 0, transform: 'scale(0.6)' },
                   },
                 }}
               />

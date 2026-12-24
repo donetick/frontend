@@ -31,6 +31,7 @@ import {
 import { TaskCard } from './OnboardingVignettes'
 import { BlankCard } from './StarterDeck'
 import TaskSchedule from './TaskSchedule'
+import { useListMotion } from './useListMotion'
 
 const PLAIN_EXAMPLES = ['dentist', 'rent', 'plants']
 const TYPE_MS = 70
@@ -92,6 +93,7 @@ const StarterTypedStage = ({
 }) => {
   const { t } = useTranslation()
   const { language } = useLocalization()
+  const listRef = useListMotion()
   const [draft, setDraft] = useState('')
   // The draft's card keeps its key once added, so it stays put.
   const [draftKey, setDraftKey] = useState(generateUUID)
@@ -277,6 +279,7 @@ const StarterTypedStage = ({
         </Box>
       ) : (
         <Box
+          ref={listRef}
           component='ul'
           sx={{
             display: 'flex',

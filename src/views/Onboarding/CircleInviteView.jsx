@@ -2,7 +2,6 @@ import { IosShareRounded } from '@mui/icons-material'
 import { Box, Button, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
 
 import { track } from '../../analytics'
 import Logo from '../../Logo'
@@ -16,6 +15,7 @@ import { haptic } from '../../utils/Onboarding'
 import { authButtonSx } from '../Authorization/authStyles'
 import { enter, OnboardingHeading, OnboardingShell } from './OnboardingParts'
 import { cardSx, Stage } from './OnboardingVignettes'
+import { useScreenNavigate } from './screenMotion'
 
 /** The invite as it lands in their messages. */
 const InviteMessage = ({ sender, text }) => {
@@ -96,7 +96,7 @@ const InviteMessage = ({ sender, text }) => {
  */
 const CircleInviteView = () => {
   const { t } = useTranslation()
-  const navigate = useNavigate()
+  const navigate = useScreenNavigate()
   const { showNotification } = useNotification()
   const { data: userProfile } = useUserProfile()
   const [circles, setCircles] = useState([])

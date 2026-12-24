@@ -1,8 +1,6 @@
-import { CheckRounded } from '@mui/icons-material'
 import { Box, Button, Input, Link, Switch, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
 
 import { track } from '../../analytics'
 import { isOfficialDonetickInstance } from '../../utils/FeatureToggle'
@@ -12,17 +10,8 @@ import {
   recordPrivacyPreferences,
 } from '../../utils/Onboarding'
 import { authButtonSx } from '../Authorization/authStyles'
-
-const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
-
-const enter = (delay = 0) => ({
-  animation: `heardAboutIn 520ms ${EASE} ${delay}ms both`,
-  '@keyframes heardAboutIn': {
-    from: { opacity: 0, transform: 'translateY(12px)' },
-    to: { opacity: 1, transform: 'none' },
-  },
-  '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
-})
+import { CheckCircle, EASE, enter, reveal } from './OnboardingParts'
+import { useScreenNavigate } from './screenMotion'
 
 // Keys, not labels: the selected value is recorded as the acquisition source,
 // so it has to stay stable across locales. Display copy lives in
@@ -50,9 +39,12 @@ const Shell = ({ children }) => (
       px: 3,
       pb: 3,
       bgcolor: 'background.body',
+      // The next screen slides in from beyond the edge.
+      overflowX: 'clip',
     }}
   >
     <Box
+      data-screen-part='content'
       sx={{
         width: '100%',
         maxWidth: 420,
@@ -145,35 +137,22 @@ const AcquisitionSurvey = ({ onDone }) => {
                 fontSize: '0.9rem',
                 textAlign: 'left',
                 cursor: 'pointer',
-                transition: `border-color 200ms ${EASE}, background-color 200ms ${EASE}`,
+                transition: `border-color 200ms ${EASE}, background-color 200ms ${EASE}, transform 200ms ${EASE}`,
+                '&:active': { transform: 'scale(0.985)' },
+                '@media (prefers-reduced-motion: reduce)': {
+                  '&:active': { transform: 'none' },
+                  transition: 'none',
+                },
               }}
             >
               {t(`onboarding.heardAbout.sources.${source}`)}
-              <Box
-                sx={{
-                  flex: '0 0 auto',
-                  width: 22,
-                  height: 22,
-                  borderRadius: '50%',
-                  display: 'grid',
-                  placeItems: 'center',
-                  border: '1.5px solid',
-                  borderColor: active
-                    ? 'primary.500'
-                    : 'neutral.outlinedBorder',
-                  bgcolor: active ? 'primary.500' : 'transparent',
-                  color: 'common.white',
-                  '& svg': { fontSize: '0.9rem' },
-                }}
-              >
-                {active && <CheckRounded />}
-              </Box>
+              <CheckCircle isChecked={active} />
             </Box>
           )
         })}
 
         {selected === OTHER && (
-          <Box sx={{ mt: 0.5, ...enter(0) }}>
+          <Box sx={{ mt: 0.5, ...reveal }}>
             <Input
               placeholder={t('onboarding.heardAbout.detailPlaceholder')}
               value={detail}
@@ -316,7 +295,7 @@ const PrivacyPreferences = ({ onDone }) => {
  * privacy consent, before anything is sent.
  */
 const HeardAboutView = () => {
-  const navigate = useNavigate()
+  const navigate = useScreenNavigate()
   const [isOfficial, setIsOfficial] = useState(null)
 
   useEffect(() => {

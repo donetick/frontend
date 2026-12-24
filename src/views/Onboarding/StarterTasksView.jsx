@@ -17,7 +17,6 @@ import {
 import { Box, Button, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
 
 import { track } from '../../analytics'
 import {
@@ -56,6 +55,7 @@ import {
   QuietLink,
 } from './OnboardingParts'
 import { Stage, TaskCard } from './OnboardingVignettes'
+import { moveScreen, useScreenNavigate } from './screenMotion'
 import StarterDeck from './StarterDeck'
 import StarterRemindersStage from './StarterRemindersStage'
 import StarterTypedStage from './StarterTypedStage'
@@ -112,7 +112,12 @@ const InterestPill = ({ active, children, color, icon, onClick }) => (
       fontWeight: 600,
       fontSize: '0.8125rem',
       cursor: 'pointer',
-      transition: `border-color 200ms ${EASE}, background-color 200ms ${EASE}`,
+      transition: `border-color 200ms ${EASE}, background-color 200ms ${EASE}, transform 200ms ${EASE}`,
+      '&:active': { transform: 'scale(0.97)' },
+      '@media (prefers-reduced-motion: reduce)': {
+        '&:active': { transform: 'none' },
+        transition: 'none',
+      },
       '& svg': { fontSize: '1.15rem', color },
       '&:focus-visible': {
         outline: '2px solid',
@@ -147,7 +152,7 @@ const capitalize = text => text.charAt(0).toUpperCase() + text.slice(1)
  */
 const StarterTasksView = ({ startAt }) => {
   const { t } = useTranslation()
-  const navigate = useNavigate()
+  const navigate = useScreenNavigate()
   const { showError } = useNotification()
   const { data: userProfile } = useUserProfile()
   const { data: resource } = useResource()
@@ -167,7 +172,6 @@ const StarterTasksView = ({ startAt }) => {
 
   useEffect(() => {
     track('onboarding_step_viewed', { step: STAGE_STEPS[stage] })
-    window.scrollTo(0, 0)
   }, [stage])
 
   // A solo household has nobody to invite, and a single-circle server has no
@@ -177,6 +181,10 @@ const StarterTasksView = ({ startAt }) => {
       ? '/bridge-intro'
       : '/circle-invite'
   const goNext = () => navigate(nextPath, { replace: true })
+
+  const showStage = next => moveScreen(() => setStage(next))
+  const goBackTo = previous =>
+    moveScreen(() => setStage(previous), { back: true })
 
   const toggleInterest = interest => {
     haptic()
@@ -208,7 +216,7 @@ const StarterTasksView = ({ startAt }) => {
     haptic('medium')
     recordAnswers()
     setIsTyping(true)
-    setStage('typed')
+    showStage('typed')
   }
 
   const showSuggestions = () => {
@@ -221,7 +229,7 @@ const StarterTasksView = ({ startAt }) => {
       return
     }
     setSuggestions(next)
-    setStage('review')
+    showStage('review')
   }
 
   const skip = () => {
@@ -324,7 +332,7 @@ const StarterTasksView = ({ startAt }) => {
       if (!allowed || tasks.some(task => task.usesHour)) {
         setIsAllowed(allowed)
         setIsAdding(false)
-        setStage('reminders')
+        showStage('reminders')
         return
       }
     }
@@ -366,7 +374,7 @@ const StarterTasksView = ({ startAt }) => {
         isSaving={isAdding}
         list={typed}
         userProfile={userProfile}
-        onBack={() => setStage('questions')}
+        onBack={() => goBackTo('questions')}
         onChange={setTyped}
         onContinue={list => {
           setTyped(list)
@@ -383,7 +391,7 @@ const StarterTasksView = ({ startAt }) => {
         isAllowed={isAllowed}
         isTyped={isTyping}
         tasks={isTyping ? typedPlan(typed) : pickedPlan}
-        onBack={() => setStage(isTyping ? 'typed' : 'review')}
+        onBack={() => goBackTo(isTyping ? 'typed' : 'review')}
         onDone={goNext}
         onSave={saveTasks}
         onSkip={skip}
@@ -411,7 +419,7 @@ const StarterTasksView = ({ startAt }) => {
             <FooterLinks>
               <QuietLink
                 disabled={isAdding}
-                onClick={() => setStage('questions')}
+                onClick={() => goBackTo('questions')}
               >
                 {t('starterTasks.back')}
               </QuietLink>

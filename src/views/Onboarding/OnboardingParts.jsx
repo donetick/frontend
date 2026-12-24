@@ -1,47 +1,114 @@
+import { CheckRounded } from '@mui/icons-material'
 import { Box, Link, Typography } from '@mui/joy'
+import { useEffect, useState } from 'react'
+
+import { MOTION } from '../../constants/motion'
 
 export const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 
+/** Part of a screen coming in, from the side set by screenMotion.js. */
 export const enter = (delay = 0) => ({
   animation: `onboardingIn 520ms ${EASE} ${delay}ms both`,
   '@keyframes onboardingIn': {
-    from: { opacity: 0, transform: 'translateY(12px)' },
+    from: {
+      opacity: 0,
+      transform:
+        'translate3d(var(--screen-enter-x, 0px), var(--screen-enter-y, 12px), 0)',
+    },
     to: { opacity: 1, transform: 'none' },
   },
   '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
 })
+
+/** Something new on a screen that is already there. */
+export const reveal = {
+  animation: `onboardingReveal ${MOTION.modal}ms ${MOTION.easeOut} both`,
+  '@keyframes onboardingReveal': {
+    from: { opacity: 0, transform: 'translateY(-8px)' },
+    to: { opacity: 1, transform: 'none' },
+  },
+  '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+}
+
+/** The round check of a task or an answer. Fills in, and empties again. */
+export const CheckCircle = ({ isChecked }) => (
+  <Box
+    aria-hidden='true'
+    sx={{
+      flex: '0 0 auto',
+      width: 22,
+      height: 22,
+      borderRadius: '50%',
+      display: 'grid',
+      placeItems: 'center',
+      border: '2px solid',
+      borderColor: isChecked ? 'primary.500' : 'neutral.outlinedBorder',
+      bgcolor: isChecked ? 'primary.500' : 'transparent',
+      color: 'common.white',
+      '--Icon-color': 'currentColor',
+      transition: `background-color ${MOTION.popup}ms ${EASE}, border-color ${MOTION.popup}ms ${EASE}`,
+      '& svg': {
+        fontSize: '0.9rem',
+        opacity: isChecked ? 1 : 0,
+        transform: isChecked ? 'none' : 'scale(0.6)',
+        transition: `opacity ${MOTION.popup}ms ${EASE}, transform ${MOTION.popup}ms ${EASE}`,
+      },
+      '@media (prefers-reduced-motion: reduce)': {
+        '&, & svg': { transition: 'none' },
+      },
+    }}
+  >
+    <CheckRounded />
+  </Box>
+)
+
+// Every screen draws its own bar, so it has to start where the last one was.
+let shownProgress = 0
 
 /**
  * How far along setup is, in percent. Without step numbers, because the count
  * depends on the answers. Drawn like the dots under the slides. Decorative:
  * every screen has its own heading.
  */
-const OnboardingProgress = ({ value }) => (
-  <Box
-    aria-hidden
-    sx={{
-      width: 96,
-      height: 6,
-      mt: 2.5,
-      mb: 2,
-      flex: '0 0 auto',
-      borderRadius: '999px',
-      bgcolor: 'neutral.softBg',
-      overflow: 'hidden',
-    }}
-  >
+const OnboardingProgress = ({ value }) => {
+  const [from] = useState(shownProgress)
+  useEffect(() => {
+    shownProgress = value
+  }, [value])
+  const filledTo = percent =>
+    `translateX(calc(${percent - 100}% * var(--fill-sign)))`
+  return (
     <Box
+      aria-hidden
       sx={{
-        width: `${value}%`,
-        height: '100%',
-        borderRadius: 'inherit',
-        bgcolor: 'primary.500',
-        transition: `width 520ms ${EASE}`,
-        '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
+        width: 96,
+        height: 6,
+        mt: 2.5,
+        mb: 2,
+        flex: '0 0 auto',
+        borderRadius: '999px',
+        bgcolor: 'neutral.softBg',
+        overflow: 'hidden',
       }}
-    />
-  </Box>
-)
+    >
+      <Box
+        sx={{
+          height: '100%',
+          borderRadius: 'inherit',
+          bgcolor: 'primary.500',
+          '--fill-sign': 1,
+          '[dir="rtl"] &': { '--fill-sign': -1 },
+          transform: filledTo(value),
+          animation: `progressFrom${from} 520ms ${EASE} backwards`,
+          [`@keyframes progressFrom${from}`]: {
+            from: { transform: filledTo(from) },
+          },
+          '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+        }}
+      />
+    </Box>
+  )
+}
 
 /**
  * `footer` holds the buttons of a screen that can grow past the phone: it
@@ -70,6 +137,7 @@ export const OnboardingShell = ({
   >
     {progress && <OnboardingProgress value={progress} />}
     <Box
+      data-screen-part='content'
       sx={{
         width: '100%',
         maxWidth: 420,
@@ -83,6 +151,7 @@ export const OnboardingShell = ({
     </Box>
     {footer && (
       <Box
+        data-screen-part='footer'
         sx={{
           position: 'sticky',
           bottom: 0,
@@ -184,8 +253,9 @@ export const ChoiceTile = ({
       cursor: 'pointer',
       transform: isActive ? 'translateY(-2px)' : 'none',
       transition: `transform 200ms ${EASE}, border-color 200ms ${EASE}, background-color 200ms ${EASE}`,
+      '&:active': { transform: 'scale(0.97)' },
       '@media (prefers-reduced-motion: reduce)': {
-        transform: 'none',
+        '&, &:active': { transform: 'none' },
         transition: 'none',
       },
       '& svg': {
@@ -219,9 +289,10 @@ export const FooterLinks = ({ children }) => (
 /**
  * A halo'd icon standing in for the vignette on the join path: there is
  * nothing to illustrate about someone else's circle yet, so it borrows the
- * glow of the vignettes. Children replace the icon and its ring.
+ * glow of the vignettes. Children replace the icon and its ring. With
+ * `isWaiting` the glow breathes, for a screen that is checking on its own.
  */
-export const IconHalo = ({ children, icon }) => (
+export const IconHalo = ({ children, icon, isWaiting }) => (
   <Box
     sx={{
       position: 'relative',
@@ -240,6 +311,14 @@ export const IconHalo = ({ children, icon }) => (
         bgcolor: 'primary.softBg',
         opacity: 0.6,
         filter: 'blur(28px)',
+        ...(isWaiting && {
+          animation: 'haloBreathe 2400ms ease-in-out infinite alternate',
+          '@keyframes haloBreathe': {
+            from: { opacity: 0.4, transform: 'scale(0.9)' },
+            to: { opacity: 0.9, transform: 'scale(1.1)' },
+          },
+          '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+        }),
       },
       '& > *': { position: 'relative' },
       ...enter(0),
