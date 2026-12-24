@@ -9,9 +9,9 @@ import Logo from '../../Logo'
 import { haptic, markOnboardingSeen } from '../../utils/Onboarding'
 import { readSwipe } from '../../utils/screenSwipe'
 import { authButtonSx } from '../Authorization/authStyles'
+import { CaptureVignette } from './CaptureVignette'
 import { EASE } from './OnboardingParts'
 import {
-  CaptureVignette,
   ProblemVignette,
   ScheduleVignette,
   TakesTurnsVignette,

@@ -105,14 +105,16 @@ const VIEWS = [
     key: 'board',
     Icon: ViewKanban,
     spots: [
-      { start: 51.5 + 2, top: 36 },
-      { start: 2, top: 36 },
-      { start: 2, top: 102 },
-      { start: 2, top: 168 },
-    ].map(spot => ({ ...spot, width: 44.5, height: 60 })),
+      { start: 51.5 + 2, top: 56 },
+      { start: 2, top: 56 },
+      { start: 2, top: 116 },
+      { start: 2, top: 176 },
+    ].map(spot => ({ ...spot, width: 44.5, height: 54 })),
   },
 ]
-// The first task is the one already done on the board.
+// Boards belong to projects, so there the four cards are a project's tasks, in
+// the same order. The first one is already done.
+const PROJECT_TASKS = ['measureWalls', 'pickPaint', 'orderRug', 'hangShelves']
 const DONE_ON_BOARD = 0
 
 const stillWhenReduced = {
@@ -313,28 +315,37 @@ const BoardScenery = ({ isShown }) => {
   return (
     <Scenery
       isShown={isShown}
-      sx={{ display: 'flex', justifyContent: 'space-between' }}
+      sx={{ display: 'flex', flexDirection: 'column', gap: '4px' }}
     >
-      {['views.toDo', 'turns.completed'].map(column => (
-        <Box
-          key={column}
-          sx={{
-            ...cardSx,
-            width: '48.5%',
-            px: 1.25,
-            pt: 1,
-            boxShadow: 'none',
-            bgcolor: 'background.level1',
-          }}
-        >
-          <SmallLabel>{t(`onboarding.${column}`)}</SmallLabel>
-        </Box>
-      ))}
+      <Typography
+        noWrap
+        level='title-sm'
+        sx={{ height: 20, px: 0.5, fontSize: '0.8125rem', fontWeight: 700 }}
+      >
+        {t('onboarding.views.project')}
+      </Typography>
+      <Box sx={{ flex: 1, display: 'flex', justifyContent: 'space-between' }}>
+        {['views.toDo', 'turns.completed'].map(column => (
+          <Box
+            key={column}
+            sx={{
+              ...cardSx,
+              width: '48.5%',
+              px: 1.25,
+              pt: 0.875,
+              boxShadow: 'none',
+              bgcolor: 'background.level1',
+            }}
+          >
+            <SmallLabel>{t(`onboarding.${column}`)}</SmallLabel>
+          </Box>
+        ))}
+      </Box>
     </Scenery>
   )
 }
 
-const Task = ({ spot, task, view }) => {
+const Task = ({ projectTask, spot, task, view }) => {
   const { t } = useTranslation()
   const isCalendar = view === 'calendar'
   const isBoard = view === 'board'
@@ -387,8 +398,12 @@ const Task = ({ spot, task, view }) => {
         <CheckCircle isChecked={isBoard && task === TASKS[DONE_ON_BOARD]} />
         <Box sx={{ flex: 1, minWidth: 0 }}>
           <Typography
+            // A new name fades in rather than changing under the reader.
+            key={isBoard ? 'project' : 'home'}
             level='title-sm'
             sx={{
+              animation: 'taskNameIn 320ms ease',
+              '@keyframes taskNameIn': { from: { opacity: 0 } },
               fontSize: '0.8125rem',
               fontWeight: 600,
               lineHeight: 1.3,
@@ -406,7 +421,9 @@ const Task = ({ spot, task, view }) => {
                   }),
             }}
           >
-            {t(`onboarding.things.${task.key}`)}
+            {isBoard
+              ? t(`onboarding.views.${projectTask}`)
+              : t(`onboarding.things.${task.key}`)}
           </Typography>
           {hasLabel && (
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.375 }}>
@@ -435,7 +452,8 @@ const Task = ({ spot, task, view }) => {
 
 /**
  * The same four tasks, rearranged into each view in turn: it is one list that
- * can be looked at in different ways, not five features to learn. Moves only
+ * can be looked at in different ways, not five features to learn. Only the
+ * board, which needs a project, gives the cards other names. Moves only
  * while its slide is the one on screen. With reduced motion it stays on the
  * list.
  */
@@ -481,6 +499,7 @@ export const ViewsVignette = ({ isActive }) => {
         {TASKS.map((task, index) => (
           <Task
             key={task.key}
+            projectTask={PROJECT_TASKS[index]}
             spot={spots?.[index] ?? calendarSpot(index, monday)}
             task={task}
             view={view}

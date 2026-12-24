@@ -418,17 +418,19 @@
       "listening": "Listening…"
     },
     "capture": {
-      "voiceCaption": "Dates, labels and points from your words",
       "deviceCaption": "Read on your device",
-      "typeCaption": "#labels @people *points as you type",
-      "trashTitle": "♻️ Take out the trash",
-      "trashDue": "Due tomorrow",
-      "trashRepeat": "Every Monday",
       "homeLabel": "Home",
-      "vehicleTitle": "🚗 Vehicle Registration Renewal",
+      "trashSaid": "Take out the trash",
+      "trashSaidRepeat": "every Monday",
+      "trashSaidTime": "at 8 PM",
+      "trashRepeat": "Every Monday",
+      "trashTime": "8 PM",
+      "letterTitle": "Vehicle registration",
+      "letterDate": "Expires August 3",
+      "renewTitle": "Renew vehicle registration",
       "vehicleDue": "Due Aug 3",
-      "acTitle": "💨 Change the AC filter",
-      "acDue": "Due Fri",
+      "filterTyped": "Change the AC filter",
+      "filterTypedRepeat": "every 3 months",
       "acRepeat": "Every 3 months"
     },
     "schedule": {
@@ -501,7 +503,12 @@
       "week": "Week",
       "calendar": "Calendar",
       "board": "Board",
-      "toDo": "To do"
+      "toDo": "To do",
+      "project": "Bedroom makeover",
+      "measureWalls": "Measure the walls",
+      "pickPaint": "Pick a paint color",
+      "orderRug": "Order a rug",
+      "hangShelves": "Hang the shelves"
     },
     "slides": {
       "problemTitle": "Stop forgetting the little things",
