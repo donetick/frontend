@@ -1,4 +1,4 @@
-import { parseRepeatV2 } from '../TaskParsers.js'
+import { findRepeat } from '../taskParser/locales/en/repeat.js'
 
 const WEEKDAY =
   '(?:monday|mon|tuesday|tue|wednesday|wed|thursday|thu|friday|fri|saturday|sat|sunday|sun)'
@@ -14,7 +14,7 @@ const SIMPLE = new RegExp(
     'bi-?weekly|every other (?:day|week|month|year))$',
 )
 
-// Imports accept a documented subset of quick-add expressions. An anchored
+// Imports accept a documented subset of quick-add expressions, always in English. An anchored
 // grammar is essential: the sentence parser intentionally ignores unknown words.
 export function parseRepeatExpression(
   value,
@@ -41,18 +41,19 @@ export function parseRepeatExpression(
       `Unsupported recurrence: "${value}". Use a supported complete phrase, such as "every 2 weeks".`,
     )
   }
-  const parsed = parseRepeatV2(expression, { referenceDate })
-  if (!parsed.result || parsed.cleanedSentence.trim()) {
+  const parsed = findRepeat(expression, new Date(referenceDate))
+  if (
+    !parsed ||
+    parsed.span.start !== 0 ||
+    parsed.span.end !== expression.length
+  ) {
     throw new Error(`Could not fully parse recurrence: "${value}".`)
-  }
-  const schedule = parsed.result
-  if (schedule.frequencyMetadata.unit) {
-    schedule.frequencyMetadata.unit = schedule.frequencyMetadata.unit.replace(
-      /s?$/,
-      's',
-    )
   }
   // Keep the same reference-time default as quick add. The payload builder
   // overrides it when the template supplies a first due date.
-  return { ...parsed, result: schedule }
+  return {
+    dueDate: parsed.dueDate?.toISOString(),
+    name: parsed.name,
+    result: parsed.value,
+  }
 }

@@ -16,7 +16,8 @@ import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 const HomeHero = () => {
   const navigate = useNavigate()
   const showPreview = useResponsiveQuery('aboveCompact')
-  const { mode, setMode } = useColorScheme()
+  const { mode, setMode, systemMode } = useColorScheme()
+  const isDarkMode = (mode === 'system' ? systemMode : mode) === 'dark'
   const HERO_TEXT_THAT = [
     // 'The collaborative task manager that makes household management fair, fun, and effortless.',
     'The smart task manager that keeps individuals and families organized with intelligent scheduling and fair task distribution.',
@@ -169,7 +170,7 @@ const HomeHero = () => {
         <Grid item xs={12} md={5}>
           <div className='flex justify-center'>
             <img
-              src={mode === 'dark' ? screenShotMyChoreDark : screenShotMyChore}
+              src={isDarkMode ? screenShotMyChoreDark : screenShotMyChore}
               width={'100%'}
               height={'auto'}
               alt='Hero img'
@@ -203,7 +204,7 @@ const HomeHero = () => {
       >
         <IconButton
           onClick={() => {
-            setMode(mode === 'dark' ? 'light' : 'dark')
+            setMode(isDarkMode ? 'light' : 'dark')
           }}
           sx={{
             backgroundColor: 'rgba(255, 255, 255, 0.8)',
@@ -212,7 +213,7 @@ const HomeHero = () => {
             transition: 'background-color 0.3s',
           }}
         >
-          {mode === 'dark' ? (
+          {isDarkMode ? (
             <LightMode sx={{ color: '#333' }} />
           ) : (
             <DarkMode

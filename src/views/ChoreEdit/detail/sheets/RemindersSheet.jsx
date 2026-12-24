@@ -33,7 +33,7 @@ const RemindersSheet = ({ onClose, onSave, task }) => {
       }}
     >
       <NotificationTemplate
-        minNotifications={0}
+        dueDate={task.nextDueDate}
         value={initial}
         onChange={handleChange}
       />

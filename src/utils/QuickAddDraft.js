@@ -1,11 +1,13 @@
 import moment from 'moment'
 
 import { withDefaultReminders } from './ReminderDefaults.js'
+import { getTaskKind, TASK_KIND } from './TaskDetail.js'
 import {
   applyTaskRules,
   dueDateFields,
   firstMatchingDay,
   getRepeatError,
+  isCustomFrequency,
   repeatFields,
 } from './TaskDraft.js'
 
@@ -41,20 +43,48 @@ export const normalizeRepeat = repeat => {
 export const isUsableRepeat = repeat =>
   Boolean(repeat) && !getRepeatError(repeat)
 
-const scheduleFields = (task, { dueDate, frequency }, { isPlus }) => {
-  const repeat = normalizeRepeat(frequency)
+/** The due date and repeat of parsed text, agreeing on the time of day. */
+export const parsedSchedule = (task, { dueDate, frequency }) => {
+  const normalized = normalizeRepeat(frequency)
+  const repeat = isUsableRepeat(normalized) ? normalized : null
   let due = dueDate ? moment(dueDate) : null
   if (repeat && !due && !task.nextDueDate) {
     due = firstMatchingDay(repeat).endOf('day').milliseconds(0)
   }
   const fields = due ? dueDateFields(task, due.toDate()) : {}
-  return withDefaultReminders(
-    task,
-    repeat
-      ? { ...fields, ...repeatFields({ ...task, ...fields }, repeat) }
-      : fields,
-    { isPlus },
-  )
+  return repeat
+    ? { ...fields, ...repeatFields({ ...task, ...fields }, repeat) }
+    : fields
+}
+
+const scheduleFields = (task, parsed, { isPlus }) =>
+  withDefaultReminders(task, parsedSchedule(task, parsed), { isPlus })
+
+// A voice card has a due date and a repeat picker, and both can set the time
+// of day. The due date holds it, so whichever was used last wins.
+
+/** What the repeat picker of a voice card opens with. */
+export const cardRepeatValue = ({ dueDate, frequency }) => {
+  const repeat = normalizeRepeat(frequency)
+  if (!repeat || !dueDate) return repeat
+  return {
+    ...repeat,
+    frequencyMetadata: {
+      ...repeat.frequencyMetadata,
+      time: moment(dueDate).format(),
+    },
+  }
+}
+
+/** The card's fields after picking a repeat. */
+export const cardRepeatFields = (frequency, dueDate) => {
+  if (!isCustomFrequency(frequency.frequencyType) || getRepeatError(frequency))
+    return { frequency }
+  const { nextDueDate } = repeatFields({ nextDueDate: dueDate }, frequency)
+  return {
+    dueDate: moment(nextDueDate).format('YYYY-MM-DDTHH:mm:ss'),
+    frequency,
+  }
 }
 
 const assigneeFields = ({ assignees, isAnyone }, { project }) => ({
@@ -132,6 +162,15 @@ export const applyParsedText = (task, parsed, applied, context) => {
       continue
     }
     if (previous) next = undo(next, previous)
+    // A repeat chosen in the picker still needs a date to start from.
+    if (
+      group === 'schedule' &&
+      !text &&
+      !next.nextDueDate &&
+      getTaskKind(next) === TASK_KIND.REPEATING
+    ) {
+      next = { ...next, ...parsedSchedule(next, { frequency: next }) }
+    }
     if (text) {
       const change = fields(next, parsed, context)
       const keys = Object.keys(change)
@@ -145,6 +184,31 @@ export const applyParsedText = (task, parsed, applied, context) => {
     }
   }
   return { applied: nextApplied, task: applyTaskRules(next) }
+}
+
+const HTML_ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;' }
+
+/** Text read from a photo as a description, which is stored as HTML. */
+export const photoDescriptionHtml = text =>
+  String(text)
+    .trim()
+    .split(/\s*\n\s*/)
+    .map(
+      line => `<p>${line.replace(/[&<>]/g, char => HTML_ENTITIES[char])}</p>`,
+    )
+    .join('')
+
+/**
+ * The day read from a photo, or null. Only the calendar day counts: parsed as
+ * a Date, "2030-05-02" is midnight UTC, the day before in western timezones.
+ */
+export const photoDueDay = value => {
+  if (!value) return null
+  const [isoDay] = String(value).match(/^\d{4}-\d{2}-\d{2}/) || []
+  const day = isoDay
+    ? moment(isoDay, 'YYYY-MM-DD', true)
+    : moment(new Date(value))
+  return day.isValid() ? day : null
 }
 
 /** Choices made on a voice card, which win over what was said. */

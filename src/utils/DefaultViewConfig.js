@@ -1,11 +1,14 @@
-// Which screen "/" lands on. Home is the curated overview; tasks is the full
-// list at /chores, which is where the app used to open.
-export const DEFAULT_VIEW_OPTIONS = ['home', 'tasks']
+// Which screen "/" lands on. Home is the curated overview; today and
+// upcoming are the user's own tasks by day; tasks is the full list at /chores,
+// which is where the app used to open.
+export const DEFAULT_VIEW_OPTIONS = ['home', 'today', 'upcoming', 'tasks']
 
 export const DEFAULT_VIEW = 'home'
 
 export const DEFAULT_VIEW_PATHS = {
   home: '/home',
+  today: '/today',
+  upcoming: '/upcoming',
   tasks: '/chores',
 }
 

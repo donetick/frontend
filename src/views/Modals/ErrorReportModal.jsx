@@ -277,6 +277,7 @@ const ErrorReportModal = ({ error, errorInfo, onClose, open }) => {
                   )}
                 </Button>
                 <Typography
+                  className='select-text'
                   level='body-xs'
                   sx={{
                     fontFamily:
@@ -365,6 +366,7 @@ const ErrorReportModal = ({ error, errorInfo, onClose, open }) => {
                 {t('errorReport.reference')}
               </Typography>
               <Typography
+                className='select-text'
                 sx={{
                   fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
                   fontWeight: 700,

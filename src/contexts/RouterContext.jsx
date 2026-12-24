@@ -16,10 +16,12 @@ import SettingsRoutes from '@/views/Settings/SettingsRoutes'
 import ThemeSettings from '@/views/Settings/ThemeSettings'
 
 import GlobalSearchPage from '../search/GlobalSearchPage'
+import { ACCOUNT_DELETION_PATH } from '../utils/AccountDeletionLink'
 import { BASE_PATH } from '../utils/BasePath'
 import { syncWithHomeAssistantPanel } from '../utils/HomeAssistantPanel'
 import AgendaView from '../views/Agenda/AgendaView'
 import AuthenticationLoading from '../views/Authorization/Authenticating'
+import DeleteAccountView from '../views/Authorization/DeleteAccountView'
 import ForgotPasswordView from '../views/Authorization/ForgotPasswordView'
 import LoginSettings from '../views/Authorization/LoginSettings'
 import LoginView from '../views/Authorization/LoginView'
@@ -38,6 +40,7 @@ import LabelDetailView from '../views/Labels/LabelDetailView'
 import LabelView from '../views/Labels/LabelView'
 import Landing from '../views/Landing/Landing'
 import MoreView from '../views/More/MoreView'
+import BridgeIntroView from '../views/Onboarding/BridgeIntroView'
 import CircleInviteView from '../views/Onboarding/CircleInviteView'
 import CircleSetupView from '../views/Onboarding/CircleSetupView'
 import CircleWaitingView from '../views/Onboarding/CircleWaitingView'
@@ -51,6 +54,7 @@ import PaymentSuccessView from '../views/Payments/PaymentSuccessView'
 import PrivacyPolicyView from '../views/PrivacyPolicy/PrivacyPolicyView'
 import ProjectView from '../views/Projects/ProjectView'
 import APITokenSettings from '../views/Settings/APITokenSettings'
+import AwaySettings from '../views/Settings/AwaySettings'
 import CalendarSettings from '../views/Settings/CalendarSettings'
 import ConnectionSettings from '../views/Settings/ConnectionSettings'
 import HomeSectionsSettings from '../views/Settings/HomeSectionsSettings'
@@ -116,6 +120,10 @@ const routes = [
           {
             path: 'profile',
             element: <ProfileSettings />,
+          },
+          {
+            path: 'away',
+            element: <AwaySettings />,
           },
           {
             path: 'circle',
@@ -296,6 +304,10 @@ const routes = [
         element: <CircleInviteView />,
       },
       {
+        path: '/bridge-intro',
+        element: <BridgeIntroView />,
+      },
+      {
         path: '/heard-about',
         element: <HeardAboutView />,
       },
@@ -323,6 +335,10 @@ const routes = [
       {
         path: '/password/update',
         element: <UpdatePasswordView />,
+      },
+      {
+        path: ACCOUNT_DELETION_PATH,
+        element: <DeleteAccountView />,
       },
       {
         path: '/privacy',
@@ -378,6 +394,19 @@ const routes = [
       },
     ],
   },
+  // Outside App on purpose: no session, nav bar or first-launch redirect.
+  // `DEV` is false in a build, which drops the preview from the bundle.
+  ...(import.meta.env.DEV
+    ? [
+        {
+          path: '/debug/onboarding',
+          lazy: async () => ({
+            Component: (await import('../dev/onboarding/OnboardingDebugView'))
+              .default,
+          }),
+        },
+      ]
+    : []),
 ]
 
 // basename lets the app run under a runtime path prefix (e.g. Home Assistant ingress).

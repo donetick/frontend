@@ -25,6 +25,10 @@ const ChoreListView = ({
   isMultiSelectMode = false,
   membersData,
   onLongPressChore,
+  // Cmd/Ctrl or Shift+click: (choreId, isRange, chores in this list)
+  onModifierClickChore,
+  // Right-click while selecting: (anchor, chore)
+  onOpenBulkMenu,
   selectedChores,
   showActions = true,
   // Compact rows only: a line between tasks, but not after the last one
@@ -64,7 +68,11 @@ const ChoreListView = ({
   const rowAction = useStableCallback(handleChoreAction)
   const rowChipClick = useStableCallback(handleLabelFiltering)
   const rowLongPress = useStableCallback(onLongPressChore)
+  const rowModifierClick = useStableCallback((choreId, isRange) =>
+    onModifierClickChore(choreId, isRange, chores),
+  )
   const rowToggleSelection = useStableCallback(toggleChoreSelection)
+  const rowBulkMenu = useStableCallback(onOpenBulkMenu)
   const openChore = useStableCallback(choreId => {
     if (isMultiSelectMode) {
       toggleChoreSelection(choreId)
@@ -105,8 +113,11 @@ const ChoreListView = ({
             onAction={rowAction}
             onChipClick={handleLabelFiltering && rowChipClick}
             onLongPress={onLongPressChore && rowLongPress}
+            onModifierClick={onModifierClickChore && rowModifierClick}
             onOpen={openChore}
-            onOpenActionMenu={openActionMenu}
+            onOpenActionMenu={
+              isMultiSelectMode ? onOpenBulkMenu && rowBulkMenu : openActionMenu
+            }
             onToggleSelection={rowToggleSelection}
             pendingCommands={pendingCommands?.[String(chore.id)]}
             showActions={showActions}

@@ -15,18 +15,21 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import ModalActions from '../../../components/common/ModalActions'
+import { hasLocalPassword } from '../../../constants/authProvider'
 import { useResponsiveModal } from '../../../hooks/useResponsiveModal'
 import {
   CheckUserDeletion,
   DeleteUser,
   ResetPassword,
 } from '../../../utils/Fetcher'
+import DeletionWarning from './DeletionWarning'
+import EmailDeletionModal from './EmailDeletionModal'
 
 // Sent verbatim to the delete endpoint, so it stays English in every locale —
 // the label around it is what gets translated.
 const CONFIRMATION_WORD = 'DELETE'
 
-function UserDeletionModal({ isOpen, onClose, userProfile }) {
+function PasswordDeletionModal({ isOpen, onClose, userProfile }) {
   const { t } = useTranslation('settings')
   const { ResponsiveModal } = useResponsiveModal()
   const Navigate = useNavigate()
@@ -181,25 +184,7 @@ function UserDeletionModal({ isOpen, onClose, userProfile }) {
 
   const renderWarningStep = () => (
     <>
-      <Typography level='body-md' mb={2}>
-        <strong>{t('deletion.warningLead')}</strong>{' '}
-        {t('deletion.warningIntro')}
-      </Typography>
-
-      <Box mb={3}>
-        {[
-          'removesProfile',
-          'removesChores',
-          'removesTokens',
-          'removesStorage',
-          'removesPoints',
-          'removesCircles',
-        ].map(key => (
-          <Typography key={key} level='body-sm' mb={1}>
-            • {t(`deletion.${key}`)}
-          </Typography>
-        ))}
-      </Box>
+      <DeletionWarning />
 
       <FormControl sx={{ mb: 2 }}>
         <FormLabel>{t('deletion.passwordToContinue')}</FormLabel>
@@ -402,6 +387,21 @@ function UserDeletionModal({ isOpen, onClose, userProfile }) {
         renderStep()
       )}
     </ResponsiveModal>
+  )
+}
+
+function UserDeletionModal(props) {
+  // Set when the server says this account has a password after all, for example
+  // because the cached profile is out of date.
+  const [passwordRequired, setPasswordRequired] = useState(false)
+
+  return passwordRequired || hasLocalPassword(props.userProfile) ? (
+    <PasswordDeletionModal {...props} />
+  ) : (
+    <EmailDeletionModal
+      {...props}
+      onPasswordRequired={() => setPasswordRequired(true)}
+    />
   )
 }
 

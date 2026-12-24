@@ -1,0 +1,60 @@
+/*
+ * Leaving a setup screen (see screenMotion.js). Only the old screen is a
+ * snapshot: the new one is live and brings its own entrance, so what is typed
+ * or tapped there right away is not lost. Durations are MOTION.exit and
+ * MOTION.modal, the curve MOTION.easeOut.
+ */
+html[data-screen-move='leaving'] [data-screen-part='content'] {
+  view-transition-name: onboarding-content;
+}
+
+html[data-screen-move='leaving'] [data-screen-part='header'] {
+  view-transition-name: onboarding-header;
+}
+
+/* On both sides, so buttons hand over in place while the content moves. */
+html[data-screen-move] [data-screen-part='footer'] {
+  view-transition-name: onboarding-footer;
+}
+
+html[data-screen-move]::view-transition {
+  pointer-events: none;
+}
+
+html[data-screen-move]::view-transition-group(root),
+html[data-screen-move]::view-transition-old(root),
+html[data-screen-move]::view-transition-new(root) {
+  animation: none;
+}
+
+html[data-screen-move]::view-transition-old(root) {
+  display: none;
+}
+
+html[data-screen-move]::view-transition-old(onboarding-content) {
+  animation: onboarding-leave 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+html[data-screen-move]::view-transition-old(onboarding-header) {
+  animation: onboarding-fade-out 180ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+html[data-screen-move]::view-transition-group(onboarding-footer),
+html[data-screen-move]::view-transition-old(onboarding-footer),
+html[data-screen-move]::view-transition-new(onboarding-footer) {
+  animation-duration: 250ms;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@keyframes onboarding-leave {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--screen-enter-x, 0px) * -1));
+  }
+}
+
+@keyframes onboarding-fade-out {
+  to {
+    opacity: 0;
+  }
+}

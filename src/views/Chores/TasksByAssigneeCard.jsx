@@ -7,6 +7,7 @@ import EmptyState from '../../components/common/EmptyState'
 import { useCircleMembers } from '../../queries/UserQueries'
 import { TASK_COLOR } from '../../utils/Colors'
 import { resolvePhotoURL } from '../../utils/Helpers'
+import { isOverdue } from '../../utils/TaskDates'
 
 const TasksByAssigneeCard = ({ chores = [] }) => {
   const { t } = useTranslation('chores')
@@ -56,10 +57,7 @@ const TasksByAssigneeCard = ({ chores = [] }) => {
         } else if (chore.status === 1 || chore.status === 2) {
           // In progress (started or paused)
           assignee.inProgress++
-        } else if (
-          chore.nextDueDate &&
-          new Date(chore.nextDueDate) < new Date()
-        ) {
+        } else if (isOverdue(chore)) {
           // Overdue - past due date
           assignee.overdue++
         } else {

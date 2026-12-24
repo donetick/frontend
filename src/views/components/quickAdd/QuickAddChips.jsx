@@ -31,6 +31,7 @@ import Priorities from '../../../utils/Priorities'
 import { useQuickAddMoreFields } from '../../../utils/QuickAddFieldsPreference'
 import { describeReminders } from '../../../utils/ReminderText'
 import { getTaskKind, TASK_KIND } from '../../../utils/TaskDetail'
+import { describeBounds } from '../../ChoreEdit/detail/describeBounds'
 import { describeRepeat } from '../../ChoreEdit/detail/describeRepeat'
 import { SHEET } from '../../ChoreEdit/detail/TaskSheets'
 
@@ -96,7 +97,7 @@ const QuickAddChips = ({
   task,
 }) => {
   const { t } = useTranslation(['chores', 'history'])
-  const { timeFormat } = useLocalization()
+  const { language, timeFormat } = useLocalization()
   const moreFields = useQuickAddMoreFields()
 
   const kind = getTaskKind(task)
@@ -139,7 +140,10 @@ const QuickAddChips = ({
       value: {
         [TASK_KIND.ALWAYS]: () => t('taskEditor.alwaysAvailable'),
         [TASK_KIND.ONCE]: () => null,
-        [TASK_KIND.REPEATING]: () => describeRepeat(task, t),
+        [TASK_KIND.REPEATING]: () =>
+          [describeRepeat(task, t), describeBounds(task, t, language)]
+            .filter(Boolean)
+            .join(' · '),
         [TASK_KIND.TRIGGER]: () => t('taskEditor.triggeredByAThing'),
       }[kind](),
     },
@@ -236,8 +240,12 @@ const QuickAddChips = ({
         title={t('taskPage.add.title')}
         items={[
           !hasSubTasks && {
-            endDecorator: showShortcuts && (
-              <KeyboardShortcutHint shortcut='J' />
+            endDecorator: (
+              <KeyboardShortcutHint
+                reserveSpace
+                shortcut='J'
+                show={showShortcuts}
+              />
             ),
             icon: <TaskAlt />,
             key: 'subtasks',

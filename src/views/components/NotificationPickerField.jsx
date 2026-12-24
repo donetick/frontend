@@ -28,6 +28,7 @@ const getDisplayLabel = (templates, t) => {
 }
 
 const NotificationPickerField = ({
+  dueDate,
   emptyDisplay = 'icon-text',
   onChange,
   onClear,
@@ -146,11 +147,10 @@ const NotificationPickerField = ({
       >
         <NotificationTemplate
           value={value}
-          minNotifications={0}
+          dueDate={dueDate}
           onChange={({ notifications }) => {
             latestTemplatesRef.current = notifications
           }}
-          showTimeline={false}
         />
       </ResponsiveModal>
     </>

@@ -6,6 +6,7 @@ import {
   recordApiFailure,
   recordServerVersionFromResponse,
 } from '../service/DiagnosticsSession'
+import { isAccountDeletionPage } from './AccountDeletionLink'
 import { clearSession } from './AuthSession'
 import { appPathname, withBasePath } from './BasePath'
 import { applyCustomHeaders, loadCustomHeaders } from './CustomHeaders'
@@ -105,7 +106,11 @@ class ApiClient {
 
         return { success: true, token: newToken }
       } else {
-        return { success: false, error: 'Refresh failed' }
+        return {
+          success: false,
+          error: 'Refresh failed',
+          status: refreshReq.status,
+        }
       }
     } catch (error) {
       return { success: false, error: error.message }
@@ -239,6 +244,11 @@ class ApiClient {
     } catch (e) {
       console.error('Error during logout', e)
     }
+
+    // An emailed deletion link has to work even if the session in this browser
+    // just expired or belonged to the account that was deleted, so the page
+    // stays put and offers its own way to sign in.
+    if (isAccountDeletionPage()) return
 
     // Assigning the same URL is a no-op in most browsers, so a logout
     // triggered from the login page itself (e.g. "use a different account")

@@ -107,6 +107,8 @@ export const useLongPress = (
       }
     },
     onContextMenu: event => {
+      // Ctrl+click on a Mac is a right-click, not the start of a hold
+      clear()
       // A touch long-press otherwise pops the native context menu on top
       if (firedRef.current) {
         event.preventDefault()

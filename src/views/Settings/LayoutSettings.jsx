@@ -1,4 +1,4 @@
-import { Box, Button, Switch } from '@mui/joy'
+import { Box, Button, Option, Select, Switch } from '@mui/joy'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -23,7 +23,6 @@ import SettingsLayout from './SettingsLayout'
 import SettingsReorderList from './SettingsReorderList'
 import SettingsRow, { SettingsRows } from './SettingsRow'
 import SettingsSection from './SettingsSection'
-import SettingsSegmented from './SettingsSegmented'
 import SidepanelSettings from './SidepanelSettings'
 
 const LayoutSettings = () => {
@@ -72,19 +71,25 @@ const LayoutSettings = () => {
       <Box sx={{ display: 'grid', gap: 2 }}>
         <SettingsRows>
           <SettingsRow title={t('layout.defaultView.title')}>
-            <SettingsSegmented
-              label={t('layout.defaultView.title')}
+            <Select
               name='default-view'
               value={defaultView}
-              onChange={value => {
+              slotProps={{
+                button: { 'aria-label': t('layout.defaultView.title') },
+              }}
+              onChange={(_, value) => {
+                if (!value) return
                 setDefaultView(value)
                 saveDefaultView(value)
               }}
-              options={DEFAULT_VIEW_OPTIONS.map(option => ({
-                value: option,
-                label: t(`layout.defaultView.options.${option}.name`),
-              }))}
-            />
+              sx={{ minWidth: 160 }}
+            >
+              {DEFAULT_VIEW_OPTIONS.map(option => (
+                <Option key={option} value={option}>
+                  {t(`layout.defaultView.options.${option}.name`)}
+                </Option>
+              ))}
+            </Select>
           </SettingsRow>
         </SettingsRows>
 

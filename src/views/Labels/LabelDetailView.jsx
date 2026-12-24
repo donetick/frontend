@@ -35,6 +35,7 @@ import { useNavBarTitle } from '../../contexts/NavBarTitleContext'
 import { useChores } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { DeleteLabel } from '../../utils/Fetcher'
+import { activeDueDate, isOnHold } from '../../utils/TaskDates'
 import ChoreListView from '../Chores/ChoreListView'
 import LoadingComponent from '../components/Loading'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
@@ -94,9 +95,11 @@ const LabelDetailView = () => {
         chore.labelsV2?.some(item => String(item.id) === String(labelId)),
       )
       .sort((a, b) => {
-        if (!a.nextDueDate) return 1
-        if (!b.nextDueDate) return -1
-        return new Date(a.nextDueDate) - new Date(b.nextDueDate)
+        const dueA = activeDueDate(a)
+        const dueB = activeDueDate(b)
+        if (!dueA) return 1
+        if (!dueB) return -1
+        return new Date(dueA) - new Date(dueB)
       })
   }, [choresData, labelId])
 
@@ -104,6 +107,7 @@ const LabelDetailView = () => {
   // counting it under both "overdue" and "today" would make the chips add up
   // to more than the task count.
   const bucketOf = chore => {
+    if (isOnHold(chore)) return 'onHold'
     if (!chore.nextDueDate) return 'undated'
     if (moment(chore.nextDueDate).isBefore()) return 'overdue'
     if (moment(chore.nextDueDate).isSame(moment(), 'day')) return 'today'

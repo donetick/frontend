@@ -4,6 +4,7 @@ import {
   GroupAdd,
   LightModeOutlined,
   Logout,
+  Luggage,
   Person,
   Settings,
   SwapHoriz,
@@ -33,16 +34,19 @@ import { useNavigate } from 'react-router-dom'
 import { useImpersonateUser } from '../contexts/ImpersonateUserContext'
 import { useResponsiveQuery } from '../hooks/useResponsiveQuery'
 import useStickyState from '../hooks/useStickyState'
+import { useAwayPeriods } from '../queries/AwayQueries'
 import { useCircleMembers, useUserProfile } from '../queries/UserQueries'
 import { apiClient } from '../utils/ApiClient'
+import { findAway } from '../utils/Away'
 import { isPlusAccount, resolvePhotoURL } from '../utils/Helpers'
+import { useAwayText } from '../views/Away/useAwayText'
 import UserModal from '../views/Modals/Inputs/UserModal'
 import SubscriptionModal from './SubscriptionModal'
 
 const UserProfileAvatar = ({ showDetails = false }) => {
   const { t } = useTranslation('common')
   const navigate = useNavigate()
-  const { mode, setMode } = useColorScheme()
+  const { mode, setMode, systemMode } = useColorScheme()
   const { data: userProfile } = useUserProfile()
   const {
     canImpersonate,
@@ -56,12 +60,15 @@ const UserProfileAvatar = ({ showDetails = false }) => {
   const [isSubscriptionModalOpen, setIsSubscriptionModalOpen] = useState(false)
   const [themeMode, setThemeMode] = useStickyState(mode, 'themeMode')
   const isLargeScreen = useResponsiveQuery('largeUp')
+  const { isSupported: hasAway, periods: awayPeriods } = useAwayPeriods()
+  const { status: awayStatus } = useAwayText()
 
   if (!userProfile) return null
 
   const currentUser = getEffectiveUser(userProfile)
   const isAdmin = canImpersonate(userProfile, circleMembersData?.res)
   const isPlusUser = isPlusAccount(userProfile)
+  const myAway = findAway(awayPeriods, userProfile.id)
 
   const getSubscriptionStatus = () => {
     if (!userProfile) return t('userMenu.planFree')
@@ -88,7 +95,8 @@ const UserProfileAvatar = ({ showDetails = false }) => {
     window.location.href = 'mailto:support@donetick.com'
   }
 
-  const isDarkMode = themeMode === 'dark'
+  const isDarkMode =
+    (themeMode === 'system' ? systemMode : themeMode) === 'dark'
 
   const handleThemeToggle = () => {
     const newThemeMode = isDarkMode ? 'light' : 'dark'
@@ -406,6 +414,37 @@ const UserProfileAvatar = ({ showDetails = false }) => {
               </Typography>
             </ListItemContent>
           </MenuItem>
+
+          {hasAway && (
+            <MenuItem
+              onClick={() =>
+                navigate(myAway ? '/settings/away' : '/settings/away?set=1')
+              }
+              sx={{
+                borderRadius: 'var(--joy-radius-sm)',
+                '&:hover': {
+                  backgroundColor: 'var(--joy-palette-neutral-softHoverBg)',
+                },
+              }}
+            >
+              <ListItemDecorator
+                sx={{ color: 'var(--joy-palette-neutral-500)' }}
+              >
+                <Luggage />
+              </ListItemDecorator>
+              <ListItemContent>
+                <Typography level='body-sm' sx={{ fontWeight: 500 }}>
+                  {myAway ? t('away.title') : t('away.goingAway')}
+                </Typography>
+                <Typography
+                  level='body-xs'
+                  sx={{ color: 'var(--joy-palette-text-tertiary)' }}
+                >
+                  {myAway ? awayStatus(myAway) : t('away.goingAwayHint')}
+                </Typography>
+              </ListItemContent>
+            </MenuItem>
+          )}
 
           <MenuItem
             onClick={() => navigate('/settings/circle')}

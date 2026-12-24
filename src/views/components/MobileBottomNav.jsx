@@ -24,6 +24,7 @@ const HIDDEN_ROUTES = [
   '/auth',
   '/forgot-password',
   '/password/update',
+  '/account/delete',
   '/welcome',
   ...ONBOARDING_ROUTES,
   '/circle/join',

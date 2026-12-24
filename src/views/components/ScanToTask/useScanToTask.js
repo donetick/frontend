@@ -1,3 +1,4 @@
+import moment from 'moment'
 import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -33,6 +34,7 @@ Generate at most one task.
 Focus on the most important action.
 Extract due dates and deadlines.
 Use appointment dates as due dates when appropriate.
+Write dueDate as YYYY-MM-DD. If the text gives no year, use the next time that date occurs after today.
 Do not invent information.
 If the content contains no actionable item, return null values.
 Include any important ID or URL or instructions in the description.
@@ -46,27 +48,9 @@ Output:
 {
   "taskName": string | null,
   "description": string | null,
-  "dueDate": string | null,
+  "dueDate": "YYYY-MM-DD" | null,
   "confidence": number
 }`
-
-async function runNativeOCR(imageSource) {
-  const { Ocr } = await import('@jcesarmobile/capacitor-ocr')
-  let image = imageSource
-  if (imageSource.includes('/_capacitor_file_/')) {
-    image =
-      'file://' +
-      imageSource.replace(/^https?:\/\/localhost\/_capacitor_file_/, '')
-  } else if (imageSource.startsWith('data:')) {
-    // iOS document scanner returns base64; strip the data URI prefix for the native plugin
-    image = imageSource.split(',')[1] || imageSource
-  }
-  const result = await Ocr.process({ image })
-  return result.results
-    .map(r => r.text)
-    .join('\n')
-    .trim()
-}
 
 async function runBrowserOCR(imageSource, onProgress) {
   const { createWorker } = await import('tesseract.js')
@@ -85,7 +69,10 @@ async function runBrowserOCR(imageSource, onProgress) {
 async function extractTaskFromOCR(ocrText) {
   const messages = [
     { role: 'system', content: SYSTEM_PROMPT },
-    { role: 'user', content: `OCR Text:\n${ocrText}` },
+    {
+      role: 'user',
+      content: `Today is ${moment().locale('en').format('YYYY-MM-DD')}.\n\nOCR Text:\n${ocrText}`,
+    },
   ]
   const result = await localAIService.plainChat(messages)
   if (!result) return null
@@ -98,17 +85,9 @@ async function extractTaskFromOCR(ocrText) {
   }
 }
 
-// Shared by the full scan UI and the native share flow. Keeping OCR and task
-// extraction here prevents incoming photos from having to mount ScanPanel just
-// to use its processing pipeline.
-export async function extractTaskFromImage(
-  imageSource,
-  { method = 'browser', onProgress } = {},
-) {
-  const text =
-    method === 'native'
-      ? await runNativeOCR(imageSource)
-      : await runBrowserOCR(imageSource, onProgress)
+/** Reads a photo's text and works out the task it asks for. */
+export async function extractTaskFromImage(imageSource, { onProgress } = {}) {
+  const text = await runBrowserOCR(imageSource, onProgress)
 
   if (!text) return { status: 'no-text', task: null }
 
@@ -118,8 +97,8 @@ export async function extractTaskFromImage(
   return { status: 'found', task }
 }
 
-// phases: idle | capture | processing | done | error
-export function useScanToTask({ deferProcessing = false } = {}) {
+// phases: idle | capture | captured | error
+export function useScanToTask() {
   const { t } = useTranslation('chores')
   const { isNativeScanner, scanDocument } = useDocumentScanner()
   const videoRef = useRef(null)
@@ -129,8 +108,6 @@ export function useScanToTask({ deferProcessing = false } = {}) {
 
   const [phase, setPhase] = useState('idle')
   const [capturedImage, setCapturedImage] = useState(null)
-  const [ocrProgress, setOcrProgress] = useState(0)
-  const [taskResult, setTaskResult] = useState(null)
   const [errorMsg, setErrorMsg] = useState('')
   const [cameraAvailable, setCameraAvailable] = useState(true)
 
@@ -156,37 +133,6 @@ export function useScanToTask({ deferProcessing = false } = {}) {
     }
   }, [])
 
-  const processImage = useCallback(async (imageData, method = 'browser') => {
-    setPhase('processing')
-    setOcrProgress(0)
-    setErrorMsg('')
-
-    try {
-      const result = await extractTaskFromImage(imageData, {
-        method,
-        onProgress: pct => setOcrProgress(pct),
-      })
-
-      if (result.status === 'no-text') {
-        setErrorMsg(t('photoTask.noTextFound'))
-        setPhase('error')
-        return
-      }
-      if (result.status === 'no-task') {
-        setErrorMsg(t('photoTask.noTaskIdentified'))
-        setPhase('error')
-        return
-      }
-
-      setTaskResult(result.task)
-      setPhase('done')
-    } catch (e) {
-      setErrorMsg(e.message || t('photoTask.processingFailed'))
-      setPhase('error')
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
   const capture = useCallback(() => {
     if (!videoRef.current || !canvasRef.current) return
     const video = videoRef.current
@@ -197,9 +143,8 @@ export function useScanToTask({ deferProcessing = false } = {}) {
     const dataUrl = canvas.toDataURL('image/jpeg', 0.9)
     setCapturedImage(dataUrl)
     stopCamera()
-    if (deferProcessing) setPhase('captured')
-    else processImage(dataUrl, 'browser')
-  }, [stopCamera, processImage, deferProcessing])
+    setPhase('captured')
+  }, [stopCamera])
 
   const handleFileSelect = useCallback(
     e => {
@@ -210,12 +155,11 @@ export function useScanToTask({ deferProcessing = false } = {}) {
         const dataUrl = ev.target.result
         setCapturedImage(dataUrl)
         stopCamera()
-        if (deferProcessing) setPhase('captured')
-        else processImage(dataUrl, 'browser')
+        setPhase('captured')
       }
       reader.readAsDataURL(file)
     },
-    [stopCamera, processImage, deferProcessing],
+    [stopCamera],
   )
 
   const handleNativeScan = useCallback(async () => {
@@ -231,47 +175,26 @@ export function useScanToTask({ deferProcessing = false } = {}) {
       return
     }
     setCapturedImage(image)
-    if (deferProcessing) {
-      setPhase('captured')
-    } else {
-      // Native scanner already applied edge detection + crop; use browser OCR
-      // since native OCR requires a file path, not a base64 data URI.
-      processImage(image, 'browser')
-    }
-  }, [scanDocument, processImage, deferProcessing])
+    setPhase('captured')
+  }, [scanDocument])
 
   const retake = useCallback(() => {
     setCapturedImage(null)
-    setTaskResult(null)
     setErrorMsg('')
-    setOcrProgress(0)
     setPhase('capture')
   }, [])
 
-  const activate = useCallback(
-    (initialImageUrl = null) => {
-      setCapturedImage(initialImageUrl)
-      setTaskResult(null)
-      setErrorMsg('')
-      setOcrProgress(0)
+  const activate = useCallback(() => {
+    setCapturedImage(null)
+    setErrorMsg('')
 
-      if (initialImageUrl) {
-        if (deferProcessing) setPhase('captured')
-        else processImage(initialImageUrl, 'browser')
-        return
-      }
-
-      setPhase('capture')
-    },
-    [processImage, deferProcessing],
-  )
+    setPhase('capture')
+  }, [])
 
   const reset = useCallback(() => {
     stopCamera()
     setCapturedImage(null)
-    setTaskResult(null)
     setErrorMsg('')
-    setOcrProgress(0)
     setPhase('idle')
   }, [stopCamera])
 
@@ -279,8 +202,6 @@ export function useScanToTask({ deferProcessing = false } = {}) {
     isNativeScanner,
     phase,
     capturedImage,
-    ocrProgress,
-    taskResult,
     errorMsg,
     cameraAvailable,
     videoRef,

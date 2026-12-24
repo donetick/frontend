@@ -62,7 +62,7 @@ const Column = ({
   sublabel,
   tone,
 }) => {
-  // Only days still ahead take drops; the overdue column and past days don't.
+  // Only days still ahead take drops; past days don't.
   const { isOver, setNodeRef } = useDroppable({
     id: dropId || `locked:${sublabel || label}`,
     data: { day: dropId },
@@ -156,8 +156,9 @@ const WeekBoard = ({
   isMultiSelectMode,
   membersData,
   onAddTask,
+  onModifierClickChore,
   onMoveTask,
-  overdue,
+  onOpenBulkMenu,
   selectedChores,
   today,
   toggleChoreSelection,
@@ -225,7 +226,8 @@ const WeekBoard = ({
         membersData={membersData}
         onAction={handleChoreAction}
         onChipClick={handleLabelFiltering}
-        onOpenActionMenu={openActionMenu}
+        onModifierClick={isRange => onModifierClickChore(chore.id, isRange)}
+        onOpenActionMenu={isMultiSelectMode ? onOpenBulkMenu : openActionMenu}
         onSelectionToggle={() => toggleChoreSelection(chore.id)}
       />
     ))
@@ -251,16 +253,6 @@ const WeekBoard = ({
             '& > section': { scrollSnapAlign: 'start' },
           }}
         >
-          {overdue.length > 0 && (
-            <Column
-              count={overdue.length}
-              label={t('common:agenda.overdue')}
-              tone='danger.plainColor'
-            >
-              {renderCards(overdue)}
-            </Column>
-          )}
-
           {days.map(day => {
             const key = dayKey(day)
             const tasks = choresByDay.get(key) || []
@@ -366,8 +358,9 @@ WeekBoard.propTypes = {
   isMultiSelectMode: PropTypes.bool,
   membersData: PropTypes.object,
   onAddTask: PropTypes.func,
+  onModifierClickChore: PropTypes.func.isRequired,
   onMoveTask: PropTypes.func.isRequired,
-  overdue: PropTypes.array.isRequired,
+  onOpenBulkMenu: PropTypes.func,
   selectedChores: PropTypes.instanceOf(Set).isRequired,
   today: PropTypes.object.isRequired,
   toggleChoreSelection: PropTypes.func.isRequired,

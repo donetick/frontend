@@ -1,10 +1,11 @@
 import { EventAvailable } from '@mui/icons-material'
-import { Box, Container, Typography } from '@mui/joy'
+import { Box, Container, Link, Typography } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import moment from 'moment'
 import PropTypes from 'prop-types'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Link as RouterLink, useNavigate } from 'react-router-dom'
 
 import EmptyState from '../../components/common/EmptyState'
 import PageHeader from '../../components/PageHeader'
@@ -16,17 +17,18 @@ import { useNotification } from '../../service/NotificationProvider'
 import { buildAgenda } from '../../utils/Agenda'
 import { getSafeBottomPadding } from '../../utils/SafeAreaUtils'
 import ChoreModals from '../Chores/components/ChoreModals'
+import MultiSelectToolbar from '../Chores/components/MultiSelectToolbar'
 import { useChoreActions } from '../Chores/hooks/useChoreActions'
 import { useChoreModals } from '../Chores/hooks/useChoreModals'
+import { useKeyboardShortcuts } from '../Chores/hooks/useKeyboardShortcuts'
+import { useMultiSelect } from '../Chores/hooks/useMultiSelect'
 import TaskInput from '../components/AddTaskModal'
 import LoadingComponent from '../components/Loading'
 import CaptureBar from '../Home/components/CaptureBar'
 import HomeChoreList from '../Home/components/HomeChoreList'
+import { useLabels } from '../Labels/LabelQueries'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
-
-// No multi-select here, so the bulk half of useChoreActions is inert.
-const NO_SELECTION = () => []
-const NOOP = () => {}
+import { useProjects } from '../Projects/ProjectQueries'
 
 // Room for the fixed capture bar below the last card.
 const CAPTURE_CLEARANCE = 11
@@ -37,6 +39,7 @@ const CAPTURE_CLEARANCE = 11
  */
 const AgendaView = ({ days }) => {
   const { t } = useTranslation(['common', 'chores'])
+  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { showError, showSuccess, showUndo, showWarning } = useNotification()
   const { impersonatedUser } = useImpersonateUser()
@@ -46,6 +49,8 @@ const AgendaView = ({ days }) => {
     isLoading: profileLoading,
   } = useUserProfile()
   const { data: membersData } = useCircleMembers()
+  const { data: userLabels = [] } = useLabels()
+  const { data: projects = [] } = useProjects()
   const {
     data: choresData,
     isError: choresError,
@@ -76,9 +81,34 @@ const AgendaView = ({ days }) => {
     }
   }, [])
 
+  const {
+    bulkMenuAnchor,
+    clearSelection,
+    closeBulkMenu,
+    enterMultiSelectWithChore,
+    getSelectedChoresData,
+    getSelectionSummary,
+    isMultiSelectMode,
+    openBulkMenu,
+    selectAllVisibleChores,
+    selectChoreByClick,
+    selectedChores,
+    toggleChoreSelection,
+    toggleMultiSelectMode,
+  } = useMultiSelect()
+
   const { activeModal, closeModal, modalChore, openModal } = useChoreModals()
   const {
     handleAssigneeChange,
+    handleBulkArchive,
+    handleBulkAssignee,
+    handleBulkComplete,
+    handleBulkDelete,
+    handleBulkDueDate,
+    handleBulkLabels,
+    handleBulkMoveToProject,
+    handleBulkPriority,
+    handleBulkSkip,
     handleChangeDueDate,
     handleChoreAction,
     handleCompleteWithNote,
@@ -86,9 +116,9 @@ const AgendaView = ({ days }) => {
     handleNudge,
   } = useChoreActions({
     chores,
-    clearSelection: NOOP,
+    clearSelection,
     closeModal,
-    getSelectedChoresData: NO_SELECTION,
+    getSelectedChoresData,
     impersonatedUser,
     modalChore,
     openModal,
@@ -100,6 +130,56 @@ const AgendaView = ({ days }) => {
     showUndo,
     showWarning,
     userProfile,
+  })
+
+  const agenda = buildAgenda(chores, {
+    days,
+    now,
+    userId: impersonatedUser?.userId || userProfile?.id,
+  })
+  const dayTitle = ({ date, offset }) => {
+    if (offset === 0) return t('agenda.today')
+    if (offset === 1) return t('agenda.tomorrow')
+    return moment(date).format('dddd')
+  }
+  const isToday = days === 1
+  const sections = [
+    // Today only counts these, in the link below; the 7 day view lists them.
+    !isToday && {
+      chores: agenda.overdue,
+      color: 'danger.plainColor',
+      key: 'overdue',
+      title: t('agenda.overdue'),
+    },
+    ...agenda.days.map(day => ({
+      chores: day.chores,
+      key: `day-${day.offset}`,
+      title: dayTitle(day),
+    })),
+  ].filter(section => section && section.chores.length > 0)
+  const visibleChores = sections.flatMap(section => section.chores)
+
+  const { showKeyboardShortcuts } = useKeyboardShortcuts({
+    choreSections: sections.map(section => ({ content: section.chores })),
+    filteredChores: visibleChores,
+    handlers: {
+      onBulkComplete: handleBulkComplete,
+      onBulkDelete: handleBulkDelete,
+      onClearSelection: clearSelection,
+      onEnableMultiSelectAndSelectAll: () => {
+        toggleMultiSelectMode()
+        selectAllVisibleChores(visibleChores)
+      },
+      onNavigateToArchived: () => navigate('/archived'),
+      onSelectAll: () => selectAllVisibleChores(visibleChores),
+      onShowMessage: showSuccess,
+      onToggleMultiSelect: toggleMultiSelectMode,
+    },
+    isMultiSelectMode,
+    openChoreSections: sections.map(() => true),
+    searchFilter: 'All',
+    searchTerm: '',
+    selectedChores,
   })
 
   // The auth flow owns signed-out navigation, including logout cleanup.
@@ -127,31 +207,6 @@ const AgendaView = ({ days }) => {
 
   if (profileLoading || choresLoading) return <LoadingComponent />
 
-  const agenda = buildAgenda(chores, {
-    days,
-    now,
-    userId: impersonatedUser?.userId || userProfile?.id,
-  })
-  const dayTitle = ({ date, offset }) => {
-    if (offset === 0) return t('agenda.today')
-    if (offset === 1) return t('agenda.tomorrow')
-    return moment(date).format('dddd')
-  }
-  const sections = [
-    {
-      chores: agenda.overdue,
-      color: 'danger.plainColor',
-      key: 'overdue',
-      title: t('agenda.overdue'),
-    },
-    ...agenda.days.map(day => ({
-      chores: day.chores,
-      key: `day-${day.offset}`,
-      title: dayTitle(day),
-    })),
-  ].filter(section => section.chores.length > 0)
-  const isToday = days === 1
-
   return (
     <Container
       maxWidth='md'
@@ -165,6 +220,18 @@ const AgendaView = ({ days }) => {
       }}
     >
       <PageHeader />
+
+      {isToday && agenda.overdue.length > 0 && (
+        <Link
+          component={RouterLink}
+          to='/upcoming'
+          level='body-sm'
+          color='neutral'
+          sx={{ mb: 1, minHeight: 44 }}
+        >
+          {t('agenda.overdueEarlier', { count: agenda.overdue.length })}
+        </Link>
+      )}
 
       {sections.length === 0 && (
         <EmptyState
@@ -203,18 +270,57 @@ const AgendaView = ({ days }) => {
           <HomeChoreList
             chores={section.chores}
             performers={membersData?.res || []}
+            selection={{
+              isMultiSelectMode,
+              onLongPressChore: enterMultiSelectWithChore,
+              // Shift+click reaches across days, not just within one.
+              onModifierClickChore: (choreId, isRange) =>
+                selectChoreByClick(choreId, isRange, visibleChores),
+              onOpenBulkMenu: openBulkMenu,
+              selectedChores,
+              toggleChoreSelection,
+            }}
             onAction={handleChoreAction}
             userProfile={userProfile}
           />
         </Box>
       ))}
 
-      <CaptureBar
-        onCapture={mode => {
-          setCaptureMode(mode)
-          setCaptureOpen(true)
-        }}
+      <MultiSelectToolbar
+        isVisible={isMultiSelectMode}
+        menuAnchor={bulkMenuAnchor}
+        onMenuClose={closeBulkMenu}
+        selectedCount={selectedChores.size}
+        onSelectAll={() => selectAllVisibleChores(visibleChores)}
+        selectAllDisabled={selectedChores.size === visibleChores.length}
+        onClear={clearSelection}
+        onComplete={handleBulkComplete}
+        onSkip={handleBulkSkip}
+        onArchive={handleBulkArchive}
+        onDelete={handleBulkDelete}
+        onMoveToProject={handleBulkMoveToProject}
+        onSetDueDate={handleBulkDueDate}
+        onSetAssignee={handleBulkAssignee}
+        onSetPriority={handleBulkPriority}
+        onToggleLabel={handleBulkLabels}
+        selectionSummary={
+          isMultiSelectMode ? getSelectionSummary(chores) : null
+        }
+        members={membersData?.res || []}
+        labels={userLabels}
+        projects={projects}
+        showKeyboardShortcuts={showKeyboardShortcuts}
       />
+
+      {/* The selection toolbar takes the same spot. */}
+      {!isMultiSelectMode && (
+        <CaptureBar
+          onCapture={mode => {
+            setCaptureMode(mode)
+            setCaptureOpen(true)
+          }}
+        />
+      )}
       {captureOpen && (
         <TaskInput
           isModalOpen={captureOpen}

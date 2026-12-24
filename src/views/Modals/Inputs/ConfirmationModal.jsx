@@ -10,7 +10,7 @@ function ConfirmationModal({ config }) {
   const { ResponsiveModal } = useResponsiveModal()
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState(false)
   // Claims the keyboard while open — if another modal (e.g. a nested
-  // confirmation) opens on top, this one's Y/X/Enter/Escape must stay
+  // confirmation) opens on top, this one's Enter/Escape must stay
   // silent. See KeyboardShortcutScopeContext.
   const isShortcutScopeActive = useModalShortcutScope(config?.isOpen)
 
@@ -27,16 +27,17 @@ function ConfirmationModal({ config }) {
 
       if (event.ctrlKey || event.metaKey) setShowKeyboardShortcuts(true)
 
-      if ((event.ctrlKey || event.metaKey) && event.key === 'y') {
-        event.preventDefault()
-        handleAction(true)
-      } else if ((event.ctrlKey || event.metaKey) && event.key === 'x') {
-        event.preventDefault()
-        handleAction(false)
-      } else if (event.key === 'Escape') {
+      // Still held from the shortcut that opened this dialog.
+      if (event.repeat) return
+
+      if (event.key === 'Escape') {
         event.preventDefault()
         handleAction(false)
-      } else if (event.key === 'Enter' && config?.color !== 'danger') {
+      } else if (
+        event.key === 'Enter' &&
+        // Enter alone is too easy to press for something destructive.
+        (event.ctrlKey || event.metaKey || config?.color !== 'danger')
+      ) {
         event.preventDefault()
         handleAction(true)
       }
@@ -74,17 +75,25 @@ function ConfirmationModal({ config }) {
           secondary={{
             label: config?.cancelText,
             onClick: () => handleAction(false),
-            endDecorator: showKeyboardShortcuts ? (
-              <KeyboardShortcutHint shortcut='X' />
-            ) : undefined,
+            hint: (
+              <KeyboardShortcutHint
+                corner
+                shortcut='Esc'
+                show={showKeyboardShortcuts}
+              />
+            ),
           }}
           primary={{
             label: config?.confirmText,
             color: config?.color || 'primary',
             onClick: () => handleAction(true),
-            endDecorator: showKeyboardShortcuts ? (
-              <KeyboardShortcutHint shortcut='Y' />
-            ) : undefined,
+            hint: (
+              <KeyboardShortcutHint
+                corner
+                shortcut='Enter'
+                show={showKeyboardShortcuts}
+              />
+            ),
           }}
         />
       }

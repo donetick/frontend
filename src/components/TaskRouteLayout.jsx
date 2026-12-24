@@ -17,12 +17,18 @@ import {
   useOutlet,
 } from 'react-router-dom'
 
-import { ShortcutPane } from '../contexts/KeyboardShortcutScopeContext'
+import {
+  ShortcutPane,
+  usePageShortcutScope,
+} from '../contexts/KeyboardShortcutScopeContext'
 import { useNavBarTitleContext } from '../contexts/NavBarTitleContext'
 import { PageActionsRegion } from '../contexts/PageActionsRegionContext'
 import { TaskSidePaneContext } from '../contexts/TaskSidePaneContext'
 import { usePageShortcuts } from '../hooks/usePageShortcuts'
 import { useResponsiveQuery } from '../hooks/useResponsiveQuery'
+import { useShortcutTips } from '../hooks/useShortcutTips'
+import { ONBOARDING_ROUTES } from '../utils/Onboarding'
+import { selectAllIn } from '../utils/textSelection'
 import PageTransition from './animations/PageTransition'
 import KeyboardShortcutHint from './common/KeyboardShortcutHint'
 import ResizableTaskPane from './ResizableTaskPane'
@@ -69,9 +75,15 @@ const PaneClose = ({ getPage, onClose }) => {
       const page = getPage()
       if (!page) return
       event.preventDefault()
-      window.getSelection().selectAllChildren(page)
+      selectAllIn(page)
     }
   })
+  useShortcutTips(
+    () => [
+      { label: t('shortcutTips.closeTask'), shortcut: 'Esc', withCmd: false },
+    ],
+    usePageShortcutScope(),
+  )
   return (
     <Box sx={{ position: 'relative' }}>
       <IconButton
@@ -167,7 +179,10 @@ export default function TaskRouteLayout() {
           <LocationContext.Provider
             value={split ? snapshot.locationContext : locationContext}
           >
-            <PageTransition disabled={split || keepsOwnTransition}>
+            <PageTransition
+              disabled={split || keepsOwnTransition}
+              hasOwnEntrance={ONBOARDING_ROUTES.includes(location.pathname)}
+            >
               {/* Always here, so opening the pane doesn't remount the list. */}
               <ShortcutPane active={!split || activePane === 'list'}>
                 {split ? snapshot.outlet : outlet}

@@ -1,6 +1,5 @@
 import {
   ChecklistRounded,
-  CheckRounded,
   CleaningServicesRounded,
   ComputerRounded,
   DescriptionRounded,
@@ -15,24 +14,28 @@ import {
   PetsRounded,
   SavingsRounded,
 } from '@mui/icons-material'
-import { Box, Button, Link, Typography } from '@mui/joy'
+import { Box, Button, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
 
 import { track } from '../../analytics'
 import {
   buildStarterSuggestions,
+  DEFAULT_REMINDER_HOUR,
   HOUSEHOLD_TYPES,
   scheduleStarterDue,
   STARTER_INTERESTS,
+  starterDueDate,
   starterImportText,
 } from '../../data/starterTasks'
 import { useCreateChore } from '../../queries/ChoreQueries'
 import { useResource } from '../../queries/ResourceQueries'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
-import { haptic } from '../../utils/Onboarding'
+import { hasNotificationPermission } from '../../utils/NotificationPermission'
+import { haptic, isNativeApp } from '../../utils/Onboarding'
+import { ON_DUE } from '../../utils/ReminderDefaults'
+import { hasOwnTime, withReminderHour } from '../../utils/StarterTyped'
 import { buildImportPayload } from '../../utils/taskImport/buildImportPayload'
 import { createImportTasks } from '../../utils/taskImport/createImportTasks'
 import {
@@ -40,17 +43,22 @@ import {
   resolveTaskImport,
 } from '../../utils/taskImport/parseTaskImport'
 import { authButtonSx } from '../Authorization/authStyles'
-
-const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
-
-const enter = (delay = 0) => ({
-  animation: `starterIn 520ms ${EASE} ${delay}ms both`,
-  '@keyframes starterIn': {
-    from: { opacity: 0, transform: 'translateY(12px)' },
-    to: { opacity: 1, transform: 'none' },
-  },
-  '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
-})
+import { buildChorePayload } from '../components/VoiceToTask/parseVoiceTask'
+import { INTEREST_COLORS } from './interestColors'
+import {
+  ChoiceTile,
+  EASE,
+  enter,
+  FooterLinks,
+  OnboardingHeading,
+  OnboardingShell,
+  QuietLink,
+} from './OnboardingParts'
+import { Stage, TaskCard } from './OnboardingVignettes'
+import { moveScreen, useScreenNavigate } from './screenMotion'
+import StarterDeck from './StarterDeck'
+import StarterRemindersStage from './StarterRemindersStage'
+import StarterTypedStage from './StarterTypedStage'
 
 const HOUSEHOLD_ICONS = {
   solo: <PersonRounded />,
@@ -72,55 +80,6 @@ const INTEREST_ICONS = {
   todos: <ChecklistRounded />,
 }
 
-const Shell = ({ children }) => (
-  <Box
-    component='main'
-    sx={{
-      minHeight: 'calc(100dvh - var(--safe-area-inset-top, 0px))',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      px: 3,
-      py: 3,
-      bgcolor: 'background.body',
-    }}
-  >
-    <Box
-      sx={{
-        width: '100%',
-        maxWidth: 420,
-        my: 'auto',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      {children}
-    </Box>
-  </Box>
-)
-
-const Heading = ({ subtitle, title }) => (
-  <Box sx={{ textAlign: 'center', mb: 3, ...enter(0) }}>
-    <Typography
-      level='h1'
-      sx={{
-        fontSize: '1.75rem',
-        fontWeight: 700,
-        letterSpacing: '-0.02em',
-        textWrap: 'balance',
-      }}
-    >
-      {title}
-    </Typography>
-    <Typography
-      level='body-md'
-      sx={{ mt: 1, color: 'text.secondary', textWrap: 'pretty' }}
-    >
-      {subtitle}
-    </Typography>
-  </Box>
-)
-
 const SectionLabel = ({ children }) => (
   <Typography
     level='title-sm'
@@ -130,32 +89,36 @@ const SectionLabel = ({ children }) => (
   </Typography>
 )
 
-// A pill that toggles. `role` and `aria-checked` come from the caller: radio
-// for the single-choice household question, checkbox for interests.
-const ChoicePill = ({ active, children, icon, onClick, role }) => (
+const InterestPill = ({ active, children, color, icon, onClick }) => (
   <Box
     component='button'
     type='button'
-    role={role}
+    role='checkbox'
     aria-checked={active}
     onClick={onClick}
     sx={{
       display: 'inline-flex',
       alignItems: 'center',
       gap: 0.75,
-      px: 1.5,
-      py: 1,
+      minHeight: 44,
+      px: 1.25,
       borderRadius: '999px',
       border: '1px solid',
       borderColor: active ? 'primary.500' : 'divider',
       bgcolor: active ? 'primary.softBg' : 'background.surface',
-      color: active ? 'primary.plainColor' : 'text.primary',
+      boxShadow: active ? 'none' : 'xs',
+      color: 'text.primary',
       font: 'inherit',
       fontWeight: 600,
-      fontSize: '0.875rem',
+      fontSize: '0.8125rem',
       cursor: 'pointer',
-      transition: `border-color 200ms ${EASE}, background-color 200ms ${EASE}`,
-      '& svg': { fontSize: '1.15rem' },
+      transition: `border-color 200ms ${EASE}, background-color 200ms ${EASE}, transform 200ms ${EASE}`,
+      '&:active': { transform: 'scale(0.97)' },
+      '@media (prefers-reduced-motion: reduce)': {
+        '&:active': { transform: 'none' },
+        transition: 'none',
+      },
+      '& svg': { fontSize: '1.15rem', color },
       '&:focus-visible': {
         outline: '2px solid',
         outlineColor: 'primary.500',
@@ -168,61 +131,60 @@ const ChoicePill = ({ active, children, icon, onClick, role }) => (
   </Box>
 )
 
-const Tick = ({ active }) => (
-  <Box
-    sx={{
-      flex: '0 0 auto',
-      width: 22,
-      height: 22,
-      borderRadius: '6px',
-      display: 'grid',
-      placeItems: 'center',
-      border: '1.5px solid',
-      borderColor: active ? 'primary.500' : 'neutral.outlinedBorder',
-      bgcolor: active ? 'primary.500' : 'transparent',
-      color: 'common.white',
-      '& svg': { fontSize: '0.9rem' },
-    }}
-  >
-    {active && <CheckRounded />}
-  </Box>
-)
+const STAGE_STEPS = {
+  questions: 'starter',
+  review: 'starter_review',
+  typed: 'starter_typed',
+  reminders: 'starter_reminders',
+}
 
 const capitalize = text => text.charAt(0).toUpperCase() + text.slice(1)
 
 /**
  * For someone starting their own circle: turns "what do you want remembered" into a
  * handful of real, recurring tasks, so the first visit to the task list is not
- * an empty page. Two beats: the questions, then the suggestions to tick.
- * Skippable throughout.
+ * an empty page. The questions, then the suggestions to tick (or, for someone
+ * who only has their own to-dos, a field to type them in), then when to be
+ * reminded. Tasks are saved at the end. Whoever passes on the questions is
+ * offered the field first, and can skip from there.
+ *
+ * `startAt` opens it part-way through, for the onboarding preview.
  */
-const StarterTasksView = () => {
+const StarterTasksView = ({ startAt }) => {
   const { t } = useTranslation()
-  const navigate = useNavigate()
+  const navigate = useScreenNavigate()
   const { showError } = useNotification()
   const { data: userProfile } = useUserProfile()
   const { data: resource } = useResource()
   const createChore = useCreateChore()
 
-  const [stage, setStage] = useState('questions')
-  const [household, setHousehold] = useState(null)
-  const [interests, setInterests] = useState([])
-  const [suggestions, setSuggestions] = useState([])
+  const [stage, setStage] = useState(startAt?.stage ?? 'questions')
+  const [household, setHousehold] = useState(startAt?.household ?? null)
+  const [interests, setInterests] = useState(startAt?.interests ?? [])
+  const [suggestions, setSuggestions] = useState(() =>
+    startAt ? buildStarterSuggestions(startAt) : [],
+  )
+  const [typed, setTyped] = useState([])
+  // Which list gets saved: the typed one or the ticked suggestions.
+  const [isTyping, setIsTyping] = useState(startAt?.stage === 'typed')
   const [isAdding, setIsAdding] = useState(false)
+  const [isAllowed, setIsAllowed] = useState(false)
 
   useEffect(() => {
-    track('onboarding_step_viewed', {
-      step: stage === 'questions' ? 'starter' : 'starter_review',
-    })
+    track('onboarding_step_viewed', { step: STAGE_STEPS[stage] })
   }, [stage])
 
   // A solo household has nobody to invite, and a single-circle server has no
   // invites: skip that screen. An unanswered question keeps it.
   const nextPath =
     household === 'solo' || resource?.single_circle_instance
-      ? '/ready'
+      ? '/bridge-intro'
       : '/circle-invite'
   const goNext = () => navigate(nextPath, { replace: true })
+
+  const showStage = next => moveScreen(() => setStage(next))
+  const goBackTo = previous =>
+    moveScreen(() => setStage(previous), { back: true })
 
   const toggleInterest = interest => {
     haptic()
@@ -233,7 +195,6 @@ const StarterTasksView = () => {
     )
   }
 
-  const selectedCount = suggestions.filter(item => item.selected).length
   const onlyTodos = interests.length > 0 && interests.every(i => i === 'todos')
 
   const recordAnswers = () => {
@@ -251,25 +212,28 @@ const StarterTasksView = () => {
     }
   }
 
+  const typeOwn = () => {
+    haptic('medium')
+    recordAnswers()
+    setIsTyping(true)
+    showStage('typed')
+  }
+
   const showSuggestions = () => {
     haptic('medium')
     recordAnswers()
+    setIsTyping(false)
     const next = buildStarterSuggestions({ household, interests })
     if (!next.length) {
-      // Only "my own to-dos": nothing to suggest, the task list's own input
-      // is the right next step.
       goNext()
       return
     }
     setSuggestions(next)
-    setStage('review')
+    showStage('review')
   }
 
   const skip = () => {
-    track('onboarding_skipped', {
-      step: stage === 'questions' ? 'starter' : 'starter_review',
-    })
-    if (stage === 'questions') recordAnswers()
+    track('onboarding_skipped', { step: STAGE_STEPS[stage] })
     goNext()
   }
 
@@ -286,191 +250,289 @@ const StarterTasksView = () => {
     )
   }
 
-  const addTasks = async () => {
-    const picked = suggestions.filter(item => item.selected)
-    if (!picked.length || !userProfile?.id) return
-    setIsAdding(true)
-    haptic('medium')
+  const picked = suggestions.filter(item => item.selected)
 
+  /** The payloads to save, once it is known when to remind them. */
+  const buildTasks = (hour, typedList) => {
+    if (isTyping) {
+      return typedList.map(({ key, parsed }) => ({
+        key,
+        payload: {
+          ...withReminderHour(
+            buildChorePayload(parsed, {
+              notificationTemplates: [ON_DUE],
+              projectId: 'default',
+              userProfile,
+            }),
+            hour,
+          ),
+          source: 'starter_typed',
+        },
+      }))
+    }
+    const document = parseTaskImportDocument(
+      starterImportText(picked, new Date(), hour),
+    )
+    const { errors, tasks } = resolveTaskImport(document)
+    if (errors.length) console.error('Starter tasks did not resolve', errors)
+    return tasks.map(task => ({
+      key: task.key,
+      payload: {
+        ...buildImportPayload(task, {
+          labelIds: [],
+          projectId: 'default',
+          reminders: [ON_DUE],
+          userId: userProfile.id,
+        }),
+        source: 'starter',
+      },
+    }))
+  }
+
+  /** Resolves to whether at least one task was saved. */
+  const saveTasks = async (hour, typedList = typed) => {
+    if (!userProfile?.id) return false
     const results = new Map()
     try {
-      const document = parseTaskImportDocument(starterImportText(picked))
-      const { errors, tasks } = resolveTaskImport(document)
-      if (errors.length) console.error('Starter tasks did not resolve', errors)
-
       await createImportTasks({
-        tasks,
+        tasks: buildTasks(hour, typedList),
         successful: new Set(),
-        buildPayload: task => ({
-          ...buildImportPayload(task, {
-            labelIds: [],
-            projectId: 'default',
-            userId: userProfile.id,
-          }),
-          source: 'starter',
-        }),
+        buildPayload: task => task.payload,
         create: payload => createChore.mutateAsync(payload),
         onResult: (key, result) => results.set(key, result),
       })
     } catch (error) {
       console.error('Starter tasks failed', error)
-    } finally {
-      setIsAdding(false)
     }
-
-    const created = [...results.values()].filter(result => result.ok).length
-    if (!created) {
+    const savedCount = [...results.values()].filter(result => result.ok).length
+    const isSaved = savedCount > 0
+    if (isSaved) {
+      track('starter_tasks_added', {
+        task_source: isTyping ? 'typed' : 'suggested',
+        task_count: savedCount,
+        ...(household && { household }),
+      })
+    } else {
       showError({
         title: t('starterTasks.failedTitle'),
         message: t('starterTasks.failedBody'),
       })
-      return
     }
-    goNext()
+    return isSaved
   }
 
-  const dueLabel = days =>
-    days === 0
-      ? t('starterTasks.dueToday')
-      : days === 1
-        ? t('starterTasks.dueTomorrow')
-        : t('starterTasks.dueInDays', { count: days })
+  // The reminder question needs a phone to remind on and something to remind
+  // about. Otherwise the tasks are saved here, for the default time.
+  const continueWithTasks = async (tasks, typedList) => {
+    setIsAdding(true)
+    haptic('medium')
+    const isDated = tasks.some(task => task.dueAt(DEFAULT_REMINDER_HOUR))
+    if (isNativeApp() && isDated) {
+      const allowed = await hasNotificationPermission()
+      if (!allowed || tasks.some(task => task.usesHour)) {
+        setIsAllowed(allowed)
+        setIsAdding(false)
+        showStage('reminders')
+        return
+      }
+    }
+    const isSaved = await saveTasks(DEFAULT_REMINDER_HOUR, typedList)
+    setIsAdding(false)
+    if (isSaved) goNext()
+  }
+
+  const pickedPlan = picked.map(item => ({
+    title: item.title,
+    dueAt: hour => starterDueDate(item, new Date(), hour),
+    usesHour: true,
+  }))
+  const typedPlan = list =>
+    list.map(({ parsed }) => {
+      const task = buildChorePayload(parsed, { userProfile })
+      return {
+        title: task.name,
+        dueAt: hour => withReminderHour(task, hour).nextDueDate,
+        usesHour: Boolean(task.nextDueDate) && !hasOwnTime(task),
+      }
+    })
+
+  // Whether going on is sure to only show the reminder question. Otherwise it
+  // may save the tasks, which takes a tap rather than a swipe.
+  const leadsToReminders = tasks =>
+    isNativeApp() && tasks.some(task => task.usesHour)
+
+  const isPickedReady =
+    picked.length > 0 && Boolean(userProfile?.id) && !isAdding
+  const answerQuestions = onlyTodos ? typeOwn : showSuggestions
+
+  const dueLabel = item => {
+    const now = new Date()
+    // Today's task starts tomorrow once it is too late in the day.
+    const days =
+      item.due === 0 && starterDueDate(item, now).getDate() !== now.getDate()
+        ? 1
+        : item.due
+    if (days === 0) return t('starterTasks.dueToday')
+    if (days === 1) return t('starterTasks.dueTomorrow')
+    return t('starterTasks.dueInDays', { count: days })
+  }
+
+  if (stage === 'typed') {
+    return (
+      <StarterTypedStage
+        canSwipeOn={list => leadsToReminders(typedPlan(list))}
+        isSaving={isAdding}
+        list={typed}
+        userProfile={userProfile}
+        onBack={() => goBackTo('questions')}
+        onChange={setTyped}
+        onContinue={list => {
+          setTyped(list)
+          continueWithTasks(typedPlan(list), list)
+        }}
+        onSkip={skip}
+      />
+    )
+  }
+
+  if (stage === 'reminders') {
+    return (
+      <StarterRemindersStage
+        isAllowed={isAllowed}
+        isTyped={isTyping}
+        tasks={isTyping ? typedPlan(typed) : pickedPlan}
+        onBack={() => goBackTo(isTyping ? 'typed' : 'review')}
+        onDone={goNext}
+        onSave={saveTasks}
+        onSkip={skip}
+      />
+    )
+  }
 
   if (stage === 'review') {
     return (
-      <Shell>
-        <Heading
+      <OnboardingShell
+        key='review'
+        progress={40}
+        onSwipeBack={isAdding ? undefined : () => goBackTo('questions')}
+        onSwipeForward={
+          isPickedReady && leadsToReminders(pickedPlan)
+            ? () => continueWithTasks(pickedPlan)
+            : undefined
+        }
+        footer={
+          <>
+            <Button
+              size='lg'
+              fullWidth
+              loading={isAdding}
+              disabled={!picked.length || !userProfile?.id}
+              onClick={() => continueWithTasks(pickedPlan)}
+              sx={authButtonSx}
+            >
+              {t('starterTasks.addTasks', { count: picked.length })}
+            </Button>
+            <FooterLinks>
+              <QuietLink
+                disabled={isAdding}
+                onClick={() => goBackTo('questions')}
+              >
+                {t('starterTasks.back')}
+              </QuietLink>
+              <QuietLink disabled={isAdding} onClick={skip}>
+                {t('starterTasks.skip')}
+              </QuietLink>
+            </FooterLinks>
+          </>
+        }
+      >
+        <OnboardingHeading
           title={t('starterTasks.reviewTitle')}
           subtitle={t('starterTasks.reviewSubtitle')}
         />
 
-        <Box
-          role='group'
-          aria-label={t('starterTasks.reviewTitle')}
-          sx={{
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 1,
-            ...enter(60),
-          }}
-        >
-          {suggestions.map(item => (
-            <Box
-              key={item.key}
-              component='button'
-              type='button'
-              role='checkbox'
-              aria-checked={item.selected}
-              onClick={() => toggleSuggestion(item.key)}
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 1.5,
-                px: 1.75,
-                py: 1.25,
-                borderRadius: '14px',
-                border: '1px solid',
-                borderColor: item.selected ? 'primary.500' : 'divider',
-                bgcolor: item.selected
-                  ? 'primary.softBg'
-                  : 'background.surface',
-                color: 'text.primary',
-                font: 'inherit',
-                textAlign: 'left',
-                cursor: 'pointer',
-                transition: `border-color 200ms ${EASE}, background-color 200ms ${EASE}`,
-                '&:focus-visible': {
-                  outline: '2px solid',
-                  outlineColor: 'primary.500',
-                  outlineOffset: '2px',
-                },
-              }}
-            >
-              <Tick active={item.selected} />
-              <Box sx={{ minWidth: 0 }}>
-                <Typography level='body-sm' sx={{ fontWeight: 600 }}>
-                  {item.title}
-                </Typography>
-                <Typography level='body-xs' sx={{ color: 'text.secondary' }}>
-                  {[
-                    item.repeat ? capitalize(item.repeat) : null,
-                    dueLabel(item.due),
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </Typography>
-              </Box>
-            </Box>
-          ))}
-        </Box>
-
-        <Box sx={{ mt: 3, ...enter(120) }}>
-          <Button
-            size='lg'
-            fullWidth
-            loading={isAdding}
-            disabled={!selectedCount}
-            onClick={addTasks}
-            sx={authButtonSx}
+        <Stage isLive sx={{ maxWidth: 'none' }}>
+          <Box
+            role='group'
+            aria-label={t('starterTasks.reviewTitle')}
+            sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}
           >
-            {t('starterTasks.addTasks', { count: selectedCount })}
-          </Button>
-        </Box>
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'center',
-            gap: 2.5,
-            mt: 1.5,
-            ...enter(150),
-          }}
-        >
-          <Link
-            component='button'
-            type='button'
-            level='body-sm'
-            color='neutral'
-            underline='hover'
-            disabled={isAdding}
-            onClick={() => setStage('questions')}
-          >
-            {t('starterTasks.back')}
-          </Link>
-          <Link
-            component='button'
-            type='button'
-            level='body-sm'
-            color='neutral'
-            underline='hover'
-            disabled={isAdding}
-            onClick={skip}
-          >
-            {t('starterTasks.skip')}
-          </Link>
-        </Box>
-      </Shell>
+            {suggestions.map((item, index) => (
+              <TaskCard
+                key={item.key}
+                color={INTEREST_COLORS[item.interest]}
+                enterDelay={120 + index * 70}
+                enterFrom={
+                  index % 2 ? '26px, 22px, 4deg' : '-26px, 22px, -4deg'
+                }
+                isMuted={!item.selected}
+                isTicked={item.selected}
+                label={t(`starterTasks.interests.${item.interest}`)}
+                meta={[
+                  item.repeat ? capitalize(item.repeat) : null,
+                  dueLabel(item),
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+                repeats={Boolean(item.repeat)}
+                title={item.title}
+                onToggle={() => toggleSuggestion(item.key)}
+              />
+            ))}
+          </Box>
+        </Stage>
+      </OnboardingShell>
     )
   }
 
   return (
-    <Shell>
-      <Heading
+    <OnboardingShell
+      key='questions'
+      progress={20}
+      // A server with one circle never asked that question.
+      onSwipeBack={
+        resource?.single_circle_instance
+          ? undefined
+          : () => navigate('/circle-setup', { back: true, replace: true })
+      }
+      onSwipeForward={interests.length ? answerQuestions : undefined}
+      footer={
+        <>
+          <Button
+            size='lg'
+            fullWidth
+            disabled={!interests.length}
+            onClick={answerQuestions}
+            sx={authButtonSx}
+          >
+            {onlyTodos
+              ? t('starterTasks.continue')
+              : t('starterTasks.showSuggestions')}
+          </Button>
+          <FooterLinks>
+            <QuietLink onClick={typeOwn}>{t('starterTasks.typeOwn')}</QuietLink>
+          </FooterLinks>
+        </>
+      }
+    >
+      <StarterDeck household={household} interests={interests} />
+      <OnboardingHeading
+        mb={3}
         title={t('starterTasks.title')}
         subtitle={t('starterTasks.subtitle')}
       />
 
-      <Box sx={{ mb: 3, ...enter(60) }}>
+      <Box sx={{ mb: 3, ...enter(120) }}>
         <SectionLabel>{t('starterTasks.householdLabel')}</SectionLabel>
         <Box
           role='radiogroup'
           aria-label={t('starterTasks.householdLabel')}
-          sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}
+          sx={{ display: 'flex', gap: 1 }}
         >
           {HOUSEHOLD_TYPES.map(type => (
-            <ChoicePill
+            <ChoiceTile
               key={type}
-              role='radio'
-              active={household === type}
+              isActive={household === type}
               icon={HOUSEHOLD_ICONS[type]}
               onClick={() => {
                 haptic()
@@ -478,12 +540,12 @@ const StarterTasksView = () => {
               }}
             >
               {t(`starterTasks.household.${type}`)}
-            </ChoicePill>
+            </ChoiceTile>
           ))}
         </Box>
       </Box>
 
-      <Box sx={{ ...enter(100) }}>
+      <Box sx={{ ...enter(180) }}>
         <SectionLabel>{t('starterTasks.interestsLabel')}</SectionLabel>
         <Box
           role='group'
@@ -491,45 +553,19 @@ const StarterTasksView = () => {
           sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}
         >
           {STARTER_INTERESTS.map(interest => (
-            <ChoicePill
+            <InterestPill
               key={interest}
-              role='checkbox'
               active={interests.includes(interest)}
+              color={INTEREST_COLORS[interest]}
               icon={INTEREST_ICONS[interest]}
               onClick={() => toggleInterest(interest)}
             >
               {t(`starterTasks.interests.${interest}`)}
-            </ChoicePill>
+            </InterestPill>
           ))}
         </Box>
       </Box>
-
-      <Box sx={{ mt: 4, ...enter(140) }}>
-        <Button
-          size='lg'
-          fullWidth
-          disabled={!interests.length}
-          onClick={showSuggestions}
-          sx={authButtonSx}
-        >
-          {onlyTodos
-            ? t('starterTasks.continue')
-            : t('starterTasks.showSuggestions')}
-        </Button>
-      </Box>
-      <Box sx={{ textAlign: 'center', mt: 1.5, ...enter(170) }}>
-        <Link
-          component='button'
-          type='button'
-          level='body-sm'
-          color='neutral'
-          underline='hover'
-          onClick={skip}
-        >
-          {t('starterTasks.skip')}
-        </Link>
-      </Box>
-    </Shell>
+    </OnboardingShell>
   )
 }
 

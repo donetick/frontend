@@ -1,3 +1,5 @@
+import moment from 'moment'
+
 import { getRecurrentChipText } from '../../../utils/ChoreCardHelpers'
 import { getTaskKind, TASK_KIND } from '../../../utils/TaskDetail'
 import { DAYS, sortWeekdays } from '../../../utils/WeekdayUtils'
@@ -22,8 +24,10 @@ export const describeRepeat = (chore, t) => {
   }
   if (isEveryWeekday(chore)) return t('taskPage.repeat.options.weekdays')
   if (type === 'days_of_the_week' && metadata?.days?.length) {
-    const days = sortWeekdays(metadata.days)
-      .map(day => t(`repeat.daysShort.${day}`))
+    // One day has room for its whole name.
+    const names = metadata.days.length === 1 ? 'days' : 'daysShort'
+    const days = sortWeekdays(metadata.days.map(day => day.toLowerCase()))
+      .map(day => t(`repeat.${names}.${day}`))
       .join(', ')
     if (metadata.weekPattern === 'week_of_month') {
       return t('taskPage.repeat.onMonthDays', {
@@ -39,6 +43,11 @@ export const describeRepeat = (chore, t) => {
     }
     if (metadata.days.length === 7) return t('taskPage.repeat.options.daily')
     if (metadata.days.length < 5) return t('taskPage.repeat.onDays', { days })
+  }
+  if (type === 'day_of_the_month' && metadata?.months?.length === 12) {
+    return t('taskPage.repeat.presets.monthly', {
+      day: moment.localeData().ordinal(chore.frequency),
+    })
   }
   return getRecurrentChipText(chore)
 }

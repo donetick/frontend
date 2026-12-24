@@ -11,16 +11,13 @@ import { useTranslation } from 'react-i18next'
 import { LinkTypeIcon } from '../../../components/common/ExternalLinkChip'
 import { useLocalization } from '../../../contexts/LocalizationContext'
 import { usePendingCommands } from '../../../hooks/usePendingCommands'
-import {
-  getDueDateChipColor,
-  getDueDateChipText,
-  getRecurrentChipText,
-} from '../../../utils/ChoreCardHelpers'
+import { getRecurrentChipText } from '../../../utils/ChoreCardHelpers'
 import {
   getFirstLink,
   openExternalLink,
   splitTextAtFirstLink,
 } from '../../../utils/ExternalLinks'
+import { useDueChip } from '../../Away/useDueChip'
 import { ChoreActionMenuTrigger } from '../../components/ChoreActionMenu'
 import ChoreStatusChip from '../../components/ChoreStatusChip'
 import PendingBadge from '../../components/PendingBadge'
@@ -63,7 +60,7 @@ const ProjectBoardCard = memo(function ProjectBoardCard({
   const subtasks = chore.subTasks || []
   const recurrent =
     chore.frequencyType && !['once', 'no_repeat'].includes(chore.frequencyType)
-  const dueColor = getDueDateChipColor(chore.nextDueDate, chore)
+  const due = useDueChip(chore, timeFormat)
 
   return (
     <Box sx={{ p: 0.75, minWidth: 0 }}>
@@ -172,11 +169,13 @@ const ProjectBoardCard = memo(function ProjectBoardCard({
               sx={{
                 ...metadataSx,
                 color:
-                  dueColor === 'danger' ? 'danger.plainColor' : 'text.tertiary',
+                  due.color === 'danger'
+                    ? 'danger.plainColor'
+                    : 'text.tertiary',
               }}
             >
               <CalendarTodayOutlined sx={{ fontSize: 13, flexShrink: 0 }} />
-              {getDueDateChipText(chore.nextDueDate, chore, timeFormat)}
+              {due.text}
             </Typography>
           )}
           {assigneeName && (
