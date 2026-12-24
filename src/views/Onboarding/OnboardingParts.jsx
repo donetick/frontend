@@ -45,9 +45,15 @@ const OnboardingProgress = ({ value }) => (
 
 /**
  * `footer` holds the buttons of a screen that can grow past the phone: it
- * stays at the bottom, where the slides have theirs.
+ * stays at the bottom, where the slides have theirs. `isTopAligned` keeps a
+ * field from moving while what is under it grows.
  */
-export const OnboardingShell = ({ children, footer, progress }) => (
+export const OnboardingShell = ({
+  children,
+  footer,
+  isTopAligned,
+  progress,
+}) => (
   <Box
     component='main'
     sx={{
@@ -67,7 +73,8 @@ export const OnboardingShell = ({ children, footer, progress }) => (
       sx={{
         width: '100%',
         maxWidth: 420,
-        my: 'auto',
+        mt: isTopAligned ? 4 : 'auto',
+        mb: 'auto',
         display: 'flex',
         flexDirection: 'column',
       }}

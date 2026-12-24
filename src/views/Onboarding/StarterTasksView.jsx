@@ -140,7 +140,8 @@ const capitalize = text => text.charAt(0).toUpperCase() + text.slice(1)
  * handful of real, recurring tasks, so the first visit to the task list is not
  * an empty page. The questions, then the suggestions to tick (or, for someone
  * who only has their own to-dos, a field to type them in), then when to be
- * reminded. Tasks are saved at the end. Skippable throughout.
+ * reminded. Tasks are saved at the end. Whoever passes on the questions is
+ * offered the field first, and can skip from there.
  *
  * `startAt` opens it part-way through, for the onboarding preview.
  */
@@ -159,6 +160,8 @@ const StarterTasksView = ({ startAt }) => {
     startAt ? buildStarterSuggestions(startAt) : [],
   )
   const [typed, setTyped] = useState([])
+  // Which list gets saved: the typed one or the ticked suggestions.
+  const [isTyping, setIsTyping] = useState(startAt?.stage === 'typed')
   const [isAdding, setIsAdding] = useState(false)
   const [isAllowed, setIsAllowed] = useState(false)
 
@@ -201,13 +204,17 @@ const StarterTasksView = ({ startAt }) => {
     }
   }
 
+  const typeOwn = () => {
+    haptic('medium')
+    recordAnswers()
+    setIsTyping(true)
+    setStage('typed')
+  }
+
   const showSuggestions = () => {
     haptic('medium')
     recordAnswers()
-    if (onlyTodos) {
-      setStage('typed')
-      return
-    }
+    setIsTyping(false)
     const next = buildStarterSuggestions({ household, interests })
     if (!next.length) {
       goNext()
@@ -219,7 +226,6 @@ const StarterTasksView = ({ startAt }) => {
 
   const skip = () => {
     track('onboarding_skipped', { step: STAGE_STEPS[stage] })
-    if (stage === 'questions') recordAnswers()
     goNext()
   }
 
@@ -240,7 +246,7 @@ const StarterTasksView = ({ startAt }) => {
 
   /** The payloads to save, once it is known when to remind them. */
   const buildTasks = (hour, typedList) => {
-    if (onlyTodos) {
+    if (isTyping) {
       return typedList.map(({ key, parsed }) => ({
         key,
         payload: {
@@ -294,7 +300,7 @@ const StarterTasksView = ({ startAt }) => {
     const isSaved = savedCount > 0
     if (isSaved) {
       track('starter_tasks_added', {
-        task_source: onlyTodos ? 'typed' : 'suggested',
+        task_source: isTyping ? 'typed' : 'suggested',
         task_count: savedCount,
         ...(household && { household }),
       })
@@ -375,28 +381,15 @@ const StarterTasksView = ({ startAt }) => {
     return (
       <StarterRemindersStage
         isAllowed={isAllowed}
-        isTyped={onlyTodos}
-        tasks={onlyTodos ? typedPlan(typed) : pickedPlan}
-        onBack={() => setStage(onlyTodos ? 'typed' : 'review')}
+        isTyped={isTyping}
+        tasks={isTyping ? typedPlan(typed) : pickedPlan}
+        onBack={() => setStage(isTyping ? 'typed' : 'review')}
         onDone={goNext}
         onSave={saveTasks}
         onSkip={skip}
       />
     )
   }
-
-  const footerLinks = (
-    <FooterLinks>
-      {stage !== 'questions' && (
-        <QuietLink disabled={isAdding} onClick={() => setStage('questions')}>
-          {t('starterTasks.back')}
-        </QuietLink>
-      )}
-      <QuietLink disabled={isAdding} onClick={skip}>
-        {t('starterTasks.skip')}
-      </QuietLink>
-    </FooterLinks>
-  )
 
   if (stage === 'review') {
     return (
@@ -415,7 +408,17 @@ const StarterTasksView = ({ startAt }) => {
             >
               {t('starterTasks.addTasks', { count: picked.length })}
             </Button>
-            {footerLinks}
+            <FooterLinks>
+              <QuietLink
+                disabled={isAdding}
+                onClick={() => setStage('questions')}
+              >
+                {t('starterTasks.back')}
+              </QuietLink>
+              <QuietLink disabled={isAdding} onClick={skip}>
+                {t('starterTasks.skip')}
+              </QuietLink>
+            </FooterLinks>
           </>
         }
       >
@@ -468,14 +471,16 @@ const StarterTasksView = ({ startAt }) => {
             size='lg'
             fullWidth
             disabled={!interests.length}
-            onClick={showSuggestions}
+            onClick={onlyTodos ? typeOwn : showSuggestions}
             sx={authButtonSx}
           >
             {onlyTodos
               ? t('starterTasks.continue')
               : t('starterTasks.showSuggestions')}
           </Button>
-          {footerLinks}
+          <FooterLinks>
+            <QuietLink onClick={typeOwn}>{t('starterTasks.typeOwn')}</QuietLink>
+          </FooterLinks>
         </>
       }
     >

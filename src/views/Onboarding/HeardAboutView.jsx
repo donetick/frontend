@@ -27,7 +27,15 @@ const enter = (delay = 0) => ({
 // Keys, not labels: the selected value is recorded as the acquisition source,
 // so it has to stay stable across locales. Display copy lives in
 // `common:onboarding.heardAbout.sources.*`.
-const SOURCES = ['appStore', 'reddit', 'friend', 'video', 'search', 'other']
+const SOURCES = [
+  'appStore',
+  'search',
+  'aiAssistant',
+  'reddit',
+  'video',
+  'friend',
+  'other',
+]
 
 const OTHER = 'other'
 

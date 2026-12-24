@@ -535,6 +535,7 @@
         "friend": "Friend or family",
         "video": "YouTube or TikTok",
         "search": "Search engine",
+        "aiAssistant": "ChatGPT, Gemini or another AI",
         "other": "Something else"
       }
     },
@@ -605,8 +606,6 @@
     "joinFailed": "Couldn't join the circle. Check your connection and try again.",
     "codeNotFound": "That code didn't work. Check it and try again.",
     "codeUnavailable": "Couldn't load your code. You'll find it in Settings.",
-    "shareTextTo": "Hey {{name}}, I set us up on Donetick so we can share tasks and take turns. Tap to join:",
-    "nameLabel": "Their name (optional)",
     "previewLabel": "What they'll get",
     "previewLink": "Your invite link",
     "copyCodeInstead": "Copy code instead"
@@ -817,6 +816,7 @@
       "todos": "Just my to-dos"
     },
     "showSuggestions": "Show suggestions",
+    "typeOwn": "Type my own instead",
     "continue": "Continue",
     "skip": "Skip for now",
     "reviewTitle": "Here's a start",
@@ -834,12 +834,12 @@
     "dayAtTime": "{{day}} at {{time}}",
     "typed": {
       "title": "What's on your mind?",
-      "subtitle": "Type a few things you don't want to forget. Add a day or time if there is one.",
-      "subtitlePlain": "Type a few things you don't want to forget.",
+      "subtitle": "Type one thing you don't want to forget. Add a day or time if there is one.",
+      "subtitlePlain": "Type one thing you don't want to forget.",
       "label": "Your to-do",
+      "another": "Add another",
       "add": "Add",
       "example": "For example",
-      "reading": "How Donetick reads it",
       "useExample": "Use this",
       "noDate": "No date",
       "plainExamples": {

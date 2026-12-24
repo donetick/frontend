@@ -1,12 +1,5 @@
 import { IosShareRounded } from '@mui/icons-material'
-import {
-  Box,
-  Button,
-  FormControl,
-  FormLabel,
-  Input,
-  Typography,
-} from '@mui/joy'
+import { Box, Button, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
@@ -20,11 +13,11 @@ import { GetUserCircle } from '../../utils/Fetcher'
 import { buildInviteLink, shareInviteLink } from '../../utils/InviteLink'
 import { findOwnCircle } from '../../utils/JoinRequest'
 import { haptic } from '../../utils/Onboarding'
-import { authButtonSx, authInputSx } from '../Authorization/authStyles'
+import { authButtonSx } from '../Authorization/authStyles'
 import { enter, OnboardingHeading, OnboardingShell } from './OnboardingParts'
 import { cardSx, Stage } from './OnboardingVignettes'
 
-/** The invite as it lands in their messages, updating as the name is typed. */
+/** The invite as it lands in their messages. */
 const InviteMessage = ({ sender, text }) => {
   const { t } = useTranslation()
   return (
@@ -109,18 +102,13 @@ const CircleInviteView = () => {
   const [circles, setCircles] = useState([])
   const [loadFailed, setLoadFailed] = useState(false)
   const [isSharing, setIsSharing] = useState(false)
-  // Only ever goes into the message: not saved, not tracked.
-  const [name, setName] = useState('')
 
   const circle = findOwnCircle(circles, userProfile)
   const inviteCode = circle?.invite_code
 
-  const inviteText = () => {
-    if (name.trim()) return t('circleSetup.shareTextTo', { name: name.trim() })
-    return circle?.name
-      ? t('circleSetup.shareTextNamed', { name: circle.name })
-      : t('circleSetup.shareText')
-  }
+  const inviteText = circle?.name
+    ? t('circleSetup.shareTextNamed', { name: circle.name })
+    : t('circleSetup.shareText')
 
   useEffect(() => {
     track('onboarding_step_viewed', { step: 'circle_invite' })
@@ -142,7 +130,7 @@ const CircleInviteView = () => {
       const outcome = await shareInviteLink({
         url: buildInviteLink(inviteCode),
         title: t('circleSetup.shareTitle'),
-        text: inviteText(),
+        text: inviteText,
         dialogTitle: t('circleSetup.shareDialogTitle'),
       })
       if (outcome === 'shared' || outcome === 'copied') {
@@ -163,7 +151,7 @@ const CircleInviteView = () => {
     <OnboardingShell progress={80}>
       <InviteMessage
         sender={userProfile?.displayName || userProfile?.username}
-        text={inviteText()}
+        text={inviteText}
       />
       <OnboardingHeading
         mb={3}
@@ -172,22 +160,11 @@ const CircleInviteView = () => {
       />
 
       <Box sx={{ ...enter(120) }}>
-        <FormControl>
-          <FormLabel>{t('circleSetup.nameLabel')}</FormLabel>
-          <Input
-            value={name}
-            autoComplete='off'
-            onChange={event => setName(event.target.value)}
-            slotProps={{ input: { enterKeyHint: 'done', maxLength: 40 } }}
-            sx={authInputSx}
-          />
-        </FormControl>
-
         {loadFailed && (
           <Typography
             level='body-sm'
             role='status'
-            sx={{ mt: 1.5, color: 'text.secondary' }}
+            sx={{ mb: 1.5, textAlign: 'center', color: 'text.secondary' }}
           >
             {t('circleSetup.codeUnavailable')}
           </Typography>
@@ -200,7 +177,7 @@ const CircleInviteView = () => {
           disabled={!inviteCode}
           onClick={shareInvite}
           startDecorator={<IosShareRounded />}
-          sx={{ ...authButtonSx, mt: 3 }}
+          sx={authButtonSx}
         >
           {t('circleSetup.shareInvite')}
         </Button>

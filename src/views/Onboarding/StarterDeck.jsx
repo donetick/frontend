@@ -8,7 +8,7 @@ import { cardSx, Stage, TaskCard } from './OnboardingVignettes'
 const MAX_BEHIND = 2
 
 // A card with nothing on it yet, so the deck has a shape before any answer.
-const BlankCard = () => (
+export const BlankCard = () => (
   <Box
     sx={{
       ...cardSx,
