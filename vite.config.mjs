@@ -51,6 +51,20 @@ export default ({ command, mode }) => {
     esbuild: {
       drop: command === 'build' ? ['console', 'debugger'] : [],
     },
+    build: {
+      rollupOptions: {
+        output: {
+          // One chunk per language instead of one per JSON file. English is
+          // imported eagerly and stays in the main bundle.
+          manualChunks: id => {
+            const language = id.match(/\/i18n\/locales\/([^/]+)\//)?.[1]
+            return language && language !== 'en'
+              ? `locale-${language}`
+              : undefined
+          },
+        },
+      },
+    },
     plugins: [
       react(),
       ...(posthogSourcemapConfig
@@ -120,6 +134,18 @@ export default ({ command, mode }) => {
           // The PWA plugin runs after PostHog's upload/cleanup stage, so prevent
           // it from leaving separate service-worker source maps in dist.
           sourcemap: false,
+          // Cache only the languages someone uses, not all of them up front.
+          globIgnores: ['**/node_modules/**/*', '**/locale-*.js'],
+          runtimeCaching: [
+            {
+              urlPattern: /\/assets\/locale-[^/]+\.js$/,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'locales',
+                expiration: { maxEntries: 6 },
+              },
+            },
+          ],
           maximumFileSizeToCacheInBytes: 6000000, // 6MB
           //Exclude API and Swagger routes from service worker navigation fallback
           navigateFallback: '/index.html',

@@ -948,7 +948,7 @@ const Settings = () => {
           if (success) {
             showNotification({
               type: 'success',
-              message: 'Account deleted successfully',
+              message: t('settings:accountSettings.accountDeleted'),
             })
           }
         }}
@@ -964,13 +964,15 @@ const Settings = () => {
               if (resp.ok) {
                 showNotification({
                   type: 'success',
-                  message: 'Subscription cancelled',
+                  message: t('settings:accountSettings.subscriptionCancelled'),
                 })
                 window.location.reload()
               } else {
                 showNotification({
                   type: 'error',
-                  message: 'Failed to cancel subscription',
+                  message: t(
+                    'settings:accountSettings.subscriptionCancelFailed',
+                  ),
                 })
               }
             })

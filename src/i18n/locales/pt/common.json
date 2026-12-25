@@ -1,0 +1,101 @@
+{
+  "save": "Salvar",
+  "cancel": "Cancelar",
+  "delete": "Excluir",
+  "edit": "Editar",
+  "close": "Fechar",
+  "confirm": "Confirmar",
+  "loading": "Carregando...",
+  "error": "Erro",
+  "success": "Sucesso",
+  "warning": "Aviso",
+  "refresh": "Atualizar",
+  "copy": "Copiar",
+  "copied": "Copiado!",
+  "settings": "Configurações",
+  "yes": "Sim",
+  "no": "Não",
+  "back": "Voltar",
+  "backToCalendar": "Voltar ao calendário",
+  "logout": "Sair",
+  "version": "Versão",
+  "navigation": {
+    "search": "Pesquisar",
+    "allTasks": "Tarefas",
+    "home": "Visão geral",
+    "archived": "Arquivadas",
+    "things": "Itens",
+    "labels": "Etiquetas",
+    "projects": "Projetos",
+    "filters": "Filtros",
+    "activities": "Atividades",
+    "points": "Pontos",
+    "settings": "Configurações",
+    "openMenu": "Abrir menu",
+    "collapseMenu": "Recolher menu",
+    "expandMenu": "Expandir menu",
+    "primaryNavigation": "Navegação principal",
+    "profile": "Perfil"
+  },
+  "search": {
+    "title": "Pesquisar",
+    "placeholder": "Pesquisar no Donetick",
+    "inputAriaLabel": "Pesquisar tarefas, histórico, projetos, etiquetas e configurações",
+    "deviceNote": "Pesquisando o conteúdo disponível neste dispositivo",
+    "recent": "Recentes",
+    "empty": {
+      "title": "Nenhuma correspondência direta"
+    },
+    "groups": {
+      "tasks": "Tarefas",
+      "history": "Notas",
+      "projects": "Projetos",
+      "labels": "Etiquetas",
+      "people": "Pessoas",
+      "settings": "Configurações",
+      "actions": "Ações rápidas"
+    },
+    "actions": {
+      "quickAction": "Ação rápida",
+      "navigation": "Navegação",
+      "createTask": "Criar uma tarefa",
+      "viewAllTasks": "Ver todas as tarefas",
+      "viewArchivedTasks": "Ver tarefas arquivadas",
+      "openSettings": "Abrir configurações",
+      "filterTasks": "Mostrar tarefas que correspondem a “{{query}}”",
+      "filterTasksSubtitle": "Filtrar a lista de tarefas"
+    },
+    "footer": {
+      "navigate": "Navegar",
+      "open": "Abrir",
+      "results_one": "{{count}} resultado",
+      "results_other": "{{count}} resultados",
+      "typeToSearch": "Digite para pesquisar"
+    }
+  },
+  "userMenu": {
+    "sidePanelSettingsDescription": "Personalizar layout e cartões"
+  },
+  "notification": {
+    "error": "Erro",
+    "success": "Sucesso",
+    "undoneSuccessfully": "Desfeito com sucesso",
+    "warning": "Aviso",
+    "information": "Informação",
+    "title": "Notificação",
+    "unknown": "Notificação desconhecida",
+    "undo": "Desfazer",
+    "dismiss": "Dispensar"
+  },
+  "onboarding": {
+    "voiceWave": {
+      "listening": "Ouvindo…"
+    }
+  },
+  "calendar": {
+    "today": "Hoje",
+    "tomorrow": "Amanhã",
+    "yesterday": "Ontem",
+    "lastWeekday": "{{day}} da semana passada"
+  }
+}

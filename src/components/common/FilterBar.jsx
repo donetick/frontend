@@ -12,6 +12,7 @@ import {
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { formatIntl, MONTH_DAY } from '../../utils/IntlFormat'
 import AppModal from './AppModal'
 import ActiveFilterChips from './filter/ActiveFilterChips'
 import ModalActions from './ModalActions'
@@ -136,8 +137,7 @@ const toInputDate = iso => (iso ? iso.split('T')[0] : '')
 
 const fmtDisplayDate = iso => {
   if (!iso) return null
-  const dt = new Date(iso)
-  return dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
+  return formatIntl(iso, MONTH_DAY)
 }
 
 // ── Component ────────────────────────────────────────────────────────────────

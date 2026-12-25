@@ -1,4 +1,5 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
+import i18n from 'i18next'
 
 import { apiClient } from '../utils/ApiClient'
 import { applyFilter } from '../utils/FilterEngine'
@@ -163,7 +164,7 @@ export const buildWidgetProjects = projects => {
   if (!normalized.some(project => project.id === 'default')) {
     normalized.unshift({
       id: 'default',
-      name: 'Default Project',
+      name: i18n.t('chores:toolbar.defaultProject'),
       color: '#64748B',
       icon: 'FolderOpen',
     })

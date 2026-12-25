@@ -75,10 +75,10 @@ const ThingsHistory = () => {
       const frequency = totalDuration / (thingsHistory.length - 1)
       avgUpdateFrequency =
         frequency < 1
-          ? `${Math.round(frequency * 60)} minutes`
+          ? t('history.everyMinute', { count: Math.round(frequency * 60) })
           : frequency < 24
-            ? `${Math.round(frequency)} hours`
-            : `${Math.round(frequency / 24)} days`
+            ? t('history.everyHour', { count: Math.round(frequency) })
+            : t('history.everyDay', { count: Math.round(frequency / 24) })
     }
 
     const lastUpdated = thingsHistory[0]
@@ -97,30 +97,30 @@ const ThingsHistory = () => {
         .filter(d => d !== null)
       const last = diffs[0]
       const prev = diffs[1]
-      if (last > prev) updateTrend = 'Interval increasing'
-      else if (last < prev) updateTrend = 'Interval decreasing'
-      else updateTrend = 'Interval stable'
+      if (last > prev) updateTrend = t('history.trendIncreasing')
+      else if (last < prev) updateTrend = t('history.trendDecreasing')
+      else updateTrend = t('history.trendStable')
     }
 
     return [
       {
         icon: <Speed />,
-        text: 'Update Frequency',
-        subtext: `Every ${avgUpdateFrequency}`,
+        text: t('history.updateFrequency'),
+        subtext: avgUpdateFrequency,
       },
       {
         icon: <Update />,
-        text: 'Last Updated',
+        text: t('history.lastUpdated'),
         subtext: lastUpdated,
       },
       {
         icon: <CallReceived />,
-        text: 'Last Value',
+        text: t('history.lastValue'),
         subtext: thingsHistory[0]?.state ?? '--',
       },
       {
         icon: <TrendingUp />,
-        text: 'Update Trend',
+        text: t('history.updateTrend'),
         subtext: updateTrend,
       },
     ]
@@ -132,25 +132,9 @@ const ThingsHistory = () => {
     fetchNextPage()
   }
 
-  const formatTimeDifference = (startDate, endDate) => {
-    const diffInMinutes = moment(startDate).diff(endDate, 'minutes')
-    let timeValue = diffInMinutes
-    let unit = 'minute'
+  const formatTimeDifference = (startDate, endDate) =>
+    moment.duration(moment(startDate).diff(endDate)).humanize()
 
-    if (diffInMinutes >= 60) {
-      const diffInHours = moment(startDate).diff(endDate, 'hours')
-      timeValue = diffInHours
-      unit = 'hour'
-
-      if (diffInHours >= 24) {
-        const diffInDays = moment(startDate).diff(endDate, 'days')
-        timeValue = diffInDays
-        unit = 'day'
-      }
-    }
-
-    return `${timeValue} ${unit}${timeValue !== 1 ? 's' : ''}`
-  }
   // if loading show loading spinner:
   if (isLoading) {
     return <LoadingComponent />
@@ -163,16 +147,16 @@ const ThingsHistory = () => {
           variant={error ? 'error' : 'empty'}
           fullHeight
           icon={error ? <CloudOff /> : <EventBusy />}
-          title={error ? "Couldn't load this history" : 'No history yet'}
+          title={error ? t('history.errorTitle') : t('history.emptyTitle')}
           description={
             error
-              ? 'We could not reach the server. Check your connection and try again.'
-              : "Each time this thing's value changes, the change is recorded here."
+              ? t('history.errorDescription')
+              : t('history.emptyDescription')
           }
           primaryAction={
             error
-              ? { label: 'Try again', onClick: () => refetch() }
-              : { label: 'Back to things', to: '/things' }
+              ? { label: t('history.retry'), onClick: () => refetch() }
+              : { label: t('history.back'), to: '/things' }
           }
         />
       </Container>

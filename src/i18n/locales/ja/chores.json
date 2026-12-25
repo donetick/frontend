@@ -1,0 +1,133 @@
+{
+  "title": "タスク",
+  "createSuggestion": "「{{value}}」を作成",
+  "allChores": "すべてのタスク",
+  "deleteChore": "タスクを削除",
+  "completeChore": "タスクを完了",
+  "dueDate": "期限",
+  "assignedTo": "担当者",
+  "priority": "優先度",
+  "status": "ステータス",
+  "description": "説明",
+  "choreView": {
+    "notFoundTitle": "タスクが利用できません",
+    "notFoundDescription": "このタスクは削除された可能性があるか、共有が解除されています。",
+    "assignment": "担当",
+    "assigned": "担当者",
+    "last": "前回",
+    "schedule": "スケジュール",
+    "due": "期限",
+    "statistics": "統計",
+    "completed": "完了",
+    "times": "回",
+    "details": "詳細",
+    "createdBy": "作成者",
+    "taskCompleted": "タスク完了",
+    "undoSuccessful": "取り消し成功",
+    "undoFailed": "取り消し失敗",
+    "undoFailedMessage": "操作を取り消せませんでした。もう一度お試しください。",
+    "resetTimer": "タイマーをリセット",
+    "clearAllTimeRecords": "すべての時間記録を削除",
+    "clearAllTimeConfirmation": "このタスクのすべてのタイマーを完全に削除し、「未開始」の状態に戻します。",
+    "description": "説明 :",
+    "addNote": "メモを追加",
+    "additionalNotes": "追加メモ:",
+    "notePlaceholder": "完了についてのメモを追加...",
+    "markAsDone": "完了にする",
+    "edit": "編集",
+    "archive": "アーカイブ",
+    "unarchive": "アーカイブ解除",
+    "viewHistory": "履歴を表示",
+    "history": "履歴",
+    "startTimer": "タイマー開始",
+    "start": "開始",
+    "pauseTimer": "タイマー一時停止",
+    "approve": "承認",
+    "reject": "却下",
+    "pendingApproval": "承認待ち",
+    "undo": "取り消し",
+    "skip": "スキップ",
+    "cancel": "キャンセル",
+    "noPriority": "優先度なし",
+    "subtasks": "サブタスク",
+    "timer": {
+      "active": "タイマー動作中",
+      "paused": "タイマー一時停止中",
+      "reset": "タイマーをリセット",
+      "delete": "セッションを削除"
+    }
+  },
+  "toolbar": {
+    "moreSaveOptions": "その他の保存オプション",
+    "showCount": "{{count}}件表示",
+    "done": "完了",
+    "savedFilters": "保存済みフィルター"
+  },
+  "archived": {
+    "backToTasks": "タスクに戻る"
+  },
+  "subTask": {
+    "actions": "サブタスク操作",
+    "edit": "編集",
+    "moveUpLevel": "1つ上の階層へ移動",
+    "delete": "削除",
+    "editTitle": "サブタスクを編集",
+    "addTitle": "サブタスクを追加"
+  },
+  "photoTask": {
+    "tapToScanHint": "「ドキュメントをスキャン」をタップしてスキャナーを開く",
+    "dueDate": "期限: {{date}}",
+    "cameraUnavailableUseUpload": "カメラが利用できません — 代わりにアップロードを使用してください",
+    "scannerError": "スキャナーエラー: {{error}}",
+    "scanFailed": "スキャンに失敗しました。",
+    "failedTitle": "タスクが見つかりませんでした"
+  },
+  "addTask": {
+    "findingDetails": "写真からタスクの詳細を検索しています…",
+    "detailsFound": "タスクの詳細が見つかりました",
+    "useSuggestion": "提案を使用",
+    "noDetailsFound": "タスクの詳細が見つかりませんでした",
+    "analysisFailed": "この写真を解析できませんでした",
+    "continueManually": "タスクの作成を手動で続けられます。"
+  },
+  "repeat": {
+    "freqType": {
+      "always": "常時"
+    },
+    "freqMessage": {
+      "always": "このタスクには期限がなく、いつでも完了できる状態が続きます。完了してもアーカイブされません。"
+    }
+  },
+  "dueChip": {
+    "noDueDate": "期限なし",
+    "days_other": "{{count}}日"
+  },
+  "repeatChip": {
+    "once": "1回のみ",
+    "always": "常時",
+    "trigger": "トリガー",
+    "daily": "毎日",
+    "adaptive": "適応",
+    "weekly": "毎週",
+    "monthly": "毎月",
+    "yearly": "毎年",
+    "dailyExcept": "毎日（{{days}}を除く）",
+    "monthlyOn": "毎月{{day}}日",
+    "monthlyOnExcept": "毎月{{day}}日（{{months}}を除く）",
+    "dayOfMonths": "{{months}}の{{day}}日",
+    "everyUnit": {
+      "hours": "毎時間",
+      "days": "毎日",
+      "weeks": "毎週",
+      "months": "毎月",
+      "years": "毎年"
+    },
+    "every": {
+      "hours_other": "{{count}}時間ごと",
+      "days_other": "{{count}}日ごと",
+      "weeks_other": "{{count}}週間ごと",
+      "months_other": "{{count}}か月ごと",
+      "years_other": "{{count}}年ごと"
+    }
+  }
+}

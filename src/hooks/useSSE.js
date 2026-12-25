@@ -101,7 +101,10 @@ export const useSSE = () => {
             showNotification({
               type: 'info',
               title: t('realtime.newTaskTitle'),
-              message: `${eventData.data.user.displayName} created "${eventData.data.chore.name}"`,
+              message: t('realtime.tasks.created', {
+                name: eventData.data.user.displayName,
+                task: eventData.data.chore.name,
+              }),
               duration: 5000,
             })
             const newChore = eventData.data.chore
@@ -128,8 +131,14 @@ export const useSSE = () => {
             if (eventData?.data?.user?.id !== userProfile?.id) {
               showNotification({
                 type: 'info',
-                title: `Task ${eventData.type.replace('chore.', '')}`,
-                message: `${eventData.data.user.displayName}  ${eventData.type.replace('chore.', '')} "${eventData.data.chore.name}"`,
+                title: t('realtime.taskChangedTitle'),
+                message: t(
+                  `realtime.tasks.${eventData.type.replace('chore.', '')}`,
+                  {
+                    name: eventData.data.user.displayName,
+                    task: eventData.data.chore.name,
+                  },
+                ),
                 duration: 5000,
               })
             }

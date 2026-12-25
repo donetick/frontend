@@ -169,7 +169,7 @@ test('live updates preserve Plus gating, storage values, and connection actions'
 test('connection status covers off, connecting, connected, error, and disconnected states', () => {
   const translations = JSON.parse(
     readFileSync(
-      new URL('../public/locales/en/settings.json', import.meta.url),
+      new URL('../src/i18n/locales/en/settings.json', import.meta.url),
     ),
   )
   for (const [enabled, sseContext, expected] of [

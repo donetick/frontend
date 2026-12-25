@@ -1,111 +1,68 @@
-# Internationalization (i18n) Setup
+# Translations
 
-This directory contains the internationalization configuration for Donetick.
+i18next with one folder per language in `src/i18n/locales`. English is the
+source, ships inside the app and fills every gap. Every other language is its
+own chunk, loaded when it is used.
 
-## Structure
+- `config.js`: i18next and moment setup
+- `resources.js`: loads the locale files
+- `storedLanguage.js`: the language picked in Settings
+- `STYLE_GUIDE.md`: voice, terms and rules for translators
 
-```
-src/i18n/
-├── config.js           # i18next configuration
-└── README.md          # This file
-
-public/locales/
-├── en/                # English (default)
-│   ├── common.json
-│   ├── settings.json
-│   └── chores.json
-├── es/                # Spanish
-├── ar/                # Arabic (RTL)
-└── ...
-```
-
-## Usage in Components
-
-### Using translations
+## Writing strings
 
 ```jsx
-import { useTranslation } from 'react-i18next'
+const { t } = useTranslation('chores')
 
-function MyComponent() {
-  const { t } = useTranslation('settings') // or 'common', 'chores'
-
-  return <h1>{t('title')}</h1>
-}
+t('actions.bulk.movedMessage', { count, name })
 ```
 
-### Using date formatting
+- Add new text to `locales/en` only. Leave other languages alone: a missing key
+  falls back to English and shows up as work to do, pasted English does not.
+- Translate whole sentences. Never build one from pieces or add an "s": word
+  order and endings differ per language.
+- Anything with a number needs `_one` and `_other` in English, and `count`.
+- If the meaning of a text changes, give it a new key so old translations of
+  the old meaning are not shown.
+- Show dates with `fmt` from `useLocalization()`, which follows the format picked
+  in Settings. For a short "24 Dec" or "December 2026" use `formatIntl` from
+  `src/utils/IntlFormat.js`. Never write a pattern such as `'MMM D'`: the order
+  differs per language.
+- Outside React use `i18n.t('namespace:key')`, and call it when the text is
+  needed, not when the file loads.
 
-```jsx
-import { useLocalization } from '@/contexts/LocalizationContext'
+## Translating
 
-function MyComponent() {
-  const { formatDate, formatDateTime, formatRelative } = useLocalization()
+Translations live in Git and change through pull requests.
 
-  const date = new Date()
+1. Read `STYLE_GUIDE.md`.
+2. See what is missing: `node scripts/i18n/i18n-find-missing.mjs --lang=pl`.
+   Half-translated plurals come first (`i18n-verify.mjs --lang=pl --plurals`),
+   because they mix two languages in one list.
+3. Edit `locales/pl/*.json`. To add many strings at once, put them in a file and
+   run `node scripts/i18n/i18n-apply-translations.mjs file.json`, which keeps the
+   key order.
+4. Run `npm run dev`, switch the language in Settings and read your text on the
+   screen where it appears.
+5. Open a pull request for one language. A second fluent speaker approves it.
+   Say so if a tool drafted any of it.
 
-  return (
-    <div>
-      <p>Date: {formatDate(date)}</p>
-      <p>DateTime: {formatDateTime(date)}</p>
-      <p>Relative: {formatRelative(date)}</p>
-    </div>
-  )
-}
-```
+## Checks
 
-### Using language/format settings
+| Command                                                 | What it does                                     |
+| ------------------------------------------------------- | ------------------------------------------------ |
+| `npm run lint:i18n`                                     | Missing keys, broken translations, coverage (CI) |
+| `node scripts/i18n/i18n-verify.mjs --lang=pl --plurals` | Plural forms a language still needs              |
+| `node scripts/i18n/i18n-find-missing.mjs --lang=pl`     | What is left to translate                        |
+| `node scripts/i18n/i18n-audit.mjs --orphans`            | English strings that may be unused               |
+| `npm run audit:i18n:strings`                            | Text in components that skips translation        |
 
-```jsx
-import { useLocalization } from '@/contexts/LocalizationContext'
+Pull requests also fail when they remove a translation, break a placeholder, or
+leave a plural they touched incomplete.
 
-function MyComponent() {
-  const { language, setLanguage, dateFormat, setDateFormat, isRTL } =
-    useLocalization()
+## Adding a language
 
-  return <div dir={isRTL ? 'rtl' : 'ltr'}>Current language: {language}</div>
-}
-```
-
-## Available Namespaces
-
-- **common**: General UI elements (buttons, messages, etc.)
-- **settings**: Settings page translations
-- **chores**: Chores-related translations
-
-## Adding New Translations
-
-1. Add the text to the appropriate JSON file in `public/locales/en/`
-2. Use the translation in your component with `t('key')`
-3. Upload to translation platform for community translation
-
-## RTL Support
-
-Languages in the `RTL_LANGUAGES` array automatically get:
-
-- `dir="rtl"` on the document
-- RTL-specific CSS styles
-- Proper text alignment
-
-Currently supported RTL languages: Arabic (ar), Hebrew (he), Persian (fa), Urdu (ur)
-
-## Date Format Preferences
-
-Users can choose from:
-
-- MM/DD/YYYY (US)
-- DD/MM/YYYY (Europe)
-- YYYY-MM-DD (ISO)
-- Long format (January 1, 2024)
-- Short format (Jan 1, 2024)
-
-## Time Format Preferences
-
-- 12-hour (with AM/PM)
-- 24-hour
-
-## First Day of Week
-
-Users can choose:
-
-- Sunday
-- Monday
+1. Add `locales/<code>` with the files you have translated.
+2. Add it to `AVAILABLE_LANGUAGES` and `LANGUAGE_DEFAULTS` in
+   `LocalizationContext.jsx`, and to `RTL_LANGUAGES` if it is right-to-left.
+3. Import its moment locale in `config.js`.
