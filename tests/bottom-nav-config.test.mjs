@@ -52,7 +52,7 @@ test('a customized bar is left alone when destinations are added', () => {
 test('every destination has a route, a label and an icon', () => {
   const router = read('src/contexts/RouterContext.jsx')
   const icons = read('src/constants/navigationIcons.js')
-  const { navigation } = JSON.parse(read('public/locales/en/common.json'))
+  const { navigation } = JSON.parse(read('src/i18n/locales/en/common.json'))
   const { BOTTOM_NAV_ITEM_POOL, NAV_GROUPS } = load()
   for (const item of BOTTOM_NAV_ITEM_POOL) {
     assert.ok(navigation[item.translationKey.split('.')[1]], item.id)

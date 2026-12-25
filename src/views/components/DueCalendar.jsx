@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 
 import { MOTION } from '../../constants/motion'
 import { useLocalization } from '../../contexts/LocalizationContext'
+import { formatIntl, MONTH_YEAR } from '../../utils/IntlFormat'
 import CalendarDayCell, {
   WeekdayHeader,
 } from '../Chores/components/CalendarDayCell'
@@ -148,7 +149,7 @@ const DueCalendar = ({ min, onChange, openAt, value }) => {
           <MonthYearPicker
             asModal
             busyMonths={NO_BUSY_MONTHS}
-            label={shownMonth.format('MMMM YYYY')}
+            label={formatIntl(shownMonth, MONTH_YEAR)}
             onPick={setMonth}
             shown={shownMonth}
             today={today}

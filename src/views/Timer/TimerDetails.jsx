@@ -56,6 +56,7 @@ import { notInCompletionWindow } from '../../utils/Chores'
 import { commandQueue, CommandType } from '../../utils/CommandQueue'
 import { hapticMedium } from '../../utils/Haptics'
 import { resolvePhotoURL } from '../../utils/Helpers'
+import { formatIntl, MONTH_DAY } from '../../utils/IntlFormat'
 import { isOfflineFeatureEnabled } from '../../utils/OfflineFeatureToggle'
 import { getSafeBottomPadding } from '../../utils/SafeAreaUtils'
 import LoadingComponent from '../components/Loading'
@@ -999,7 +1000,7 @@ const TimerDetails = () => {
                                     level='body-xs'
                                     textColor='text.tertiary'
                                   >
-                                    {moment(pause.start).format('MMM DD')}
+                                    {formatIntl(pause.start, MONTH_DAY)}
                                   </Typography>
                                   {sessionUser && (
                                     <Chip

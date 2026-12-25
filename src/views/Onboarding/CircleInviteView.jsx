@@ -1,10 +1,10 @@
-import { ContentCopyRounded, IosShareRounded } from '@mui/icons-material'
-import { Box, Button, IconButton, Typography } from '@mui/joy'
+import { IosShareRounded } from '@mui/icons-material'
+import { Box, Button, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
 
 import { track } from '../../analytics'
+import Logo from '../../Logo'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { copyText } from '../../utils/Clipboard'
@@ -14,7 +14,81 @@ import { findOwnCircle } from '../../utils/JoinRequest'
 import { haptic } from '../../utils/Onboarding'
 import { authButtonSx } from '../Authorization/authStyles'
 import { enter, OnboardingHeading, OnboardingShell } from './OnboardingParts'
-import { CircleVignette } from './OnboardingVignettes'
+import { cardSx, Stage } from './OnboardingVignettes'
+import { useScreenNavigate } from './screenMotion'
+
+/** The invite as it lands in their messages. */
+const InviteMessage = ({ sender, text }) => {
+  const { t } = useTranslation()
+  return (
+    <Stage isLive sx={{ mb: 4, ...enter(0) }}>
+      <Typography
+        level='body-sm'
+        sx={{ textAlign: 'center', fontWeight: 600, color: 'text.secondary' }}
+      >
+        {t('circleSetup.previewLabel')}
+      </Typography>
+      <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: 1 }}>
+        <Box
+          aria-hidden='true'
+          sx={{
+            flex: '0 0 auto',
+            width: 34,
+            height: 34,
+            borderRadius: '50%',
+            display: 'grid',
+            placeItems: 'center',
+            bgcolor: 'primary.softBg',
+            color: 'text.primary',
+            fontWeight: 700,
+          }}
+        >
+          {Array.from(sender ?? '')[0]?.toUpperCase()}
+        </Box>
+        <Box
+          sx={{
+            ...cardSx,
+            flex: 1,
+            minWidth: 0,
+            borderEndStartRadius: '6px',
+            overflow: 'hidden',
+          }}
+        >
+          <Typography
+            level='body-sm'
+            textColor='text.primary'
+            sx={{ px: 1.75, py: 1.25, overflowWrap: 'anywhere' }}
+          >
+            {text}
+          </Typography>
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 1.25,
+              px: 1.75,
+              py: 1.25,
+              bgcolor: 'background.level1',
+            }}
+          >
+            <Logo size='30px' />
+            <Box sx={{ minWidth: 0 }}>
+              <Typography
+                level='title-sm'
+                sx={{ fontWeight: 600, lineHeight: 1.3 }}
+              >
+                {t('circleSetup.shareTitle')}
+              </Typography>
+              <Typography level='body-xs' textColor='text.secondary'>
+                {t('circleSetup.previewLink')}
+              </Typography>
+            </Box>
+          </Box>
+        </Box>
+      </Box>
+    </Stage>
+  )
+}
 
 /**
  * After the starter tasks, for anyone who isn't doing this alone: now there is
@@ -22,7 +96,7 @@ import { CircleVignette } from './OnboardingVignettes'
  */
 const CircleInviteView = () => {
   const { t } = useTranslation()
-  const navigate = useNavigate()
+  const navigate = useScreenNavigate()
   const { showNotification } = useNotification()
   const { data: userProfile } = useUserProfile()
   const [circles, setCircles] = useState([])
@@ -32,6 +106,10 @@ const CircleInviteView = () => {
   const circle = findOwnCircle(circles, userProfile)
   const inviteCode = circle?.invite_code
 
+  const inviteText = circle?.name
+    ? t('circleSetup.shareTextNamed', { name: circle.name })
+    : t('circleSetup.shareText')
+
   useEffect(() => {
     track('onboarding_step_viewed', { step: 'circle_invite' })
     GetUserCircle()
@@ -39,6 +117,9 @@ const CircleInviteView = () => {
       .then(data => setCircles(data.res ?? []))
       .catch(() => setLoadFailed(true))
   }, [])
+
+  // The tasks are saved by now, so there is only a way on, not back.
+  const goNext = () => navigate('/bridge-intro', { replace: true })
 
   const copyCode = async () => {
     if (!(await copyText(inviteCode))) return
@@ -52,9 +133,7 @@ const CircleInviteView = () => {
       const outcome = await shareInviteLink({
         url: buildInviteLink(inviteCode),
         title: t('circleSetup.shareTitle'),
-        text: circle.name
-          ? t('circleSetup.shareTextNamed', { name: circle.name })
-          : t('circleSetup.shareText'),
+        text: inviteText,
         dialogTitle: t('circleSetup.shareDialogTitle'),
       })
       if (outcome === 'shared' || outcome === 'copied') {
@@ -72,68 +151,27 @@ const CircleInviteView = () => {
   }
 
   return (
-    <OnboardingShell>
-      <Box sx={{ mb: 2, ...enter(0) }}>
-        <CircleVignette />
-      </Box>
+    <OnboardingShell progress={80} onSwipeForward={goNext}>
+      <InviteMessage
+        sender={userProfile?.displayName || userProfile?.username}
+        text={inviteText}
+      />
       <OnboardingHeading
+        mb={3}
         title={t('circleSetup.inviteTitle')}
         subtitle={t('circleSetup.inviteSubtitle')}
       />
 
-      <Box
-        sx={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 1.5,
-          ...enter(120),
-        }}
-      >
-        <Box
-          sx={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: 1.5,
-            px: 2,
-            py: 1.5,
-            mb: 1,
-            borderRadius: '16px',
-            bgcolor: 'background.surface',
-            border: '1px solid',
-            borderColor: 'divider',
-          }}
-        >
+      <Box sx={{ ...enter(120) }}>
+        {loadFailed && (
           <Typography
-            className='select-text'
-            sx={
-              inviteCode
-                ? {
-                    fontFamily:
-                      'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-                    fontSize: '1.125rem',
-                    fontWeight: 700,
-                    letterSpacing: '0.06em',
-                    overflowWrap: 'anywhere',
-                  }
-                : { color: 'text.secondary' }
-            }
+            level='body-sm'
+            role='status'
+            sx={{ mb: 1.5, textAlign: 'center', color: 'text.secondary' }}
           >
-            {inviteCode ??
-              (loadFailed
-                ? t('circleSetup.codeUnavailable')
-                : t('circleSetup.loadingCode'))}
+            {t('circleSetup.codeUnavailable')}
           </Typography>
-          <IconButton
-            variant='soft'
-            color='primary'
-            disabled={!inviteCode}
-            onClick={copyCode}
-            aria-label={t('circleSetup.copyCodeAria')}
-          >
-            <ContentCopyRounded />
-          </IconButton>
-        </Box>
+        )}
 
         <Button
           size='lg'
@@ -149,9 +187,19 @@ const CircleInviteView = () => {
         <Button
           size='lg'
           variant='plain'
+          fullWidth
+          disabled={!inviteCode}
+          onClick={copyCode}
+          sx={{ ...authButtonSx, mt: 0.5 }}
+        >
+          {t('circleSetup.copyCodeInstead')}
+        </Button>
+        <Button
+          size='lg'
+          variant='plain'
           color='neutral'
           fullWidth
-          onClick={() => navigate('/bridge-intro', { replace: true })}
+          onClick={goNext}
           sx={authButtonSx}
         >
           {t('circleSetup.continue')}

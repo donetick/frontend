@@ -1,0 +1,329 @@
+{
+  "save": "Guardar",
+  "cancel": "Cancelar",
+  "delete": "Eliminar",
+  "edit": "Editar",
+  "close": "Cerrar",
+  "confirm": "Confirmar",
+  "loading": "Cargando...",
+  "success": "Éxito",
+  "warning": "Advertencia",
+  "colors": {
+    "Salmon": "Salmón",
+    "Teal": "Verde azulado",
+    "Sky Blue": "Azul cielo",
+    "Grape": "Uva",
+    "Sunshine": "Sol",
+    "Lavender": "Lavanda",
+    "Rose": "Rosa",
+    "Charcoal": "Carbón",
+    "Sienna": "Sena",
+    "Mint": "Menta",
+    "Amber": "Ámbar",
+    "Cobalt": "Cobalto",
+    "Emerald": "Esmeralda",
+    "Peach": "Melocotón",
+    "Ocean": "Océano",
+    "Mustard": "Mostaza",
+    "Ruby": "Rubí",
+    "Periwinkle": "Pervinca",
+    "Turquoise": "Turquesa",
+    "Lime": "Lima",
+    "Blush": "Rubor",
+    "Ash": "Ceniza",
+    "Sand": "Arena"
+  },
+  "refresh": "Actualizar",
+  "copy": "Copiar",
+  "copied": "¡Copiado!",
+  "settings": "Ajustes",
+  "yes": "Sí",
+  "back": "Atrás",
+  "backToCalendar": "Volver al Calendario",
+  "logout": "Cerrar Sesión",
+  "version": "Versión",
+  "navigation": {
+    "search": "Buscar",
+    "allTasks": "Tareas",
+    "home": "Resumen",
+    "archived": "Archivadas",
+    "things": "Objetos",
+    "labels": "Etiquetas",
+    "projects": "Proyectos",
+    "filters": "Filtros",
+    "activities": "Actividades",
+    "points": "Puntos",
+    "settings": "Ajustes",
+    "openMenu": "Abrir menú",
+    "collapseMenu": "Contraer menú",
+    "expandMenu": "Expandir menú",
+    "primaryNavigation": "Navegación principal",
+    "profile": "Perfil"
+  },
+  "search": {
+    "title": "Buscar",
+    "placeholder": "Buscar tareas, acciones...",
+    "inputAriaLabel": "Buscar tareas, historial, proyectos, etiquetas y ajustes",
+    "deviceNote": "Se busca en el contenido disponible en este dispositivo",
+    "recent": "Búsquedas recientes",
+    "empty": {
+      "title": "Sin coincidencias directas",
+      "actionsSubtitle": "Ninguna vista o acción coincide. Presiona retroceso para buscar en todo."
+    },
+    "groups": {
+      "tasks": "Tareas",
+      "history": "notas",
+      "projects": "Proyectos",
+      "labels": "Etiquetas",
+      "people": "Personas",
+      "settings": "Ajustes",
+      "actions": "Acciones rápidas"
+    },
+    "actions": {
+      "quickAction": "Acción rápida",
+      "navigation": "Navegación",
+      "createTask": "Crear a Tarea",
+      "createLabel": "Crear una etiqueta",
+      "createProject": "Crear un proyecto",
+      "createFilter": "Crear un filtro",
+      "viewAllTasks": "Ver todas las tareas",
+      "viewArchivedTasks": "Ver tareas archivadas",
+      "viewThings": "Ver objetos",
+      "viewLabels": "Ver etiquetas",
+      "viewProjects": "Ver proyectos",
+      "viewFilters": "Ver filtros",
+      "viewActivities": "Ver actividades",
+      "viewPoints": "Ver puntos",
+      "filterTasks": "Mostrar tareas que coincidan con «{{query}}»"
+    },
+    "footer": {
+      "navigate": "Navegar",
+      "open": "Abrir",
+      "results_one": "{{count}} resultado",
+      "results_other": "{{count}} resultados",
+      "typeToSearch": "Escribe para buscar",
+      "slashHint": "/ para ir a una vista"
+    },
+    "modes": {
+      "actions": {
+        "label": "Ir a",
+        "placeholder": "Ir a una vista o acción"
+      }
+    }
+  },
+  "policyUpdate": {
+    "title": "Actualización de Política de Privacidad",
+    "subtitle": "Por favor, tómate un momento para revisarlos. Al continuar usando Donetick, aceptas los documentos actualizados.",
+    "readPrivacy": "Política de Privacidad",
+    "readTerms": "Términos",
+    "acknowledge": "Entendido"
+  },
+  "feedback": {
+    "later": "Quizás más tarde",
+    "sentiment": {
+      "title": "¿Qué tal te está funcionando Donetick?",
+      "subtitle": "Tu respuesta nos ayuda a decidir qué construir a continuación.",
+      "options": {
+        "love": "Me encanta",
+        "okay": "Está bien",
+        "issues": "Tengo problemas"
+      }
+    },
+    "categories": {
+      "bugs": "Errores",
+      "missingFeature": "Función faltante",
+      "tooComplicated": "Demasiado complicado",
+      "slow": "Lento",
+      "notifications": "Notificaciones",
+      "ai": "IA",
+      "other": "Otro"
+    }
+  },
+  "done": "Hecho",
+  "clearAll": "Limpiar todo",
+  "getStarted": "Comenzar",
+  "imageLoadFailed": "Error al cargar la imagen",
+  "typeHere": "Escribe aquí...",
+  "loadingOffline": "Cargando en modo sin conexión...",
+  "loadingOfflineSub": "Los datos pueden estar desactualizados.",
+  "loadingSlow": "Cargando... esto está tardando un poco más de lo habitual.",
+  "navigateBack": "Navegar hacia atrás",
+  "bottomNav": "Navegación Inferior",
+  "autocompletePlaceholder": "Escribe aquí...",
+  "errorScreen": {
+    "title": "Algo salió mal",
+    "tryAgain": "Reintentar",
+    "showDetails": "Mostrar detalles del error"
+  },
+  "userMenu": {
+    "actAsAnother": "Actuar como otro usuario",
+    "accountPrefs": "Cuenta y preferencias",
+    "invitePeople": "Invitar a personas",
+    "addMembers": "Añadir miembros a tu círculo",
+    "sidePanelSettings": "Ajustes del panel lateral",
+    "sidePanelSettingsDescription": "Personalizar diseño y tarjetas",
+    "impersonateUser": "Suplantar usuario",
+    "switchToLight": "Cambiar a modo claro",
+    "switchToDark": "Cambiar a modo oscuro",
+    "toggleThemeAppearance": "Alternar apariencia del tema"
+  },
+  "realtime": {
+    "connected": "Conectado en tiempo real"
+  },
+  "removeAll": "Eliminar todo",
+  "apply": "Aplicar",
+  "cancelAll": "Cancelar todo",
+  "backFromSearch": "Volver de la búsqueda",
+  "newVersionAvailable": "Nueva versión disponible",
+  "notFound": {
+    "title": "Página No Encontrada",
+    "description": "La página que buscas no existe o ha sido movida.",
+    "goToMyTasks": "Ir a mis tareas"
+  },
+  "pendingBadge": {
+    "completePending": "Complete Pendiente",
+    "skipPending": "Omisión pendiente",
+    "createPending": "Crear Pendiente",
+    "deletePending": "Eliminar Pendiente",
+    "editHistoryPending": "Editar Historial Pendiente",
+    "deleteHistoryPending": "Eliminar Historial Pendiente",
+    "archivePending": "Archivo pendiente"
+  },
+  "sortAndFilter": {
+    "sortBy": "Ordenar por",
+    "ascending": "Ascendente",
+    "descending": "Descendente",
+    "filter": "Filtro"
+  },
+  "apiVersionUnavailable": "no disponible",
+  "sync": {
+    "commandLabels": {
+      "createChore": "Crear Tarea",
+      "updateChoreHistory": "Editar Historial",
+      "completeChore": "Complete Tarea",
+      "skipChore": "Omitir tarea",
+      "deleteChore": "Eliminar Tarea",
+      "deleteChoreHistory": "Eliminar Historial",
+      "archiveChore": "Archivar tarea"
+    },
+    "justNow": "Ahora mismo",
+    "offline": "Sin conexión",
+    "syncing": "Sincronizando...",
+    "pending": "Pendiente ({{count}})",
+    "cancelActionAria": "Cancelar {{label}}"
+  },
+  "attachments": "Archivos adjuntos",
+  "notification": {
+    "success": "Éxito",
+    "undoneSuccessfully": "Deshecho con éxito",
+    "warning": "Advertencia",
+    "information": "Información",
+    "title": "Notificación",
+    "unknown": "Notificación desconocida",
+    "undo": "Deshacer",
+    "dismiss": "Descartar"
+  },
+  "onboarding": {
+    "voiceWave": {
+      "listening": "Escuchando…"
+    },
+    "nfc": {
+      "skip": "Omitir",
+      "completed": "Completada",
+      "metaJustNow": "Ahora mismo · ★ 5 pts"
+    },
+    "turns": {
+      "completed": "Completada"
+    },
+    "widget": {
+      "today": "Hoy"
+    },
+    "things": {
+      "acFilter": "AC Filtro"
+    },
+    "slides": {
+      "captureBody": "Escríbela, dilos en alto o toma una foto. Donetick rellena la fecha de vencimiento, la prioridad, las etiquetas y a quién le toca.",
+      "remindersTitle": "¡Avisos justo cuando importa y widgets!",
+      "remindersBody": "Recibe un recordatorio antes del vencimiento o envía un aviso cuando a alguien se le olvide. La lista de hoy también está en tu pantalla de inicio."
+    },
+    "carousel": {
+      "skip": "Omitir"
+    },
+    "heardAbout": {
+      "skip": "Omitir"
+    },
+    "privacy": {
+      "crashReportsDescription": "Cuando Donetick falle, envíanos el error y lo que condujo a él (dispositivo, versión de la app, pantalla) sin contenido de tareas."
+    }
+  },
+  "errorReport": {
+    "titleBug": "Informar de un problema",
+    "titleCrash": "Informar de este problema",
+    "subtitleBug": "Cuéntanos qué salió mal y adjuntaremos los detalles técnicos.",
+    "subtitleCrash": "Una frase sobre lo que estabas haciendo nos ayuda a solucionarlo.",
+    "labelBug": "¿Qué salió mal?",
+    "labelCrash": "¿Qué estabas haciendo?",
+    "placeholderBug": "ej. Al completar una tarea de la lista no se actualiza la fecha de vencimiento",
+    "placeholderCrash": "ej. Toqué una tarea en Mis tareas y la pantalla se quedó en blanco",
+    "email": "Correo electrónico",
+    "emailOptional": "(opcional — solo si deseas respuesta)",
+    "emailPlaceholder": "tu@ejemplo.com",
+    "showWhatGetsSent": "Mostrar qué se envía",
+    "hideWhatGetsSent": "Ocultar lo que se envía",
+    "copyDiagnostics": "Copiar diagnósticos",
+    "collecting": "Recopilando diagnósticos…",
+    "privacyNote": "No se incluyen nombres de tareas, notas ni archivos adjuntos.",
+    "send": "Enviar informe",
+    "cancel": "Cancelar",
+    "notNow": "Ahora no",
+    "sentTitle": "Informe enviado",
+    "sentBody": "¡Gracias! Esto va directamente a quienes pueden solucionarlo.",
+    "reference": "Referencia",
+    "copyReference": "Copiar referencia",
+    "done": "Hecho",
+    "githubTitle": "Finalizar en GitHub",
+    "githubBody": "No se ha enviado nada. Hemos rellenado un problema con tus notas y diagnósticos — revísalo y publícalo cuando quieras.",
+    "openIssue": "Abrir problema precompletado",
+    "copied": "Copiado",
+    "copyInstead": "Copiar detalles en su lugar",
+    "close": "Cerrar"
+  },
+  "circleSetup": {
+    "inviteTitle": "Trae a tu equipo",
+    "inviteSubtitle": "Todos los que se unen a tu Círculo ven las mismas tareas, toman su propio turno y se mantienen sincronizados automáticamente.",
+    "joinTitle": "Unirse a un círculo",
+    "joinSubtitle": "Introduce el código que te dieron y enviaremos una solicitud para unirte; el propietario del círculo solo necesita aprobarla.",
+    "continue": "Continuar",
+    "codePlaceholder": "Introduce el código",
+    "joinButton": "Unirse al Círculo",
+    "back": "Atrás",
+    "codeCopied": "Código copiado al portapapeles",
+    "linkCopied": "Enlace copiado al portapapeles",
+    "alreadyMember": "Ya eres miembro de este círculo",
+    "joinFailed": "Error al unirse al círculo"
+  },
+  "joinCircle": {
+    "greetingSubtitle": "Hola {{name}}. Envía una solicitud para compartir las tareas de este círculo con sus miembros.",
+    "requestSentBody": "Tu solicitud ha sido enviada. Un administrador del círculo deberá aprobarla antes de que puedas acceder al círculo y a sus tareas. Te notificaremos cuando se apruebe."
+  },
+  "selectUser": "Seleccionar usuario",
+  "closeDialog": "Cerrar diálogo",
+  "activeFilterChips": {
+    "removeFilterAria": "Eliminar filtro {{label}}",
+    "addFilterCondition": "Añadir condición de filtro",
+    "moreCount": "+{{count}} más"
+  },
+  "filterBar": {
+    "filtersButton": "Filtros",
+    "showResults_one": "Mostrar {{count}} resultado",
+    "showResults_other": "Mostrar {{count}} resultados",
+    "presetToday": "Hoy",
+    "presetYesterday": "Ayer"
+  },
+  "calendar": {
+    "today": "Hoy",
+    "tomorrow": "Mañana",
+    "yesterday": "Ayer",
+    "lastWeekday": "El {{day}} pasado"
+  }
+}

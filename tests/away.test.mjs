@@ -125,9 +125,15 @@ const compile = (path, modules) => {
   return module.exports
 }
 const { default: moment } = await import('moment')
+const localized = {
+  i18next: { __esModule: true, default: { t: key => key } },
+  './IntlFormat': { formatIntl: () => '' },
+  '../../utils/IntlFormat': { formatIntl: () => '' },
+}
 const { ChoreSorter, ChoresGrouper } = compile('../src/utils/Chores.jsx', {
   './Colors.jsx': { TASK_COLOR: {} },
   './TaskDates.js': { activeDueDate, isOnHold },
+  ...localized,
   moment: { __esModule: true, default: moment },
 })
 
@@ -290,6 +296,7 @@ test('the scheduler plans only what is still wanted', async () => {
   const { scheduleChoreNotification } = compile(
     '../src/views/Chores/LocalNotificationScheduler.js',
     {
+      ...localized,
       '../../utils/Away': away,
       '@capacitor/core': {},
       '@capacitor/local-notifications': {
@@ -332,7 +339,14 @@ test('the scheduler plans only what is still wanted', async () => {
   ]
   const plan = async awayPeriods => {
     scheduled.length = 0
-    await scheduleChoreNotification(chores, { id: 1 }, null, {}, awayPeriods)
+    await scheduleChoreNotification(
+      chores,
+      { id: 1 },
+      null,
+      {},
+      awayPeriods,
+      () => '',
+    )
     return scheduled.map(({ title }) => title)
   }
   assert.deepEqual(await plan(periods), ['before', 'after'])

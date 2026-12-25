@@ -11,7 +11,8 @@
     "*.{js,jsx,ts,tsx}": [
       "eslint --fix",
       "prettier --write"
-    ]
+    ],
+    "src/i18n/locales/**/*.json": "prettier --write"
   },
   "scripts": {
     "start": "vite --host",
@@ -21,7 +22,7 @@
     "build-selfhosted": "rm -rf  package-lock.json && npm install && npm install --force @rollup/rollup-linux-x64-gnu@4.34.9 @swc/core-linux-x64-gnu && vite build --mode selfhosted",
     "build-win": "del package-lock.json && npm install && npm install --force @rollup/rollup-win32-x64-msvc @swc/core-win32-x64-msvc && vite build --mode selfhosted",
     "lint": "eslint && prettier -c . && npm run lint:i18n",
-    "lint:i18n": "node scripts/i18n/i18n-audit.mjs",
+    "lint:i18n": "node scripts/i18n/i18n-audit.mjs && node scripts/i18n/i18n-verify.mjs",
     "check:i18n-pr": "node scripts/i18n/i18n-pr-safety.mjs",
     "audit:i18n:strings": "node scripts/i18n/i18n-string-audit.mjs",
     "lint:ci": "eslint -f gha && prettier -c . && npm run lint:i18n",
@@ -98,8 +99,6 @@
     "event-source-polyfill": "^1.0.31",
     "fuse.js": "^7.0.0",
     "i18next": "^25.8.14",
-    "i18next-browser-languagedetector": "^8.2.1",
-    "i18next-http-backend": "^3.0.2",
     "js-cookie": "^3.0.5",
     "moment": "^2.30.1",
     "murmurhash": "^2.0.1",

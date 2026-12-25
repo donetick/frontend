@@ -1,17 +1,13 @@
 #!/usr/bin/env node
 /**
- * Finds translation gaps: keys that exist in public/locales/en/*.json but
+ * Finds translation gaps: keys that exist in src/i18n/locales/en/*.json but
  * are absent or empty ("") in another locale's matching file.
  *
- * Regional variants (ar-SA, es-ES, fr-FR, zh-CN, ...) intentionally carry
- * only a subset of namespace files — we only diff files that already exist
- * for the target locale, we never invent new namespace files for them.
- *
  * Usage:
- *   node scripts/i18n-find-missing.mjs                 # summary, all locales
- *   node scripts/i18n-find-missing.mjs --lang=ar        # summary, one locale
- *   node scripts/i18n-find-missing.mjs --lang=ar --ns=chores --json
- *   node scripts/i18n-find-missing.mjs --lang=ar --ns=chores --json --limit=40
+ *   node scripts/i18n/i18n-find-missing.mjs                 # summary, all locales
+ *   node scripts/i18n/i18n-find-missing.mjs --lang=ar        # summary, one locale
+ *   node scripts/i18n/i18n-find-missing.mjs --lang=ar --ns=chores --json
+ *   node scripts/i18n/i18n-find-missing.mjs --lang=ar --ns=chores --json --limit=40
  *
  * --json emits translation-ready batches: source (en) text, existing
  * neighbor translations (for tone/context), and the plural categories the
@@ -20,11 +16,17 @@
  * required instead of blindly copying English's two-form _one/_other.
  */
 
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
 
-const LOCALES_DIR = 'public/locales'
-const SOURCE_LANG = 'en'
+import {
+  flatten,
+  LOCALES_DIR,
+  pluralBase,
+  pluralCategoriesFor,
+  pluralSuffix,
+  SOURCE_LANG,
+} from './locale-files.mjs'
 
 const args = Object.fromEntries(
   process.argv.slice(2).map(arg => {
@@ -52,29 +54,11 @@ for (const lang of targetLocales) {
 
 const loadJson = path => JSON.parse(readFileSync(path, 'utf8'))
 
-const flatten = (obj, prefix = '') =>
-  Object.entries(obj).flatMap(([k, v]) =>
-    v !== null && typeof v === 'object' && !Array.isArray(v)
-      ? flatten(v, `${prefix}${k}.`)
-      : [[`${prefix}${k}`, v]],
-  )
-
-const pluralBase = key => key.replace(/_(zero|one|two|few|many|other)$/, '')
-const pluralSuffix = key => key.match(/_(zero|one|two|few|many|other)$/)?.[1]
-
-const pluralCategoriesFor = lang => {
-  try {
-    return new Intl.PluralRules(lang).resolvedOptions().pluralCategories
-  } catch {
-    return ['one', 'other']
-  }
-}
-
 const results = {}
 
 for (const lang of targetLocales) {
   const langDir = join(LOCALES_DIR, lang)
-  const files = readdirSync(langDir).filter(f => f.endsWith('.json'))
+  const files = readdirSync(join(LOCALES_DIR, SOURCE_LANG))
   const nsFilter = args.ns
   const nsFiles = nsFilter
     ? files.filter(f => basename(f, '.json') === nsFilter)
@@ -88,7 +72,7 @@ for (const lang of targetLocales) {
     const enPath = join(LOCALES_DIR, SOURCE_LANG, file)
     const targetPath = join(langDir, file)
     const enFlat = flatten(loadJson(enPath))
-    const targetObj = loadJson(targetPath)
+    const targetObj = existsSync(targetPath) ? loadJson(targetPath) : {}
     const targetFlat = new Map(flatten(targetObj))
 
     // Group flattened en keys by plural base so we only ask for the

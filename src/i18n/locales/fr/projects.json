@@ -1,0 +1,125 @@
+{
+  "iconPicker": {
+    "chooseIcon": "Choisir l'icône du projet",
+    "availableIcons": "Icônes disponibles"
+  },
+  "icons": {
+    "FolderOpen": "Dossier",
+    "Work": "Travail",
+    "Home": "Maison",
+    "School": "École",
+    "BusinessCenter": "Entreprise",
+    "Code": "Code",
+    "Build": "Construction",
+    "Palette": "Design",
+    "SportsSoccer": "Sports",
+    "FitnessCenter": "Fitness",
+    "ShoppingCart": "Achats",
+    "Restaurant": "Cuisine",
+    "Flight": "Voyage",
+    "Book": "Études",
+    "MusicNote": "Musique",
+    "PhotoCamera": "Photo",
+    "Games": "Jeux",
+    "Science": "Sciences",
+    "AccountBalance": "Finance",
+    "LocalHospital": "Santé",
+    "DirectionsCar": "Auto",
+    "Pets": "Animaux",
+    "Garden": "Jardin",
+    "Computer": "Technologie"
+  },
+  "defaultChip": "Par défaut",
+  "tasks_one": "{{count}} tâche",
+  "tasks_other": "{{count}} tâches",
+  "delete": {
+    "title": "Supprimer le projet",
+    "message": "Voulez-vous vraiment supprimer « {{name}} » ? Le projet sera supprimé, mais les tâches seront conservées (elles seront déplacées vers le projet par défaut)."
+  },
+  "loadError": "Impossible de charger les projets. Veuillez réessayer.",
+  "search": {
+    "placeholder": "Rechercher des projets",
+    "noResultsTitle": "Aucun projet correspondant",
+    "noResultsDescription": "Aucun projet ne correspond à « {{searchTerm}} ».",
+    "noFilterResultsDescription": "Aucun projet ne correspond au filtre actuel.",
+    "clear": "Effacer la recherche",
+    "showAll": "Afficher tous les projets"
+  },
+  "defaultDescription": "Toutes les tâches sans projet spécifique",
+  "selector": {
+    "title": "Projets",
+    "createNew": "Créer un projet",
+    "createNewDescription": "Ajouter un espace de travail personnalisé",
+    "manage": "Gérer les projets",
+    "manageDescription": "Afficher, modifier et organiser tous les projets",
+    "currentProjectTitle": "Projet actuel : {{project}} (Ctrl+E)",
+    "builtInWorkspace": "Espace de travail intégré"
+  },
+  "modal": {
+    "errorNameRequired": "Le nom du projet est obligatoire",
+    "errorUpdate": "Échec de la mise à jour du projet",
+    "errorCreate": "Échec de la création du projet",
+    "namePlaceholder": "Saisissez le nom du projet...",
+    "descriptionPlaceholder": "Description facultative du projet...",
+    "nameLabel": "Nom du projet",
+    "descriptionLabel": "Description",
+    "iconLabel": "Icône du projet",
+    "selectIcon": "Sélectionner une icône",
+    "colorLabel": "Couleur du projet",
+    "displayLabel": "Vue par défaut",
+    "displayHint": "Affichage par défaut des tâches de ce projet. Vous pouvez le changer à tout moment depuis le menu d'affichage.",
+    "editTitle": "Modifier le projet",
+    "createTitle": "Créer un projet",
+    "update": "Mettre à jour",
+    "create": "Créer"
+  },
+  "visibility": {
+    "label": "Qui peut voir ce projet ?",
+    "ownerOnly": "Seul le propriétaire de ce projet peut modifier qui peut le voir.",
+    "changeHint": "Modifier la visibilité de ce projet affecte aussi ses tâches. Vous verrez précisément ce qui change avant tout enregistrement.",
+    "private": {
+      "title": "Moi uniquement",
+      "description": "Masqué pour tous les autres membres du cercle, administrateurs compris. Les tâches qu'il contient sont également privées."
+    },
+    "members": {
+      "title": "Membres sélectionnés",
+      "description": "Le projet et toutes ses tâches ne sont visibles que par vous et les personnes choisies ci-dessous.",
+      "pickerTitle": "Partager avec",
+      "noCandidates": "Personne d'autre n'a encore rejoint votre cercle. Invitez d'abord des personnes dans le cercle.",
+      "emptyHint": "Personne n'est sélectionné : pour l'instant, le projet n'est visible que par vous. Vous pouvez ajouter des personnes à tout moment.",
+      "hint_one": "Partagé avec {{count}} personne. Si vous retirez quelqu'un plus tard, les tâches et l'historique sont conservés.",
+      "hint_other": "Partagé avec {{count}} personnes. Si vous retirez quelqu'un plus tard, les tâches et l'historique sont conservés."
+    },
+    "circle": {
+      "title": "Tout le cercle",
+      "description": "Tous les membres du cercle voient le projet : {{names}}"
+    },
+    "chip": {
+      "private": "Vous uniquement",
+      "members_one": "{{count}} membre",
+      "members_other": "{{count}} membres",
+      "everyone": "Tout le monde"
+    },
+    "review": {
+      "title": "Vérifier avant d'enregistrer",
+      "back": "Retour",
+      "confirm": "Enregistrer la modification",
+      "you": "vous",
+      "audienceMembers": "Membres sélectionnés : {{names}}",
+      "audienceMembersNone": "Membres sélectionnés : personne pour l'instant",
+      "loseAccess": "Perte d'accès",
+      "loseAccessHint_one": "Ces personnes ne verront plus le projet ni sa tâche ({{count}}). Les appareils déjà synchronisés le retireront à leur prochaine synchronisation.",
+      "loseAccessHint_other": "Ces personnes ne verront plus le projet ni ses tâches ({{count}}). Les appareils déjà synchronisés les retireront à leur prochaine synchronisation.",
+      "gainAccess": "Nouvel accès",
+      "opensToCircle": "Tous les membres du cercle, futurs membres compris, verront ce projet et toutes ses tâches.",
+      "assignmentChanges_one": "Assignation modifiée dans {{count}} tâche",
+      "assignmentChanges_other": "Assignations modifiées dans {{count}} tâches",
+      "removedAssignees": "Retrait : {{names}}.",
+      "addedAssignees": "Ajout : {{names}}.",
+      "nowAssigned": "Désormais responsable : {{name}}.",
+      "nowUnassigned": "Désormais non assignée.",
+      "keepsHistory": "Les tâches, leur historique et les points restent inchangés. Si vous partagez de nouveau le projet plus tard, les tâches et l'historique redeviendront visibles ; les assignations retirées devront être refaites.",
+      "previewFailed": "Impossible de vérifier l'effet de cette modification. Veuillez réessayer."
+    }
+  }
+}

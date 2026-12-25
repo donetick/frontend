@@ -50,7 +50,6 @@ import {
 } from '../../utils/Chores'
 import Priorities from '../../utils/Priorities'
 import { activeDueDate, isOnHold } from '../../utils/TaskDates'
-import AcquisitionSurveyPrompt from '../components/AcquisitionSurveyPrompt'
 import TaskInput from '../components/AddTaskModal'
 import FeedbackPrompt from '../components/FeedbackPrompt.jsx'
 import LoadingComponent from '../components/Loading'
@@ -578,6 +577,7 @@ const MyChores = () => {
     selectedProject,
     impersonatedUser?.userId,
     userProfile?.id,
+    t, // the section names
   ])
 
   useEffect(() => {
@@ -1751,7 +1751,6 @@ const MyChores = () => {
         />
         <PolicyUpdatePrompt />
         <FeedbackPrompt />
-        <AcquisitionSurveyPrompt />
         {addTaskModalOpen && (
           <TaskInput
             key={initialShare?.id || 'quick-add'}

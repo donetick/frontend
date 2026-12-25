@@ -1,0 +1,69 @@
+{
+  "redeem": "Canjear puntos",
+  "redeemModal": {
+    "redeemButton": "Canjear",
+    "pointsAvailable": "{{count}} puntos disponibles",
+    "pointsToRedeem": "Puntos que quieres canjear",
+    "placeholder": "Introduce los puntos...",
+    "cannotExceed": "No puedes superar los puntos disponibles",
+    "quickAdd": "Añadir rápido:",
+    "aboutToRedeem": "Vas a canjear",
+    "amount": "{{count}} puntos",
+    "remaining": "Te quedarán: {{count}} puntos"
+  },
+  "leaderboard": {
+    "titlePoints": "Clasificación por puntos",
+    "titleTasks": "Clasificación por tareas",
+    "subtitlePoints": "Clasificación por puntos ganados en el periodo seleccionado",
+    "subtitleTasks": "Clasificación por tareas completadas en el periodo seleccionado",
+    "modePoints": "Puntos",
+    "modeTasks": "Tareas",
+    "you": "Tú",
+    "tasksAndAvg": "{{tasks}} tareas • {{avg}} de media por tarea",
+    "available": "{{count}} disponibles",
+    "points_one": "{{count}} punto",
+    "points_other": "{{count}} puntos"
+  },
+  "tabs": {
+    "short7d": "7D",
+    "short6m": "6M",
+    "shortAll": "Todo",
+    "allTime": "Todo",
+    "short30d": "30D"
+  },
+  "filter": {
+    "title": "Filtrar puntos",
+    "timePeriod": "Periodo de tiempo:"
+  },
+  "cards": {
+    "available": {
+      "title": "Disponibles",
+      "subtext": "Listos para canjear"
+    },
+    "redeemed": {
+      "title": "Canjeados",
+      "subtext": "Canjeados hasta ahora"
+    },
+    "total": {
+      "title": "Total",
+      "subtext": "Ganados en total"
+    },
+    "period": {
+      "title": "Puntos del periodo",
+      "allTime": "Histórico",
+      "last6Months": "Últimos 6 meses",
+      "lastDays_one": "Último {{count}} día",
+      "lastDays_other": "Últimos {{count}} días"
+    }
+  },
+  "summary": {
+    "unknownUser": "Usuario desconocido",
+    "allTime": "Todo el tiempo",
+    "last6Months": "Últimos 6 meses",
+    "lastDays_one": "Último {{count}} día",
+    "lastDays_other": "Últimos {{count}} días"
+  },
+  "trend": {
+    "title": "Evolución de puntos"
+  }
+}

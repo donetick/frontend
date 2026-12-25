@@ -1,0 +1,73 @@
+{
+  "redeem": "Punten aftrekken",
+  "sections": {
+    "overview": "Overzicht"
+  },
+  "redeemModal": {
+    "redeemButton": "Aftrekken",
+    "pointsAvailable": "{{count}} punten beschikbaar",
+    "pointsToRedeem": "Af te trekken punten",
+    "placeholder": "Voer punten in...",
+    "cannotExceed": "Mag niet meer zijn dan de beschikbare punten",
+    "quickAdd": "Snel toevoegen:",
+    "aboutToRedeem": "Dit wordt afgetrokken:",
+    "amount": "{{count}} punten",
+    "remaining": "Resterend: {{count}} punten"
+  },
+  "leaderboard": {
+    "titlePoints": "Ranglijst punten",
+    "titleTasks": "Ranglijst taken",
+    "subtitlePoints": "Rangschikking op basis van punten verdiend in de gekozen periode",
+    "subtitleTasks": "Rangschikking op basis van taken voltooid in de gekozen periode",
+    "modePoints": "Punten",
+    "modeTasks": "Taken",
+    "you": "Jij",
+    "tasksAndAvg": "{{tasks}} taken • gem. {{avg}} per taak",
+    "available": "{{count}} beschikbaar",
+    "points_one": "{{count}} punt",
+    "points_other": "{{count}} punten"
+  },
+  "tabs": {
+    "short7d": "7D",
+    "short6m": "6M",
+    "shortAll": "Alles",
+    "allTime": "Altijd",
+    "short30d": "30D"
+  },
+  "filter": {
+    "title": "Punten filteren",
+    "timePeriod": "Periode:"
+  },
+  "cards": {
+    "available": {
+      "title": "Beschikbaar",
+      "subtext": "Klaar om in te wisselen"
+    },
+    "redeemed": {
+      "title": "Ingewisseld",
+      "subtext": "Eerder gebruikt"
+    },
+    "total": {
+      "title": "Totaal",
+      "subtext": "Totaal verdiend"
+    },
+    "period": {
+      "title": "Punten in periode",
+      "allTime": "Altijd",
+      "last6Months": "Laatste 6 maanden",
+      "lastDays_one": "Laatste {{count}} dag",
+      "lastDays_other": "Laatste {{count}} dagen"
+    }
+  },
+  "summary": {
+    "selectUser": "Kies een lid om de punten te bekijken",
+    "unknownUser": "Onbekende gebruiker",
+    "allTime": "hele periode",
+    "last6Months": "laatste 6 maanden",
+    "lastDays_one": "laatste {{count}} dag",
+    "lastDays_other": "laatste {{count}} dagen"
+  },
+  "trend": {
+    "title": "Puntentrend"
+  }
+}

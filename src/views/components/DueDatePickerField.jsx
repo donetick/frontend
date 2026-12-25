@@ -4,6 +4,7 @@ import moment from 'moment'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { formatIntl, MONTH_DAY } from '../../utils/IntlFormat'
 import DueDatePickerModal from './DueDatePickerModal'
 
 const DueDatePickerField = ({
@@ -41,7 +42,7 @@ const DueDatePickerField = ({
       return t('duePicker.due')
     }
 
-    const formattedDate = moment(dueDateOnly).format('MMM D')
+    const formattedDate = formatIntl(moment(dueDateOnly), MONTH_DAY)
     if (useCustomTime && dueTime) {
       return `${formattedDate}, ${dueTime}`
     }

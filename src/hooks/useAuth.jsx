@@ -68,7 +68,7 @@ export const AuthProvider = ({ children }) => {
         return {
           success: false,
           status: response.status,
-          error: res?.error || 'Login failed',
+          error: res?.error,
         }
       }
 
@@ -91,10 +91,7 @@ export const AuthProvider = ({ children }) => {
       setIsLoading(false)
       return {
         success: false,
-        error:
-          error instanceof SessionStorageError
-            ? error.message
-            : 'Network error',
+        error: error instanceof SessionStorageError ? error.message : undefined,
       }
     }
   }

@@ -14,17 +14,9 @@ import { authButtonSx } from '../Authorization/authStyles'
 import SocialAuthButtons, {
   hasSocialProviders,
 } from '../Authorization/SocialAuthButtons'
-
-const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
-
-const enter = (delay = 0) => ({
-  animation: `getStartedIn 520ms ${EASE} ${delay}ms both`,
-  '@keyframes getStartedIn': {
-    from: { opacity: 0, transform: 'translateY(12px)' },
-    to: { opacity: 1, transform: 'none' },
-  },
-  '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
-})
+import { enter } from './OnboardingParts'
+import { clearTravel, useScreenNavigate } from './screenMotion'
+import { swipeSx, useScreenSwipe } from './useScreenSwipe'
 
 /**
  * The fork at the end of onboarding: create an account or sign in. Kept
@@ -34,6 +26,15 @@ const enter = (delay = 0) => ({
 const GetStartedView = () => {
   const { t } = useTranslation('common')
   const navigate = useNavigate()
+  const moveTo = useScreenNavigate()
+  const swipe = useScreenSwipe({
+    onBack: () =>
+      moveTo('/onboarding', {
+        back: true,
+        replace: true,
+        state: { atLastSlide: true },
+      }),
+  })
   const { data: resource } = useResource()
   const signupDisabled = Boolean(resource?.is_user_creation_disabled)
 
@@ -61,13 +62,16 @@ const GetStartedView = () => {
 
   const go = path => {
     haptic()
+    clearTravel()
     navigate(path)
   }
 
   return (
     <Box
       component='main'
+      {...swipe}
       sx={{
+        ...swipeSx,
         minHeight: 'calc(100dvh - var(--safe-area-inset-top, 0px))',
         display: 'flex',
         flexDirection: 'column',
@@ -75,9 +79,12 @@ const GetStartedView = () => {
         px: 3,
         pb: 3,
         bgcolor: 'background.body',
+        // The parts slide in from beyond the edge.
+        overflowX: 'clip',
       }}
     >
       <Box
+        data-screen-part='content'
         sx={{
           width: '100%',
           maxWidth: 420,
@@ -200,7 +207,7 @@ const GetStartedView = () => {
               color='neutral'
               underline='hover'
               startDecorator={<DnsOutlined fontSize='small' />}
-              onClick={() => navigate('/login/settings')}
+              onClick={() => go('/login/settings')}
             >
               {t('onboarding.getStarted.connectSelfHosted')}
             </Link>

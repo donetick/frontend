@@ -31,6 +31,7 @@ import {
   QuietLink,
 } from './OnboardingParts'
 import { CircleVignette } from './OnboardingVignettes'
+import { moveScreen, useScreenNavigate } from './screenMotion'
 
 const PathOption = ({ body, icon, onClick, title }) => (
   <Box
@@ -52,11 +53,15 @@ const PathOption = ({ body, icon, onClick, title }) => (
       font: 'inherit',
       textAlign: 'start',
       cursor: 'pointer',
-      transition: `border-color 200ms ${EASE}, background-color 200ms ${EASE}`,
+      transition: `border-color 200ms ${EASE}, background-color 200ms ${EASE}, transform 200ms ${EASE}`,
       '@media (hover: hover)': {
         '&:hover': { borderColor: 'primary.500' },
       },
-      '&:active': { bgcolor: 'primary.softBg' },
+      '&:active': { bgcolor: 'primary.softBg', transform: 'scale(0.985)' },
+      '@media (prefers-reduced-motion: reduce)': {
+        '&:active': { transform: 'none' },
+        transition: 'none',
+      },
       '&:focus-visible': {
         outline: '2px solid',
         outlineColor: 'primary.500',
@@ -100,6 +105,7 @@ const PathOption = ({ body, icon, onClick, title }) => (
 const CircleSetupView = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const moveTo = useScreenNavigate()
   const location = useLocation()
   const { data: resource } = useResource()
   const pendingInvite = getPendingInvite()
@@ -122,8 +128,20 @@ const CircleSetupView = () => {
   const choose = option => {
     haptic()
     track('onboarding_option_selected', { step: 'circle_setup', option })
-    if (option === 'join') setMode('join')
-    else navigate('/starter', { replace: true })
+    if (option === 'join') moveScreen(() => setMode('join'))
+    else moveTo('/starter', { replace: true })
+  }
+
+  const backToChoice = () => {
+    clearPendingInvite()
+    moveScreen(
+      () => {
+        setJoinCode('')
+        setJoinError(null)
+        setMode('choose')
+      },
+      { back: true },
+    )
   }
 
   const joinCircle = async event => {
@@ -138,7 +156,7 @@ const CircleSetupView = () => {
       if (resp.ok) {
         clearPendingInvite()
         setJoinRequest(code)
-        navigate('/circle-waiting', { replace: true, state: { code } })
+        moveTo('/circle-waiting', { replace: true, state: { code } })
         return
       }
       setJoinError(
@@ -159,7 +177,10 @@ const CircleSetupView = () => {
 
   if (mode === 'join') {
     return (
-      <OnboardingShell key='join'>
+      <OnboardingShell
+        key='join'
+        onSwipeBack={isJoining ? undefined : backToChoice}
+      >
         <IconHalo icon={<GroupAddRounded />} />
         <OnboardingHeading
           title={t('circleSetup.joinTitle')}
@@ -212,15 +233,7 @@ const CircleSetupView = () => {
             {t('circleSetup.joinButton')}
           </Button>
           <Box sx={{ textAlign: 'center' }}>
-            <QuietLink
-              disabled={isJoining}
-              onClick={() => {
-                clearPendingInvite()
-                setJoinCode('')
-                setJoinError(null)
-                setMode('choose')
-              }}
-            >
+            <QuietLink disabled={isJoining} onClick={backToChoice}>
               {t('circleSetup.back')}
             </QuietLink>
           </Box>

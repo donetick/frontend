@@ -18,6 +18,7 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
+import { useLocalization } from '../../contexts/LocalizationContext'
 import { useImportAssignment } from '../../hooks/useImportAssignment'
 import { useTaskImportRun } from '../../hooks/useTaskImportRun'
 import {
@@ -64,6 +65,7 @@ export default function BulkTaskImport({
   workspace,
 }) {
   const { t } = useTranslation('chores')
+  const { fmt } = useLocalization()
   const {
     destinationSummary,
     labels,
@@ -471,7 +473,7 @@ export default function BulkTaskImport({
                       {[
                         task.priority > 0 && `P${task.priority}`,
                         task.repeatName,
-                        task.dueDate && new Date(task.dueDate).toLocaleString(),
+                        task.dueDate && fmt.dateTime(task.dueDate),
                         task.labels.join(', '),
                       ]
                         .filter(Boolean)
