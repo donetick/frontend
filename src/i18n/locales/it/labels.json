@@ -15,8 +15,8 @@
   },
   "detail": {
     "taskCount_one": "{{count}} attività",
-    "taskCount_other": "{{count}} attività",
     "taskCount_many": "{{count}} attività",
+    "taskCount_other": "{{count}} attività",
     "labelActions": "Azioni etichetta",
     "filters": {
       "all": "Tutte",
@@ -54,8 +54,8 @@
     "label": "Etichette",
     "createLabel": "Crea etichetta",
     "labelsCount_one": "{{count}} etichetta",
-    "labelsCount_other": "{{count}} etichette",
-    "labelsCount_many": "{{count}} etichette"
+    "labelsCount_many": "{{count}} etichette",
+    "labelsCount_other": "{{count}} etichette"
   },
   "view": {
     "emptyTitle": "Nessuna etichetta",

@@ -24,21 +24,21 @@
   "card": {
     "wasDue": "Termenul era {{date}}",
     "daysBeforeDue_one": "Cu {{count}} z înainte de termen",
-    "daysBeforeDue_other": "Cu {{count}} z înainte de termen",
     "daysBeforeDue_few": "Cu {{count}} z înainte de termen",
+    "daysBeforeDue_other": "Cu {{count}} z înainte de termen",
     "daysAfterDue_one": "Cu {{count}} z după termen",
-    "daysAfterDue_other": "Cu {{count}} z după termen",
     "daysAfterDue_few": "Cu {{count}} z după termen",
+    "daysAfterDue_other": "Cu {{count}} z după termen",
     "hoursBeforeDue_one": "Cu {{count}} h înainte de termen",
-    "hoursBeforeDue_other": "Cu {{count}} h înainte de termen",
     "hoursBeforeDue_few": "Cu {{count}} h înainte de termen",
+    "hoursBeforeDue_other": "Cu {{count}} h înainte de termen",
     "hoursAfterDue_one": "Cu {{count}} h după termen",
-    "hoursAfterDue_other": "Cu {{count}} h după termen",
     "hoursAfterDue_few": "Cu {{count}} h după termen",
+    "hoursAfterDue_other": "Cu {{count}} h după termen",
     "assignedTo": "Atribuită lui {{name}}",
     "points_one": "★ {{count}} pct.",
-    "points_other": "★ {{count}} pct.",
-    "points_few": "★ {{count}} pct."
+    "points_few": "★ {{count}} pct.",
+    "points_other": "★ {{count}} pct."
   },
   "detail": {
     "title": "Detaliile activității",
@@ -50,8 +50,8 @@
     "duration": "Durată",
     "pointsEarned": "Puncte câștigate",
     "points_one": "{{count}} pct.",
-    "points_other": "{{count}} pct.",
     "points_few": "{{count}} pct.",
+    "points_other": "{{count}} pct.",
     "note": "Notă",
     "reason": "Motiv",
     "notes": "Note"
@@ -104,8 +104,8 @@
   },
   "period": {
     "days_one": "{{count}} zi",
-    "days_other": "{{count}} de zile",
     "days_few": "{{count}} zile",
+    "days_other": "{{count}} de zile",
     "allTime": "Întreaga perioadă"
   },
   "search": {

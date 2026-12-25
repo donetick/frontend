@@ -25,8 +25,8 @@
     "tasksAndAvg": "{{tasks}} sarcini • în medie {{avg}} pe sarcină",
     "available": "{{count}} disponibile",
     "points_one": "{{count}} punct",
-    "points_other": "{{count}} de puncte",
-    "points_few": "{{count}} puncte"
+    "points_few": "{{count}} puncte",
+    "points_other": "{{count}} de puncte"
   },
   "tabs": {
     "short7d": "7Z",
@@ -57,8 +57,8 @@
       "allTime": "Întreaga perioadă",
       "last6Months": "Ultimele 6 luni",
       "lastDays_one": "Ultima {{count}} zi",
-      "lastDays_other": "Ultimele {{count}} de zile",
-      "lastDays_few": "Ultimele {{count}} zile"
+      "lastDays_few": "Ultimele {{count}} zile",
+      "lastDays_other": "Ultimele {{count}} de zile"
     }
   },
   "summary": {
@@ -67,8 +67,8 @@
     "allTime": "întreaga perioadă",
     "last6Months": "ultimele 6 luni",
     "lastDays_one": "ultima {{count}} zi",
-    "lastDays_other": "ultimele {{count}} de zile",
-    "lastDays_few": "ultimele {{count}} zile"
+    "lastDays_few": "ultimele {{count}} zile",
+    "lastDays_other": "ultimele {{count}} de zile"
   },
   "trend": {
     "title": "Evoluția punctelor"

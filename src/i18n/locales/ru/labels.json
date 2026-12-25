@@ -17,9 +17,9 @@
   },
   "detail": {
     "taskCount_one": "{{count}} дело",
-    "taskCount_other": "{{count}} дел",
     "taskCount_few": "{{count}} задачи",
     "taskCount_many": "{{count}} задач",
+    "taskCount_other": "{{count}} дел",
     "labelActions": "Действия с меткой",
     "filters": {
       "all": "Все",
@@ -58,9 +58,9 @@
     "label": "Метки",
     "createLabel": "Создать метку",
     "labelsCount_one": "{{count}} метка",
-    "labelsCount_other": "{{count}} метки",
     "labelsCount_few": "{{count}} метки",
-    "labelsCount_many": "{{count}} меток"
+    "labelsCount_many": "{{count}} меток",
+    "labelsCount_other": "{{count}} метки"
   },
   "view": {
     "emptyTitle": "Пока нет меток",

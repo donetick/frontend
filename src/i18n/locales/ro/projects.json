@@ -31,8 +31,8 @@
   },
   "defaultChip": "Implicit",
   "tasks_one": "{{count}} sarcină",
-  "tasks_other": "{{count}} de sarcini",
   "tasks_few": "{{count}} sarcini",
+  "tasks_other": "{{count}} de sarcini",
   "delete": {
     "title": "Șterge proiectul",
     "message": "Sigur vrei să ștergi „{{name}}”? Proiectul va fi șters, dar toate sarcinile vor fi păstrate și mutate în proiectul implicit."
@@ -89,8 +89,8 @@
       "noCandidates": "Nu mai există alte persoane în grupul tău. Invită mai întâi persoane în grup.",
       "emptyHint": "Nu ai selectat pe nimeni: deocamdată, doar tu poți vedea proiectul. Poți adăuga persoane oricând.",
       "hint_one": "Partajat cu {{count}} persoană. Eliminarea ulterioară a unei persoane păstrează toate sarcinile și istoricul.",
-      "hint_other": "Partajat cu {{count}} de persoane. Eliminarea ulterioară a unei persoane păstrează toate sarcinile și istoricul.",
-      "hint_few": "Partajat cu {{count}} persoane. Eliminarea ulterioară a unei persoane păstrează toate sarcinile și istoricul."
+      "hint_few": "Partajat cu {{count}} persoane. Eliminarea ulterioară a unei persoane păstrează toate sarcinile și istoricul.",
+      "hint_other": "Partajat cu {{count}} de persoane. Eliminarea ulterioară a unei persoane păstrează toate sarcinile și istoricul."
     },
     "circle": {
       "title": "Întregul grup",
@@ -99,8 +99,8 @@
     "chip": {
       "private": "Doar tu",
       "members_one": "{{count}} membru",
-      "members_other": "{{count}} de membri",
       "members_few": "{{count}} membri",
+      "members_other": "{{count}} de membri",
       "everyone": "Toată lumea"
     },
     "review": {
@@ -112,13 +112,13 @@
       "audienceMembersNone": "Membri selectați: încă nimeni",
       "loseAccess": "Vor pierde accesul",
       "loseAccessHint_one": "Nu vor mai vedea proiectul și sarcina sa ({{count}}). Dispozitivele deja sincronizate vor elimina datele la următoarea sincronizare.",
-      "loseAccessHint_other": "Nu vor mai vedea proiectul și cele {{count}} de sarcini ale sale. Dispozitivele deja sincronizate vor elimina datele la următoarea sincronizare.",
       "loseAccessHint_few": "Nu vor mai vedea proiectul și cele {{count}} sarcini ale sale. Dispozitivele deja sincronizate vor elimina datele la următoarea sincronizare.",
+      "loseAccessHint_other": "Nu vor mai vedea proiectul și cele {{count}} de sarcini ale sale. Dispozitivele deja sincronizate vor elimina datele la următoarea sincronizare.",
       "gainAccess": "Vor primi acces",
       "opensToCircle": "Toți membrii grupului, inclusiv cei care se alătură ulterior, vor vedea acest proiect și toate sarcinile sale.",
       "assignmentChanges_one": "Modificări ale atribuirii pentru {{count}} sarcină",
-      "assignmentChanges_other": "Modificări ale atribuirii pentru {{count}} de sarcini",
       "assignmentChanges_few": "Modificări ale atribuirii pentru {{count}} sarcini",
+      "assignmentChanges_other": "Modificări ale atribuirii pentru {{count}} de sarcini",
       "removedAssignees": "Nu mai sunt responsabili: {{names}}.",
       "addedAssignees": "Adăugați: {{names}}.",
       "nowAssigned": "Responsabil acum: {{name}}.",

@@ -678,8 +678,8 @@
   "dueChip": {
     "noDueDate": "Sin fecha límite",
     "days_one": "{{count}} día",
-    "days_other": "{{count}} días",
-    "days_many": "{{count}} días"
+    "days_many": "{{count}} días",
+    "days_other": "{{count}} días"
   },
   "repeatChip": {
     "once": "Una vez",
@@ -703,20 +703,20 @@
     },
     "every": {
       "hours_one": "Cada {{count}} hora",
-      "hours_other": "Cada {{count}} horas",
       "hours_many": "Cada {{count}} horas",
+      "hours_other": "Cada {{count}} horas",
       "days_one": "Cada {{count}} día",
-      "days_other": "Cada {{count}} días",
       "days_many": "Cada {{count}} días",
+      "days_other": "Cada {{count}} días",
       "weeks_one": "Cada {{count}} semana",
-      "weeks_other": "Cada {{count}} semanas",
       "weeks_many": "Cada {{count}} semanas",
+      "weeks_other": "Cada {{count}} semanas",
       "months_one": "Cada {{count}} mes",
-      "months_other": "Cada {{count}} meses",
       "months_many": "Cada {{count}} meses",
+      "months_other": "Cada {{count}} meses",
       "years_one": "Cada {{count}} año",
-      "years_other": "Cada {{count}} años",
-      "years_many": "Cada {{count}} años"
+      "years_many": "Cada {{count}} años",
+      "years_other": "Cada {{count}} años"
     }
   }
 }

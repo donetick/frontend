@@ -27,12 +27,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-import {
-  LOCALES_DIR,
-  pluralBase,
-  pluralSuffix,
-  SOURCE_LANG,
-} from './locale-files.mjs'
+import { LOCALES_DIR, rebuildInOrder, SOURCE_LANG } from './locale-files.mjs'
 
 const inputPath = process.argv[2]
 const raw = inputPath
@@ -55,31 +50,6 @@ const setPath = (obj, key, value) => {
     cur = cur[parts[i]]
   }
   cur[parts[parts.length - 1]] = value
-}
-
-const suffixOrder = ['zero', 'one', 'two', 'few', 'many', 'other']
-
-// Rebuild `target` in English key order, with every plural form next to its
-// siblings, so files stay easy to diff. Gaps are left out rather than filled
-// with English: pasted English looks translated and never gets picked up.
-const rebuildInOrder = (en, target) => {
-  const result = {}
-  for (const [key, source] of Object.entries(en)) {
-    if (source !== null && typeof source === 'object') {
-      const child = rebuildInOrder(source, target?.[key] ?? {})
-      if (Object.keys(child).length) result[key] = child
-      continue
-    }
-    const base = pluralBase(key)
-    const keys =
-      pluralSuffix(key) && `${base}_other` in en
-        ? [base, ...suffixOrder.map(suffix => `${base}_${suffix}`)]
-        : [key]
-    for (const k of keys) {
-      if (target[k] !== undefined && target[k] !== '') result[k] = target[k]
-    }
-  }
-  return result
 }
 
 let filesWritten = 0

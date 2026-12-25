@@ -11,7 +11,8 @@
     "*.{js,jsx,ts,tsx}": [
       "eslint --fix",
       "prettier --write"
-    ]
+    ],
+    "src/i18n/locales/**/*.json": "prettier --write"
   },
   "scripts": {
     "start": "vite --host",

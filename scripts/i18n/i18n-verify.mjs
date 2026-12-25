@@ -3,16 +3,18 @@
  * Checks every translated file against English.
  *
  * Fails on anything that is broken: invalid JSON, empty text, keys English no
- * longer has, and placeholders or tags that do not match. Untranslated keys
+ * longer has, placeholders or tags that do not match, and keys that are not in
+ * English order. Untranslated keys
  * are fine (they fall back to English) and only show up in the coverage table.
  *
  * Usage:
  *   node scripts/i18n/i18n-verify.mjs
+ *   node scripts/i18n/i18n-verify.mjs --fix              # restore key order
  *   node scripts/i18n/i18n-verify.mjs --lang=pl            # one language
  *   node scripts/i18n/i18n-verify.mjs --lang=pl --plurals  # list its plural gaps
  */
 
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import {
@@ -22,6 +24,7 @@ import {
   pluralBase,
   pluralCategoriesFor,
   pluralSuffix,
+  rebuildInOrder,
   SOURCE_LANG,
 } from './locale-files.mjs'
 
@@ -32,12 +35,35 @@ const args = Object.fromEntries(
   }),
 )
 
-const read = (language, file) =>
-  new Map(
-    flatten(
-      JSON.parse(readFileSync(join(LOCALES_DIR, language, file), 'utf8')),
-    ),
+const readJson = (language, file) =>
+  JSON.parse(readFileSync(join(LOCALES_DIR, language, file), 'utf8'))
+
+const read = (language, file) => new Map(flatten(readJson(language, file)))
+
+const keyOrder = json => flatten(json).map(([key]) => key)
+
+// Reorders only when nothing would be lost: stale keys and empty text are
+// reported separately and left for a person to remove.
+const checkOrder = (language, file) => {
+  const target = readJson(language, file)
+  const ordered = rebuildInOrder(readJson(SOURCE_LANG, file), target)
+  const actual = keyOrder(target)
+  const expected = keyOrder(ordered)
+  const known = new Set(expected)
+  const current = actual.filter(key => known.has(key))
+  if (current.join('\n') === expected.join('\n')) return
+
+  if (args.fix && actual.length === expected.length) {
+    const path = join(LOCALES_DIR, language, file)
+    writeFileSync(path, JSON.stringify(ordered, null, 2) + '\n')
+    console.log(`Reordered ${path}`)
+    return
+  }
+  const first = expected.find((key, i) => key !== current[i])
+  problems.push(
+    `${language}/${file}: ${first}: keys are not in English order (run with --fix)`,
   )
+}
 
 const files = readdirSync(join(LOCALES_DIR, SOURCE_LANG))
 const english = new Map(files.map(file => [file, read(SOURCE_LANG, file)]))
@@ -71,6 +97,7 @@ for (const language of languages) {
     if (existsSync(join(LOCALES_DIR, language, file))) {
       try {
         target = read(language, file)
+        checkOrder(language, file)
       } catch (error) {
         problems.push(`${language}/${file}: invalid JSON (${error.message})`)
         continue

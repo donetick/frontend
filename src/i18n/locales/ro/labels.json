@@ -15,8 +15,8 @@
   },
   "detail": {
     "taskCount_one": "{{count}} sarcină",
-    "taskCount_other": "{{count}} de sarcini",
     "taskCount_few": "{{count}} sarcini",
+    "taskCount_other": "{{count}} de sarcini",
     "labelActions": "Acțiuni pentru etichetă",
     "filters": {
       "all": "Toate",
@@ -54,8 +54,8 @@
     "label": "Etichete",
     "createLabel": "Creează o etichetă",
     "labelsCount_one": "{{count}} etichetă",
-    "labelsCount_other": "{{count}} de etichete",
-    "labelsCount_few": "{{count}} etichete"
+    "labelsCount_few": "{{count}} etichete",
+    "labelsCount_other": "{{count}} de etichete"
   },
   "view": {
     "emptyTitle": "Nu există încă etichete",

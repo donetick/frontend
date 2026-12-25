@@ -100,8 +100,8 @@
   "dueChip": {
     "noDueDate": "Sem data de vencimento",
     "days_one": "{{count}} dia",
-    "days_other": "{{count}} dias",
-    "days_many": "{{count}} dias"
+    "days_many": "{{count}} dias",
+    "days_other": "{{count}} dias"
   },
   "repeatChip": {
     "once": "Uma vez",
@@ -125,20 +125,20 @@
     },
     "every": {
       "hours_one": "A cada {{count}} hora",
-      "hours_other": "A cada {{count}} horas",
       "hours_many": "A cada {{count}} horas",
+      "hours_other": "A cada {{count}} horas",
       "days_one": "A cada {{count}} dia",
-      "days_other": "A cada {{count}} dias",
       "days_many": "A cada {{count}} dias",
+      "days_other": "A cada {{count}} dias",
       "weeks_one": "A cada {{count}} semana",
-      "weeks_other": "A cada {{count}} semanas",
       "weeks_many": "A cada {{count}} semanas",
+      "weeks_other": "A cada {{count}} semanas",
       "months_one": "A cada {{count}} mês",
-      "months_other": "A cada {{count}} meses",
       "months_many": "A cada {{count}} meses",
+      "months_other": "A cada {{count}} meses",
       "years_one": "A cada {{count}} ano",
-      "years_other": "A cada {{count}} anos",
-      "years_many": "A cada {{count}} anos"
+      "years_many": "A cada {{count}} anos",
+      "years_other": "A cada {{count}} anos"
     }
   }
 }

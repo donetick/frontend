@@ -7,9 +7,9 @@
     "menu": "Действия для «{{name}}»"
   },
   "pointsCost_one": "{{count}} балл",
-  "pointsCost_other": "{{count}} балла",
   "pointsCost_few": "{{count}} балла",
   "pointsCost_many": "{{count}} баллов",
+  "pointsCost_other": "{{count}} балла",
   "tabs": {
     "store": "Каталог",
     "requests": "Запросы"

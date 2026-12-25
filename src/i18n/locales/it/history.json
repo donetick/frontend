@@ -24,21 +24,21 @@
   "card": {
     "wasDue": "Scadenza: {{date}}",
     "daysBeforeDue_one": "{{count}} g prima della scadenza",
-    "daysBeforeDue_other": "{{count}} gg prima della scadenza",
     "daysBeforeDue_many": "{{count}} gg prima della scadenza",
+    "daysBeforeDue_other": "{{count}} gg prima della scadenza",
     "daysAfterDue_one": "{{count}} g dopo la scadenza",
-    "daysAfterDue_other": "{{count}} gg dopo la scadenza",
     "daysAfterDue_many": "{{count}} gg dopo la scadenza",
+    "daysAfterDue_other": "{{count}} gg dopo la scadenza",
     "hoursBeforeDue_one": "{{count}} h prima della scadenza",
-    "hoursBeforeDue_other": "{{count}} h prima della scadenza",
     "hoursBeforeDue_many": "{{count}} h prima della scadenza",
+    "hoursBeforeDue_other": "{{count}} h prima della scadenza",
     "hoursAfterDue_one": "{{count}} h dopo la scadenza",
-    "hoursAfterDue_other": "{{count}} h dopo la scadenza",
     "hoursAfterDue_many": "{{count}} h dopo la scadenza",
+    "hoursAfterDue_other": "{{count}} h dopo la scadenza",
     "assignedTo": "Assegnata a {{name}}",
     "points_one": "★ {{count}} pt",
-    "points_other": "★ {{count}} pt",
-    "points_many": "★ {{count}} pt"
+    "points_many": "★ {{count}} pt",
+    "points_other": "★ {{count}} pt"
   },
   "detail": {
     "title": "Dettagli attività",
@@ -50,8 +50,8 @@
     "duration": "Durata",
     "pointsEarned": "Punti ottenuti",
     "points_one": "{{count}} pt",
-    "points_other": "{{count}} pt",
     "points_many": "{{count}} pt",
+    "points_other": "{{count}} pt",
     "note": "Nota",
     "reason": "Motivo",
     "notes": "Note"
@@ -104,8 +104,8 @@
   },
   "period": {
     "days_one": "{{count}} giorno",
-    "days_other": "{{count}} giorni",
     "days_many": "{{count}} giorni",
+    "days_other": "{{count}} giorni",
     "allTime": "Da sempre"
   },
   "search": {

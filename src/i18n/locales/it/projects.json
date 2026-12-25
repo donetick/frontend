@@ -31,8 +31,8 @@
   },
   "defaultChip": "Predefinito",
   "tasks_one": "{{count}} attività",
-  "tasks_other": "{{count}} attività",
   "tasks_many": "{{count}} attività",
+  "tasks_other": "{{count}} attività",
   "delete": {
     "title": "Elimina progetto",
     "message": "Vuoi davvero eliminare \"{{name}}\"? Il progetto verrà rimosso ma tutte le attività resteranno (verranno spostate nel Progetto predefinito)."

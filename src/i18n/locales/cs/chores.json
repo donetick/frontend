@@ -817,9 +817,9 @@
   "dueChip": {
     "noDueDate": "Bez termínu",
     "days_one": "{{count}} den",
-    "days_other": "{{count}} dní",
     "days_few": "{{count}} dny",
-    "days_many": "{{count}} dne"
+    "days_many": "{{count}} dne",
+    "days_other": "{{count}} dní"
   },
   "repeatChip": {
     "once": "Jednou",
@@ -843,25 +843,25 @@
     },
     "every": {
       "hours_one": "Každou {{count}} hodinu",
-      "hours_other": "Každých {{count}} hodin",
       "hours_few": "Každé {{count}} hodiny",
       "hours_many": "Každé {{count}} hodiny",
+      "hours_other": "Každých {{count}} hodin",
       "days_one": "Každý {{count}} den",
-      "days_other": "Každých {{count}} dní",
       "days_few": "Každé {{count}} dny",
       "days_many": "Každého {{count}} dne",
+      "days_other": "Každých {{count}} dní",
       "weeks_one": "Každý {{count}} týden",
-      "weeks_other": "Každých {{count}} týdnů",
       "weeks_few": "Každé {{count}} týdny",
       "weeks_many": "Každého {{count}} týdne",
+      "weeks_other": "Každých {{count}} týdnů",
       "months_one": "Každý {{count}} měsíc",
-      "months_other": "Každých {{count}} měsíců",
       "months_few": "Každé {{count}} měsíce",
       "months_many": "Každého {{count}} měsíce",
+      "months_other": "Každých {{count}} měsíců",
       "years_one": "Každý {{count}} rok",
-      "years_other": "Každých {{count}} let",
       "years_few": "Každé {{count}} roky",
-      "years_many": "Každého {{count}} roku"
+      "years_many": "Každého {{count}} roku",
+      "years_other": "Každých {{count}} let"
     }
   }
 }

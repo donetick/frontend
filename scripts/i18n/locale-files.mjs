@@ -61,3 +61,28 @@ export const formatProblem = (key, source, translation) => {
     ? null
     : 'HTML tags differ from English'
 }
+
+const suffixOrder = ['zero', 'one', 'two', 'few', 'many', 'other']
+
+// Rebuild `target` in English key order, with every plural form next to its
+// siblings, so files stay easy to diff. Gaps are left out rather than filled
+// with English: pasted English looks translated and never gets picked up.
+export const rebuildInOrder = (en, target) => {
+  const result = {}
+  for (const [key, source] of Object.entries(en)) {
+    if (source !== null && typeof source === 'object') {
+      const child = rebuildInOrder(source, target?.[key] ?? {})
+      if (Object.keys(child).length) result[key] = child
+      continue
+    }
+    const base = pluralBase(key)
+    const keys =
+      pluralSuffix(key) && `${base}_other` in en
+        ? [base, ...suffixOrder.map(suffix => `${base}_${suffix}`)]
+        : [key]
+    for (const k of keys) {
+      if (target[k] !== undefined && target[k] !== '') result[k] = target[k]
+    }
+  }
+  return result
+}

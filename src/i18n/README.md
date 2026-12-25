@@ -52,6 +52,7 @@ Translations live in Git and change through pull requests.
 | Command                                                 | What it does                                     |
 | ------------------------------------------------------- | ------------------------------------------------ |
 | `npm run lint:i18n`                                     | Missing keys, broken translations, coverage (CI) |
+| `node scripts/i18n/i18n-verify.mjs --fix`               | Put keys back in English order                   |
 | `node scripts/i18n/i18n-verify.mjs --lang=pl --plurals` | Plural forms a language still needs              |
 | `node scripts/i18n/i18n-find-missing.mjs --lang=pl`     | What is left to translate                        |
 | `node scripts/i18n/i18n-audit.mjs --orphans`            | English strings that may be unused               |

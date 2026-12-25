@@ -7,8 +7,8 @@
     "menu": "Acțiuni pentru {{name}}"
   },
   "pointsCost_one": "{{count}} punct",
-  "pointsCost_other": "{{count}} de puncte",
   "pointsCost_few": "{{count}} puncte",
+  "pointsCost_other": "{{count}} de puncte",
   "tabs": {
     "store": "Magazin",
     "requests": "Cereri"

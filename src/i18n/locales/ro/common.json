@@ -135,8 +135,8 @@
       "navigate": "Navighează",
       "open": "Deschide",
       "results_one": "{{count}} rezultat",
-      "results_other": "{{count}} de rezultate",
       "results_few": "{{count}} rezultate",
+      "results_other": "{{count}} de rezultate",
       "typeToSearch": "Scrie pentru a căuta",
       "slashHint": "/ pentru a accesa rapid o vizualizare"
     },
@@ -348,12 +348,12 @@
     "dismiss": "Închide",
     "syncNow": "Sincronizează acum",
     "pendingSyncLabel_one": "{{count}} acțiune în așteptarea sincronizării",
-    "pendingSyncLabel_other": "{{count}} de acțiuni în așteptarea sincronizării",
     "pendingSyncLabel_few": "{{count}} acțiuni în așteptarea sincronizării",
+    "pendingSyncLabel_other": "{{count}} de acțiuni în așteptarea sincronizării",
     "pendingActionsTitle": "Acțiuni în așteptare",
     "actionsWaitingToSync_one": "{{count}} acțiune așteaptă sincronizarea.",
-    "actionsWaitingToSync_other": "{{count}} de acțiuni așteaptă sincronizarea.",
     "actionsWaitingToSync_few": "{{count}} acțiuni așteaptă sincronizarea.",
+    "actionsWaitingToSync_other": "{{count}} de acțiuni așteaptă sincronizarea.",
     "cancelActionAria": "Anulează {{label}}"
   },
   "attachments": "Atașamente",
@@ -575,8 +575,8 @@
     "clearAllButton": "Șterge tot",
     "doneButton": "Gata",
     "showResults_one": "Afișează {{count}} rezultat",
-    "showResults_other": "Afișează {{count}} de rezultate",
     "showResults_few": "Afișează {{count}} rezultate",
+    "showResults_other": "Afișează {{count}} de rezultate",
     "selectedCount": "{{count}} selectate",
     "dateRangeFallback": "Interval de date",
     "fromDate": "De la {{date}}",
@@ -600,19 +600,19 @@
     "verdict": {
       "late": {
         "title_one": "{{count}} sarcină necesită atenție.",
-        "title_other": "{{count}} de sarcini necesită atenție.",
-        "title_few": "{{count}} sarcini necesită atenție."
+        "title_few": "{{count}} sarcini necesită atenție.",
+        "title_other": "{{count}} de sarcini necesită atenție."
       },
       "review": {
         "title": "Ceva trebuie verificat.",
         "body_one": "{{count}} sarcină finalizată așteaptă aprobarea.",
-        "body_other": "{{count}} de sarcini finalizate așteaptă aprobarea.",
-        "body_few": "{{count}} sarcini finalizate așteaptă aprobarea."
+        "body_few": "{{count}} sarcini finalizate așteaptă aprobarea.",
+        "body_other": "{{count}} de sarcini finalizate așteaptă aprobarea."
       },
       "today": {
         "title_one": "{{count}} sarcină scadentă astăzi.",
-        "title_other": "{{count}} de sarcini scadente astăzi.",
-        "title_few": "{{count}} sarcini scadente astăzi."
+        "title_few": "{{count}} sarcini scadente astăzi.",
+        "title_other": "{{count}} de sarcini scadente astăzi."
       },
       "clear": {
         "title": "Ești la zi cu toate.",
@@ -662,14 +662,14 @@
       "title": "Grupul tău",
       "action": "Gestionează grupul",
       "open_one": "{{count}} deschisă",
-      "open_other": "{{count}} deschise",
       "open_few": "{{count}} deschise",
+      "open_other": "{{count}} deschise",
       "late_one": "{{count}} restantă",
-      "late_other": "{{count}} restante",
       "late_few": "{{count}} restante",
+      "late_other": "{{count}} restante",
       "done_one": "{{count}} finalizată",
-      "done_other": "{{count}} finalizate",
       "done_few": "{{count}} finalizate",
+      "done_other": "{{count}} finalizate",
       "caughtUp": "Totul este în regulă",
       "emptyTitle": "Încă nu mai este nimeni aici",
       "emptyBody": "Invită persoanele cu care împarți sarcinile, iar acest ecran va arăta cine de ce se ocupă.",
@@ -679,22 +679,22 @@
       "title": "Proiecte",
       "action": "Toate proiectele",
       "tasks_one": "{{count}} sarcină",
-      "tasks_other": "{{count}} de sarcini",
       "tasks_few": "{{count}} sarcini",
+      "tasks_other": "{{count}} de sarcini",
       "tasksOverdue_one": "{{count}} sarcină, {{overdue}} restante",
-      "tasksOverdue_other": "{{count}} de sarcini, {{overdue}} restante",
       "tasksOverdue_few": "{{count}} sarcini, {{overdue}} restante",
+      "tasksOverdue_other": "{{count}} de sarcini, {{overdue}} restante",
       "tasksUnplanned_one": "{{count}} sarcină, {{unplanned}} neplanificate",
-      "tasksUnplanned_other": "{{count}} de sarcini, {{unplanned}} neplanificate",
       "tasksUnplanned_few": "{{count}} sarcini, {{unplanned}} neplanificate",
+      "tasksUnplanned_other": "{{count}} de sarcini, {{unplanned}} neplanificate",
       "clear": "Totul este în regulă"
     },
     "filters": {
       "title": "Filtre",
       "action": "Toate filtrele",
       "tasks_one": "{{count}} potrivire",
-      "tasks_other": "{{count}} de potriviri",
       "tasks_few": "{{count}} potriviri",
+      "tasks_other": "{{count}} de potriviri",
       "clear": "Nicio potrivire"
     },
     "capture": {

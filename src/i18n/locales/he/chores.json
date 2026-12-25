@@ -132,8 +132,8 @@
   "dueChip": {
     "noDueDate": "ללא תאריך יעד",
     "days_one": "{{count}} יום",
-    "days_other": "{{count}} ימים",
-    "days_two": "יומיים"
+    "days_two": "יומיים",
+    "days_other": "{{count}} ימים"
   },
   "repeatChip": {
     "once": "פעם אחת",
@@ -157,20 +157,20 @@
     },
     "every": {
       "hours_one": "כל {{count}} שעה",
-      "hours_other": "כל {{count}} שעות",
       "hours_two": "כל שעתיים",
+      "hours_other": "כל {{count}} שעות",
       "days_one": "כל {{count}} יום",
-      "days_other": "כל {{count}} ימים",
       "days_two": "כל יומיים",
+      "days_other": "כל {{count}} ימים",
       "weeks_one": "כל {{count}} שבוע",
-      "weeks_other": "כל {{count}} שבועות",
       "weeks_two": "כל שבועיים",
+      "weeks_other": "כל {{count}} שבועות",
       "months_one": "כל {{count}} חודש",
-      "months_other": "כל {{count}} חודשים",
       "months_two": "כל חודשיים",
+      "months_other": "כל {{count}} חודשים",
       "years_one": "כל {{count}} שנה",
-      "years_other": "כל {{count}} שנים",
-      "years_two": "כל שנתיים"
+      "years_two": "כל שנתיים",
+      "years_other": "כל {{count}} שנים"
     }
   }
 }
