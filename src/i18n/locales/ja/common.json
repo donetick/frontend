@@ -96,5 +96,14 @@
     "tomorrow": "明日",
     "yesterday": "昨日",
     "lastWeekday": "先週の{{day}}"
+  },
+  "circleSetup": {
+    "copyLink": "リンクをコピー",
+    "codeUnavailable": "招待リンクを読み込めませんでした。設定で確認できます。"
+  },
+  "home": {
+    "circle": {
+      "dismiss": "後で"
+    }
   }
 }

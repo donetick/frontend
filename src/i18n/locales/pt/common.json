@@ -97,5 +97,14 @@
     "tomorrow": "Amanhã",
     "yesterday": "Ontem",
     "lastWeekday": "{{day}} da semana passada"
+  },
+  "circleSetup": {
+    "copyLink": "Copiar link",
+    "codeUnavailable": "Não foi possível carregar o link de convite. Você o encontra nas Configurações."
+  },
+  "home": {
+    "circle": {
+      "dismiss": "Agora não"
+    }
   }
 }

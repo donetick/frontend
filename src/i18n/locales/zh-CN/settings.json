@@ -182,7 +182,8 @@
     "joinCircle": "加入圈子",
     "joinedPending": "已成功加入圈子，请等待圈主接受你的请求。",
     "alreadyMember": "你已经是该圈子的成员",
-    "joinFailed": "加入圈子失败"
+    "joinFailed": "加入圈子失败",
+    "copyLink": "复制链接"
   },
   "accountSettings": {
     "title": "账户设置",

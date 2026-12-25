@@ -556,10 +556,11 @@
     "codePlaceholder": "Code eingeben",
     "joinButton": "Kreis beitreten",
     "back": "Zurück",
-    "codeCopied": "Code in die Zwischenablage kopiert",
     "linkCopied": "Link in die Zwischenablage kopiert",
     "alreadyMember": "Du bist bereits Mitglied dieses Kreises",
-    "joinFailed": "Beitritt zum Kreis fehlgeschlagen"
+    "joinFailed": "Beitritt zum Kreis fehlgeschlagen",
+    "copyLink": "Link kopieren",
+    "codeUnavailable": "Dein Einladungslink konnte nicht geladen werden. Du findest ihn in den Einstellungen."
   },
   "joinCircle": {
     "title": "Du wurdest zu einem Kreis eingeladen",
@@ -684,7 +685,8 @@
       "caughtUp": "Alles abgearbeitet",
       "emptyTitle": "Hier ist sonst noch niemand",
       "emptyBody": "Lade die Leute ein, mit denen du deine Arbeit teilst, und dieser Bildschirm zeigt wem was zugeteilt ist.",
-      "emptyAction": "In deinen Kreis einladen"
+      "emptyAction": "In deinen Kreis einladen",
+      "dismiss": "Jetzt nicht"
     },
     "projects": {
       "title": "Projekte",

@@ -505,10 +505,11 @@
     "codePlaceholder": "Wpisz kod",
     "joinButton": "Dołącz do kręgu",
     "back": "Wstecz",
-    "codeCopied": "Kod skopiowano do schowka",
     "linkCopied": "Link skopiowano do schowka",
     "alreadyMember": "Jesteś już członkiem tego kręgu",
-    "joinFailed": "Nie udało się dołączyć do kręgu"
+    "joinFailed": "Nie udało się dołączyć do kręgu",
+    "copyLink": "Kopiuj link",
+    "codeUnavailable": "Nie udało się wczytać linku z zaproszeniem. Znajdziesz go w Ustawieniach."
   },
   "joinCircle": {
     "title": "Zaproszono Cię do kręgu",
@@ -564,5 +565,10 @@
     "tomorrow": "Jutro",
     "yesterday": "Wczoraj",
     "lastWeekday": "{{day}} w zeszłym tygodniu"
+  },
+  "home": {
+    "circle": {
+      "dismiss": "Nie teraz"
+    }
   }
 }

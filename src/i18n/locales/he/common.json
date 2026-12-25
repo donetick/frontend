@@ -149,7 +149,9 @@
     "close": "סגירה"
   },
   "circleSetup": {
-    "back": "חזרה"
+    "back": "חזרה",
+    "copyLink": "העתקת קישור",
+    "codeUnavailable": "לא ניתן לטעון את קישור ההזמנה. הוא נמצא בהגדרות."
   },
   "filterBar": {
     "filtersButton": "מסננים"
@@ -160,6 +162,9 @@
     },
     "filters": {
       "title": "מסננים"
+    },
+    "circle": {
+      "dismiss": "לא עכשיו"
     }
   },
   "calendar": {

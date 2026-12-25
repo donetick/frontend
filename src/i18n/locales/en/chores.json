@@ -1496,7 +1496,9 @@
         "keep_last_assigned": "Same person",
         "least_assigned": "Whoever had it least",
         "no_assignee": "Nobody"
-      }
+      },
+      "invite": "Add more people",
+      "inviteHint": "Invite family or others to share tasks with"
     },
     "reminders": {
       "onDue": "Reminder when due",

@@ -389,6 +389,10 @@ const TaskDraftForm = ({
         sheet={sheet}
         task={task}
         onClose={() => setSheet(null)}
+        onInvite={() => {
+          setSheet(null)
+          navigate('/settings/circle')
+        }}
         onSave={save}
       />
       <ConfirmationModal

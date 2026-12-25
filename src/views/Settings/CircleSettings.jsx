@@ -214,12 +214,12 @@ const CircleSettings = () => {
   const inviteCode = circle?.invite_code || ''
   const inviteLink = buildInviteLink(inviteCode)
 
-  const copyInviteCode = async () => {
-    if (!inviteCode) return
-    if (!(await copyText(inviteCode))) return
+  const copyInviteLink = async () => {
+    if (!(await copyText(inviteLink))) return
+    track('invite_shared', { source: 'circle_settings', method: 'copied' })
     showNotification({
       type: 'success',
-      message: t('circleSettings.codeCopied'),
+      message: t('circleSettings.linkCopied'),
     })
   }
 
@@ -447,12 +447,12 @@ const CircleSettings = () => {
               <Box sx={{ display: 'flex', gap: 1 }}>
                 <Button
                   variant='soft'
-                  disabled={!inviteCode}
+                  disabled={!inviteLink}
                   startDecorator={<ContentCopyRounded />}
-                  onClick={copyInviteCode}
+                  onClick={copyInviteLink}
                   sx={{ flex: { xs: 1, sm: 'none' } }}
                 >
-                  {t('circleSettings.copyCode')}
+                  {t('circleSettings.copyLink')}
                 </Button>
                 <Button
                   variant='solid'
