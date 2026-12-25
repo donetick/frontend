@@ -11,6 +11,7 @@ import {
 
 import AppModal from '../../../components/common/AppModal'
 import { useAwayPeriods } from '../../../queries/AwayQueries'
+import { resolvePhotoURL } from '../../../utils/Helpers'
 import { useAwayText } from '../../Away/useAwayText'
 
 /**
@@ -57,7 +58,7 @@ function AssigneeModal({
                 onClick={() => handleSelect(member)}
               >
                 <ListItemDecorator>
-                  <Avatar size='sm' src={member.image}>
+                  <Avatar size='sm' src={resolvePhotoURL(member.image)}>
                     {member.displayName?.[0]}
                   </Avatar>
                 </ListItemDecorator>

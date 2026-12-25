@@ -34,6 +34,7 @@ import {
   getFirstLink,
   splitTextAtFirstLink,
 } from '../../utils/ExternalLinks.js'
+import { resolvePhotoURL } from '../../utils/Helpers'
 import { visibleLabels } from '../../utils/Labels'
 import Priorities from '../../utils/Priorities'
 import { useDueChip } from '../Away/useDueChip'
@@ -262,11 +263,11 @@ const ChoreCard = ({
                         variant='outlined'
                         startDecorator={
                           <Avatar
-                            src={
+                            src={resolvePhotoURL(
                               performers.find(
                                 p => p.userId === chore.assignedTo,
-                              )?.image
-                            }
+                              )?.image,
+                            )}
                           />
                         }
                       >
