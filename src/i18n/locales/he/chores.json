@@ -1,0 +1,176 @@
+{
+  "title": "מטלות",
+  "createSuggestion": "צור \"{{value}}\"",
+  "allChores": "כל המטלות",
+  "deleteChore": "מחיקת מטלה",
+  "completeChore": "השלמת מטלה",
+  "dueDate": "תאריך יעד",
+  "assignedTo": "מוקצה ל",
+  "priority": "עדיפות",
+  "status": "סטטוס",
+  "description": "תיאור",
+  "choreView": {
+    "notFoundTitle": "המשימה אינה זמינה",
+    "notFoundDescription": "ייתכן שהמשימה נמחקה או שאינה משותפת איתך יותר.",
+    "assignment": "הקצאה",
+    "assigned": "מוקצה",
+    "last": "אחרון",
+    "schedule": "לוח זמנים",
+    "due": "מועד",
+    "statistics": "סטטיסטיקה",
+    "completed": "הושלם",
+    "times": "פעמים",
+    "details": "פרטים",
+    "createdBy": "נוצר על ידי",
+    "taskCompleted": "המטלה הושלמה",
+    "undoSuccessful": "הפעולה בוטלה בהצלחה",
+    "undoFailed": "ביטול הפעולה נכשל",
+    "undoFailedMessage": "לא ניתן לבטל את הפעולה. נסו שוב.",
+    "resetTimer": "איפוס טיימר",
+    "clearAllTimeRecords": "מחיקת כל רישומי הזמן",
+    "clearAllTimeConfirmation": "פעולה זו תמחק לצמיתות את כל הטיימרים של מטלה זו ותחזיר אותה למצב \"טרם התחילה\".",
+    "description": "תיאור:",
+    "addNote": "הוספת הערה",
+    "additionalNotes": "הערות נוספות:",
+    "notePlaceholder": "הוסיפו הערה לגבי השלמת המטלה...",
+    "markAsDone": "סימון כהושלמה",
+    "edit": "עריכה",
+    "archive": "העברה לארכיון",
+    "unarchive": "הוצאה מהארכיון",
+    "viewHistory": "הצגת היסטוריה",
+    "history": "היסטוריה",
+    "startTimer": "הפעלת טיימר",
+    "start": "התחלה",
+    "pauseTimer": "השהיית טיימר",
+    "approve": "אישור",
+    "reject": "דחייה",
+    "pendingApproval": "ממתין לאישור",
+    "undo": "ביטול פעולה",
+    "skip": "דילוג",
+    "cancel": "ביטול",
+    "noPriority": "ללא עדיפות",
+    "subtasks": "תתי-משימות",
+    "timer": {
+      "active": "הטיימר פעיל",
+      "paused": "הטיימר מושהה",
+      "reset": "איפוס טיימר",
+      "delete": "מחיקת סשן"
+    }
+  },
+  "toolbar": {
+    "filters": "מסננים",
+    "moreSaveOptions": "אפשרויות שמירה נוספות",
+    "showCount": "הצג {{count}}",
+    "done": "סיום",
+    "savedFilters": "מסננים שמורים"
+  },
+  "labels": {
+    "label": "תגיות"
+  },
+  "archived": {
+    "delete": "מחיקה",
+    "close": "סגירה",
+    "filtersTitle": "מסננים",
+    "backToTasks": "חזרה למשימות"
+  },
+  "multiToolbar": {
+    "labels": "תגיות"
+  },
+  "overview": {
+    "search": "חיפוש"
+  },
+  "searchBar": {
+    "placeholder": "חיפוש ב-Donetick"
+  },
+  "subTask": {
+    "actions": "פעולות תת-משימה",
+    "edit": "עריכה",
+    "moveUpLevel": "עלה רמה אחת",
+    "delete": "מחיקה",
+    "editTitle": "עריכת תת-משימה",
+    "addTitle": "הוספת תת-משימה"
+  },
+  "photoTask": {
+    "tapToScanHint": "הקש על \"סרוק מסמך\" כדי לפתוח את הסורק",
+    "dueDate": "תאריך יעד: {{date}}",
+    "cameraUnavailableUseUpload": "המצלמה אינה זמינה — השתמש בהעלאה במקום",
+    "scannerError": "שגיאת סורק: {{error}}",
+    "scanFailed": "הסריקה נכשלה.",
+    "failedTitle": "לא נמצאה משימה"
+  },
+  "choreEdit": {
+    "labels": "תגיות"
+  },
+  "addTask": {
+    "descriptionLabel": "Description:",
+    "findingDetails": "מחפשים פרטי מטלה בתמונה שלך…",
+    "detailsFound": "מצאנו פרטי מטלה",
+    "useSuggestion": "השתמש בהצעה",
+    "noDetailsFound": "לא נמצאו פרטי מטלה",
+    "analysisFailed": "לא הצלחנו לנתח את התמונה הזו",
+    "continueManually": "אפשר להמשיך וליצור את המטלה באופן ידני."
+  },
+  "repeat": {
+    "freqType": {
+      "always": "תמיד"
+    },
+    "freqMessage": {
+      "always": "למשימה זו אין תאריך יעד והיא נשארת זמינה להשלמה בכל עת. היא לא תועבר לארכיון לאחר השלמתה."
+    }
+  },
+  "advancedOptions": {
+    "points": "נקודות"
+  },
+  "filterBuilder": {
+    "labels": "תגיות",
+    "projects": "פרויקטים",
+    "points": "נקודות"
+  },
+  "empty": {
+    "createTask": "יצירת משימה"
+  },
+  "dueChip": {
+    "noDueDate": "ללא תאריך יעד",
+    "days_one": "{{count}} יום",
+    "days_two": "יומיים",
+    "days_other": "{{count}} ימים"
+  },
+  "repeatChip": {
+    "once": "פעם אחת",
+    "always": "תמיד",
+    "trigger": "טריגר",
+    "daily": "יומי",
+    "adaptive": "מסתגל",
+    "weekly": "שבועי",
+    "monthly": "חודשי",
+    "yearly": "שנתי",
+    "dailyExcept": "כל יום חוץ מ-{{days}}",
+    "monthlyOn": "כל חודש ב-{{day}}",
+    "monthlyOnExcept": "כל חודש ב-{{day}} חוץ מ-{{months}}",
+    "dayOfMonths": "ב-{{day}} בחודשים: {{months}}",
+    "everyUnit": {
+      "hours": "כל שעה",
+      "days": "כל יום",
+      "weeks": "כל שבוע",
+      "months": "כל חודש",
+      "years": "כל שנה"
+    },
+    "every": {
+      "hours_one": "כל {{count}} שעה",
+      "hours_two": "כל שעתיים",
+      "hours_other": "כל {{count}} שעות",
+      "days_one": "כל {{count}} יום",
+      "days_two": "כל יומיים",
+      "days_other": "כל {{count}} ימים",
+      "weeks_one": "כל {{count}} שבוע",
+      "weeks_two": "כל שבועיים",
+      "weeks_other": "כל {{count}} שבועות",
+      "months_one": "כל {{count}} חודש",
+      "months_two": "כל חודשיים",
+      "months_other": "כל {{count}} חודשים",
+      "years_one": "כל {{count}} שנה",
+      "years_two": "כל שנתיים",
+      "years_other": "כל {{count}} שנים"
+    }
+  }
+}

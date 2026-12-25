@@ -12,16 +12,16 @@ import 'moment/dist/locale/ja'
 import 'moment/dist/locale/nl'
 import 'moment/dist/locale/pl'
 import 'moment/dist/locale/pt-br'
+import 'moment/dist/locale/ro'
 import 'moment/dist/locale/ru'
 import 'moment/dist/locale/zh-cn'
 
 import i18n from 'i18next'
-import LanguageDetector from 'i18next-browser-languagedetector'
-import HttpBackend from 'i18next-http-backend'
 import moment from 'moment'
 import { initReactI18next } from 'react-i18next'
 
-import { BASE_PATH } from '../utils/BasePath'
+import { english, localeBackend, namespaces } from './resources'
+import { getStoredLanguage } from './storedLanguage'
 
 // moment's Arabic locale writes Eastern Arabic digits, while counts coming
 // from i18next and every input field use Western ones. Keep a single digit
@@ -32,42 +32,27 @@ moment.updateLocale('ar', { postformat: string => string })
 moment.locale('en')
 
 i18n
-  .use(HttpBackend)
-  .use(LanguageDetector)
+  .use(localeBackend)
   .use(initReactI18next)
   .init({
-    fallbackLng: 'en',
+    // The language picked in Settings. The device language is not used yet:
+    // most translations are too incomplete to be switched on unasked.
+    lng: getStoredLanguage(),
+    // The two Spanish files are translated separately. A gap in one is better
+    // filled from the other than from English.
+    fallbackLng: { es: ['es-ES', 'en'], default: ['en'] },
     debug: import.meta.env.DEV,
     returnEmptyString: false,
     interpolation: {
       escapeValue: false,
     },
 
-    backend: {
-      loadPath: `${BASE_PATH}/locales/{{lng}}/{{ns}}.json`,
-    },
+    // English ships inside the app; the backend loads the other languages.
+    resources: { en: english },
+    partialBundledLanguages: true,
 
-    ns: [
-      'auth',
-      'common',
-      'settings',
-      'chores',
-      'labels',
-      'history',
-      'filters',
-      'things',
-      'projects',
-      'timer',
-      'points',
-      'rewards',
-    ],
+    ns: namespaces,
     defaultNS: 'common',
-
-    detection: {
-      order: ['localStorage', 'navigator'],
-      caches: ['localStorage'],
-      lookupLocalStorage: 'i18nextLng',
-    },
 
     react: {
       useSuspense: true,

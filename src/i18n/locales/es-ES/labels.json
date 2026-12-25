@@ -1,0 +1,69 @@
+{
+  "shared": "Compartida",
+  "delete": {
+    "title": "Eliminar etiqueta",
+    "message": "¿Seguro que quieres eliminar esta etiqueta? Se quitará de todas las tareas."
+  },
+  "loadError": "Error al cargar las etiquetas. Por favor, inténtalo de nuevo.",
+  "search": {
+    "placeholder": "Buscar etiquetas",
+    "noResultsTitle": "Ninguna etiqueta coincide",
+    "noResultsDescription": "Ninguna etiqueta coincide con «{{searchTerm}}».",
+    "noFilterResultsDescription": "Ninguna etiqueta coincide con el filtro actual.",
+    "clear": "Borrar búsqueda",
+    "showAll": "Mostrar todas las etiquetas"
+  },
+  "detail": {
+    "taskCount_one": "{{count}} tarea",
+    "taskCount_other": "{{count}} tareas",
+    "labelActions": "Acciones de etiqueta",
+    "filters": {
+      "all": "Todas",
+      "overdue": "Vencidas",
+      "today": "Hoy",
+      "undated": "Sin fecha"
+    },
+    "noMatchingStatus": "Ninguna tarea con esta etiqueta tiene ese estado ahora mismo.",
+    "clearFilters": "Mostrar todas las tareas",
+    "searchPlaceholder": "Buscar tareas con esta etiqueta",
+    "emptyTitle": "No hay tareas con esta etiqueta",
+    "emptyDescription": "Aún no hay nada etiquetado como «{{label}}». Añade esta etiqueta a cualquier tarea y aparecerá aquí.",
+    "browseTasks": "Explorar tareas",
+    "noResultsTitle": "Ninguna tarea coincide",
+    "noResultsDescription": "Ninguna tarea con esta etiqueta coincide con «{{searchTerm}}».",
+    "notFoundTitle": "Etiqueta no encontrada",
+    "notFoundDescription": "Es posible que esta etiqueta se haya eliminado o ya no esté compartida contigo.",
+    "backToLabels": "Volver a etiquetas"
+  },
+  "modal": {
+    "errorEmptyName": "El nombre no puede estar vacío",
+    "errorDuplicate": "Ya existe una etiqueta con este nombre",
+    "errorNoColor": "Por favor, elige un color",
+    "saveFailedTitle": "Error al guardar la etiqueta",
+    "saveFailedMessage": "No se ha podido guardar la etiqueta. Por favor, inténtalo de nuevo.",
+    "name": "Nombre",
+    "editTitle": "Editar etiqueta",
+    "addTitle": "Añadir etiqueta",
+    "color": "Color",
+    "saveChanges": "Guardar cambios",
+    "addLabel": "Añadir etiqueta",
+    "colorAriaSelect": "Seleccionar {{color}}"
+  },
+  "picker": {
+    "label": "Etiquetas",
+    "createLabel": "Crear etiqueta",
+    "labelsCount_one": "{{count}} etiqueta",
+    "labelsCount_other": "{{count}} etiquetas"
+  },
+  "view": {
+    "emptyTitle": "Aún no hay etiquetas",
+    "emptyDescription": "Las etiquetas sirven para agrupar tareas en tu círculo (como «cocina» o «facturas») y filtrarlas con un solo toque.",
+    "createLabel": "Crear una etiqueta",
+    "filterTitle": "Mostrar",
+    "sortName": "Nombre",
+    "sortColor": "Color",
+    "sortRecent": "Creadas recientemente",
+    "filterAll": "Todas las etiquetas",
+    "filterMine": "Creadas por mí"
+  }
+}

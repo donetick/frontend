@@ -32,6 +32,7 @@ import { useTranslation } from 'react-i18next'
 import { useChores, useChoresHistory } from '../../queries/ChoreQueries'
 import { useCircleMembers } from '../../queries/UserQueries'
 import { resolvePhotoURL } from '../../utils/Helpers'
+import { formatIntl, MONTH_DAY } from '../../utils/IntlFormat'
 import NoteViewerModal from '../Modals/Inputs/NoteViewerModal'
 
 const ActivityItem = ({ activity, members, onViewNote }) => {
@@ -67,7 +68,7 @@ const ActivityItem = ({ activity, members, onViewNote }) => {
     } else if (diffInDays < 7) {
       return t('activitiesCard.daysAgo', { count: diffInDays })
     } else {
-      return completed.format('MMM DD')
+      return formatIntl(completed, MONTH_DAY)
     }
   }
 
@@ -485,7 +486,7 @@ const ActivitiesCard = ({ title }) => {
           } else if (isYesterday) {
             dateLabel = t('activitiesCard.yesterday')
           } else {
-            dateLabel = moment(date).format('MMM DD')
+            dateLabel = formatIntl(moment(date), MONTH_DAY)
           }
 
           return (
