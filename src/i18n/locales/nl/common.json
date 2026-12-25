@@ -510,10 +510,11 @@
     "codePlaceholder": "Voer code in",
     "joinButton": "Lid worden",
     "back": "Terug",
-    "codeCopied": "Code gekopieerd naar klembord",
     "linkCopied": "Link gekopieerd naar klembord",
     "alreadyMember": "Je bent al lid van deze kring",
-    "joinFailed": "Lid worden van kring mislukt"
+    "joinFailed": "Lid worden van kring mislukt",
+    "copyLink": "Link kopiëren",
+    "codeUnavailable": "Je uitnodigingslink kon niet worden geladen. Je vindt hem bij Instellingen."
   },
   "joinCircle": {
     "title": "Je bent uitgenodigd voor een kring",
@@ -638,7 +639,8 @@
       "caughtUp": "Alles bij",
       "emptyTitle": "Er is hier nog niemand anders",
       "emptyBody": "Nodig de mensen uit met wie je taken deelt, dan zie je hier wie wat oppakt.",
-      "emptyAction": "Uitnodigen voor je kring"
+      "emptyAction": "Uitnodigen voor je kring",
+      "dismiss": "Niet nu"
     },
     "projects": {
       "title": "Projecten",

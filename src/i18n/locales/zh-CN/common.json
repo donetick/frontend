@@ -97,5 +97,14 @@
     "tomorrow": "明天",
     "yesterday": "昨天",
     "lastWeekday": "上{{day}}"
+  },
+  "circleSetup": {
+    "copyLink": "复制链接",
+    "codeUnavailable": "无法加载邀请链接。你可以在设置中找到它。"
+  },
+  "home": {
+    "circle": {
+      "dismiss": "暂不"
+    }
   }
 }

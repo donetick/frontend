@@ -538,10 +538,11 @@
     "codePlaceholder": "Introdu codul",
     "joinButton": "Alătură-te grupului",
     "back": "Înapoi",
-    "codeCopied": "Cod copiat în clipboard",
     "linkCopied": "Link copiat în clipboard",
     "alreadyMember": "Ești deja membru al acestui grup",
-    "joinFailed": "Alăturarea la grup a eșuat"
+    "joinFailed": "Alăturarea la grup a eșuat",
+    "copyLink": "Copiază linkul",
+    "codeUnavailable": "Linkul de invitație nu a putut fi încărcat. Îl găsești în Setări."
   },
   "joinCircle": {
     "title": "Ești invitat să te alături unui grup",
@@ -673,7 +674,8 @@
       "caughtUp": "Totul este în regulă",
       "emptyTitle": "Încă nu mai este nimeni aici",
       "emptyBody": "Invită persoanele cu care împarți sarcinile, iar acest ecran va arăta cine de ce se ocupă.",
-      "emptyAction": "Invită în grupul tău"
+      "emptyAction": "Invită în grupul tău",
+      "dismiss": "Nu acum"
     },
     "projects": {
       "title": "Proiecte",

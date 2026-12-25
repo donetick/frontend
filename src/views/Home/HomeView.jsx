@@ -20,6 +20,7 @@ import { viewportMedia } from '../../constants/responsive'
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext'
 import { TEMPLATE_ENTRY_POINT } from '../../data/taskTemplates'
 import { useChores } from '../../queries/ChoreQueries'
+import { useResource } from '../../queries/ResourceQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { ChoreSorter } from '../../utils/Chores'
 import {
@@ -96,6 +97,8 @@ SectionHeader.propTypes = {
   actionTo: PropTypes.string,
   title: PropTypes.string.isRequired,
 }
+
+const INVITE_DISMISSED_KEY = 'homeInviteDismissed'
 
 const HomeActions = ({ onCustomizeLayout, taskScope }) => {
   const { t } = useTranslation(['common', 'settings'])
@@ -187,6 +190,10 @@ const HomeView = () => {
   }, [choresData?.res])
 
   const [taskScope, setTaskScope] = useState(getHomeTaskScope)
+  const { data: resource } = useResource()
+  const [isInviteDismissed, setIsInviteDismissed] = useState(
+    () => localStorage.getItem(INVITE_DISMISSED_KEY) === 'true',
+  )
 
   const {
     circle,
@@ -486,9 +493,26 @@ const HomeView = () => {
     ),
   }
 
+  // Someone on their own is offered company again, from the day after they
+  // signed up: setup doesn't ask anyone who answered "Just me".
+  const offersInvite =
+    !isInviteDismissed &&
+    !resource?.single_circle_instance &&
+    membersData?.res?.length === 1 &&
+    moment().diff(userProfile?.created_at ?? userProfile?.createdAt, 'hours') >=
+      24
+
+  const dismissInvite = () => {
+    localStorage.setItem(INVITE_DISMISSED_KEY, 'true')
+    setIsInviteDismissed(true)
+  }
+
   const renderSection = ({ id }) => {
-    if (hasAnyTask || id === 'greeting') return homeSections[id]
-    if (id === 'circle' && circle.length === 0) {
+    const isEmptyCircle = id === 'circle' && circle.length === 0
+    if (id === 'greeting' || (hasAnyTask && !(isEmptyCircle && offersInvite))) {
+      return homeSections[id]
+    }
+    if (isEmptyCircle) {
       return (
         <>
           <SectionHeader title={t('home.circle.title')} />
@@ -508,16 +532,27 @@ const HomeView = () => {
             <Typography level='body-sm' textColor='text.secondary'>
               {t('home.circle.emptyBody')}
             </Typography>
-            <Button
-              component={Link}
-              to='/settings/circle'
-              variant='soft'
-              size='sm'
-              startDecorator={<GroupAdd />}
-              sx={{ justifySelf: 'start' }}
-            >
-              {t('home.circle.emptyAction')}
-            </Button>
+            <Box sx={{ display: 'flex', gap: 1 }}>
+              <Button
+                component={Link}
+                to='/settings/circle'
+                variant='soft'
+                size='sm'
+                startDecorator={<GroupAdd />}
+              >
+                {t('home.circle.emptyAction')}
+              </Button>
+              {hasAnyTask && (
+                <Button
+                  variant='plain'
+                  color='neutral'
+                  size='sm'
+                  onClick={dismissInvite}
+                >
+                  {t('home.circle.dismiss')}
+                </Button>
+              )}
+            </Box>
           </Sheet>
         </>
       )

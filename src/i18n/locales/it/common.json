@@ -512,10 +512,11 @@
     "codePlaceholder": "Inserisci codice",
     "joinButton": "Entra nella Cerchia",
     "back": "Indietro",
-    "codeCopied": "Codice copiato negli appunti",
     "linkCopied": "Link copiato negli appunti",
     "alreadyMember": "Sei già membro di questa Cerchia",
-    "joinFailed": "Impossibile entrare nella Cerchia"
+    "joinFailed": "Impossibile entrare nella Cerchia",
+    "copyLink": "Copia link",
+    "codeUnavailable": "Impossibile caricare il link di invito. Lo trovi nelle Impostazioni."
   },
   "joinCircle": {
     "title": "Sei stato invitato a entrare in una Cerchia",
@@ -647,7 +648,8 @@
       "caughtUp": "Tutto a posto",
       "emptyTitle": "Non c'è ancora nessun altro",
       "emptyBody": "Invita le persone con cui condividi le attività e questa schermata mostrerà chi si sta occupando di cosa.",
-      "emptyAction": "Invita nella tua Cerchia"
+      "emptyAction": "Invita nella tua Cerchia",
+      "dismiss": "Non ora"
     },
     "projects": {
       "title": "Progetti",

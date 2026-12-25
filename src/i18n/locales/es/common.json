@@ -297,10 +297,11 @@
     "codePlaceholder": "Introduce el código",
     "joinButton": "Unirse al Círculo",
     "back": "Atrás",
-    "codeCopied": "Código copiado al portapapeles",
     "linkCopied": "Enlace copiado al portapapeles",
     "alreadyMember": "Ya eres miembro de este círculo",
-    "joinFailed": "Error al unirse al círculo"
+    "joinFailed": "Error al unirse al círculo",
+    "copyLink": "Copiar enlace",
+    "codeUnavailable": "No se pudo cargar tu enlace de invitación. Lo encontrarás en Ajustes."
   },
   "joinCircle": {
     "greetingSubtitle": "Hola {{name}}. Envía una solicitud para compartir las tareas de este círculo con sus miembros.",
@@ -325,5 +326,10 @@
     "tomorrow": "Mañana",
     "yesterday": "Ayer",
     "lastWeekday": "El {{day}} pasado"
+  },
+  "home": {
+    "circle": {
+      "dismiss": "Ahora no"
+    }
   }
 }

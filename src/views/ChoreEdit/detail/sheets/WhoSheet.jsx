@@ -1,4 +1,4 @@
-import { Group, Groups } from '@mui/icons-material'
+import { Group, GroupAdd, Groups } from '@mui/icons-material'
 import { Avatar, Box, Typography } from '@mui/joy'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -129,6 +129,7 @@ const SharedTask = ({ onBack, onClose, onSave, people, task }) => {
 const WhoSheet = ({
   currentUserId,
   onClose,
+  onInvite,
   onSave,
   people,
   projectIsPrivate,
@@ -222,6 +223,17 @@ const WhoSheet = ({
                 label: t('taskPage.who.several'),
                 onClick: () => setSeveral(true),
                 value: SEVERAL,
+              },
+            ]
+          : []),
+        ...(onInvite
+          ? [
+              {
+                description: t('taskPage.who.inviteHint'),
+                icon: <GroupAdd />,
+                key: 'invite',
+                label: t('taskPage.who.invite'),
+                onClick: onInvite,
               },
             ]
           : []),

@@ -637,15 +637,14 @@
     "codePlaceholder": "Code or invite link",
     "joinButton": "Join circle",
     "back": "Back",
-    "codeCopied": "Code copied",
     "linkCopied": "Link copied",
     "alreadyMember": "You're already in this circle",
     "joinFailed": "Couldn't join the circle. Check your connection and try again.",
     "codeNotFound": "That code didn't work. Check it and try again.",
-    "codeUnavailable": "Couldn't load your code. You'll find it in Settings.",
+    "codeUnavailable": "Couldn't load your invite link. You'll find it in Settings.",
     "previewLabel": "What they'll get",
     "previewLink": "Your invite link",
-    "copyCodeInstead": "Copy code instead"
+    "copyLink": "Copy link"
   },
   "circleWaiting": {
     "title": "Ask them to let you in",
@@ -802,7 +801,8 @@
       "caughtUp": "All clear",
       "emptyTitle": "Nobody else is here yet",
       "emptyBody": "Invite the people you share tasks with and see who has what.",
-      "emptyAction": "Invite people"
+      "emptyAction": "Invite people",
+      "dismiss": "Not now"
     },
     "projects": {
       "title": "Projects",
@@ -857,7 +857,7 @@
     "continue": "Continue",
     "skip": "Skip for now",
     "reviewTitle": "Here's a start",
-    "reviewSubtitle": "They repeat on their own, so you only set them up once. Untick anything that doesn't fit.",
+    "reviewSubtitle": "Untick anything that doesn't fit. You can add more or edit them later.",
     "dueToday": "first due today",
     "dueTomorrow": "first due tomorrow",
     "dueInDays_one": "first due in {{count}} day",
@@ -908,7 +908,7 @@
     "subtitle": "Donetick Bridge sends them from your server to the official mobile app.",
     "benefits": {
       "easy": {
-        "title": "Works for your whole circle",
+        "title": "Works for your whole family or group",
         "body": "No Firebase project to set up or look after."
       },
       "private": {

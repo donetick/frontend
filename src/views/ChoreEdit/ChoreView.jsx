@@ -981,6 +981,10 @@ const ChoreView = () => {
         sheet={sheet}
         task={chore}
         onClose={() => setSheet(null)}
+        onInvite={() => {
+          setSheet(null)
+          navigate('/settings/circle')
+        }}
         onSave={save}
       />
       {activeModal === 'changeAssignee' && (

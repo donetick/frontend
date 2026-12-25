@@ -121,9 +121,10 @@ const CircleInviteView = () => {
   // The tasks are saved by now, so there is only a way on, not back.
   const goNext = () => navigate('/bridge-intro', { replace: true })
 
-  const copyCode = async () => {
-    if (!(await copyText(inviteCode))) return
-    showNotification({ type: 'success', message: t('circleSetup.codeCopied') })
+  const copyLink = async () => {
+    if (!(await copyText(buildInviteLink(inviteCode)))) return
+    track('invite_shared', { source: 'onboarding', method: 'copied' })
+    showNotification({ type: 'success', message: t('circleSetup.linkCopied') })
   }
 
   const shareInvite = async () => {
@@ -189,10 +190,10 @@ const CircleInviteView = () => {
           variant='plain'
           fullWidth
           disabled={!inviteCode}
-          onClick={copyCode}
+          onClick={copyLink}
           sx={{ ...authButtonSx, mt: 0.5 }}
         >
-          {t('circleSetup.copyCodeInstead')}
+          {t('circleSetup.copyLink')}
         </Button>
         <Button
           size='lg'

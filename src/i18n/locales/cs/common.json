@@ -509,10 +509,11 @@
     "codePlaceholder": "Zadejte kód",
     "joinButton": "Připojit se ke kruhu",
     "back": "Zpět",
-    "codeCopied": "Kód zkopírován do schránky",
     "linkCopied": "Odkaz zkopírován do schránky",
     "alreadyMember": "Už jste členem tohoto kruhu",
-    "joinFailed": "Připojení ke kruhu se nezdařilo"
+    "joinFailed": "Připojení ke kruhu se nezdařilo",
+    "copyLink": "Kopírovat odkaz",
+    "codeUnavailable": "Odkaz s pozvánkou se nepodařilo načíst. Najdete ho v Nastavení."
   },
   "joinCircle": {
     "title": "Jste zváni do kruhu",
@@ -637,7 +638,8 @@
       "caughtUp": "Vše v pořádku",
       "emptyTitle": "Zatím tu nikdo další není",
       "emptyBody": "Pozvěte lidi, se kterými sdílíte domácí práce, a tahle obrazovka ukáže, kdo co má na starosti.",
-      "emptyAction": "Pozvat do kruhu"
+      "emptyAction": "Pozvat do kruhu",
+      "dismiss": "Teď ne"
     },
     "projects": {
       "title": "Projekty",

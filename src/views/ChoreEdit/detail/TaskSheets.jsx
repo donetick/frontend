@@ -61,6 +61,7 @@ export const projectFields = (task, project) => {
 const TaskSheets = ({
   currentUserId,
   onClose,
+  onInvite,
   onSave,
   performers,
   projects,
@@ -88,6 +89,8 @@ const TaskSheets = ({
         <WhoSheet
           {...common}
           currentUserId={currentUserId}
+          // Only while there is nobody else to give it to.
+          onInvite={performers.length === 1 ? onInvite : undefined}
           people={filterMembersForProject(performers, project)}
           projectIsPrivate={Boolean(project?.isPrivate)}
           onSave={saveWithUndo}

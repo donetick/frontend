@@ -266,7 +266,7 @@
     "joinedPending": "Request sent. An admin needs to accept it.",
     "alreadyMember": "You're already in this circle",
     "joinFailed": "Couldn't join circle",
-    "copyLink": "Copy Link"
+    "copyLink": "Copy link"
   },
   "accountSettings": {
     "title": "Account",

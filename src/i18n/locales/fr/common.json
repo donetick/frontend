@@ -557,10 +557,11 @@
     "codePlaceholder": "Saisissez le code",
     "joinButton": "Rejoindre le cercle",
     "back": "Retour",
-    "codeCopied": "Code copié dans le presse-papiers",
     "linkCopied": "Lien copié dans le presse-papiers",
     "alreadyMember": "Vous êtes déjà membre de ce cercle",
-    "joinFailed": "Impossible de rejoindre le cercle"
+    "joinFailed": "Impossible de rejoindre le cercle",
+    "copyLink": "Copier le lien",
+    "codeUnavailable": "Impossible de charger votre lien d’invitation. Vous le trouverez dans les Réglages."
   },
   "joinCircle": {
     "title": "Invitation à rejoindre un cercle",
@@ -685,7 +686,8 @@
       "caughtUp": "Rien à faire",
       "emptyTitle": "Personne d'autre pour l'instant",
       "emptyBody": "Invitez les personnes avec qui vous partagez les tâches : cet écran montrera qui s'occupe de quoi.",
-      "emptyAction": "Inviter dans votre cercle"
+      "emptyAction": "Inviter dans votre cercle",
+      "dismiss": "Pas maintenant"
     },
     "projects": {
       "title": "Projets",

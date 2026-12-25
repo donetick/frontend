@@ -509,10 +509,11 @@
     "codePlaceholder": "Introduce el código",
     "joinButton": "Unirse al círculo",
     "back": "Atrás",
-    "codeCopied": "Código copiado al portapapeles",
     "linkCopied": "Enlace copiado al portapapeles",
     "alreadyMember": "Ya eres miembro de este círculo",
-    "joinFailed": "Error al unirse al círculo"
+    "joinFailed": "Error al unirse al círculo",
+    "copyLink": "Copiar enlace",
+    "codeUnavailable": "No se pudo cargar tu enlace de invitación. Lo encontrarás en Ajustes."
   },
   "joinCircle": {
     "title": "Te han invitado a unirte a un círculo",
@@ -637,7 +638,8 @@
       "caughtUp": "Todo al día",
       "emptyTitle": "Todavía no hay nadie más aquí",
       "emptyBody": "Invita a las personas con las que compartes tareas y aquí verás de qué se encarga cada una.",
-      "emptyAction": "Invitar a tu círculo"
+      "emptyAction": "Invitar a tu círculo",
+      "dismiss": "Ahora no"
     },
     "projects": {
       "title": "Proyectos",
