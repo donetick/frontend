@@ -154,7 +154,7 @@
   "swipeNoPermission": "Non autorisé",
   "swipePermissionTitle": "Tu ne peux pas faire cela",
   "swipeUnavailable": "Pas encore disponible",
-  "swipeHistoryPermission": "Seuls la personne qui a fait la tâche, celle à qui elle était assignée, un administrateur ou un gestionnaire du cercle peuvent modifier ceci.",
+  "swipeHistoryPermission": "Seuls la personne qui a fait la tâche, celle à qui elle est assignée ou un administrateur du cercle peuvent modifier ceci.",
   "swipeReviewPermission": "Seuls les administrateurs et gestionnaires du cercle peuvent approuver ceci. Seuls la personne qui a créé la tâche ou un administrateur peuvent la modifier.",
   "permissions": {
     "complete": "Cette tâche revient à quelqu'un d'autre.",
@@ -763,7 +763,7 @@
     "titleSuccess": "Tag prêt",
     "titleError": "Une erreur est survenue",
     "titleWaiting": "Approche l'appareil du tag",
-    "subSuccess": "Il suffit maintenant de le toucher avec ton téléphone.",
+    "subSuccess": "Touche-le à tout moment avec ton téléphone pour ouvrir cette tâche.",
     "subWaiting": "Garde l'appareil près du tag jusqu'à la fin.",
     "subIdle": "Place un tag près de l'endroit concerné et touche-le avec ton téléphone pour ouvrir cette tâche.",
     "tagUrl": "Lien du tag",
@@ -1095,7 +1095,7 @@
       "fixedHint": "Les deux dates sont incluses.",
       "start": "Du",
       "end": "Au",
-      "invalid": "Indique un début et une fin valides. La fin ne peut pas précéder le début."
+      "invalid": "Le début doit précéder la fin."
     },
     "dueDateOption": {
       "isOverdue": "En retard",
