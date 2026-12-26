@@ -175,7 +175,7 @@
         "description": "Suivre des états, des compteurs et des interrupteurs qui peuvent déclencher des tâches ou être mis à jour par d'autres applications."
       }
     },
-    "search": "Rechercher dans les paramètres",
+    "search": "Rechercher",
     "clearSearch": "Effacer la recherche",
     "noResults": "Aucun paramètre ne correspond à « {{query}} »"
   },
