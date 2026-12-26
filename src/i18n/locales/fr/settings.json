@@ -258,7 +258,7 @@
     "title": "Paramètres du compte",
     "description": "Modifiez les paramètres de votre compte, votre formule ou votre mot de passe",
     "accountType": "Type de compte : {{type}}",
-    "free": "Basic",
+    "free": "Gratuit",
     "plus": "Plus",
     "plusUntil": "Plus (jusqu'au {{date}})",
     "activeDescription": "Vous êtes actuellement abonné à la formule Plus. Votre abonnement sera renouvelé le {{date}}.",
