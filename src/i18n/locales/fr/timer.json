@@ -6,7 +6,7 @@
     "sessionUpdateErrorTitle": "Impossible de mettre à jour la session",
     "sessionDeletedTitle": "Session supprimée",
     "sessionDeleteErrorTitle": "Impossible de supprimer la session",
-    "deleteConfirmTitle": "Supprimer ce minuteur ?",
+    "deleteConfirmTitle": "Supprimer cette session ?",
     "deleteConfirmMessage": "Cette action est irréversible.",
     "startedTitle": "Minuteur démarré",
     "startQueuedTitle": "Le minuteur démarrera dès le retour en ligne",
