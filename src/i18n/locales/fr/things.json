@@ -13,8 +13,8 @@
   "editThingTitle": "Modifier l'objet",
   "createThingTitle": "Créer un objet",
   "type": "Type",
-  "boolTrue": "Vrai",
-  "boolFalse": "Faux",
+  "boolTrue": "Activé",
+  "boolFalse": "Désactivé",
   "history": {
     "overview": "Vue d'ensemble des objets",
     "visualization": "Visualisation des données",
@@ -47,7 +47,7 @@
   "types": {
     "text": "Texte",
     "number": "Nombre",
-    "boolean": "Booléen"
+    "boolean": "Activé/désactivé"
   },
   "notify": {
     "savedTitle": "Enregistré",

@@ -313,8 +313,8 @@
   },
   "thing": {
     "goToThings": "Aller aux objets",
-    "boolTrue": "Vrai",
-    "boolFalse": "Faux"
+    "boolTrue": "Activé",
+    "boolFalse": "Désactivé"
   },
   "activity": {
     "showMore": "Afficher plus",
@@ -801,13 +801,13 @@
       "weekly": "Hebdomadaire",
       "monthly": "Mensuel",
       "yearly": "Annuel",
-      "adaptive": "Adaptatif",
-      "always": "Toujours",
+      "adaptive": "Selon vos habitudes",
+      "always": "À tout moment",
       "custom": "Personnalisé"
     },
     "freqMessage": {
-      "adaptive": "Cette tâche sera planifiée dynamiquement selon les dates de fin précédentes.",
-      "always": "Cette tâche n'a pas de date d'échéance et reste disponible à tout moment. Elle ne sera pas archivée une fois terminée.",
+      "adaptive": "Choisit la prochaine date selon votre rythme habituel.",
+      "always": "Sans échéance. À faire quand vous voulez, aussi souvent que vous voulez.",
       "custom": "Cette tâche sera planifiée selon une fréquence personnalisée."
     },
     "weekPattern": {
@@ -905,11 +905,11 @@
     "assignStrategy": "Stratégie d'assignation",
     "availableFrom": "Disponible à partir de",
     "strategy": {
-      "keep_last_assigned": "Conserver la même personne assignée",
+      "keep_last_assigned": "La même personne",
       "random": "Aléatoire",
       "random_except_last_assigned": "Aléatoire",
-      "least_completed": "Le moins de tâches terminées",
-      "round_robin": "Tour de rôle"
+      "least_completed": "La personne qui l'a le moins faite",
+      "round_robin": "À tour de rôle"
     },
     "more": "Plus",
     "less": "Moins"
@@ -1070,12 +1070,12 @@
     "member": "Membre n° {{id}}",
     "drag": "Faire glisser pour déplacer {{name}}",
     "strategyHint": {
-      "keep_last_assigned": "La personne assignée actuellement garde la tâche à chaque répétition.",
-      "round_robin": "Passe à la personne suivante dans l'ordre de rotation.",
-      "random_except_last_assigned": "Passe à une personne au hasard, jamais celle qui vient de l'avoir.",
-      "least_assigned": "Passe à la personne à qui elle a été assignée le moins de fois.",
-      "least_completed": "Passe à la personne qui l'a terminée le moins de fois.",
-      "no_assignee": "La tâche n'est assignée à personne. Toute personne sélectionnée ci-dessus peut la prendre."
+      "keep_last_assigned": "La même personne la garde.",
+      "round_robin": "Passe à la personne suivante dans l'ordre.",
+      "random_except_last_assigned": "Passe à une personne au hasard, mais jamais deux fois de suite à la même.",
+      "least_assigned": "Passe à la personne qui l'a le moins eue.",
+      "least_completed": "Passe à la personne qui l'a le moins faite.",
+      "no_assignee": "Toute personne ci-dessus peut s'en charger."
     },
     "orderHintCurrent": "La personne en haut de la liste a la tâche actuellement. Faites glisser pour changer l'ordre ou qui commence."
   },
@@ -1091,8 +1091,8 @@
     "next": "Suivant",
     "oneTimeTask": "Tâche ponctuelle",
     "repeatingTask": "Tâche récurrente",
-    "triggeredByAThing": "Déclenchée par un objet",
-    "alwaysAvailable": "Toujours disponible",
+    "triggeredByAThing": "Quand un objet change",
+    "alwaysAvailable": "À tout moment",
     "thing": "Objet",
     "triggerThing": "Objet déclencheur",
     "selectAThing": "Sélectionner un objet",
@@ -1112,10 +1112,10 @@
   },
   "repeatChip": {
     "once": "Une fois",
-    "always": "Toujours",
-    "trigger": "Déclencheur",
+    "always": "À tout moment",
+    "trigger": "Quand un objet change",
     "daily": "Tous les jours",
-    "adaptive": "Adaptatif",
+    "adaptive": "Selon vos habitudes",
     "weekly": "Hebdomadaire",
     "monthly": "Mensuel",
     "yearly": "Annuel",
