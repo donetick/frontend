@@ -1,11 +1,11 @@
 {
   "edit": {
-    "title": "Modifier l'historique",
-    "completedDate": "Date de fin",
+    "title": "Modifier l'entrée",
+    "completedDate": "Terminée le",
     "note": "Note",
-    "additionalNotes": "Notes complémentaires",
-    "deleteTitle": "Supprimer l'entrée",
-    "deleteMessage": "Voulez-vous vraiment supprimer cette entrée d'historique ?"
+    "additionalNotes": "Notes",
+    "deleteTitle": "Supprimer l'entrée ?",
+    "deleteMessage": "Cette action est irréversible."
   },
   "status": {
     "inProgress": "En cours",
@@ -36,7 +36,7 @@
     "points_other": "★ {{count}} points"
   },
   "detail": {
-    "title": "Détail de l'activité",
+    "title": "Détails",
     "openTask": "Ouvrir la tâche",
     "editEntry": "Modifier l'entrée",
     "performedBy": "Effectuée par",
@@ -51,38 +51,38 @@
     "notes": "Notes"
   },
   "charts": {
-    "noData": "Aucune donnée disponible",
+    "noData": "Rien à afficher pour le moment",
     "noLabels": "Sans étiquette",
     "unassigned": "Non assignée",
     "unknownTask": "Tâche inconnue",
     "late": "En retard",
     "status": {
       "title": "Statut",
-      "description": "Statut des tâches terminées"
+      "description": "Par statut"
     },
     "due": {
       "title": "Date d'échéance",
-      "description": "Date d'échéance des tâches actuelles"
+      "description": "Par date d'échéance"
     },
     "priority": {
       "title": "Priorité",
-      "description": "Tâches par priorité"
+      "description": "Par priorité"
     },
     "labels": {
       "title": "Étiquettes",
-      "description": "Tâches par étiquette"
+      "description": "Par étiquette"
     },
     "labelsDuration": {
       "title": "Étiquettes (temps)",
-      "description": "Temps passé par étiquette (heures)"
+      "description": "Heures par étiquette"
     },
     "tasksTime": {
       "title": "Tâches (temps)",
-      "description": "Temps passé par tâche (heures)"
+      "description": "Heures par tâche"
     },
     "assigneeBreakdown": {
-      "title": "Par personne assignée",
-      "description": "Tâches regroupées par personne assignée"
+      "title": "Personnes",
+      "description": "Par personne"
     }
   },
   "filter": {
@@ -113,15 +113,15 @@
     "points": "Points"
   },
   "activities": {
-    "title": "Activités",
-    "subtitle": "Consultez les tâches terminées, passées ou manquées",
-    "emptyTitle": "Aucune activité sur cette période",
-    "emptyDescriptionEveryone": "Personne n'a terminé de tâche dans votre cercle {{period}}. Essayez une période plus longue ou un autre membre.",
-    "emptyDescriptionMember": "Aucune tâche terminée par {{name}} {{period}}. Essayez une période plus longue ou un autre membre.",
+    "title": "Historique",
+    "subtitle": "Les tâches terminées, passées ou manquées",
+    "emptyTitle": "Rien ici pour le moment",
+    "emptyDescriptionEveryone": "Aucune tâche terminée {{period}}. Essayez une période plus longue.",
+    "emptyDescriptionMember": "Aucune tâche terminée par {{name}} {{period}}. Essayez une période plus longue.",
     "periodSoFar": "jusqu'à présent",
     "periodLastDays": "au cours des {{count}} derniers jours",
     "unknownMember": "ce membre",
-    "searchPlaceholder": "Rechercher dans les activités...",
+    "searchPlaceholder": "Rechercher dans l'historique",
     "sort": {
       "date": "Date",
       "name": "Nom de la tâche",
@@ -130,37 +130,54 @@
     }
   },
   "title": {
-    "activity": "Activité des tâches"
+    "activity": "Historique"
   },
   "noResults": {
     "clear": "Effacer les filtres"
   },
   "toast": {
     "updateQueued": {
-      "title": "Mise à jour de l'historique en attente",
-      "message": "Vous êtes hors ligne. La mise à jour de l'historique sera synchronisée une fois la connexion rétablie."
+      "title": "Entrée enregistrée hors ligne",
+      "message": "La synchronisation se fera plus tard."
     },
     "updated": {
-      "title": "Historique mis à jour"
+      "title": "Entrée mise à jour"
     },
     "deleteQueued": {
-      "title": "Suppression de l'historique en attente",
-      "message": "Vous êtes hors ligne. La suppression de l'historique sera synchronisée une fois la connexion rétablie."
+      "title": "Entrée supprimée hors ligne",
+      "message": "La synchronisation se fera plus tard."
     },
     "deleted": {
-      "title": "Entrée d'historique supprimée"
+      "title": "Entrée supprimée"
     }
   },
   "delete": {
-    "title": "Supprimer l'entrée d'historique",
-    "message": "Voulez-vous vraiment supprimer cette entrée d'historique ?"
+    "title": "Supprimer l'entrée ?",
+    "message": "Cette action est irréversible."
   },
   "empty": {
     "title": "Aucun historique pour le moment",
-    "description": "Chaque fois que cette tâche est terminée ou passée, l'entrée correspondante apparaît ici avec l'auteur et la date. Rien ne s'est encore passé.",
+    "description": "Chaque fois que cette tâche est terminée ou passée, cela apparaît ici.",
     "backToTasks": "Retour aux tâches",
-    "noResultsTitle": "Aucun historique ne correspond à ces filtres",
-    "noResultsDescription": "L'historique contient des entrées, mais aucune ne correspond aux filtres actuellement appliqués."
+    "noResultsTitle": "Aucun historique correspondant",
+    "noResultsDescription": "Essayez de retirer un filtre."
+  },
+  "summary": {
+    "done_one": "Faite une fois",
+    "done_other": "Faite {{count}} fois",
+    "doneRecently_one": "Faite une fois au cours des {{days}} derniers jours",
+    "doneRecently_other": "Faite {{count}} fois au cours des {{days}} derniers jours",
+    "notDoneRecently_one": "Pas faite au cours du dernier jour",
+    "notDoneRecently_other": "Pas faite au cours des {{count}} derniers jours",
+    "pace_one": "Environ tous les jours",
+    "pace_other": "Environ tous les {{count}} jours",
+    "onTime": "D'habitude à l'heure",
+    "late_one": "D'habitude un jour de retard",
+    "late_other": "D'habitude {{count}} jours de retard",
+    "early_one": "D'habitude un jour d'avance",
+    "early_other": "D'habitude {{count}} jours d'avance",
+    "recent_one": "La dernière fois",
+    "recent_other": "Les {{count}} dernières fois"
   },
   "noteViewer": {
     "updatedAt": "Mise à jour le {{date}}"
@@ -168,7 +185,7 @@
   "plan": {
     "lockedTitle": "La formule gratuite conserve {{days}} jours d'historique",
     "allLockedTitle": "L'historique de cette tâche a plus de {{days}} jours",
-    "lockedDescription": "Les entrées de plus de {{days}} jours peuvent être supprimées définitivement. Passez à Plus pour conserver votre historique complet.",
+    "lockedDescription": "Les entrées de plus de {{days}} jours peuvent être supprimées définitivement. Passez à Plus pour les conserver.",
     "unlock": "Passer à Plus"
   }
 }
