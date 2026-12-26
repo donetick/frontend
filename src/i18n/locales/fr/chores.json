@@ -1147,5 +1147,312 @@
       "years_many": "Tous les {{count}} ans",
       "years_other": "Tous les {{count}} ans"
     }
+  },
+  "taskPage": {
+    "updated": "Tâche mise à jour",
+    "when": {
+      "title": "Pour quand ?",
+      "noDate": "Sans date",
+      "time": "Heure",
+      "noTime": "Sans heure",
+      "otherTime": "Autre heure"
+    },
+    "repeat": {
+      "title": "Répétition",
+      "change": "Modifier la répétition",
+      "never": "Ne se répète pas",
+      "afterDone": "Compté une fois la tâche terminée",
+      "options": {
+        "once": "Ne se répète pas",
+        "daily": "Tous les jours",
+        "weekly": "Toutes les semaines",
+        "monthly": "Tous les mois",
+        "yearly": "Tous les ans",
+        "custom": "Personnalisée",
+        "adaptive": "Selon vos habitudes",
+        "always": "À tout moment",
+        "trigger": "Quand un objet change",
+        "weekdays": "Du lundi au vendredi"
+      },
+      "hints": {
+        "adaptive": "Choisit la prochaine date selon votre rythme habituel.",
+        "always": "Sans échéance. À faire quand vous voulez, aussi souvent que vous voulez.",
+        "trigger": "Arrive à échéance quand un objet atteint la valeur de votre choix."
+      },
+      "errInterval": "Saisissez un nombre supérieur à 0",
+      "onDays": "Toutes les semaines : {{days}}",
+      "onMonthDays": "Tous les mois : {{days}} ({{occurrences}})",
+      "presets": {
+        "weekly": "Toutes les semaines, le {{day}}",
+        "monthly": "Tous les mois, le {{day}}",
+        "yearly": "Tous les ans, le {{date}}"
+      },
+      "customOption": "Personnalisée...",
+      "customTitle": "Répétition personnalisée",
+      "other": "Autres façons de planifier",
+      "form": {
+        "every": "Intervalle",
+        "less": "Diminuer",
+        "more": "Augmenter",
+        "units": {
+          "hours_one": "heure",
+          "hours_other": "heures",
+          "days_one": "jour",
+          "days_other": "jours",
+          "weeks_one": "semaine",
+          "weeks_other": "semaines",
+          "months_one": "mois",
+          "months_other": "mois",
+          "years_one": "an",
+          "years_other": "ans"
+        },
+        "on": "Selon",
+        "monthBy": {
+          "date": "Jour du mois",
+          "weekday": "Jour de la semaine"
+        },
+        "everyMonth": "Tous les mois",
+        "someMonths": "Certains mois",
+        "shortMonths": "Les mois plus courts utilisent leur dernier jour.",
+        "nextDate": "Prochaine date",
+        "nextFrom": {
+          "schedule": "Suit le calendrier",
+          "skip": "Ignore les dates manquées",
+          "done": "Se compte une fois la tâche terminée"
+        },
+        "nextFromHint": {
+          "schedule": "Même si cette fois-ci est terminée en retard.",
+          "skip": "Quand cette fois-ci est terminée en retard.",
+          "done": "L'attente commence quand vous avez terminé."
+        },
+        "restDepend": "Les suivantes dépendent du jour où la tâche est terminée.",
+        "late": {
+          "title": "Par exemple, si elle est terminée en retard :",
+          "due": "Échéance",
+          "done": "Terminée",
+          "next": "Prochaine échéance",
+          "why": {
+            "schedule": "La date du {{date}} a été manquée, elle reste donc à faire.",
+            "skip": "La date du {{date}} a été manquée, elle est donc ignorée.",
+            "done": "L'attente commence le jour où la tâche est terminée."
+          }
+        },
+        "comingUp": "À venir"
+      }
+    },
+    "bounds": {
+      "title": "Début et fin",
+      "none": "Sans fin",
+      "starts": "Début",
+      "next": "Prochaine fois",
+      "dueDate": "La date d'échéance",
+      "firstInSeason": "La première date dans cette partie de l'année",
+      "ends": "Fin",
+      "endsOn": {
+        "never": "Jamais",
+        "date": "À une date",
+        "times": "Nombre de fois"
+      },
+      "lastDay": "Dernier jour",
+      "toDo": "Nombre de fois",
+      "moreToDo": "Fois restantes",
+      "timesHint": "Compte chaque fois que la tâche est terminée. Si vous en passez une, la dernière date est repoussée.",
+      "timeOfYear": "Période de l'année",
+      "allYear": "Toute l'année",
+      "someOfYear": "Une partie de l'année",
+      "from": "Du",
+      "to": "Au",
+      "day": "Jour",
+      "month": "Mois",
+      "seasonHint": "S'interrompt le reste de l'année, puis reprend.",
+      "last": "Dernière fois",
+      "lastOne": "dernière fois",
+      "until": "jusqu'au {{date}}",
+      "times_one": "{{count}} fois",
+      "times_other": "{{count}} fois",
+      "moreTimes_one": "encore {{count}} fois",
+      "moreTimes_other": "encore {{count}} fois",
+      "season": "{{from}} – {{to}}",
+      "onlyMonth": "seulement en {{month}}",
+      "ended": "Cette tâche ne se répète plus",
+      "endedToast": "Terminé. C'était la dernière fois",
+      "keepRepeating": "Reprendre la répétition",
+      "errDate": "Choisissez le dernier jour",
+      "errTimes": "Saisissez un nombre supérieur à 0",
+      "errEndsBefore": "Choisissez un dernier jour à partir du {{date}}",
+      "errSeason": "La tâche n'arrive jamais à échéance dans cette partie de l'année"
+    },
+    "who": {
+      "title": "Qui s'en charge ?",
+      "change": "Changer qui s'en charge",
+      "several": "Plusieurs personnes",
+      "severalHint": "À tour de rôle, ou d'une autre façon",
+      "severalOnceHint": "Une personne l'a maintenant, les autres peuvent prendre le relais",
+      "onePerson": "Une seule personne",
+      "anyoneHint": "La première personne disponible",
+      "addPeople": "Ajouter des personnes",
+      "alsoThem": "Peuvent aussi la faire",
+      "nextTime": "Qui s'en charge la prochaine fois ?",
+      "strategy": {
+        "round_robin": "À tour de rôle",
+        "random_except_last_assigned": "Au hasard",
+        "least_completed": "La personne qui l'a le moins faite",
+        "keep_last_assigned": "La même personne",
+        "least_assigned": "La personne qui l'a le moins eue",
+        "no_assignee": "Personne"
+      }
+    },
+    "reminders": {
+      "onDue": "Rappel à l'échéance",
+      "before": {
+        "m_one": "Rappel {{count}} minute avant",
+        "m_other": "Rappel {{count}} minutes avant",
+        "h_one": "Rappel {{count}} heure avant",
+        "h_other": "Rappel {{count}} heures avant",
+        "d_one": "Rappel {{count}} jour avant",
+        "d_other": "Rappel {{count}} jours avant"
+      },
+      "after": {
+        "m_one": "Rappel {{count}} minute après",
+        "m_other": "Rappel {{count}} minutes après",
+        "h_one": "Rappel {{count}} heure après",
+        "h_other": "Rappel {{count}} heures après",
+        "d_one": "Rappel {{count}} jour après",
+        "d_other": "Rappel {{count}} jours après"
+      },
+      "add": "Me rappeler",
+      "whenDue": "À l'échéance",
+      "offset": {
+        "before": {
+          "m_one": "{{count}} minute avant",
+          "m_other": "{{count}} minutes avant",
+          "h_one": "{{count}} heure avant",
+          "h_other": "{{count}} heures avant",
+          "d_one": "{{count}} jour avant",
+          "d_other": "{{count}} jours avant"
+        },
+        "after": {
+          "m_one": "{{count}} minute après",
+          "m_other": "{{count}} minutes après",
+          "h_one": "{{count}} heure après",
+          "h_other": "{{count}} heures après",
+          "d_one": "{{count}} jour après",
+          "d_other": "{{count}} jours après"
+        }
+      },
+      "units": {
+        "m_one": "minute",
+        "m_other": "minutes",
+        "h_one": "heure",
+        "h_other": "heures",
+        "d_one": "jour",
+        "d_other": "jours"
+      },
+      "custom": "Personnalisé",
+      "howLong": "Durée",
+      "direction": "Avant ou après",
+      "remove": "Retirer : {{reminder}}",
+      "passed": "{{when}} (déjà passé)",
+      "none": "Aucun rappel",
+      "noTime": "Aucune heure n'est définie, l'échéance est donc à {{time}}.",
+      "plusHint": "Les rappels avant ou après l'échéance sont inclus dans Plus.",
+      "limit": "Vous pouvez avoir jusqu'à {{count}} rappels."
+    },
+    "completion": {
+      "title": "Une fois terminée",
+      "pointsHint": "Attribués à la personne qui fait la tâche",
+      "usualPoints": "Valeurs courantes",
+      "pointsUnit_one": "point",
+      "pointsUnit_other": "points",
+      "worthPoints_one": "Vaut {{count}} point",
+      "worthPoints_other": "Vaut {{count}} points",
+      "pointsOnceApproved_one": "Vaut {{count}} point, après approbation",
+      "pointsOnceApproved_other": "Vaut {{count}} points, après approbation",
+      "onceApproved": "Compte comme terminée après approbation",
+      "rightAway": "Compte tout de suite comme terminée",
+      "approvalHint": "Tout administrateur ou gestionnaire peut l'approuver",
+      "approvedBy": "{{names}} peut l'approuver",
+      "ifRejected": "En cas de rejet, elle est à refaire.",
+      "steps": {
+        "title": "Comment ça se passe :",
+        "marked": "Marquée terminée",
+        "approved": "Approuvée",
+        "done": "Terminée"
+      },
+      "fewerPoints": "Moins de points",
+      "morePoints": "Plus de points",
+      "things": "Modifier des objets",
+      "thingsHint": "Mettez à jour un objet chaque fois que la tâche est terminée. La passer ne compte pas.",
+      "add": "Ajouter",
+      "subtract": "Soustraire",
+      "setTo": "Définir sur",
+      "turnOn": "Activer",
+      "turnOff": "Désactiver",
+      "removeThing": "Retirer : {{name}}"
+    },
+    "availability": {
+      "title": "Quand peut-elle être faite ?",
+      "hint": "Elle ne peut pas être marquée comme terminée avant.",
+      "anyTime": "À tout moment",
+      "hours_one": "{{count}} heure avant l'échéance",
+      "hours_other": "{{count}} heures avant l'échéance",
+      "unit_one": "heure avant l'échéance",
+      "unit_other": "heures avant l'échéance",
+      "summary_one": "Au plus tôt {{count}} heure avant l'échéance",
+      "summary_other": "Au plus tôt {{count}} heures avant l'échéance"
+    },
+    "visibility": {
+      "title": "Qui peut la voir ?",
+      "everyone": "Tout le monde dans votre cercle",
+      "limited": "Seulement vous et les personnes concernées",
+      "limitedHint": "Masquée pour le reste de votre cercle",
+      "limitedNeedsPerson": "Choisissez d'abord qui s'en charge",
+      "inherited": "Défini par le projet"
+    },
+    "files": {
+      "remove": "Retirer {{name}}"
+    },
+    "add": {
+      "title": "Ajouter à cette tâche",
+      "reminders": "Rappel",
+      "priority": "Priorité",
+      "labels": "Étiquettes",
+      "labelCount_one": "{{count}} étiquette",
+      "labelCount_other": "{{count}} étiquettes",
+      "file": "Fichier",
+      "scan": "Scanner",
+      "project": "Projet",
+      "completion": "Points et approbation",
+      "availability": "Disponibilité",
+      "visibility": "Limiter la visibilité"
+    },
+    "create": {
+      "copyOf": "Copie de {{name}}",
+      "useDefault": "Utiliser ces personnes pour les nouvelles tâches",
+      "defaultSaved": "Enregistré pour les nouvelles tâches",
+      "copyFailed": "Impossible de copier cette tâche",
+      "created": "Tâche créée"
+    },
+    "trigger": {
+      "now": "Actuellement : {{value}}",
+      "turns": "S'active ou se désactive",
+      "turnsOn": "S'active",
+      "turnsOff": "Se désactive",
+      "text": "Correspond à ce texte",
+      "conditions": {
+        "gte": "Au moins",
+        "lte": "Au plus",
+        "eq": "Exactement",
+        "neq": "Différent de",
+        "gt": "Supérieur à",
+        "lt": "Inférieur à"
+      },
+      "errThing": "Choisissez un objet",
+      "errValue": "Saisissez une valeur pour {{name}}",
+      "search": "Rechercher des objets",
+      "noMatch": "Aucun résultat pour « {{term}} ».",
+      "emptyTitle": "Aucun objet pour le moment",
+      "emptyDescription": "Un objet suit une valeur, comme un compteur ou un interrupteur. Créez-en un pour qu'une tâche arrive à échéance quand il change."
+    }
   }
 }
