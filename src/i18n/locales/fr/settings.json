@@ -880,7 +880,7 @@
         "description": "Accès direct aux tâches en retard, à échéance aujourd'hui et plus encore"
       },
       "assignees": {
-        "name": "Qui a quoi",
+        "name": "Qui fait quoi",
         "description": "Tâches regroupées par personne"
       },
       "calendar": {

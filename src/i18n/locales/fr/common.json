@@ -184,11 +184,11 @@
     "later": "Peut-être plus tard",
     "sentiment": {
       "title": "Donetick te convient-il ?",
-      "subtitle": "Ta réponse nous aide à décider de ce qu'il faut construire ensuite.",
+      "subtitle": "Ta réponse nous aide à choisir les prochaines améliorations.",
       "options": {
         "love": "J'adore",
-        "okay": "C'est ok",
-        "issues": "Problèmes rencontrés"
+        "okay": "Ça va",
+        "issues": "J'ai des soucis"
       }
     },
     "categories": {
