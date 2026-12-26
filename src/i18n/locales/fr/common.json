@@ -210,7 +210,7 @@
     "deniedTitle": "Autorisation refusée",
     "deniedMessage": "Vous n'avez pas l'autorisation d'envoyer des fichiers.",
     "plusFeatureTitle": "Fonctionnalité Plus",
-    "plusFeatureMessage": "L'envoi d'images n'est pas disponible avec la formule Basic. Passez à Plus pour ajouter des images à vos contenus.",
+    "plusFeatureMessage": "Passez à Plus pour ajouter des photos à vos tâches.",
     "upgradeTitle": "Changement de formule requis",
     "upgradeMessage": "L'envoi d'images est réservé aux comptes Plus.",
     "failedTitle": "Échec de l'envoi",

@@ -166,7 +166,7 @@
     "updatedAt": "Mise à jour le {{date}}"
   },
   "plan": {
-    "lockedTitle": "L'historique plus ancien est conservé pendant {{days}} jours sur Basic",
+    "lockedTitle": "La formule gratuite conserve {{days}} jours d'historique",
     "allLockedTitle": "L'historique de cette tâche a plus de {{days}} jours",
     "lockedDescription": "Les entrées de plus de {{days}} jours peuvent être supprimées définitivement. Passez à Plus pour conserver votre historique complet.",
     "unlock": "Passer à Plus"

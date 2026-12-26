@@ -1,28 +1,31 @@
 {
-  "redeem": "Déduire des points",
+  "redeem": "Utiliser des points",
   "sections": {
     "overview": "Aperçu"
   },
   "redeemModal": {
-    "redeemButton": "Déduire",
-    "pointsAvailable": "Disponibles : {{count}}",
-    "pointsToRedeem": "Points à déduire",
-    "placeholder": "Saisissez un nombre de points...",
-    "cannotExceed": "Le solde de points disponibles ne peut pas être dépassé",
-    "quickAdd": "Ajout rapide :",
-    "aboutToRedeem": "Vous allez déduire",
-    "amount": "Points : {{count}}",
-    "remaining": "Points restants : {{count}}"
+    "redeemButton": "Utiliser",
+    "pointsAvailable_one": "{{count}} point disponible",
+    "pointsAvailable_other": "{{count}} points disponibles",
+    "pointsToRedeem": "Combien ?",
+    "placeholder": "Points",
+    "cannotExceed": "C'est plus que les points disponibles",
+    "quickAdd": "Ajout rapide",
+    "aboutToRedeem": "Vous allez utiliser",
+    "amount_one": "{{count}} point",
+    "amount_other": "{{count}} points",
+    "remaining_one": "{{count}} point restant",
+    "remaining_other": "{{count}} points restants"
   },
   "leaderboard": {
-    "titlePoints": "Classement par points",
-    "titleTasks": "Classement par tâches",
-    "subtitlePoints": "Classement selon les points gagnés pendant la période sélectionnée",
-    "subtitleTasks": "Classement selon les tâches terminées pendant la période sélectionnée",
+    "titlePoints": "Qui a le plus de points",
+    "titleTasks": "Qui a terminé le plus de tâches",
+    "subtitlePoints": "Points gagnés sur cette période",
+    "subtitleTasks": "Tâches terminées sur cette période",
     "modePoints": "Points",
     "modeTasks": "Tâches",
     "you": "Vous",
-    "tasksAndAvg": "{{tasks}} tâches • {{avg}} en moyenne par tâche",
+    "tasksAndAvg": "{{tasks}} tâches • environ {{avg}} par tâche",
     "available": "Disponibles : {{count}}",
     "points_one": "{{count}} point",
     "points_other": "{{count}} points"
@@ -52,7 +55,7 @@
       "subtext": "Gagnés sur toute la période"
     },
     "period": {
-      "title": "Points de la période",
+      "title": "Cette période",
       "allTime": "Toute la période",
       "last6Months": "6 derniers mois",
       "lastDays_one": "{{count}} dernier jour",
