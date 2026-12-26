@@ -1,17 +1,17 @@
 {
   "permissionDenied": {
-    "title": "Géré par son créateur",
-    "itemDescription": "Vous pouvez consulter cet élément, mais seule la personne qui l'a créé peut le modifier ou le supprimer. Adressez-vous à elle si quelque chose doit changer.",
-    "labelDescription": "Cette étiquette a été partagée avec vous. Seule la personne qui l'a créée peut la modifier ou la supprimer. Vous pouvez toujours l'utiliser pour organiser vos tâches.",
-    "projectDescription": "Ce projet a été partagé avec vous. Seule la personne qui l'a créé peut modifier ses paramètres ou le supprimer. Vous pouvez toujours l'ouvrir pour voir les tâches auxquelles vous avez accès.",
-    "historyManageTitle": "Cette entrée d'historique est en lecture seule",
-    "historyManageDescription": "Vous pouvez consulter cette entrée, mais vous n'avez pas l'autorisation de la modifier ou de la supprimer. Adressez-vous à un administrateur du cercle si quelque chose doit changer.",
-    "historyDeleteTitle": "Vous ne pouvez pas supprimer cette entrée d'historique",
-    "historyDeleteDescription": "Vous n'avez pas l'autorisation de supprimer cette entrée. Adressez-vous à la personne qui a créé la tâche ou à un administrateur du cercle si elle doit être supprimée.",
-    "historyTitle": "Vous ne pouvez pas modifier cette entrée d'historique",
-    "historyDescription": "Cette entrée ne peut être modifiée que par la personne qui a terminé la tâche, la personne qui y était assignée à ce moment-là, ou un administrateur ou gestionnaire du cercle. Adressez-vous à l'une de ces personnes si quelque chose doit changer.",
-    "taskTitle": "Vous ne pouvez pas modifier cette tâche",
-    "taskDescription": "Cette tâche ne peut être modifiée que par la personne qui l'a créée ou par un administrateur du cercle. Adressez-vous à l'une de ces personnes si quelque chose doit changer.",
+    "title": "Tu ne peux pas modifier cet élément",
+    "itemDescription": "Seule la personne qui l'a créé peut le modifier ou le supprimer.",
+    "labelDescription": "Seule la personne qui a créé cette étiquette peut la modifier ou la supprimer. Tu peux toujours l'utiliser.",
+    "projectDescription": "Seule la personne qui a créé ce projet peut le modifier ou le supprimer. Tu peux toujours l'ouvrir.",
+    "historyManageTitle": "Tu ne peux pas changer cette entrée",
+    "historyManageDescription": "En cas d'erreur, adresse-toi à un administrateur du cercle.",
+    "historyDeleteTitle": "Tu ne peux pas supprimer cette entrée",
+    "historyDeleteDescription": "Adresse-toi à la personne qui a créé la tâche ou à un administrateur du cercle.",
+    "historyTitle": "Tu ne peux pas modifier cette entrée",
+    "historyDescription": "Elle ne peut être modifiée que par la personne qui a fait la tâche, celle qui y était alors assignée, ou un administrateur ou gestionnaire du cercle.",
+    "taskTitle": "Tu ne peux pas modifier cette tâche",
+    "taskDescription": "Elle ne peut être modifiée que par la personne qui l'a créée ou un administrateur du cercle.",
     "dismiss": "Compris",
     "moreActions": "Autres actions pour {{name}}"
   },
@@ -19,9 +19,19 @@
     "share": "Partager avec le cercle",
     "private": "Privée",
     "shared": "Partagée avec le cercle",
-    "privateHint": "Cet élément n'est visible que par vous.",
-    "sharedHint": "Tous les membres de votre cercle peuvent voir cet élément. Vous êtes la seule personne à pouvoir le modifier.",
-    "labelHint": "La visibilité de l'étiquette ne change pas qui peut voir ses tâches."
+    "privateHint": "Visible uniquement par toi.",
+    "sharedHint": "Tout le monde dans ton cercle peut voir cet élément. La modification t'est réservée.",
+    "labelHint": "Cela masque seulement l'étiquette, pas ses tâches."
+  },
+  "shortcutTips": {
+    "title": "Raccourcis clavier",
+    "hide": "Masquer pour l'instant",
+    "search": "Rechercher",
+    "goTo": "Aller à une page",
+    "addTask": "Ajouter une tâche",
+    "addTaskFull": "Ajouter une tâche avec toutes les options",
+    "closeTask": "Fermer la tâche",
+    "show": "Afficher cette liste"
   },
   "save": "Enregistrer",
   "cancel": "Annuler",
@@ -62,19 +72,19 @@
   },
   "refresh": "Actualiser",
   "copy": "Copier",
-  "copied": "Copié !",
+  "copied": "Copié",
   "settings": "Paramètres",
   "yes": "Oui",
   "no": "Non",
   "back": "Retour",
   "actions": "Actions",
   "backToCalendar": "Retour au calendrier",
-  "logout": "Déconnexion",
+  "logout": "Se déconnecter",
   "version": "Version",
   "navigation": {
     "search": "Recherche",
     "allTasks": "Tâches",
-    "home": "Aperçu",
+    "home": "Accueil",
     "tasks": "Tâches",
     "more": "Menu",
     "mobileNavigation": "Navigation principale",
@@ -83,7 +93,7 @@
     "labels": "Étiquettes",
     "projects": "Projets",
     "filters": "Filtres",
-    "activities": "Activités",
+    "activities": "Historique",
     "points": "Points",
     "rewards": "Récompenses",
     "settings": "Paramètres",
@@ -91,7 +101,10 @@
     "collapseMenu": "Réduire le menu",
     "expandMenu": "Développer le menu",
     "primaryNavigation": "Navigation principale",
-    "profile": "Profil"
+    "profile": "Profil",
+    "today": "Aujourd'hui",
+    "upcoming": "7 prochains jours",
+    "templates": "Routines"
   },
   "search": {
     "title": "Recherche",
@@ -102,11 +115,13 @@
     "recent": "Récents",
     "empty": {
       "title": "Aucune correspondance directe",
-      "actionsSubtitle": "Aucune vue ni action ne correspond. Appuyez sur Retour arrière pour tout rechercher."
+      "searchArchived": "Inclure les tâches archivées",
+      "actionsSubtitle": "Aucune vue ni action ne correspond. Appuie sur Retour arrière pour tout rechercher."
     },
     "groups": {
       "tasks": "Tâches",
-      "history": "Historique",
+      "archivedTasks": "Tâches archivées",
+      "history": "Notes",
       "projects": "Projets",
       "labels": "Étiquettes",
       "people": "Personnes",
@@ -126,18 +141,21 @@
       "viewLabels": "Voir les étiquettes",
       "viewProjects": "Voir les projets",
       "viewFilters": "Voir les filtres",
-      "viewActivities": "Voir les activités",
+      "viewActivities": "Voir l'historique",
       "viewPoints": "Voir les points",
       "openSettings": "Ouvrir les paramètres",
       "filterTasks": "Afficher les tâches correspondant à « {{query}} »",
-      "filterTasksSubtitle": "Filtrer la liste des tâches"
+      "filterTasksSubtitle": "Filtrer la liste des tâches",
+      "viewToday": "Voir aujourd'hui",
+      "viewUpcoming": "Voir les 7 prochains jours",
+      "viewTemplates": "Voir les routines"
     },
     "footer": {
       "navigate": "Naviguer",
       "open": "Ouvrir",
       "results_one": "{{count}} résultat",
       "results_other": "{{count}} résultats",
-      "typeToSearch": "Saisissez du texte pour rechercher",
+      "typeToSearch": "Saisis du texte pour rechercher",
       "slashHint": "/ pour aller à une vue"
     },
     "modes": {
@@ -145,24 +163,32 @@
         "label": "Aller à",
         "placeholder": "Aller à une vue ou une action"
       }
+    },
+    "untitled": "Sans titre",
+    "types": {
+      "task": "Tâche",
+      "note": "Note de tâche",
+      "project": "Projet",
+      "label": "Étiquette",
+      "person": "Membre du cercle"
     }
   },
   "policyUpdate": {
-    "title": "Nous avons mis à jour notre politique de confidentialité et nos conditions",
-    "subtitle": "Prenez un moment pour les consulter. En continuant à utiliser Donetick, vous acceptez les documents mis à jour.",
+    "title": "Notre politique de confidentialité et nos conditions ont changé",
+    "subtitle": "En continuant à utiliser Donetick, tu acceptes les nouvelles versions.",
     "readPrivacy": "Politique de confidentialité",
     "readTerms": "Conditions d'utilisation",
-    "acknowledge": "J'ai compris"
+    "acknowledge": "Compris"
   },
   "feedback": {
     "later": "Peut-être plus tard",
     "sentiment": {
-      "title": "Donetick vous convient-il ?",
-      "subtitle": "Votre réponse nous aide à décider de ce qu'il faut construire ensuite.",
+      "title": "Donetick te convient-il ?",
+      "subtitle": "Ta réponse nous aide à choisir les prochaines améliorations.",
       "options": {
         "love": "J'adore",
-        "okay": "C'est ok",
-        "issues": "Problèmes rencontrés"
+        "okay": "Ça va",
+        "issues": "J'ai des soucis"
       }
     },
     "categories": {
@@ -176,119 +202,127 @@
     },
     "details": {
       "title": "Que pouvons-nous améliorer ?",
-      "messageLabel": "Dites-nous-en plus",
+      "messageLabel": "Dis-nous-en plus",
       "messagePlaceholder": "Que s'est-il passé, ou qu'est-ce qui pourrait être amélioré ?",
-      "contextNote": "Nous joindrons la version de l'application, votre appareil et votre plateforme afin de pouvoir reproduire les problèmes.",
-      "submit": "Envoyer vos remarques",
-      "contextNoteSelfHosted": "Vous êtes sur une instance autohébergée, donc rien n'est envoyé depuis votre serveur — nous allons ouvrir un problème GitHub prérempli que vous pouvez examiner et modifier si besoin.",
+      "contextNote": "Nous joindrons la version de l'application et le type d'appareil.",
+      "submit": "Envoyer un retour",
+      "contextNoteSelfHosted": "Rien n'est envoyé depuis ton serveur. Nous ouvrirons un ticket GitHub que tu pourras d'abord vérifier et modifier.",
       "submitSelfHosted": "Continuer sur GitHub"
     },
     "review": {
-      "title": "Nous sommes ravis que vous l'appréciez !",
-      "subtitle": "Une note ou une étoile aide d'autres personnes à découvrir Donetick.",
-      "github": "Mettez une étoile sur GitHub",
+      "title": "Nous sommes ravis que tu l'apprécies !",
+      "subtitle": "Une note aide d'autres personnes à découvrir Donetick.",
+      "github": "Mettre une étoile sur GitHub",
       "appStore": "Évaluer sur l'App Store",
       "playStore": "Évaluer sur Google Play"
     },
     "thanks": {
-      "title": "Merci pour votre retour",
-      "subtitle": "Nous lisons chaque réponse, et elle oriente la suite de notre travail."
+      "title": "Merci",
+      "subtitle": "Nous lisons tous les messages."
     },
     "github": {
       "title": "Signaler sur GitHub",
-      "subtitle": "Nous avons prérempli un ticket avec vos remarques et les détails de version. Rien n'a encore été envoyé — relisez-le et publiez-le quand vous le souhaitez.",
+      "subtitle": "Nous avons prérempli un ticket pour toi. Rien n'est envoyé tant que tu ne le publies pas.",
       "open": "Ouvrir un ticket"
     }
   },
   "done": "Terminé",
   "clearAll": "Tout effacer",
   "upload": {
-    "quotaTitle": "Quota de stockage dépassé",
-    "quotaMessage": "Vous avez dépassé votre quota d'envoi de fichiers.",
+    "quotaTitle": "L'espace de stockage est plein",
+    "quotaMessage": "Supprime des fichiers pour faire de la place.",
     "tooLargeTitle": "Fichier trop volumineux",
-    "tooLargeMessage": "Le fichier que vous essayez d'envoyer est trop volumineux.",
-    "deniedTitle": "Autorisation refusée",
-    "deniedMessage": "Vous n'avez pas l'autorisation d'envoyer des fichiers.",
-    "plusFeatureTitle": "Fonctionnalité Plus",
-    "plusFeatureMessage": "L'envoi d'images n'est pas disponible avec la formule Basic. Passez à Plus pour ajouter des images à vos contenus.",
-    "upgradeTitle": "Changement de formule requis",
-    "upgradeMessage": "L'envoi d'images est réservé aux comptes Plus.",
-    "failedTitle": "Échec de l'envoi",
-    "failedMessage": "Échec de l'envoi de l'image.",
-    "processingMessage": "Une erreur s'est produite pendant le traitement de l'image."
+    "tooLargeMessage": "Essaie avec un fichier plus petit.",
+    "deniedTitle": "Tu ne peux pas envoyer de fichiers ici",
+    "deniedMessage": "Demande de l'aide à un administrateur du cercle.",
+    "plusFeatureTitle": "Les photos sont incluses dans Plus",
+    "plusFeatureMessage": "Passe à Plus pour ajouter des photos à tes tâches.",
+    "upgradeTitle": "Les photos sont incluses dans Plus",
+    "upgradeMessage": "Passe à Plus pour ajouter des photos à tes tâches.",
+    "failedTitle": "Impossible d'envoyer le fichier",
+    "failedMessage": "Réessaie.",
+    "processingMessage": "Impossible de lire cette image."
   },
-  "getStarted": "Commencer !",
-  "imageLoadFailed": "Échec du chargement de l'image.",
-  "typeHere": "Saisissez du texte ici...",
-  "loadingOffline": "Vous êtes hors ligne",
-  "loadingOfflineSub": "Ce contenu n'est pas disponible hors ligne. Vérifiez votre connexion Internet et réessayez.",
-  "loadingSlow": "Cela prend plus de temps que d'habitude. Il y a peut-être un problème.",
+  "getStarted": "Commencer",
+  "imageLoadFailed": "Impossible de charger l'image.",
+  "typeHere": "Saisis du texte ici...",
+  "loadingOffline": "Tu es hors ligne",
+  "loadingOfflineSub": "Une connexion est nécessaire. Vérifie ton accès à Internet et réessaie.",
+  "loadingSlow": "Cela prend plus de temps que d'habitude.",
   "navigateBack": "Revenir en arrière",
-  "bottomNav": "Navigation du bas",
+  "bottomNav": "Navigation inférieure",
   "profile": "Profil",
-  "autocompletePlaceholder": "Saisissez du texte ici...",
+  "autocompletePlaceholder": "Saisis du texte ici...",
   "errorScreen": {
     "title": "Une erreur est survenue",
-    "fallback": "Une erreur inattendue s'est produite. Essayez de recharger la page — cela suffit généralement.",
+    "fallback": "Recharger la page suffit généralement.",
     "tryAgain": "Réessayer",
     "home": "Accueil",
     "login": "Connexion",
-    "hideDetails": "Masquer les détails de l'erreur",
-    "showDetails": "Afficher les détails de l'erreur",
+    "hideDetails": "Masquer les détails",
+    "showDetails": "Afficher les détails",
     "copyToClipboard": "Copier dans le presse-papiers",
-    "copied": "Détails de l'erreur copiés dans le presse-papiers",
+    "copied": "Détails copiés",
     "reportProblem": "Signaler ce problème",
-    "reportHint": "Si cela se reproduit, envoyez-nous un rapport pour que nous puissions examiner le problème.",
-    "collectingDetails": "Collecte des détails de l'erreur..."
+    "reportHint": "Le problème persiste ? Dis-le-nous.",
+    "collectingDetails": "Collecte des détails..."
   },
   "userMenu": {
-    "actAsAnother": "Agir en tant qu'un autre utilisateur",
-    "stopImpersonating": "Quitter l'identité empruntée",
-    "returnToAccount": "Revenir à votre compte",
+    "actAsAnother": "Voir en tant que quelqu'un d'autre",
+    "stopImpersonating": "Revenir à ma vue",
+    "returnToAccount": "Ne plus voir comme une autre personne",
     "accountPrefs": "Compte et préférences",
     "invitePeople": "Inviter des personnes",
-    "addMembers": "Ajouter des membres à votre cercle",
-    "sidePanelSettings": "Paramètres du panneau latéral",
-    "sidePanelSettingsDescription": "Personnaliser la mise en page et les cartes",
-    "planFree": "Basic",
+    "addMembers": "Ajouter des membres à ton cercle",
+    "sidePanelSettings": "Panneau latéral",
+    "sidePanelSettingsDescription": "Choisir ce qu'il affiche",
+    "planFree": "Gratuit",
     "planPlus": "Plus",
     "planPlusExpiring": "Plus (expire bientôt)",
-    "switchUser": "Changer d'utilisateur",
-    "impersonateUser": "Emprunter une identité",
+    "switchUser": "Changer de personne",
+    "impersonateUser": "Voir en tant que...",
     "switchToLight": "Passer au thème clair",
     "switchToDark": "Passer au thème sombre",
-    "unlockPremium": "Débloquer les fonctionnalités Plus",
-    "impersonating": "Identité empruntée",
+    "unlockPremium": "Profiter davantage de Donetick",
+    "impersonating": "Vue de cette personne",
     "toggleThemeAppearance": "Changer l'apparence du thème",
     "upgradeToPlus": "Passer à Plus"
   },
   "realtime": {
-    "newTaskTitle": "Nouvelle tâche créée",
-    "connected": "Vous recevez désormais les mises à jour en temps réel.",
-    "errorTitle": "Erreur en temps réel",
-    "parseTitle": "Erreur de message",
-    "parseMessage": "Échec de l'analyse du message du serveur",
-    "disabledTitle": "Connexion temporairement désactivée",
-    "failedTitle": "Échec de la connexion",
-    "stateConnectionError": "Une erreur de connexion s'est produite",
-    "stateAuthExpired": "Authentification expirée — actualisation du jeton...",
-    "stateTokenRefreshed": "Jeton actualisé — reconnexion...",
-    "stateRefreshInProgress": "Actualisation du jeton en cours — reconnexion imminente...",
-    "stateSessionExpired": "Session expirée — veuillez vous reconnecter",
-    "stateAuthFailed": "Échec de l'authentification — veuillez vous reconnecter",
-    "stateAuthError": "Erreur d'authentification — veuillez vous reconnecter",
-    "stateTimeout": "Délai de connexion dépassé — reconnexion...",
-    "connectErrorTitle": "Erreur de connexion",
-    "connectErrorMessage": "Impossible d'établir la connexion en temps réel. Veuillez réessayer."
+    "newTaskTitle": "Nouvelle tâche",
+    "connected": "Les mises à jour en temps réel sont activées",
+    "errorTitle": "Mises à jour en temps réel interrompues",
+    "parseTitle": "Mises à jour en temps réel",
+    "parseMessage": "Une mise à jour a été manquée. Actualise pour voir les derniers changements.",
+    "disabledTitle": "Mises à jour en temps réel suspendues",
+    "failedTitle": "Mises à jour en temps réel interrompues",
+    "stateConnectionError": "Problème de connexion",
+    "stateAuthExpired": "Reconnexion...",
+    "stateTokenRefreshed": "Reconnexion...",
+    "stateRefreshInProgress": "Reconnexion...",
+    "stateSessionExpired": "Reconnecte-toi",
+    "stateAuthFailed": "Reconnecte-toi",
+    "stateAuthError": "Reconnecte-toi",
+    "stateTimeout": "Reconnexion...",
+    "connectErrorTitle": "Mises à jour en temps réel interrompues",
+    "connectErrorMessage": "Impossible de se connecter. Réessaie.",
+    "taskChangedTitle": "Tâche mise à jour",
+    "tasks": {
+      "created": "{{name}} a ajouté « {{task}} »",
+      "updated": "{{name}} a modifié « {{task}} »",
+      "completed": "{{name}} a terminé « {{task}} »",
+      "skipped": "{{name}} a passé « {{task}} »",
+      "status": "{{name}} a mis à jour « {{task}} »"
+    }
   },
   "removeAll": "Tout retirer",
   "apply": "Appliquer",
   "cancelAll": "Tout annuler",
   "backFromSearch": "Quitter la recherche",
-  "newVersionAvailable": "Une nouvelle version est disponible. Cliquez sur le bouton Actualiser pour mettre à jour.",
+  "newVersionAvailable": "Une nouvelle version est prête. Recharge la page pour mettre à jour.",
   "notFound": {
     "title": "Page introuvable",
-    "description": "Ce lien ne mène nulle part. Il a peut-être changé, ou l'adresse contient une faute de frappe.",
+    "description": "Ce lien a peut-être changé ou contient une faute de frappe.",
     "goToMyTasks": "Aller à mes tâches",
     "logIn": "Se connecter"
   },
@@ -318,7 +352,7 @@
   "apiVersionUnavailable": "indisponible",
   "sync": {
     "aria": "Ouvrir l'état de synchronisation et du réseau",
-    "allSynced": "Toutes les modifications sont synchronisées",
+    "allSynced": "Tout est enregistré",
     "willSync": "Synchronisation dès le retour en ligne",
     "cancelAll": "Tout annuler",
     "commandLabels": {
@@ -334,7 +368,7 @@
       "rescheduleChore": "Replanifier la tâche",
       "archiveChore": "Archiver la tâche",
       "unarchiveChore": "Restaurer la tâche",
-      "pendingAction": "Action en attente"
+      "pendingAction": "Modification"
     },
     "never": "jamais",
     "justNow": "à l'instant",
@@ -342,15 +376,15 @@
     "minutesAgo": "il y a {{count}} min",
     "hoursAgo": "il y a {{count}} h",
     "offline": "Hors ligne",
-    "serverUnreachable": "Serveur injoignable",
-    "serverDegraded": "Le serveur rencontre des problèmes",
+    "serverUnreachable": "Impossible de joindre Donetick",
+    "serverDegraded": "Donetick rencontre des difficultés",
     "lastSyncFailed": "La dernière synchronisation n'a pas abouti",
     "changesWaiting_one": "{{count}} modification en attente",
     "changesWaiting_other": "{{count}} modifications en attente",
     "changesFailed_one": "{{count}} modification non synchronisée",
     "changesFailed_other": "{{count}} modifications non synchronisées",
-    "serverUnreachableHint": "Le serveur ne répond pas. Il est peut-être arrêté, en cours de redémarrage ou bloqué par ce réseau.",
-    "serverDegradedHint": "Le serveur répond avec des erreurs. Certaines actions peuvent échouer.",
+    "serverUnreachableHint": "Le serveur est peut-être arrêté, ou bloqué par ce réseau.",
+    "serverDegradedHint": "Certaines modifications risquent de ne pas être enregistrées.",
     "syncing": "Synchronisation...",
     "metaSynced": "Synchronisé {{time}}",
     "metaNeverSynced": "Jamais synchronisé",
@@ -362,18 +396,18 @@
     "pending": "En attente ({{count}})",
     "failed": "Échecs ({{count}})",
     "dismiss": "Ignorer",
-    "syncNow": "Synchroniser maintenant",
-    "pendingSyncLabel_one": "{{count}} action en attente de synchronisation",
-    "pendingSyncLabel_other": "{{count}} actions en attente de synchronisation",
-    "pendingActionsTitle": "Actions en attente",
-    "actionsWaitingToSync_one": "{{count}} action en attente de synchronisation.",
-    "actionsWaitingToSync_other": "{{count}} actions en attente de synchronisation.",
+    "syncNow": "Synchroniser",
+    "pendingSyncLabel_one": "{{count}} modification à synchroniser",
+    "pendingSyncLabel_other": "{{count}} modifications à synchroniser",
+    "pendingActionsTitle": "En attente de synchronisation",
+    "actionsWaitingToSync_one": "{{count}} modification sera bientôt synchronisée.",
+    "actionsWaitingToSync_other": "{{count}} modifications seront bientôt synchronisées.",
     "cancelActionAria": "Annuler {{label}}",
-    "noQueueHint": "Les modifications effectuées maintenant risquent de ne pas être enregistrées avant le retour de la connexion.",
+    "noQueueHint": "Les modifications risquent de ne pas être enregistrées avant le retour en ligne.",
     "checkConnection": "Vérifier la connexion",
     "connectionDetails": "Détails de la connexion",
-    "troubleshoot": "Résoudre les problèmes de connexion",
-    "donetickStatus": "Page d'état de Donetick"
+    "troubleshoot": "Réparer la connexion",
+    "donetickStatus": "État de Donetick"
   },
   "attachments": "Pièces jointes",
   "fileNumbered": "Fichier {{index}}",
@@ -382,7 +416,7 @@
   "notification": {
     "error": "Erreur",
     "success": "Succès",
-    "undoneSuccessfully": "Annulé avec succès",
+    "undoneSuccessfully": "Action annulée",
     "warning": "Avertissement",
     "information": "Information",
     "title": "Notification",
@@ -397,13 +431,22 @@
       "type": "Saisir"
     },
     "voiceWave": {
-      "listening": "Écoute en cours…"
+      "listening": "Écoute en cours..."
     },
     "capture": {
-      "deviceCaption": "Lecture sur votre appareil",
+      "deviceCaption": "Lecture sur ton appareil",
       "homeLabel": "Maison",
+      "trashSaid": "Sortir les poubelles",
+      "trashSaidRepeat": "tous les lundis",
+      "trashSaidTime": "à 20 h",
       "trashRepeat": "Tous les lundis",
+      "trashTime": "20 h",
+      "letterTitle": "Contrôle technique",
+      "letterDate": "Valable jusqu'au 3 août",
+      "renewTitle": "Refaire le contrôle technique",
       "vehicleDue": "Échéance le 3 août",
+      "filterTyped": "Changer le filtre de la clim",
+      "filterTypedRepeat": "tous les 3 mois",
       "acRepeat": "Tous les 3 mois"
     },
     "schedule": {
@@ -415,12 +458,12 @@
     },
     "nfc": {
       "tagOnWasher": "Tag sur le lave-linge",
-      "tapToOpen": "Approchez pour ouvrir",
+      "tapToOpen": "Approche pour ouvrir",
       "swapFilter": "Changer le filtre du lave-linge",
       "done": "Terminé",
       "skip": "Passer",
       "startTimer": "Démarrer le minuteur",
-      "waitingApproval": "{{name}} l'a marquée terminée · en attente de votre validation",
+      "waitingApproval": "{{name}} l'a marquée terminée · en attente de ta validation",
       "approve": "Approuver",
       "reject": "Refuser",
       "completed": "Terminée",
@@ -435,6 +478,14 @@
       "takesTurns": "À tour de rôle"
     },
     "turns": {
+      "task": "Sortir les poubelles",
+      "everyMonday": "Tous les lundis",
+      "doneBy": "Faite par {{name}}",
+      "now": "Maintenant",
+      "next": "Ensuite",
+      "ways": "Dans l'ordre, au hasard, ou la personne qui l'a le moins faite",
+      "yourTurn": "C'est ton tour, {{name}}",
+      "yourTurnBody": "Sortir les poubelles · Échéance lundi",
       "completed": "Terminée"
     },
     "widget": {
@@ -446,9 +497,9 @@
     },
     "reminders": {
       "trashTitle": "Sortir les poubelles",
-      "trashBody": "Échéance dans 30 minutes · Soir des poubelles",
+      "trashBody": "C'est l'heure · Soir des poubelles",
       "finishedTitle": "Amalie a terminé le grand ménage de la cuisine",
-      "finishedBody": "C'est votre tour samedi prochain"
+      "finishedBody": "C'est ton tour samedi prochain"
     },
     "things": {
       "waterBill": "Facture d'eau",
@@ -466,121 +517,174 @@
       "tagPets": "Animaux",
       "tagCooking": "Cuisine"
     },
+    "views": {
+      "list": "Liste",
+      "timeline": "Chronologie",
+      "week": "Semaine",
+      "calendar": "Calendrier",
+      "board": "Tableau",
+      "toDo": "À faire",
+      "project": "Refaire la chambre",
+      "measureWalls": "Mesurer les murs",
+      "pickPaint": "Choisir la peinture",
+      "orderRug": "Commander un tapis",
+      "hangShelves": "Poser les étagères"
+    },
     "slides": {
       "problemTitle": "Ne plus oublier les petites choses",
-      "problemBody": "Donetick retient la dernière fois que c'est arrivé, et la prochaine échéance. Plus personne n'a à y penser.",
-      "captureTitle": "Ajoutez-le avant de l'oublier",
-      "captureBody": "Écrivez-le, dites-le à voix haute ou prenez une photo. Donetick renseigne la date d'échéance, la priorité, les étiquettes et la personne assignée.",
+      "problemBody": "Donetick retient quand les choses ont été faites et quand il faut les refaire. Tu n'as plus à y penser.",
+      "captureTitle": "Ajoute-le avant de l'oublier",
+      "captureBody": "Écris-le, dis-le ou prends une photo. Donetick remplit le reste.",
       "scheduleTitle": "La tâche revient exactement quand il faut",
-      "scheduleBody": "Toutes les semaines, tous les 3 mois, ou un mois après l'avoir réellement faite. Terminer en retard ne décale pas tout le reste de l'année.",
-      "circleTitle": "Chacun son tour, fini les disputes",
-      "circleBody": "Alternez dans l'ordre de votre choix, ou au hasard. Donetick retient qui est passé en dernier, pour que les tours restent équitables.",
-      "remindersTitle": "Un rappel au bon moment, et des widgets !",
-      "remindersBody": "Recevez un rappel avant une échéance, ou envoyez un petit rappel quand quelqu'un oublie la sienne. La liste du jour s'affiche aussi sur votre écran d'accueil."
+      "scheduleBody": "Toutes les semaines, tous les 3 mois, ou un mois après la dernière fois. Terminer en retard ne dérègle rien.",
+      "viewsTitle": "Affiche tes tâches à ta façon",
+      "viewsBody": "Une liste, une chronologie, une semaine, un calendrier ou un tableau. Change quand tu veux.",
+      "circleTitle": "Chacun son tour",
+      "circleBody": "Donetick passe le relais et prévient la personne suivante, sans que tu aies à le faire.",
+      "remindersTitle": "Un rappel juste au bon moment",
+      "remindersBody": "Reçois un rappel quand une tâche arrive à échéance, et retrouve la liste du jour sur ton écran d'accueil."
     },
     "carousel": {
       "skip": "Ignorer",
-      "ariaLabel": "Ce que vous pouvez faire avec Donetick",
+      "ariaLabel": "Ce que tu peux faire avec Donetick",
       "goToStep": "Aller à l'étape {{number}}",
       "slidePosition": "{{index}} sur {{total}}",
       "next": "Suivant"
     },
     "getStarted": {
-      "subtitleSignupEnabled": "Créez un compte pour synchroniser partout, ou connectez-vous pour reprendre où vous en étiez.",
-      "subtitleSignupDisabled": "Connectez-vous à votre compte pour reprendre où vous en étiez.",
+      "subtitleSignupEnabled": "Crée un compte, ou connecte-toi pour reprendre où tu en étais.",
+      "subtitleSignupDisabled": "Connecte-toi pour reprendre où tu en étais.",
       "createAccount": "Créer un compte",
+      "signUpWithEmail": "Créer un compte avec une adresse e-mail",
       "alreadyHaveAccount": "J'ai déjà un compte",
       "signIn": "Se connecter",
       "connectSelfHosted": "Se connecter à un serveur autohébergé"
     },
     "heardAbout": {
-      "title": "Comment avez-vous connu Donetick ?",
-      "subtitle": "Cela nous aide à savoir ce qui fonctionne. C'est entièrement facultatif.",
-      "detailPlaceholder": "Dites-nous où",
+      "title": "Comment as-tu connu Donetick ?",
+      "subtitle": "C'est entièrement facultatif.",
+      "detailPlaceholder": "Dis-nous où",
       "continue": "Continuer",
       "skip": "Ignorer",
       "sources": {
+        "appStore": "App Store / Google Play",
         "reddit": "Reddit ou un forum",
         "friend": "Amis ou famille",
         "video": "YouTube ou TikTok",
         "search": "Moteur de recherche",
+        "aiAssistant": "ChatGPT, Gemini ou une autre IA",
         "other": "Autre chose"
       }
     },
     "privacy": {
-      "title": "Aidez-nous à améliorer Donetick",
-      "subtitle": "Votre serveur, vos données. Ces deux options restent désactivées tant que vous ne les activez pas.",
+      "title": "Aide-nous à améliorer Donetick",
+      "subtitle": "Ces deux options restent désactivées tant que tu ne les actives pas.",
       "crashReportsLabel": "Partager les rapports de plantage",
-      "crashReportsDescription": "Quand Donetick plante, nous recevons l'erreur et ce qui l'a provoquée (appareil, version de l'application, écran affiché), sans aucun contenu de tâche. C'est ainsi que nous repérons les anomalies qui n'apparaissent jamais dans nos propres tests et que nous corrigeons plus vite.",
+      "crashReportsDescription": "Nous indique ce qui a échoué quand Donetick plante. Ne contient jamais tes tâches.",
       "analyticsLabel": "Partager des statistiques d'utilisation anonymes",
-      "analyticsDescription": "Envoyez des événements d'utilisation anonymes — quelles fonctionnalités servent, lesquelles sont ignorées — pour que nous sachions quoi construire ensuite au lieu de le deviner. Aucun contenu de tâche, aucune donnée personnelle, rien qui remonte jusqu'à vous."
+      "analyticsDescription": "Nous montre quelles fonctionnalités sont utilisées. Ne contient jamais tes tâches ni aucune donnée personnelle."
     }
   },
   "errorReport": {
     "titleBug": "Signaler un problème",
     "titleCrash": "Signaler ce problème",
-    "subtitleBug": "Dites-nous ce qui n'a pas fonctionné ; nous joindrons les détails techniques pour vous.",
-    "subtitleCrash": "Une phrase sur ce que vous étiez en train de faire suffit à en faire un problème que nous pouvons vraiment corriger.",
+    "subtitleBug": "Dis-nous ce qui n'a pas fonctionné. Nous joindrons les détails techniques.",
+    "subtitleCrash": "Une phrase nous aide à corriger le problème.",
     "labelBug": "Qu'est-ce qui n'a pas fonctionné ?",
-    "labelCrash": "Que faisiez-vous ?",
-    "placeholderBug": "p. ex. Terminer une tâche depuis la liste ne met pas à jour la date d'échéance",
-    "placeholderCrash": "p. ex. J'ai appuyé sur une tâche dans « Mes tâches » et l'écran est devenu blanc",
+    "labelCrash": "Que faisais-tu ?",
+    "placeholderBug": "p. ex. Terminer une tâche ne change pas sa date d'échéance",
+    "placeholderCrash": "p. ex. J'ai touché une tâche et l'écran est devenu blanc",
     "email": "E-mail",
-    "emailOptional": "(facultatif — uniquement si vous souhaitez une réponse)",
-    "emailPlaceholder": "vous@exemple.com",
+    "emailOptional": "(facultatif, si tu souhaites une réponse)",
+    "emailPlaceholder": "toi@exemple.fr",
     "showWhatGetsSent": "Afficher ce qui sera envoyé",
     "hideWhatGetsSent": "Masquer ce qui sera envoyé",
-    "copyDiagnostics": "Copier les diagnostics",
-    "collecting": "Collecte des diagnostics...",
-    "privacyNote": "Aucun nom de tâche, note ou pièce jointe n'est inclus.",
+    "copyDiagnostics": "Copier les détails",
+    "collecting": "Collecte des détails...",
+    "privacyNote": "Les noms de tes tâches, tes notes et tes fichiers ne sont pas inclus.",
     "send": "Envoyer le rapport",
     "cancel": "Annuler",
     "notNow": "Plus tard",
     "sentTitle": "Rapport envoyé",
-    "sentBody": "Merci ! Il part directement vers les personnes capables de corriger le problème.",
+    "sentBody": "Merci. Nous allons y jeter un œil.",
     "reference": "Référence",
     "copyReference": "Copier la référence",
     "done": "Terminé",
     "githubTitle": "Terminer sur GitHub",
-    "githubBody": "Rien n'a été envoyé. Nous avons prérempli un ticket avec vos remarques et les diagnostics — relisez-le et publiez-le quand il vous convient.",
-    "openIssue": "Ouvrir le ticket prérempli",
+    "githubBody": "Nous avons prérempli un ticket pour toi. Rien n'est envoyé tant que tu ne le publies pas.",
+    "openIssue": "Ouvrir le ticket",
     "copied": "Copié",
     "copyInstead": "Copier les détails à la place",
     "close": "Fermer"
   },
   "circleSetup": {
-    "inviteTitle": "Invitez votre entourage",
-    "inviteSubtitle": "Toutes les personnes qui rejoignent votre cercle voient les mêmes tâches, prennent leur tour et restent synchronisées automatiquement.",
+    "chooseTitle": "Ton cercle",
+    "chooseSubtitle": "Un cercle réunit les personnes avec qui tu partages des tâches. Il peut ne compter que toi.",
+    "startOwn": "Créer mon cercle",
+    "startOwnBody": "Prépare tes tâches maintenant et invite du monde quand tu veux.",
+    "joinExisting": "Rejoindre un cercle",
+    "joinExistingBody": "Quelqu'un utilise déjà Donetick et t'a donné un code.",
+    "inviteTitle": "Avec qui partages-tu ?",
+    "inviteSubtitle": "Tout le monde dans ton cercle voit les mêmes tâches et prend son tour.",
     "joinTitle": "Rejoindre un cercle",
-    "joinSubtitle": "Saisissez le code qui vous a été communiqué et nous enverrons une demande d'adhésion — le propriétaire du cercle n'aura plus qu'à l'approuver.",
+    "joinSubtitle": "Saisis le code ou colle le lien que tu as reçu.",
+    "shareInvite": "Partager le lien d'invitation",
+    "shareTitle": "Rejoins-moi sur Donetick",
+    "shareText": "J'ai tout préparé sur Donetick pour partager les tâches et les faire à tour de rôle. Pour me rejoindre :",
+    "shareTextNamed": "J'ai créé {{name}} sur Donetick pour partager les tâches et les faire à tour de rôle. Pour me rejoindre :",
+    "shareDialogTitle": "Partager l'invitation",
     "continue": "Continuer",
-    "codePlaceholder": "Saisissez le code",
+    "codePlaceholder": "Code ou lien d'invitation",
     "joinButton": "Rejoindre le cercle",
     "back": "Retour",
-    "codeCopied": "Code copié dans le presse-papiers",
-    "linkCopied": "Lien copié dans le presse-papiers",
-    "alreadyMember": "Vous êtes déjà membre de ce cercle",
-    "joinFailed": "Impossible de rejoindre le cercle"
+    "codeCopied": "Code copié",
+    "linkCopied": "Lien copié",
+    "alreadyMember": "Tu es déjà membre de ce cercle",
+    "joinFailed": "Impossible de rejoindre le cercle. Vérifie ta connexion et réessaie.",
+    "codeNotFound": "Ce code n'a pas fonctionné. Vérifie-le et réessaie.",
+    "codeUnavailable": "Impossible de charger ton code. Tu le trouveras dans les paramètres.",
+    "previewLabel": "Aperçu du message envoyé",
+    "previewLink": "Ton lien d'invitation",
+    "copyCodeInstead": "Copier plutôt le code"
+  },
+  "circleWaiting": {
+    "title": "Demande qu'on te laisse entrer",
+    "body": "Nous avons envoyé ta demande. Un administrateur du cercle doit l'approuver pour que tu puisses le rejoindre.",
+    "bodyNamed": "Nous avons envoyé ta demande pour rejoindre {{name}}. Un administrateur du cercle doit l'approuver.",
+    "remind": "Écrire à l'administrateur",
+    "check": "Ma demande est approuvée",
+    "autoCheck": "Cette page avancera d'elle-même une fois ta demande approuvée.",
+    "notYet": "Pas encore approuvée. L'administrateur peut le faire dans Paramètres, sous Ton cercle.",
+    "checkFailed": "Impossible de vérifier. Contrôle ta connexion et réessaie.",
+    "differentCode": "Utiliser un autre code",
+    "lookAround": "Découvrir l'application en attendant",
+    "lookAroundHint": "Les tâches ajoutées maintenant ne seront pas transférées dans le cercle.",
+    "shareTitle": "Demande d'approbation",
+    "shareText": "J'ai demandé à rejoindre le cercle sur Donetick. Pour approuver ma demande, c'est ici :",
+    "shareTextNamed": "J'ai demandé à rejoindre {{name}} sur Donetick. Pour approuver ma demande, c'est ici :",
+    "linkCopied": "Lien copié. Envoie-le à l'administrateur du cercle.",
+    "declinedTitle": "Ta demande n'a pas été approuvée",
+    "declinedBody": "Tu peux créer ton propre cercle ou essayer un autre code."
   },
   "joinCircle": {
     "title": "Invitation à rejoindre un cercle",
-    "incompleteTitle": "Lien d'invitation incomplet",
-    "incompleteSubtitle": "Il manque un code à ce lien d'invitation. Demandez un nouveau lien à la personne qui vous l'a transmis.",
+    "incompleteTitle": "Ce lien est incomplet",
+    "incompleteSubtitle": "Demandes-en un nouveau à la personne qui te l'a transmis.",
     "goToDonetick": "Aller à Donetick",
-    "signedOutSubtitle": "Connectez-vous ou créez un compte Donetick pour continuer. Nous enverrons votre demande d'adhésion une fois la connexion effectuée.",
+    "signedOutSubtitle": "Connecte-toi ou crée un compte pour le rejoindre.",
     "signIn": "Se connecter",
     "createAccount": "Créer un compte",
-    "sendingTitle": "Envoi de votre demande",
-    "sendingSubtitle": "Envoi de votre demande...",
-    "greetingSubtitle": "Bonjour {{name}}. Envoyez une demande pour partager les tâches de ce cercle avec ses membres.",
-    "adminReviewNote": "Un administrateur du cercle examinera votre demande avant de vous donner accès.",
-    "sendRequest": "Envoyer la demande d'adhésion",
+    "sendingTitle": "Envoi de ta demande",
+    "sendingSubtitle": "Un instant...",
+    "greetingSubtitle": "Bonjour {{name}}. Rejoins ce cercle pour en partager les tâches.",
+    "adminReviewNote": "Un administrateur du cercle devra approuver ta demande.",
+    "sendRequest": "Demander à rejoindre",
     "requestSentTitle": "Demande envoyée",
-    "requestSentBody": "Votre demande a été envoyée. Un administrateur du cercle devra l'approuver avant que vous puissiez accéder au cercle et à ses tâches. Nous vous préviendrons dès qu'elle sera approuvée.",
-    "gotIt": "J'ai compris",
-    "alreadyMember": "Vous êtes déjà membre de ce cercle",
+    "requestSentBody": "Nous te préviendrons dès qu'un administrateur du cercle aura approuvé ta demande.",
+    "gotIt": "Compris",
+    "alreadyMember": "Tu es déjà membre de ce cercle",
     "joinFailed": "Impossible de rejoindre le cercle",
-    "requestError": "Impossible d'envoyer votre demande d'adhésion. Veuillez réessayer."
+    "requestError": "Impossible d'envoyer ta demande. Réessaie."
   },
   "selectUser": "Sélectionner un utilisateur",
   "closeDialog": "Fermer la boîte de dialogue",
@@ -609,16 +713,29 @@
   },
   "workspaceReady": {
     "allSet": "Tout est prêt",
-    "continue": "Continuer"
+    "continue": "Continuer",
+    "startFromTemplate": "Commencer avec une routine prête à l'emploi",
+    "joinedTitle": "Tu as rejoint le cercle",
+    "joinedTitleNamed": "Tu as rejoint {{name}}",
+    "joinedSubtitle": "Tout ce que ton cercle partage t'attend.",
+    "seeTasks": "Voir nos tâches",
+    "emptyTitle": "Ta liste est prête",
+    "emptySubtitle": "Elle est encore vide. Commence avec une routine prête à l'emploi, ou ajoute ta première tâche.",
+    "weekTitle": "Voici ta semaine",
+    "weekSubtitle": "Une tâche est déjà faite ? Coche-la.",
+    "later": "Plus tard",
+    "anytime": "À tout moment",
+    "done": "Terminé",
+    "updateFailed": "Impossible de mettre à jour cette tâche. Vérifie ta connexion et réessaie."
   },
   "home": {
     "customize": {
-      "action": "Personnaliser l'aperçu"
+      "action": "Personnaliser l'accueil"
     },
     "verdict": {
       "late": {
-        "title_one": "{{count}} tâche demande votre attention.",
-        "title_other": "{{count}} tâches demandent votre attention."
+        "title_one": "{{count}} tâche demande ton attention.",
+        "title_other": "{{count}} tâches demandent ton attention."
       },
       "review": {
         "title": "Des tâches attendent une approbation.",
@@ -635,7 +752,7 @@
       },
       "firstRun": {
         "title": "Commençons par une première tâche.",
-        "body": "L'aperçu se remplit à mesure que vous ajoutez des tâches."
+        "body": "L'accueil se remplit à mesure que tu ajoutes des tâches."
       }
     },
     "triage": {
@@ -660,21 +777,21 @@
     },
     "clear": {
       "title": "Prendre de l'avance",
-      "body": "Parcourez les tâches à venir, replanifiez-les ou ajoutez la suivante.",
+      "body": "Regarde ce qui arrive, ou ajoute quelque chose.",
       "action": "Parcourir toutes les tâches"
     },
     "firstTask": {
-      "title": "Ajoutez votre première tâche",
-      "description": "Tapez-la, dictez-la ou scannez-la. Tout ce que vous ajoutez apparaît ici au moment de vous en occuper.",
+      "title": "Ajoute ta première tâche",
+      "description": "Écris-la, dicte-la ou scanne-la.",
       "action": "Ajouter une tâche"
     },
     "review": {
-      "title": "En attente de votre approbation",
+      "title": "En attente de ton approbation",
       "pendingTitle": "En attente d'approbation",
       "action": "Tout examiner"
     },
     "circle": {
-      "title": "Votre cercle",
+      "title": "Ton cercle",
       "action": "Gérer le cercle",
       "open_one": "{{count}} à faire",
       "open_other": "{{count}} à faire",
@@ -684,8 +801,8 @@
       "done_other": "{{count}} terminées",
       "caughtUp": "Rien à faire",
       "emptyTitle": "Personne d'autre pour l'instant",
-      "emptyBody": "Invitez les personnes avec qui vous partagez les tâches : cet écran montrera qui s'occupe de quoi.",
-      "emptyAction": "Inviter dans votre cercle"
+      "emptyBody": "Invite les personnes avec qui tu partages les tâches et vois qui s'occupe de quoi.",
+      "emptyAction": "Inviter des personnes"
     },
     "projects": {
       "title": "Projets",
@@ -712,10 +829,235 @@
       "scan": "Scanner pour créer une tâche"
     }
   },
+  "starterTasks": {
+    "title": "Que doit retenir Donetick ?",
+    "subtitle": "Choisis ce que tu veux suivre, et nous proposerons quelques tâches pour commencer.",
+    "householdLabel": "C'est pour qui ?",
+    "household": {
+      "solo": "Juste moi",
+      "partner": "Mon couple",
+      "roommates": "Ma colocation",
+      "family": "Ma famille"
+    },
+    "interestsLabel": "À suivre",
+    "interests": {
+      "cleaning": "Ménage",
+      "kitchen": "Cuisine",
+      "pets": "Animaux",
+      "money": "Factures et argent",
+      "car": "Voiture",
+      "homeMaintenance": "Entretien de la maison",
+      "appliances": "Électroménager",
+      "tech": "Appareils et sauvegardes",
+      "documents": "Papiers et renouvellements",
+      "todos": "Juste mes choses à faire"
+    },
+    "showSuggestions": "Voir les suggestions",
+    "typeOwn": "Écrire plutôt les miennes",
+    "continue": "Continuer",
+    "skip": "Ignorer pour l'instant",
+    "reviewTitle": "Voici de quoi commencer",
+    "reviewSubtitle": "Ces tâches se répètent d'elles-mêmes : tu ne les règles qu'une fois. Décoche celles qui ne te conviennent pas.",
+    "dueToday": "première échéance aujourd'hui",
+    "dueTomorrow": "première échéance demain",
+    "dueInDays_one": "première échéance dans {{count}} jour",
+    "dueInDays_other": "première échéance dans {{count}} jours",
+    "addTasks_one": "Ajouter {{count}} tâche",
+    "addTasks_other": "Ajouter {{count}} tâches",
+    "back": "Retour",
+    "failedTitle": "Impossible d'ajouter tes tâches",
+    "failedBody": "Vérifie ta connexion et réessaie, ou ignore cette étape et ajoute-les plus tard.",
+    "remove": "Retirer {{name}}",
+    "dayAtTime": "{{day}} à {{time}}",
+    "typed": {
+      "title": "Qu'as-tu en tête ?",
+      "subtitle": "Écris une chose que tu ne veux pas oublier. Ajoute un jour ou une heure s'il y en a.",
+      "subtitlePlain": "Écris une chose que tu ne veux pas oublier.",
+      "label": "À faire",
+      "another": "Ajouter autre chose",
+      "add": "Ajouter",
+      "example": "Par exemple",
+      "useExample": "Utiliser cet exemple",
+      "noDate": "Sans date",
+      "plainExamples": {
+        "dentist": "Appeler le dentiste",
+        "rent": "Payer le loyer",
+        "plants": "Arroser les plantes"
+      }
+    },
+    "reminders": {
+      "title": "Quand souhaites-tu un rappel ?",
+      "subtitle": "Un seul rappel à l'échéance de chaque tâche. Tu pourras changer l'heure de chacune plus tard.",
+      "subtitleTyped": "Pour les tâches qui ont un jour mais pas d'heure. Tu pourras la changer plus tard pour chacune.",
+      "titleOwnTimes": "Veux-tu des rappels ?",
+      "subtitleOwnTimes": "Un seul rappel à l'échéance de chaque tâche.",
+      "dueNow": "C'est l'heure",
+      "times": {
+        "morning": "Matin",
+        "afterWork": "Après le travail",
+        "evening": "Soir"
+      },
+      "first": "Ton premier rappel : {{when}}",
+      "turnOn": "Activer les rappels",
+      "notNow": "Plus tard",
+      "continue": "Continuer"
+    }
+  },
+  "bridgeIntro": {
+    "title": "Reçois les rappels sur ton téléphone",
+    "subtitle": "Donetick Bridge les envoie depuis ton serveur vers l'application mobile officielle.",
+    "benefits": {
+      "easy": {
+        "title": "Fonctionne pour tout ton cercle",
+        "body": "Aucun projet Firebase à configurer ni à entretenir."
+      },
+      "private": {
+        "title": "Confidentiel par conception",
+        "body": "Les notifications sont transmises, jamais conservées."
+      },
+      "support": {
+        "title": "Aide à faire vivre Donetick",
+        "body": "Gratuit pour commencer. Plus contribue à financer notre travail."
+      }
+    },
+    "setUp": "Configurer gratuitement",
+    "skip": "Plus tard",
+    "finishTitle": "Tu y es presque",
+    "finishSubtitle": "À faire quand tu le souhaites. Tes tâches fonctionnent sans.",
+    "steps": {
+      "account": {
+        "title": "Crée ton compte Bridge",
+        "body": "Ajoutes-y ce serveur pour obtenir son identifiant d'instance et son jeton."
+      },
+      "enable": {
+        "title": "Active Bridge sur ton serveur",
+        "body": "Définis bridge.enabled sur true dans selfhosted.yaml, puis redémarre Donetick."
+      },
+      "connect": {
+        "title": "Relie les deux",
+        "body": "Colle l'identifiant et le jeton dans Paramètres, sous Donetick Bridge."
+      }
+    },
+    "continue": "Continuer",
+    "openAgain": "Rouvrir Bridge",
+    "vignette": {
+      "server": "Ton serveur",
+      "serverBody": "Tes tâches sont ici"
+    }
+  },
   "calendar": {
     "today": "Aujourd'hui",
     "tomorrow": "Demain",
     "yesterday": "Hier",
     "lastWeekday": "{{day}} dernier"
+  },
+  "agenda": {
+    "tomorrow": "Demain",
+    "overdue": "En retard",
+    "overdueEarlier_one": "{{count}} tâche en retard des jours précédents",
+    "overdueEarlier_other": "{{count}} tâches en retard des jours précédents",
+    "today": "Aujourd'hui",
+    "emptyToday": {
+      "title": "Plus rien pour aujourd'hui",
+      "description": "Les tâches qui te sont assignées, ou qui ne le sont à personne, s'affichent ici le jour de leur échéance."
+    },
+    "emptyUpcoming": {
+      "title": "Aucune échéance dans les 7 prochains jours",
+      "description": "Les tâches qui te sont assignées, ou qui ne le sont à personne, s'affichent ici la semaine précédant leur échéance."
+    },
+    "viewUpcoming": "Voir les 7 prochains jours",
+    "viewTasks": "Voir toutes les tâches"
+  },
+  "away": {
+    "title": "Absence",
+    "goingAway": "Tu pars ?",
+    "goingAwayHint": "Mets tes tâches en suspens jusqu'à ton retour",
+    "you": "Toi",
+    "onHold": "En suspens",
+    "onHoldUntil": "En suspens jusqu'au {{date}}",
+    "onHoldBody": "Aucun rappel pour l'instant. Tu peux quand même la marquer comme terminée.",
+    "awayUntil": "Absence, retour le {{date}}",
+    "awayFrom": "Absence à partir du {{date}}",
+    "awayFromUntil": "Absence à partir du {{from}}, retour le {{until}}",
+    "line": {
+      "youUntil": "Absence en cours, retour le {{date}}",
+      "youOpen": "Absence en cours",
+      "nameUntil": "{{name}} : absence en cours, retour le {{date}}",
+      "nameOpen": "{{name}} : absence en cours",
+      "nameFrom": "{{name}} : absence à partir du {{date}}"
+    },
+    "imBack": "Me revoilà",
+    "nameIsBack": "{{name}} est de retour",
+    "back": {
+      "title": "Es-tu de retour ?",
+      "nameTitle": "{{name}} est de retour ?",
+      "body": "Les tâches en suspens et tes rappels reprennent maintenant.",
+      "nameBody": "Les tâches en suspens et leurs rappels reprennent maintenant.",
+      "notYet": "Pas encore"
+    },
+    "cancel": {
+      "title": "Annuler ton absence ?",
+      "nameTitle": "Annuler l'absence de {{name}} ?",
+      "body": "Tes tâches restent telles quelles.",
+      "nameBody": "Ses tâches restent telles quelles.",
+      "confirm": "Annuler l'absence",
+      "keep": "La garder"
+    },
+    "effect": {
+      "you": "Les tâches partagées à tour de rôle passent à la personne suivante. Tes autres tâches attendent ton retour.",
+      "others": "Les tâches partagées à tour de rôle passent à la personne suivante. Ses autres tâches attendent son retour.",
+      "alone": "Tes tâches attendent ton retour. Aucun rappel, et rien ne prend de retard."
+    },
+    "settings": {
+      "add": "Prévoir une absence",
+      "addOther": "Prévoir l'absence d'une autre personne",
+      "loadFailed": "Impossible de charger les absences.",
+      "retry": "Réessayer"
+    },
+    "setUp": {
+      "title": "Tu pars ?",
+      "addTitle": "Prévoir une absence",
+      "editTitle": "Ton absence",
+      "nameEditTitle": "Absence de {{name}}",
+      "who": "Qui part ?",
+      "whoAway": "{{name}} (absence déjà prévue)",
+      "leaving": "Départ",
+      "firstDayBack": "Jour du retour",
+      "pickDay": "Choisir un jour",
+      "notSure": "Je ne sais pas encore",
+      "notSureHint": "Touche « Me revoilà » à ton retour.",
+      "nameNotSureHint": "Signale son retour le moment venu.",
+      "needsWho": "Choisis qui part.",
+      "needsBack": "Choisis le jour de ton retour, ou « Je ne sais pas encore ».",
+      "nameNeedsBack": "Choisis le jour du retour, ou « Je ne sais pas encore ».",
+      "days_one": "{{count}} jour d'absence",
+      "days_other": "{{count}} jours d'absence"
+    },
+    "errors": {
+      "offline": "Tu es hors ligne. Connecte-toi à Internet pour modifier les absences.",
+      "dates": "Ces dates ne conviennent pas. Vérifie-les et réessaie.",
+      "permission": "Tu ne peux pas prévoir d'absence pour cette personne.",
+      "gone": "Cette absence est déjà terminée.",
+      "exists": "Une absence est déjà prévue pour cette personne.",
+      "unknown": "Cela n'a pas fonctionné. Réessaie."
+    },
+    "saved": "Absence enregistrée"
+  },
+  "attachmentViewer": {
+    "title": "Pièce jointe",
+    "download": "Télécharger"
+  },
+  "reminder": {
+    "now": "C'est l'heure",
+    "due": {
+      "today": "Échéance aujourd'hui à {{time}}",
+      "tomorrow": "Échéance demain à {{time}}",
+      "date": "Échéance le {{date}} à {{time}}"
+    },
+    "overdue": {
+      "today": "En retard. L'échéance était aujourd'hui à {{time}}.",
+      "yesterday": "En retard. L'échéance était hier à {{time}}.",
+      "date": "En retard. L'échéance était le {{date}} à {{time}}."
+    }
   }
 }

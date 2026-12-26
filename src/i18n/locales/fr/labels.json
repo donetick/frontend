@@ -1,17 +1,17 @@
 {
   "shared": "Partagée",
   "hidden": "Masquée",
-  "hiddenDescription": "Cette étiquette reste discrète : masquée des vues habituelles, elle sert aux automatisations et à l'organisation interne.",
+  "hiddenDescription": "Cette étiquette est masquée sur tes tâches.",
   "delete": {
-    "title": "Supprimer l'étiquette",
-    "message": "Voulez-vous vraiment supprimer cette étiquette ? Elle sera retirée de toutes les tâches."
+    "title": "Supprimer l'étiquette ?",
+    "message": "Elle sera retirée de toutes les tâches."
   },
-  "loadError": "Impossible de charger les étiquettes. Veuillez réessayer.",
+  "loadError": "Impossible de charger les étiquettes. Réessaie.",
   "search": {
     "placeholder": "Rechercher des étiquettes",
     "noResultsTitle": "Aucune étiquette correspondante",
-    "noResultsDescription": "Aucune étiquette ne correspond à « {{searchTerm}} ».",
-    "noFilterResultsDescription": "Aucune étiquette ne correspond au filtre actuel.",
+    "noResultsDescription": "Aucun résultat pour « {{searchTerm}} ».",
+    "noFilterResultsDescription": "Essaie d'afficher toutes les étiquettes.",
     "clear": "Effacer la recherche",
     "showAll": "Afficher toutes les étiquettes"
   },
@@ -25,32 +25,35 @@
       "today": "Aujourd'hui",
       "undated": "Sans date"
     },
-    "noMatchingStatus": "Aucune tâche portant cette étiquette ne se trouve actuellement dans cet état.",
+    "noMatchingStatus": "Aucune tâche de ce type ici pour le moment.",
     "clearFilters": "Afficher toutes les tâches",
     "searchPlaceholder": "Rechercher des tâches portant cette étiquette",
     "emptyTitle": "Aucune tâche portant cette étiquette",
-    "emptyDescription": "Aucune tâche ne porte encore l'étiquette « {{label}} ». Ajoutez-la à une tâche pour que celle-ci apparaisse ici.",
+    "emptyDescription": "Ajoute « {{label}} » à une tâche et elle apparaîtra ici.",
     "browseTasks": "Parcourir les tâches",
     "noResultsTitle": "Aucune tâche correspondante",
-    "noResultsDescription": "Aucune tâche portant cette étiquette ne correspond à « {{searchTerm}} ».",
+    "noResultsDescription": "Aucun résultat pour « {{searchTerm}} ».",
     "notFoundTitle": "Étiquette introuvable",
-    "notFoundDescription": "Cette étiquette a peut-être été supprimée ou n'est plus partagée avec vous.",
+    "notFoundDescription": "Elle a peut-être été supprimée ou n'est plus partagée avec toi.",
     "backToLabels": "Retour aux étiquettes"
   },
   "modal": {
-    "errorEmptyName": "Le nom ne peut pas être vide",
-    "errorDuplicate": "Une étiquette portant ce nom existe déjà",
-    "errorNoColor": "Sélectionnez une couleur",
-    "saveFailedTitle": "Échec de l'enregistrement de l'étiquette",
-    "saveFailedMessage": "Impossible d'enregistrer l'étiquette. Veuillez réessayer.",
+    "errorEmptyName": "Saisis un nom",
+    "errorDuplicate": "Tu as déjà une étiquette portant ce nom",
+    "errorNoColor": "Choisis une couleur",
+    "saveFailedTitle": "Impossible d'enregistrer l'étiquette",
+    "saveFailedMessage": "Réessaie.",
     "name": "Nom",
-    "systemLabelHelper": "Il s'agit d'une étiquette système, car son nom commence par _. Utilisez-la pour les intégrations et l'automatisation. Masquée sur les cartes et le détail des tâches, elle reste disponible dans les éditeurs, la recherche et les conditions de filtre.",
+    "systemLabelHelper": "Les étiquettes dont le nom commence par _ sont masquées sur tes tâches. Tu peux toujours les utiliser dans la recherche et les filtres.",
     "editTitle": "Modifier l'étiquette",
     "addTitle": "Ajouter une étiquette",
     "color": "Couleur",
-    "saveChanges": "Enregistrer les modifications",
+    "saveChanges": "Enregistrer",
     "addLabel": "Ajouter une étiquette",
     "colorAriaSelect": "Sélectionner {{color}}"
+  },
+  "selector": {
+    "createNew": "Nouvelle étiquette"
   },
   "picker": {
     "label": "Étiquettes",
@@ -60,7 +63,7 @@
   },
   "view": {
     "emptyTitle": "Aucune étiquette pour le moment",
-    "emptyDescription": "Les étiquettes regroupent les tâches de votre cercle, comme « cuisine » ou « factures », afin de les filtrer en un geste.",
+    "emptyDescription": "Regroupe les tâches avec des étiquettes comme « cuisine » ou « factures » et retrouve-les en un geste.",
     "createLabel": "Créer une étiquette",
     "filterTitle": "Afficher",
     "sortName": "Nom",

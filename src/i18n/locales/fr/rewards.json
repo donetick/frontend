@@ -18,41 +18,41 @@
     "rejected": "Rejetée"
   },
   "delete": {
-    "title": "Supprimer la récompense",
-    "message": "Voulez-vous vraiment supprimer cette récompense ? Elle ne sera plus proposée à l'échange."
+    "title": "Supprimer la récompense ?",
+    "message": "Plus personne ne pourra l'obtenir."
   },
   "redeemConfirm": {
-    "title": "Échanger des points",
-    "message": "Demander « {{name}} » contre {{cost}} points ? La demande devra être approuvée par un administrateur.",
-    "autoApproveMessage": "Échanger {{cost}} points contre « {{name}} » ? La demande sera approuvée et les points déduits immédiatement."
+    "title": "Obtenir cette récompense ?",
+    "message": "Échanger {{cost}} points contre « {{name}} » ? Un administrateur devra approuver la demande.",
+    "autoApproveMessage": "Échanger {{cost}} points contre « {{name}} » ?"
   },
   "requests": {
-    "emptyTitle": "Aucune demande d'échange",
-    "emptyDescription": "Les demandes d'échange apparaîtront ici dès qu'un membre échangera des points contre une récompense."
+    "emptyTitle": "Aucune demande pour l'instant",
+    "emptyDescription": "Quand quelqu'un demande une récompense, sa demande apparaît ici."
   },
   "modal": {
-    "errorEmptyName": "Le nom ne peut pas être vide",
-    "errorInvalidCost": "Le coût en points doit être un nombre supérieur à 0",
-    "saveFailedTitle": "Échec de l'enregistrement de la récompense",
-    "saveFailedMessage": "Impossible d'enregistrer la récompense. Veuillez réessayer.",
+    "errorEmptyName": "Saisis un nom",
+    "errorInvalidCost": "Saisis un nombre supérieur à 0",
+    "saveFailedTitle": "Impossible d'enregistrer la récompense",
+    "saveFailedMessage": "Réessaie.",
     "name": "Nom",
     "description": "Description",
     "pointsCost": "Coût en points",
-    "active": "Active",
-    "autoApprove": "Approuver automatiquement les échanges",
-    "autoApproveDescription": "Approuver les demandes et déduire les points immédiatement si le membre a assez de points.",
+    "active": "Disponible",
+    "autoApprove": "Sans approbation",
+    "autoApproveDescription": "Les points sont utilisés immédiatement.",
     "editTitle": "Modifier la récompense",
     "addTitle": "Ajouter une récompense",
-    "saveChanges": "Enregistrer les modifications",
+    "saveChanges": "Enregistrer",
     "addReward": "Ajouter une récompense"
   },
   "view": {
-    "subtitle": "Échangez les points gagnés contre quelque chose de spécial.",
-    "availableBalance": "Solde disponible",
+    "subtitle": "Échange tes points contre quelque chose de spécial.",
+    "availableBalance": "Tes points",
     "pointsLabel": "points",
-    "rewardFallbackDescription": "Une petite récompense à attendre avec impatience.",
+    "rewardFallbackDescription": "Un petit plaisir en perspective.",
     "emptyTitle": "Aucune récompense pour l'instant",
-    "emptyDescription": "Ajoutez une récompense — une soirée cinéma ou une gourmandise, par exemple — que les membres du cercle pourront obtenir en échange de leurs points.",
+    "emptyDescription": "Ajoute de quoi motiver le cercle à économiser des points, comme une soirée cinéma ou une gourmandise.",
     "createReward": "Créer une récompense"
   }
 }
