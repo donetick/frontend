@@ -656,7 +656,7 @@
     "toolbarLabel": "Actions groupées",
     "countSelected_one": "{{count}} tâche sélectionnée",
     "countSelected_other": "{{count}} tâches sélectionnées",
-    "selectPrompt": "Touche des tâches pour les sélectionner",
+    "selectPrompt": "Sélectionne des tâches",
     "selectAll": "Tout sélectionner",
     "editTitle": "Autres actions",
     "actions": "Actions",
