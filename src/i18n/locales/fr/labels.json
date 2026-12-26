@@ -48,7 +48,7 @@
     "editTitle": "Modifier l'étiquette",
     "addTitle": "Ajouter une étiquette",
     "color": "Couleur",
-    "saveChanges": "Enregistrer les modifications",
+    "saveChanges": "Enregistrer",
     "addLabel": "Ajouter une étiquette",
     "colorAriaSelect": "Sélectionner {{color}}"
   },

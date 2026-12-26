@@ -2,7 +2,7 @@
   "title": "Paramètres",
   "timezonePrompt": {
     "ignore": "Ne plus demander",
-    "title": "Un nouveau fuseau horaire ?",
+    "title": "Un nouveau fuseau horaire ?",
     "missingTitle": "Réglons ton heure",
     "description": "Le fuseau horaire de ton appareil est différent de celui de ton profil. Veux-tu le mettre à jour pour recevoir tes rappels à la bonne heure ?",
     "missingDescription": "Nous avons choisi le fuseau horaire de ton appareil pour que tes rappels arrivent à la bonne heure.",
@@ -172,7 +172,7 @@
       },
       "things": {
         "title": "Objets",
-        "description": "Suis des états, des compteurs et des interrupteurs qui peuvent déclencher des tâches ou être mis à jour par d'autres applications."
+        "description": "Suivre des états, des compteurs et des interrupteurs qui peuvent déclencher des tâches ou être mis à jour par d'autres applications."
       }
     },
     "search": "Rechercher dans les paramètres",
@@ -304,10 +304,10 @@
       "storeConnection": "Impossible de joindre la boutique d'applications. Vérifie ta connexion et réessaie.",
       "notAllowed": "Les achats sont désactivés sur cet appareil.",
       "unavailable": "Cette formule n'est pas disponible pour le moment. Réessaie plus tard.",
-      "alreadyProcessed": "Tu as déjà effectué cet achat. Si quelque chose semble anormal, contacte le support.",
+      "alreadyProcessed": "Tu as déjà effectué cet achat. Si quelque chose semble anormal, contacte l'assistance.",
       "receiptMissing": "Nous n'avons pas pu confirmer l'achat. Réessaie.",
       "networkError": "Vérifie ta connexion et réessaie.",
-      "invalidReceipt": "Nous n'avons pas pu confirmer l'achat. Contacte le support si le problème persiste.",
+      "invalidReceipt": "Nous n'avons pas pu confirmer l'achat. Contacte l'assistance si le problème persiste.",
       "pending": "En attente de l'approbation du paiement. Tu auras Plus dès qu'il sera approuvé.",
       "failed": "L'achat n'a pas abouti : {{error}}",
       "unknownError": "Erreur inconnue"
@@ -621,12 +621,12 @@
   "mcp": {
     "copied": "Copié",
     "copyConfig": "Copier la configuration",
-    "copySnippet": "Copier l’exemple",
+    "copySnippet": "Copier l'exemple",
     "tokenFailed": "Impossible de créer le jeton. Réessaie.",
     "about": {
-      "title": "À quoi ça sert ?",
-      "description": "Donetick prend en charge le Model Context Protocol (MCP), un standard ouvert qui relie les assistants IA aux applications. Une fois connecté, ton assistant peut consulter tes tâches et agir pour toi : « Qu’est-ce qui est prévu aujourd’hui ? », « Ajoute une tâche pour sortir les poubelles tous les mardis », « Marque la vaisselle comme terminée ».",
-      "permissions": "L’assistant utilise ton compte : il voit exactement ce que tu vois. Chaque modification respecte les mêmes droits d’accès et déclenche les mêmes rappels et webhooks que dans l’application.",
+      "title": "À quoi ça sert ?",
+      "description": "Donetick prend en charge le Model Context Protocol (MCP), un standard ouvert qui relie les assistants IA aux applications. Une fois connecté, ton assistant peut consulter tes tâches et agir pour toi : « Qu'est-ce qui est prévu aujourd'hui ? », « Ajoute une tâche pour sortir les poubelles tous les mardis », « Marque la vaisselle comme terminée ».",
+      "permissions": "L'assistant utilise ton compte : il voit exactement ce que tu vois. Chaque modification respecte les mêmes droits d'accès et déclenche les mêmes rappels et webhooks que dans l'application.",
       "docs": "Consulter la documentation MCP",
       "tools": {
         "tasks": "Tâches",
@@ -638,26 +638,26 @@
     },
     "enable": {
       "title": "Activer MCP sur ton serveur",
-      "description": "Sur une instance auto-hébergée, le point d’accès MCP est désactivé par défaut. Ajoute ceci à ton fichier de configuration, puis redémarre Donetick.",
-      "envVar": "Tu peux aussi définir la variable d’environnement DT_MCP_ENABLED=true.",
+      "description": "Sur une instance auto-hébergée, le point d'accès MCP est désactivé par défaut. Ajoute ceci à ton fichier de configuration, puis redémarre Donetick.",
+      "envVar": "Tu peux aussi définir la variable d'environnement DT_MCP_ENABLED=true.",
       "publicTitle": "Vérifier que ton serveur est accessible",
       "public": "Les assistants hébergés dans le cloud accèdent à ton serveur depuis Internet, et non depuis ton réseau local. Une adresse LAN ou localhost ne leur convient donc pas. Donetick doit être accessible à une adresse publique en HTTPS, avec un certificat valide. Les clients exécutés sur ton ordinateur, comme Claude Code, peuvent utiliser une adresse locale.",
-      "publicUrl": "L’URL du serveur ci-dessous correspond à l’adresse utilisée par cette application. S’il s’agit d’une adresse locale, remplace-la par ton adresse publique dans les exemples."
+      "publicUrl": "L'URL du serveur ci-dessous correspond à l'adresse utilisée par cette application. S'il s'agit d'une adresse locale, remplace-la par ton adresse publique dans les exemples."
     },
     "token": {
-      "title": "Étape 1 : créer un jeton d’accès",
-      "description": "Ton assistant se connecte avec un jeton d’API de longue durée plutôt qu’avec ton mot de passe. Crée-lui un jeton dédié pour pouvoir le révoquer séparément par la suite.",
-      "generate": "Générer un jeton pour l’assistant IA",
-      "manage": "Gérer tous les jetons d’API",
+      "title": "Étape 1 : créer un jeton d'accès",
+      "description": "Ton assistant se connecte avec un jeton d'API de longue durée plutôt qu'avec ton mot de passe. Crée-lui un jeton dédié pour pouvoir le révoquer séparément par la suite.",
+      "generate": "Générer un jeton pour l'assistant IA",
+      "manage": "Gérer tous les jetons d'API",
       "fillLabel": "Jeton",
-      "fillHint": "Colle un jeton ici pour remplir automatiquement les exemples ci-dessous. Rien de ce que tu saisis n’est enregistré ni envoyé."
+      "fillHint": "Colle un jeton ici pour remplir automatiquement les exemples ci-dessous. Rien de ce que tu saisis n'est enregistré ni envoyé."
     },
     "connect": {
       "title": "Étape 2 : connecter ton assistant",
       "description": "Configure ton client MCP pour utiliser ce serveur et transmettre le jeton dans un en-tête secretkey.",
       "serverUrl": "URL du serveur",
-      "copyUrl": "Copier l’URL du serveur",
-      "transport": "Transport : Streamable HTTP. L’en-tête secretkey est le même que pour le reste de l’API. L’en-tête Authorization: Bearer fonctionne aussi si ton client ne prend en charge que cette méthode."
+      "copyUrl": "Copier l'URL du serveur",
+      "transport": "Transport : Streamable HTTP. L'en-tête secretkey est le même que pour le reste de l'API. L'en-tête Authorization: Bearer fonctionne aussi si ton client ne prend en charge que cette méthode."
     },
     "clients": {
       "claudeCode": "Claude Code",
@@ -665,9 +665,9 @@
       "claudeDesktop": "Claude Desktop",
       "claudeDesktopHint": "Ajoute ceci à claude_desktop_config.json (Paramètres → Développeur → Modifier la configuration), puis redémarre Claude Desktop. Node.js doit être installé.",
       "muse": "Muse",
-      "museHint": "Muse peut se configurer à ta demande. Envoie-lui ce message pour qu’il crée le connecteur. Il te demandera ton jeton d’API séparément : fournis-le à cet endroit, pas dans la conversation.",
+      "museHint": "Muse peut se configurer à ta demande. Envoie-lui ce message pour qu'il crée le connecteur. Il te demandera ton jeton d'API séparément : fournis-le à cet endroit, pas dans la conversation.",
       "other": "Autres clients",
-      "otherHint": "Tout client MCP prenant en charge Streamable HTTP convient : indique-lui l’URL du serveur et un en-tête secretkey. Exécute cette commande pour tester la connexion ; elle doit renvoyer la liste des outils disponibles."
+      "otherHint": "Tout client MCP prenant en charge Streamable HTTP convient : indique-lui l'URL du serveur et un en-tête secretkey. Exécute cette commande pour tester la connexion ; elle doit renvoyer la liste des outils disponibles."
     }
   },
   "calendar": {
@@ -1232,7 +1232,7 @@
     "nameOptional": "Nom de la sauvegarde (facultatif)",
     "namePlaceholder": "p. ex. sauvegarde-hebdomadaire",
     "fileRequired": "Fichier de sauvegarde *",
-    "selectedFile": "Sélectionné : {{name}}"
+    "selectedFile": "Sélectionné : {{name}}"
   },
   "deletion": {
     "passwordResetHelp": "Mot de passe oublié ?",
@@ -1242,7 +1242,7 @@
     "passwordRequired": "Saisis ton mot de passe",
     "passwordAndDelete": "Saisis ton mot de passe et tape DELETE",
     "failed": "Impossible de supprimer le compte",
-    "passwordPlaceholder": "Saisir ton mot de passe",
+    "passwordPlaceholder": "Saisis ton mot de passe",
     "transferIntro": "Tu possèdes un cercle. Choisis son nouveau propriétaire avant de partir :",
     "selectOwner": "Sélectionner le nouveau propriétaire",
     "confirmPrompt": "Saisis ton mot de passe et tape DELETE",
@@ -1274,8 +1274,8 @@
     "linkCooldown": "Nous venons de t'envoyer un lien. Attends une minute avant d'en demander un autre.",
     "linkRateLimited": "Trop de tentatives. Attends une minute et réessaie.",
     "linkNoEmail": "Ce compte n'a pas d'adresse e-mail, nous ne pouvons donc pas envoyer de lien.",
-    "linkNeedsOwner": "Tu possèdes un cercle qui a d'abord besoin d'un nouveau propriétaire : {{circles}}. Contacte le support pour changer de propriétaire.",
-    "linkNeedsOwnerGeneric": "Tu possèdes un cercle qui a d'abord besoin d'un nouveau propriétaire. Contacte le support pour changer de propriétaire.",
+    "linkNeedsOwner": "Tu possèdes un cercle qui a d'abord besoin d'un nouveau propriétaire : {{circles}}. Contacte l'assistance pour changer de propriétaire.",
+    "linkNeedsOwnerGeneric": "Tu possèdes un cercle qui a d'abord besoin d'un nouveau propriétaire. Contacte l'assistance pour changer de propriétaire.",
     "linkUnsupported": "Ton serveur ne peut pas encore envoyer de liens de suppression par e-mail. Il doit d'abord être mis à jour.",
     "linkFailed": "Impossible d'envoyer le lien. Réessaie."
   },
@@ -1301,15 +1301,15 @@
     "iosStep2": "2. Touche ton nom en haut de l'écran",
     "iosStep3": "3. Touche <b>Abonnements</b>",
     "iosStep4": "4. Recherche <b>Donetick</b> et touche son nom",
-    "iosStep5": "5. Tape sur <b>Annuler l'abonnement</b>",
+    "iosStep5": "5. Touche <b>Annuler l'abonnement</b>",
     "iosNote": "<b>Remarque :</b> Si tu as souscrit via iOS et utilises la version web ou pour ordinateur, tu dois résilier l'abonnement dans les réglages d'iOS comme décrit ci-dessus.",
     "androidHeading": "Sur Android :",
     "androidStep1": "1. Ouvre l'application <b>Google Play Store</b>",
     "androidStep2": "2. Touche l'icône de profil en haut à droite",
     "androidStep3": "3. Touche <b>Paiements et abonnements</b>",
     "androidStep4": "4. Touche <b>Abonnements</b>",
-    "androidStep5": "5. Recherche <b>Donetick</b> et tape sur son nom",
-    "androidStep6": "6. Tape sur <b>Résilier l'abonnement</b>",
+    "androidStep5": "5. Recherche <b>Donetick</b> et touche son nom",
+    "androidStep6": "6. Touche <b>Résilier l'abonnement</b>",
     "androidNote": "<b>Remarque :</b> Si tu as souscrit via Google Play et utilises la version web ou pour ordinateur, tu dois résilier l'abonnement dans Google Play comme décrit ci-dessus.",
     "webHeading": "Pour les abonnements souscrits sur le web ou sur ordinateur :",
     "webBody": "Si l'abonnement a initialement été souscrit sur notre site web ou dans l'application pour ordinateur, tu peux le résilier depuis la section Paramètres du compte de notre site, dans un navigateur web.",

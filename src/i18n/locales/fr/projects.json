@@ -103,7 +103,7 @@
     "review": {
       "title": "Vérifier avant d'enregistrer",
       "back": "Retour",
-      "confirm": "Enregistrer la modification",
+      "confirm": "Enregistrer",
       "you": "toi",
       "audienceMembers": "Partagé avec {{names}}",
       "audienceMembersNone": "Pas encore partagé",

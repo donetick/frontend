@@ -121,7 +121,7 @@
     "groups": {
       "tasks": "Tâches",
       "archivedTasks": "Tâches archivées",
-      "history": "Historique",
+      "history": "Notes",
       "projects": "Projets",
       "labels": "Étiquettes",
       "people": "Personnes",
@@ -178,7 +178,7 @@
     "subtitle": "En continuant à utiliser Donetick, tu acceptes les nouvelles versions.",
     "readPrivacy": "Politique de confidentialité",
     "readTerms": "Conditions d'utilisation",
-    "acknowledge": "J'ai compris"
+    "acknowledge": "Compris"
   },
   "feedback": {
     "later": "Peut-être plus tard",
@@ -205,14 +205,14 @@
       "messageLabel": "Dis-nous-en plus",
       "messagePlaceholder": "Que s'est-il passé, ou qu'est-ce qui pourrait être amélioré ?",
       "contextNote": "Nous joindrons la version de l'application et le type d'appareil.",
-      "submit": "Envoyer tes remarques",
+      "submit": "Envoyer un retour",
       "contextNoteSelfHosted": "Rien n'est envoyé depuis ton serveur. Nous ouvrirons un ticket GitHub que tu pourras d'abord vérifier et modifier.",
       "submitSelfHosted": "Continuer sur GitHub"
     },
     "review": {
       "title": "Nous sommes ravis que tu l'apprécies !",
       "subtitle": "Une note aide d'autres personnes à découvrir Donetick.",
-      "github": "Mets une étoile sur GitHub",
+      "github": "Mettre une étoile sur GitHub",
       "appStore": "Évaluer sur l'App Store",
       "playStore": "Évaluer sur Google Play"
     },
@@ -250,7 +250,7 @@
   "loadingOfflineSub": "Une connexion est nécessaire. Vérifie ton accès à Internet et réessaie.",
   "loadingSlow": "Cela prend plus de temps que d'habitude.",
   "navigateBack": "Revenir en arrière",
-  "bottomNav": "Navigation du bas",
+  "bottomNav": "Navigation inférieure",
   "profile": "Profil",
   "autocompletePlaceholder": "Saisis du texte ici...",
   "errorScreen": {
@@ -396,7 +396,7 @@
     "pending": "En attente ({{count}})",
     "failed": "Échecs ({{count}})",
     "dismiss": "Ignorer",
-    "syncNow": "Synchroniser maintenant",
+    "syncNow": "Synchroniser",
     "pendingSyncLabel_one": "{{count}} modification à synchroniser",
     "pendingSyncLabel_other": "{{count}} modifications à synchroniser",
     "pendingActionsTitle": "En attente de synchronisation",
@@ -406,7 +406,7 @@
     "noQueueHint": "Les modifications risquent de ne pas être enregistrées avant le retour en ligne.",
     "checkConnection": "Vérifier la connexion",
     "connectionDetails": "Détails de la connexion",
-    "troubleshoot": "Résoudre les problèmes de connexion",
+    "troubleshoot": "Réparer la connexion",
     "donetickStatus": "État de Donetick"
   },
   "attachments": "Pièces jointes",
@@ -431,7 +431,7 @@
       "type": "Saisir"
     },
     "voiceWave": {
-      "listening": "Écoute en cours…"
+      "listening": "Écoute en cours..."
     },
     "capture": {
       "deviceCaption": "Lecture sur ton appareil",
@@ -596,7 +596,7 @@
     "placeholderCrash": "p. ex. J'ai touché une tâche et l'écran est devenu blanc",
     "email": "E-mail",
     "emailOptional": "(facultatif, si tu souhaites une réponse)",
-    "emailPlaceholder": "toi@exemple.com",
+    "emailPlaceholder": "toi@exemple.fr",
     "showWhatGetsSent": "Afficher ce qui sera envoyé",
     "hideWhatGetsSent": "Masquer ce qui sera envoyé",
     "copyDiagnostics": "Copier les détails",
@@ -681,7 +681,7 @@
     "sendRequest": "Demander à rejoindre",
     "requestSentTitle": "Demande envoyée",
     "requestSentBody": "Nous te préviendrons dès qu'un administrateur du cercle aura approuvé ta demande.",
-    "gotIt": "J'ai compris",
+    "gotIt": "Compris",
     "alreadyMember": "Tu es déjà membre de ce cercle",
     "joinFailed": "Impossible de rejoindre le cercle",
     "requestError": "Impossible d'envoyer ta demande. Réessaie."

@@ -648,7 +648,7 @@
     "priority": "Priorité",
     "assignee": "Personne assignée",
     "labels": "Étiquettes",
-    "labelsHint": "Appuie pour ajouter · appuie à nouveau pour retirer",
+    "labelsHint": "Touche pour ajouter · touche à nouveau pour retirer",
     "done": "Terminé",
     "noPriority": "Aucune",
     "dueDateTitle_one": "Date d'échéance de {{count}} tâche",
@@ -832,7 +832,7 @@
     "onDevice": "Sur l'appareil",
     "micDeniedMessage": "Autorise l'accès au microphone dans les réglages de ton appareil, puis réessaie.",
     "tryAgain": "Réessayer",
-    "captionListeningLocked": "Écoute — appuie pour arrêter",
+    "captionListeningLocked": "Écoute — touche pour arrêter",
     "captionReleaseToFinish": "Relâche pour terminer · appui bref pour passer en mains libres",
     "captionHoldToAddAnother": "Maintiens pour ajouter une autre tâche",
     "captionHoldToSpeak": "Maintiens pour parler · appui bref pour les mains libres",
@@ -870,7 +870,7 @@
     "keepAsAttachment": "Garder la photo comme pièce jointe",
     "identifyingTask": "Recherche de la tâche...",
     "tapToScanHint": "Touche « Scanner un document » pour commencer",
-    "dueDate": "Échéance : {{date}}",
+    "dueDate": "Échéance : {{date}}",
     "cameraUnavailableUseUpload": "Caméra non disponible — utilise Téléverser à la place",
     "scannerError": "Impossible de numériser : {{error}}",
     "scanFailed": "Impossible de numériser.",
@@ -911,7 +911,7 @@
     "project": "Projet",
     "defaultProject": "Projet par défaut",
     "labels": "Étiquettes",
-    "addNewLabel": "Ajouter une nouvelle étiquette",
+    "addNewLabel": "Ajouter une étiquette",
     "scan": "Scanner",
     "create": "Créer"
   },
@@ -1077,8 +1077,8 @@
     "availableFrom": "Disponible à partir de",
     "strategy": {
       "keep_last_assigned": "La même personne",
-      "random": "Aléatoire",
-      "random_except_last_assigned": "Aléatoire",
+      "random": "Au hasard",
+      "random_except_last_assigned": "Au hasard",
       "least_completed": "La personne qui l'a le moins faite",
       "round_robin": "À tour de rôle"
     },
@@ -1133,7 +1133,7 @@
     "clear": "Effacer"
   },
   "empty": {
-    "errorTitle": "Impossible d'atteindre Donetick",
+    "errorTitle": "Impossible de joindre Donetick",
     "errorDescription": "Tes tâches ne sont pas perdues. Vérifie ta connexion et réessaie.",
     "errorAction": "Réessayer",
     "noTasksTitle": "Pas encore de tâches",
@@ -1307,7 +1307,7 @@
     "approvalRequired": "Approbation requise"
   },
   "dueChip": {
-    "noDueDate": "Pas d'échéance",
+    "noDueDate": "Sans échéance",
     "days_one": "{{count}} jour",
     "days_many": "{{count}} jours",
     "days_other": "{{count}} jours"
