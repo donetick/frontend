@@ -116,8 +116,8 @@
     "title": "Historique",
     "subtitle": "Les tâches terminées, passées ou manquées",
     "emptyTitle": "Rien ici pour le moment",
-    "emptyDescriptionEveryone": "Aucune tâche terminée {{period}}. Essayez une période plus longue.",
-    "emptyDescriptionMember": "Aucune tâche terminée par {{name}} {{period}}. Essayez une période plus longue.",
+    "emptyDescriptionEveryone": "Aucune tâche terminée {{period}}. Essaie une période plus longue.",
+    "emptyDescriptionMember": "Aucune tâche terminée par {{name}} {{period}}. Essaie une période plus longue.",
     "periodSoFar": "jusqu'à présent",
     "periodLastDays": "au cours des {{count}} derniers jours",
     "unknownMember": "ce membre",
@@ -160,7 +160,7 @@
     "description": "Chaque fois que cette tâche est terminée ou passée, cela apparaît ici.",
     "backToTasks": "Retour aux tâches",
     "noResultsTitle": "Aucun historique correspondant",
-    "noResultsDescription": "Essayez de retirer un filtre."
+    "noResultsDescription": "Essaie de retirer un filtre."
   },
   "summary": {
     "done_one": "Faite une fois",
@@ -185,7 +185,7 @@
   "plan": {
     "lockedTitle": "La formule gratuite conserve {{days}} jours d'historique",
     "allLockedTitle": "L'historique de cette tâche a plus de {{days}} jours",
-    "lockedDescription": "Les entrées de plus de {{days}} jours peuvent être supprimées définitivement. Passez à Plus pour les conserver.",
+    "lockedDescription": "Les entrées de plus de {{days}} jours peuvent être supprimées définitivement. Passe à Plus pour les conserver.",
     "unlock": "Passer à Plus"
   }
 }

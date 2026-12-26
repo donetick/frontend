@@ -1,8 +1,8 @@
 {
-  "errName": "Saisissez un nom",
-  "errStateNumber": "Saisissez un nombre",
-  "errStateBool": "Choisissez « Activé » ou « Désactivé »",
-  "errStateRequired": "Saisissez une valeur",
+  "errName": "Saisis un nom",
+  "errStateNumber": "Saisis un nombre",
+  "errStateBool": "Choisis « Activé » ou « Désactivé »",
+  "errStateRequired": "Saisis une valeur",
   "name": "Nom",
   "namePlaceholder": "p. ex. Cycles du lave-vaisselle",
   "value": "Valeur",
@@ -32,7 +32,7 @@
     "trendDecreasing": "Plus souvent",
     "trendStable": "Stable",
     "errorTitle": "Impossible de charger cet historique",
-    "errorDescription": "Vérifiez votre connexion et réessayez.",
+    "errorDescription": "Vérifie ta connexion et réessaie.",
     "retry": "Réessayer",
     "emptyTitle": "Aucun historique pour le moment",
     "emptyDescription": "Chaque modification de cette valeur apparaîtra ici.",
@@ -58,7 +58,7 @@
     "emptyAction": "Créer un objet",
     "noResultsTitle": "Aucun objet correspondant",
     "noResultsSearch": "Aucun résultat pour « {{term}} ».",
-    "noResultsFilter": "Essayez d'afficher tous les objets.",
+    "noResultsFilter": "Essaie d'afficher tous les objets.",
     "clearSearch": "Effacer la recherche",
     "showAll": "Afficher tous les objets",
     "toggle": "Basculer"
@@ -71,16 +71,16 @@
   "notify": {
     "savedTitle": "Enregistré",
     "saveFailTitle": "Impossible d'enregistrer",
-    "queuedMessage": "Vous êtes hors ligne. La synchronisation se fera plus tard.",
-    "saveFailMessage": "Réessayez.",
+    "queuedMessage": "Tu es hors ligne. La synchronisation se fera plus tard.",
+    "saveFailMessage": "Réessaie.",
     "deleteTitle": "Supprimer cet objet ?",
     "deleteMessage": "Cette action est irréversible.",
     "deleteBlockedTitle": "Cet objet est utilisé",
-    "deleteBlockedMessage": "Retirez-le d'abord de ses tâches.",
+    "deleteBlockedMessage": "Retire-le d'abord de ses tâches.",
     "deleteFailTitle": "Impossible de supprimer",
-    "deleteFailMessage": "Réessayez.",
+    "deleteFailMessage": "Réessaie.",
     "updatedTitle": "Mis à jour",
     "updateFailTitle": "Impossible de mettre à jour",
-    "updateFailMessage": "Réessayez."
+    "updateFailMessage": "Réessaie."
   }
 }

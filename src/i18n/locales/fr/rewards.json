@@ -31,10 +31,10 @@
     "emptyDescription": "Quand quelqu'un demande une récompense, sa demande apparaît ici."
   },
   "modal": {
-    "errorEmptyName": "Saisissez un nom",
-    "errorInvalidCost": "Saisissez un nombre supérieur à 0",
+    "errorEmptyName": "Saisis un nom",
+    "errorInvalidCost": "Saisis un nombre supérieur à 0",
     "saveFailedTitle": "Impossible d'enregistrer la récompense",
-    "saveFailedMessage": "Réessayez.",
+    "saveFailedMessage": "Réessaie.",
     "name": "Nom",
     "description": "Description",
     "pointsCost": "Coût en points",
@@ -47,12 +47,12 @@
     "addReward": "Ajouter une récompense"
   },
   "view": {
-    "subtitle": "Échangez vos points contre quelque chose de spécial.",
-    "availableBalance": "Vos points",
+    "subtitle": "Échange tes points contre quelque chose de spécial.",
+    "availableBalance": "Tes points",
     "pointsLabel": "points",
     "rewardFallbackDescription": "Un petit plaisir en perspective.",
     "emptyTitle": "Aucune récompense pour l'instant",
-    "emptyDescription": "Ajoutez de quoi motiver le cercle à économiser des points, comme une soirée cinéma ou une gourmandise.",
+    "emptyDescription": "Ajoute de quoi motiver le cercle à économiser des points, comme une soirée cinéma ou une gourmandise.",
     "createReward": "Créer une récompense"
   }
 }

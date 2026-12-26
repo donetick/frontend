@@ -11,7 +11,7 @@
     "placeholder": "Points",
     "cannotExceed": "C'est plus que les points disponibles",
     "quickAdd": "Ajout rapide",
-    "aboutToRedeem": "Vous allez utiliser",
+    "aboutToRedeem": "Tu vas utiliser",
     "amount_one": "{{count}} point",
     "amount_other": "{{count}} points",
     "remaining_one": "{{count}} point restant",
@@ -24,7 +24,7 @@
     "subtitleTasks": "Tâches terminées sur cette période",
     "modePoints": "Points",
     "modeTasks": "Tâches",
-    "you": "Vous",
+    "you": "Toi",
     "tasksAndAvg": "{{tasks}} tâches • environ {{avg}} par tâche",
     "available": "Disponibles : {{count}}",
     "points_one": "{{count}} point",
@@ -63,7 +63,7 @@
     }
   },
   "summary": {
-    "selectUser": "Choisir le membre dont vous voulez voir les points",
+    "selectUser": "Choisir le membre dont tu veux voir les points",
     "unknownUser": "Utilisateur inconnu",
     "allTime": "toute la période",
     "last6Months": "les 6 derniers mois",

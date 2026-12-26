@@ -36,12 +36,12 @@
     "title": "Supprimer le projet ?",
     "message": "« {{name}} » sera supprimé. Ses tâches seront déplacées vers le projet par défaut."
   },
-  "loadError": "Impossible de charger les projets. Réessayez.",
+  "loadError": "Impossible de charger les projets. Réessaie.",
   "search": {
     "placeholder": "Rechercher des projets",
     "noResultsTitle": "Aucun projet correspondant",
     "noResultsDescription": "Aucun résultat pour « {{searchTerm}} ».",
-    "noFilterResultsDescription": "Essayez d'afficher tous les projets.",
+    "noFilterResultsDescription": "Essaie d'afficher tous les projets.",
     "clear": "Effacer la recherche",
     "showAll": "Afficher tous les projets"
   },
@@ -56,7 +56,7 @@
     "builtInWorkspace": "Tâches sans projet"
   },
   "modal": {
-    "errorNameRequired": "Saisissez un nom",
+    "errorNameRequired": "Saisis un nom",
     "errorUpdate": "Impossible d'enregistrer le projet",
     "errorCreate": "Impossible de créer le projet",
     "namePlaceholder": "p. ex. Jardin",
@@ -67,7 +67,7 @@
     "selectIcon": "Sélectionner une icône",
     "colorLabel": "Couleur du projet",
     "displayLabel": "Vue par défaut",
-    "displayHint": "L'affichage de ce projet à l'ouverture. Vous pouvez en changer à tout moment.",
+    "displayHint": "L'affichage de ce projet à l'ouverture. Tu peux en changer à tout moment.",
     "editTitle": "Modifier le projet",
     "createTitle": "Créer un projet",
     "update": "Mettre à jour",
@@ -76,17 +76,17 @@
   "visibility": {
     "label": "Qui peut voir ce projet ?",
     "ownerOnly": "Seul le propriétaire du projet peut modifier ceci.",
-    "changeHint": "Cela change aussi qui peut voir ses tâches. Vous pourrez vérifier avant d'enregistrer.",
+    "changeHint": "Cela change aussi qui peut voir ses tâches. Tu pourras vérifier avant d'enregistrer.",
     "private": {
       "title": "Moi uniquement",
       "description": "Masqué pour tous les autres, même les administrateurs."
     },
     "members": {
       "title": "Certaines personnes",
-      "description": "Uniquement vous et les personnes que vous choisissez.",
+      "description": "Uniquement toi et les personnes que tu choisis.",
       "pickerTitle": "Partager avec",
-      "noCandidates": "Il n'y a encore personne d'autre dans votre cercle. Commencez par inviter quelqu'un.",
-      "emptyHint": "Le projet n'est visible que par vous tant que vous n'ajoutez personne.",
+      "noCandidates": "Il n'y a encore personne d'autre dans ton cercle. Commence par inviter quelqu'un.",
+      "emptyHint": "Le projet n'est visible que par toi tant que tu n'ajoutes personne.",
       "hint_one": "Partagé avec {{count}} personne.",
       "hint_other": "Partagé avec {{count}} personnes."
     },
@@ -95,7 +95,7 @@
       "description": "{{names}}"
     },
     "chip": {
-      "private": "Vous uniquement",
+      "private": "Toi uniquement",
       "members_one": "{{count}} membre",
       "members_other": "{{count}} membres",
       "everyone": "Tout le monde"
@@ -104,7 +104,7 @@
       "title": "Vérifier avant d'enregistrer",
       "back": "Retour",
       "confirm": "Enregistrer la modification",
-      "you": "vous",
+      "you": "toi",
       "audienceMembers": "Partagé avec {{names}}",
       "audienceMembersNone": "Pas encore partagé",
       "loseAccess": "Perte d'accès",
@@ -118,8 +118,8 @@
       "addedAssignees": "Ajout : {{names}}.",
       "nowAssigned": "Désormais responsable : {{name}}.",
       "nowUnassigned": "Désormais non assignée.",
-      "keepsHistory": "Les tâches, l'historique et les points sont conservés. Si vous partagez de nouveau le projet plus tard, il faudra refaire les assignations.",
-      "previewFailed": "Impossible de vérifier ce que cela change. Réessayez."
+      "keepsHistory": "Les tâches, l'historique et les points sont conservés. Si tu partages de nouveau le projet plus tard, il faudra refaire les assignations.",
+      "previewFailed": "Impossible de vérifier ce que cela change. Réessaie."
     }
   }
 }

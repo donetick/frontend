@@ -1,22 +1,22 @@
 {
   "builder": {
-    "errorName": "Donnez un nom à votre filtre",
-    "errorConditions": "Choisissez au moins une condition",
+    "errorName": "Donne un nom à ton filtre",
+    "errorConditions": "Choisis au moins une condition",
     "editTitle": "Modifier le filtre",
     "newTitle": "Nouveau filtre",
-    "addConditions": "Choisissez une condition pour voir les tâches correspondantes",
+    "addConditions": "Choisis une condition pour voir les tâches correspondantes",
     "save": "Enregistrer le filtre",
     "name": "Nom du filtre",
     "namePlaceholder": "p. ex. Tâches en retard assignées à Alice",
     "color": "Couleur",
     "sharing": "Partage",
-    "shared": "Partagé avec votre cercle",
-    "private": "Vous uniquement",
+    "shared": "Partagé avec ton cercle",
+    "private": "Toi uniquement",
     "conditions": "Afficher les tâches avec",
-    "conditionsHint": "Les tâches doivent correspondre à chaque section que vous définissez. Dans une même section, un seul des choix suffit.",
+    "conditionsHint": "Les tâches doivent correspondre à chaque section que tu définis. Dans une même section, un seul des choix suffit.",
     "anyValue": "Indifférent"
   },
-  "nameExists": "Vous avez déjà un filtre portant ce nom",
+  "nameExists": "Tu as déjà un filtre portant ce nom",
   "tasks_one": "{{count}} tâche",
   "tasks_other": "{{count}} tâches",
   "overdue": "{{count}} en retard",
@@ -30,17 +30,17 @@
   },
   "empty": {
     "title": "Aucun filtre enregistré pour le moment",
-    "description": "Enregistrez une vue que vous utilisez souvent, comme « en retard et à moi », et ouvrez-la en un geste.",
+    "description": "Enregistre une vue que tu utilises souvent, comme « en retard et à moi », et ouvre-la en un geste.",
     "createFilter": "Créer un filtre",
     "noResultsTitle": "Aucun filtre correspondant",
     "noResultsWithSearch": "Aucun résultat pour « {{search}} ».",
-    "noResultsDefault": "Essayez d'afficher tous les filtres.",
+    "noResultsDefault": "Essaie d'afficher tous les filtres.",
     "clearSearch": "Effacer la recherche",
     "showAllFilters": "Afficher tous les filtres"
   },
   "header": {
     "title": "Filtres",
-    "subtitle": "Enregistrez vos combinaisons de filtres favorites pour y accéder rapidement. Créez des vues personnalisées afin d'organiser et de trouver vos tâches plus vite."
+    "subtitle": "Enregistre tes combinaisons de filtres favorites pour y accéder rapidement. Crée des vues personnalisées afin d'organiser et de trouver tes tâches plus vite."
   },
   "searchPlaceholder": "Rechercher des filtres",
   "sort": {
