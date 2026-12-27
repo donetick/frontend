@@ -62,7 +62,7 @@ const STARTER_POOLS = {
     { template: 'room-cleaning', task: 3, title: 'Vacuum the floors' },
     { template: 'bathroom', task: 1, title: 'Clean the toilet' },
     { template: 'room-cleaning', task: 0, title: 'Ten-minute tidy-up' },
-    { template: 'home-reset', task: 6 },
+    { template: 'home-reset', task: 6, repeat: 'every week' },
     { template: 'bathroom', task: 2 },
     { template: 'room-cleaning', task: 8, title: 'Mop the floors' },
   ],
@@ -82,15 +82,18 @@ const STARTER_POOLS = {
     { template: 'oven', task: 3 },
   ],
   pets: [
-    { template: 'pet-care', task: 0 },
-    { template: 'pet-care', task: 1 },
-    { template: 'pet-care', task: 4 },
+    {
+      template: 'pet-care',
+      task: 0,
+      title: 'Feed the pet and refresh the water',
+    },
+    { template: 'pet-care', task: 2, repeat: 'every week' },
     { template: 'pet-care', task: 3 },
+    { template: 'pet-care', task: 8 },
   ],
   money: [
-    { title: 'Check the bills due this week', repeat: 'every week' },
     { template: 'money-review', task: 0 },
-    { template: 'money-review', task: 3 },
+    { template: 'money-review', task: 1 },
     { template: 'money-review', task: 2 },
   ],
   car: [
@@ -102,11 +105,7 @@ const STARTER_POOLS = {
   homeMaintenance: [
     { template: 'home-safety-devices', task: 0 },
     { template: 'hvac', task: 0, title: 'Replace the HVAC air filter' },
-    {
-      template: 'water-heater',
-      task: 1,
-      title: 'Flush the water heater tank',
-    },
+    { template: 'water-heater', task: 0 },
     { template: 'home-safety-devices', task: 2 },
   ],
   appliances: [

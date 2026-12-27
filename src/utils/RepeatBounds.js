@@ -71,10 +71,20 @@ export const withBounds = (metadata, { season, stop }) => {
   }
 }
 
+export function defaultSeason(start) {
+  const date = moment(start ?? undefined)
+    .locale('en')
+    .startOf('month')
+  return {
+    start: date.format(MONTH_DAY),
+    end: date.clone().add(5, 'months').endOf('month').format(MONTH_DAY),
+  }
+}
+
 /** Whether a day is in season. One that ends before it starts spans New Year. */
 export const isInSeason = (date, season) => {
   if (!season) return true
-  const day = moment(date).format(MONTH_DAY)
+  const day = moment(date).locale('en').format(MONTH_DAY)
   return season.start <= season.end
     ? day >= season.start && day <= season.end
     : day >= season.start || day <= season.end
