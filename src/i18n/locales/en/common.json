@@ -109,16 +109,29 @@
   "search": {
     "title": "Search",
     "placeholder": "Search Donetick",
-    "inputAriaLabel": "Search tasks, history, projects, labels and settings",
-    "deviceNote": "Searching content available on this device",
+    "inputAriaLabel": "Search tasks, notes, projects, labels, people and settings",
+    "deviceNote": "On this device",
+    "clearQuery": "Clear search",
+    "clearRecent": "Clear",
+    "clearRecentLabel": "Clear recent items",
+    "assignedTasks": "View tasks assigned to {{name}}",
+    "showAll": "Show all {{count}}",
+    "showLess": "Show fewer",
+    "archived": "Archived",
+    "archivesOn": "Archived included",
+    "exitMode": "Exit Go to",
+    "createNamed": "Create task “{{query}}”",
     "escape": "Esc",
     "recent": "Recent",
     "empty": {
-      "title": "No direct matches",
+      "title": "No matches on this device",
       "searchArchived": "Include archived tasks",
-      "actionsSubtitle": "No view or action matches. Press backspace to search everything."
+      "noAction": "No matching views or actions",
+      "actionsSubtitle": "Remove “Go to” to search everything."
     },
     "groups": {
+      "top": "Top match",
+      "shortcuts": "Shortcuts",
       "tasks": "Tasks",
       "archivedTasks": "Archived tasks",
       "history": "Notes",
@@ -153,6 +166,8 @@
     "footer": {
       "navigate": "Navigate",
       "open": "Open",
+      "deviceResults_one": "{{count}} result on this device",
+      "deviceResults_other": "{{count}} results on this device",
       "results_one": "{{count}} result",
       "results_other": "{{count}} results",
       "typeToSearch": "Type to search",

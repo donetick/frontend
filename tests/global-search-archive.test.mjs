@@ -65,26 +65,27 @@ test('showing archives puts archived tasks in a separate result group', () => {
   assert.deepEqual(inGroup('history'), ['history:10', 'history:20'])
 })
 
-test('legacy recent snapshots cannot bypass the archive filter', () => {
+test('recent IDs resolve only to current visible documents', () => {
   const recents = [
-    { id: 'task:2', provider: 'tasks', title: 'Previous task title' },
-    { id: 'history:20', provider: 'history' },
-    { id: 'task:1', provider: 'tasks' },
-    { id: 'task:99', provider: 'tasks' },
-    { id: 'label:1', provider: 'labels' },
+    'task:2',
+    'history:20',
+    'task:1',
+    'task:99',
+    'label:1',
+    'project:1',
   ]
   const resolve = showArchived =>
     resolveSearchRecents(
       recents,
       filterSearchDocuments(documents, showArchived),
     )
-  assert.deepEqual(ids(resolve(false)), ['task:1', 'label:1'])
+  assert.deepEqual(ids(resolve(false)), ['task:1', 'project:1'])
   const withArchive = resolve(true)
   assert.deepEqual(ids(withArchive), [
     'task:2',
     'history:20',
     'task:1',
-    'label:1',
+    'project:1',
   ])
   assert.equal(withArchive[0].title, 'Archived task')
 })

@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
+import PropTypes from 'prop-types'
 import {
   createContext,
   useCallback,
@@ -7,185 +8,94 @@ import {
   useMemo,
   useState,
 } from 'react'
-import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 import { useResponsiveQuery } from '../hooks/useResponsiveQuery'
-import { offlineDB } from '../utils/OfflineDB'
 import { ONBOARDING_ROUTES } from '../utils/Onboarding'
-import { isParentUser } from '../utils/UserHelpers'
 import GlobalSearchPalette from './GlobalSearchPalette'
-import { getSearchProviders } from './searchProviders'
+import { getSearchScope } from './useSearchDocuments'
 
 const GlobalSearchContext = createContext(null)
 const BLOCKED_ROUTES = ['/login', '/signup', '/welcome', ...ONBOARDING_ROUTES]
 
-const unwrap = value => (Array.isArray(value) ? value : value?.res || [])
-const uniqueBy = (items, getId) => [
-  ...new Map(
-    items.filter(Boolean).map(item => [String(getId(item)), item]),
-  ).values(),
-]
-
 export const GlobalSearchProvider = ({ children }) => {
-  const queryClient = useQueryClient()
-  const { t } = useTranslation('settings')
+  const client = useQueryClient()
   const location = useLocation()
   const navigate = useNavigate()
   const isMobile = useResponsiveQuery('mobile')
-  const [isOpen, setIsOpen] = useState(false)
-  const [initialQuery, setInitialQuery] = useState('')
-  const [documents, setDocuments] = useState([])
-  const [isLoading, setIsLoading] = useState(false)
-
-  const loadDocuments = useCallback(async () => {
-    setIsLoading(true)
-    try {
-      const cachedChores = queryClient
-        .getQueriesData({ queryKey: ['chores'] })
-        .flatMap(([, data]) => unwrap(data))
-      const cachedHistory = [
-        ...queryClient.getQueriesData({ queryKey: ['choresHistory'] }),
-        ...queryClient.getQueriesData({ queryKey: ['choreHistory'] }),
-      ].flatMap(([, data]) => unwrap(data))
-
-      const [
-        offlineChores,
-        offlineHistory,
-        offlineProjects,
-        offlineLabels,
-        offlineMembers,
-        offlineProfile,
-      ] = await Promise.all([
-        offlineDB.getChores(true).catch(() => []),
-        offlineDB.getHistoryByDays(365).catch(() => []),
-        offlineDB.getKV('projects').catch(() => []),
-        offlineDB.getKV('labels').catch(() => []),
-        offlineDB.getKV('circle_members').catch(() => []),
-        offlineDB.getKV('user_profile').catch(() => null),
-      ])
-
-      const projects = uniqueBy(
-        [
-          ...unwrap(queryClient.getQueryData(['projects'])),
-          ...unwrap(offlineProjects),
-        ],
-        item => item.id,
+  // Keep the last search in memory only. Returning to this specific browser
+  // history entry restores it, while a fresh /search starts empty.
+  const [entry, setEntry] = useState(null)
+  const current = entry?.key === location.key ? entry : null
+  const saved =
+    current?.saved?.scope &&
+    current.saved.scope ===
+      getSearchScope(
+        client.getQueryData(['userProfile', localStorage.getItem('token')]),
       )
-      const labels = uniqueBy(
-        [
-          ...unwrap(queryClient.getQueryData(['labels'])),
-          ...unwrap(offlineLabels),
-        ],
-        item => item.id,
-      )
-      const members = uniqueBy(
-        [
-          ...unwrap(queryClient.getQueryData(['allCircleMembers'])),
-          ...unwrap(offlineMembers),
-        ],
-        item => item.userId,
-      )
-      const chores = uniqueBy(
-        [...cachedChores, ...unwrap(offlineChores)],
-        item => item.id,
-      )
-      const history = uniqueBy(
-        [...cachedHistory, ...unwrap(offlineHistory)],
-        item => item.id,
-      )
-      const profile =
-        queryClient
-          .getQueriesData({ queryKey: ['userProfile'] })
-          .find(([, data]) => data)?.[1] || offlineProfile
+      ? current.saved
+      : null
+  const dialog =
+    location.pathname !== '/search' && current && (!current.saved || saved)
 
-      const sources = {
-        chores,
-        history,
-        projects,
-        labels,
-        members,
-        isParent: isParentUser(profile),
-        hasAway: Array.isArray(queryClient.getQueryData(['away'])),
-        t,
-        choresById: new Map(chores.map(item => [String(item.id), item])),
-        projectsById: new Map(projects.map(item => [String(item.id), item])),
-        membersById: new Map(members.map(item => [String(item.userId), item])),
-      }
-
-      const nextDocuments = getSearchProviders().flatMap(provider => {
-        try {
-          return provider.getDocuments(sources) || []
-        } catch (error) {
-          console.warn(`Search provider ${provider.id} failed`, error)
-          return []
-        }
-      })
-      setDocuments(nextDocuments)
-    } finally {
-      setIsLoading(false)
-    }
-  }, [queryClient, t])
+  const rememberSearch = useCallback(
+    state => setEntry({ key: location.key, saved: state }),
+    [location.key],
+  )
 
   const openSearch = useCallback(
     (query = '') => {
       if (BLOCKED_ROUTES.some(route => location.pathname.startsWith(route)))
         return
-      const safeQuery = typeof query === 'string' ? query : ''
+      const initialQuery = typeof query === 'string' ? query : ''
       if (isMobile) {
-        loadDocuments()
-        navigate('/search', { state: { initialQuery: safeQuery } })
-        return
-      }
-      setInitialQuery(safeQuery)
-      setIsOpen(true)
-      loadDocuments()
+        navigate('/search', { state: { initialQuery } })
+      } else setEntry({ key: location.key, initialQuery })
     },
-    [isMobile, loadDocuments, location.pathname, navigate],
+    [isMobile, location.key, location.pathname, navigate],
   )
 
-  const closeSearch = useCallback(() => setIsOpen(false), [])
+  const closeSearch = useCallback(() => {
+    setEntry(null)
+    if (location.pathname === '/search') {
+      if (window.history.state?.idx > 0) navigate(-1)
+      else navigate('/chores', { replace: true })
+    }
+  }, [location.pathname, navigate])
 
   useEffect(() => {
     const onKeyDown = event => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault()
-        // Cmd/Ctrl+Shift+K opens search straight into "go to" navigation
-        // mode, mirroring the "/" sigil typed inside the palette itself.
-        // Piggybacking Shift on the existing Cmd/Ctrl+K chord keeps it
-        // discoverable without claiming a whole new key.
-        isOpen ? closeSearch() : openSearch(event.shiftKey ? '/' : '')
+        if (event.repeat) return
+        if (dialog || location.pathname === '/search') closeSearch()
+        else openSearch(event.shiftKey ? '/' : '')
       }
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [closeSearch, isOpen, openSearch])
+  }, [closeSearch, dialog, location.pathname, openSearch])
 
   const value = useMemo(
-    () => ({
-      closeSearch,
-      documents,
-      isLoading,
-      loadDocuments,
-      openSearch,
-    }),
-    [closeSearch, documents, isLoading, loadDocuments, openSearch],
+    () => ({ openSearch, closeSearch, rememberSearch, saved }),
+    [openSearch, closeSearch, rememberSearch, saved],
   )
-
   return (
     <GlobalSearchContext.Provider value={value}>
       {children}
-      {isOpen && (
+      {dialog && (
         <GlobalSearchPalette
-          documents={documents}
-          initialQuery={initialQuery}
-          isLoading={isLoading}
+          initialQuery={current.initialQuery}
+          saved={saved}
           onClose={closeSearch}
+          onSelect={rememberSearch}
         />
       )}
     </GlobalSearchContext.Provider>
   )
 }
+
+GlobalSearchProvider.propTypes = { children: PropTypes.node.isRequired }
 
 export const useGlobalSearch = () => {
   const context = useContext(GlobalSearchContext)
