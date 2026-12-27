@@ -46,21 +46,16 @@ import SortAndFilterPageActions from '../../components/common/SortAndFilterPageA
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
 import { useFilter } from '../../hooks/useFilter'
-import {
-  useChores,
-  useChoresHistory,
-  useDeleteChoreHistory,
-  useUpdateChoreHistory,
-} from '../../queries/ChoreQueries'
+import { useChores, useChoresHistory } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries.jsx'
 import { ChoresGrouper } from '../../utils/Chores'
 import { COLORS, TASK_COLOR } from '../../utils/Colors.jsx'
 import { isPlusHistoryWindow } from '../../utils/entitlements'
+import ActivityNote from '../components/ActivityNote'
 import LoadingComponent from '../components/Loading'
 import { useLabels } from '../Labels/LabelQueries'
 import EditHistoryModal from '../Modals/EditHistoryModal'
 import HistoryDetailModal from '../Modals/HistoryDetailModal'
-import NoteViewerModal from '../Modals/Inputs/NoteViewerModal'
 
 const groupByDate = history => {
   const aggregated = {}
@@ -97,7 +92,6 @@ const ChoreHistoryItem = ({
   name,
   notes,
   onViewDetails,
-  onViewNote,
   points,
   status,
   time,
@@ -106,85 +100,77 @@ const ChoreHistoryItem = ({
   const cfg = statusConfig[status] ?? statusConfig[1]
 
   return (
-    <Stack
-      direction='row'
-      alignItems='center'
-      spacing={1}
-      onClick={onViewDetails}
-      sx={{
-        cursor: onViewDetails ? 'pointer' : 'default',
-        borderRadius: 'sm',
-        '&:hover': onViewDetails
-          ? { backgroundColor: 'background.level1' }
-          : {},
-      }}
-    >
-      <Typography level='body-md' sx={{ minWidth: 80 }}>
-        {time}
-      </Typography>
-      <Avatar
-        size='sm'
-        color={cfg.color}
-        variant='soft'
-        sx={{
-          width: 32,
-          height: 32,
-          flexShrink: 0,
-          '& svg': { fontSize: '16px' },
-        }}
-      >
-        {cfg.icon}
-      </Avatar>
+    <Box>
       <Box
+        component='button'
+        type='button'
+        onClick={onViewDetails}
         sx={{
+          alignItems: 'center',
+          bgcolor: 'transparent',
+          border: 0,
+          borderRadius: 'sm',
+          cursor: 'pointer',
           display: 'flex',
-          flexDirection: 'column',
-          minHeight: 40,
-          justifyContent: 'center',
+          gap: 1,
+          minHeight: 44,
+          p: 0,
+          textAlign: 'start',
+          width: '100%',
+          '&:hover': { bgcolor: 'background.level1' },
         }}
       >
-        <Typography
-          sx={{
-            whiteSpace: 'nowrap',
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            maxWidth: '50vw',
-          }}
-          level='body-md'
-        >
-          {name}
+        <Typography level='body-md' sx={{ minWidth: 80 }}>
+          {time}
         </Typography>
-        {points && (
-          <Chip size='sm' color='success' startDecorator={<Toll />}>
-            {t('detail.points', { count: points })}
-          </Chip>
-        )}
-        {notes && (
-          <Chip
-            size='sm'
-            variant='soft'
-            color='neutral'
-            startDecorator={<EventNote />}
-            sx={{ cursor: 'pointer' }}
-            onClick={e => {
-              e.stopPropagation()
-              onViewNote?.(notes)
+        <Avatar
+          size='sm'
+          color={cfg.color}
+          variant='soft'
+          sx={{
+            width: 32,
+            height: 32,
+            flexShrink: 0,
+            '& svg': { fontSize: '16px' },
+          }}
+        >
+          {cfg.icon}
+        </Avatar>
+        <Box
+          sx={{
+            display: 'flex',
+            flexDirection: 'column',
+            minHeight: 40,
+            minWidth: 0,
+            justifyContent: 'center',
+          }}
+        >
+          <Typography
+            sx={{
+              whiteSpace: 'nowrap',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              maxWidth: '50vw',
             }}
+            level='body-md'
           >
-            {t('detail.note')}
-          </Chip>
-        )}
+            {name}
+          </Typography>
+          {points && (
+            <Chip size='sm' color='success' startDecorator={<Toll />}>
+              {t('detail.points', { count: points })}
+            </Chip>
+          )}
+        </Box>
       </Box>
-    </Stack>
+      {notes && (
+        <ActivityNote value={notes} sx={{ marginInlineStart: '88px' }} />
+      )}
+    </Box>
   )
 }
 
-const ChoreHistoryTimeline = ({
-  history,
-  onViewDetails,
-  onViewNote,
-  performers,
-}) => {
+const ChoreHistoryTimeline = ({ history, onViewDetails, performers }) => {
   const { fmt } = useLocalization()
 
   const groupedHistory = groupByDate(history)
@@ -206,7 +192,6 @@ const ChoreHistoryTimeline = ({
                 points={record.points}
                 status={record.status}
                 notes={record.notes}
-                onViewNote={onViewNote}
                 onViewDetails={() => onViewDetails?.(record, performers)}
               />
             ))}
@@ -483,12 +468,8 @@ const UserActivites = () => {
   const [selectedHistory, setSelectedHistory] = React.useState([])
   const [enrichedHistory, setEnrichedHistory] = React.useState([])
   const [selectedChart, setSelectedChart] = React.useState('history')
-  const [noteViewerConfig, setNoteViewerConfig] = useState({ isOpen: false })
   const [detailModalConfig, setDetailModalConfig] = useState({ isOpen: false })
-  const [editModalConfig, setEditModalConfig] = useState({ isOpen: false })
   const [editHistoryRecord, setEditHistoryRecord] = useState(null)
-  const updateChoreHistory = useUpdateChoreHistory()
-  const deleteChoreHistory = useDeleteChoreHistory()
 
   const [searchTerm, setSearchTerm] = useState('')
   const [sortBy, setSortBy] = useState(
@@ -1392,14 +1373,6 @@ const UserActivites = () => {
           <ChoreHistoryTimeline
             history={sortedTimeline}
             performers={circleUsers}
-            onViewNote={notes => {
-              setNoteViewerConfig({
-                isOpen: true,
-                title: t('detail.note'),
-                content: notes,
-                onClose: () => setNoteViewerConfig({ isOpen: false }),
-              })
-            }}
             onViewDetails={(entry, performers) => {
               setDetailModalConfig({
                 isOpen: true,
@@ -1407,57 +1380,23 @@ const UserActivites = () => {
                 performers,
                 onClose: () => setDetailModalConfig({ isOpen: false }),
                 onEdit: record => {
-                  setDetailModalConfig(prev => ({ ...prev, isOpen: false }))
+                  setDetailModalConfig({ isOpen: false })
                   setEditHistoryRecord(record)
-                  setEditModalConfig({
-                    isOpen: true,
-                    onClose: () => {
-                      setEditModalConfig({ isOpen: false })
-                      setEditHistoryRecord(null)
-                    },
-                    onSave: updated => {
-                      updateChoreHistory.mutate(
-                        {
-                          choreId: record.choreId,
-                          historyId: record.id,
-                          historyData: {
-                            performedAt: updated.performedAt,
-                            dueDate: updated.dueDate,
-                            notes: updated.notes,
-                          },
-                        },
-                        {
-                          onSuccess: () => {
-                            setEditModalConfig({ isOpen: false })
-                            setEditHistoryRecord(null)
-                          },
-                        },
-                      )
-                    },
-                    onDelete: () => {
-                      deleteChoreHistory.mutate(
-                        { choreId: record.choreId, historyId: record.id },
-                        {
-                          onSuccess: () => {
-                            setEditModalConfig({ isOpen: false })
-                            setEditHistoryRecord(null)
-                          },
-                        },
-                      )
-                    },
-                  })
                 },
               })
             }}
           />
         </Box>
       )}
-      <NoteViewerModal config={noteViewerConfig} />
       <HistoryDetailModal config={detailModalConfig} />
-      <EditHistoryModal
-        config={editModalConfig}
-        historyRecord={editHistoryRecord}
-      />
+      {editHistoryRecord && (
+        <EditHistoryModal
+          choreId={editHistoryRecord.choreId}
+          choreName={editHistoryRecord.choreName}
+          historyRecord={editHistoryRecord}
+          onClose={() => setEditHistoryRecord(null)}
+        />
+      )}
     </Container>
   )
 }

@@ -21,7 +21,8 @@ import ModalActions from '../../components/common/ModalActions'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
 import { TASK_COLOR } from '../../utils/Colors.jsx'
-import RichTextView from '../components/richText/RichTextView'
+import ActivityNote from '../components/ActivityNote'
+import { isBlankRichText } from '../components/richText/richTextValue'
 
 const STATUS_CONFIG = {
   0: {
@@ -302,7 +303,7 @@ function HistoryDetailModal({ config }) {
         )}
 
         {/* Notes */}
-        {entry.notes && (
+        {!isBlankRichText(entry.notes) && (
           <>
             <Divider />
             <Box sx={{ pt: 1 }}>
@@ -314,9 +315,7 @@ function HistoryDetailModal({ config }) {
                   ? t('detail.reason')
                   : t('detail.notes')}
               </Typography>
-              <Box sx={{ overflowY: 'auto', maxHeight: '60vh' }}>
-                <RichTextView value={entry.notes} />
-              </Box>
+              <ActivityNote key={entry.id} value={entry.notes} />
             </Box>
           </>
         )}

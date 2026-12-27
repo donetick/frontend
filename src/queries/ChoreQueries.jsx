@@ -557,6 +557,13 @@ export const useUpdateChoreHistory = () => {
             ),
           }
         })
+        queryClient.setQueriesData({ queryKey: ['choresHistory'] }, entries =>
+          entries?.map(entry =>
+            entry.id === historyId && String(entry.choreId) === String(choreId)
+              ? { ...entry, ...historyData, _pendingUpdate: true }
+              : entry,
+          ),
+        )
         await offlineDB.updateHistoryEntry(choreId, historyId, {
           ...historyData,
           _pendingUpdate: true,
@@ -600,6 +607,7 @@ export const useUpdateChoreHistory = () => {
         queryClient.invalidateQueries({
           queryKey: ['choreHistory', String(choreId)],
         })
+        queryClient.invalidateQueries({ queryKey: ['choresHistory'] })
       }
       queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
     },

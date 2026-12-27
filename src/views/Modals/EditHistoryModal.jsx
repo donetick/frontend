@@ -1,155 +1,219 @@
-import { CircularProgress, FormLabel, Input } from '@mui/joy'
+import {
+  Box,
+  CircularProgress,
+  FormControl,
+  FormLabel,
+  Input,
+  Typography,
+} from '@mui/joy'
 import moment from 'moment'
-import { useEffect, useState } from 'react'
+import PropTypes from 'prop-types'
+import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import AppModal from '../../components/common/AppModal'
 import ModalActions from '../../components/common/ModalActions'
 import PermissionDeniedModal from '../../components/common/PermissionDeniedModal'
-import { useResponsiveModal } from '../../hooks/useResponsiveModal'
+import { useUpdateChoreHistory } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
+import { useNotification } from '../../service/NotificationProvider'
 import { canEditChoreHistory } from '../../utils/ChoreAccess'
-import ConfirmationModal from './Inputs/ConfirmationModal'
+import { ChoreHistoryStatus } from '../../utils/Chores'
+import RichTextField from '../components/richText/RichTextField'
 
-function EditHistoryModal({ config, historyRecord }) {
+const localDate = date => (date ? moment(date).format('YYYY-MM-DDTHH:mm') : '')
+
+// The inputs only show minutes. Keep the exact timestamp on note-only edits.
+const storedDate = (value, original) =>
+  value === localDate(original)
+    ? (original ?? null)
+    : value
+      ? moment(value).toISOString()
+      : null
+
+function EditHistoryModal({ choreId, choreName, historyRecord, onClose }) {
   const { t } = useTranslation('history')
-  const { ResponsiveModal } = useResponsiveModal()
   const { data: userProfile, isLoading: isUserLoading } = useUserProfile()
   const { data: membersData, isLoading: isMembersLoading } = useCircleMembers()
-  const canEdit = canEditChoreHistory(
-    historyRecord,
-    userProfile?.id,
-    membersData?.res || [],
-    userProfile?.circleID,
+  const { showSuccess } = useNotification()
+  const update = useUpdateChoreHistory()
+  const formId = useId()
+  const [performedAt, setPerformedAt] = useState(() =>
+    localDate(historyRecord.performedAt),
   )
-
-  const [completedDate, setCompletedDate] = useState('')
-  const [dueDate, setDueDate] = useState('')
-  const [notes, setNotes] = useState('')
-  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false)
-
-  // Reset form when modal opens with new data
-  useEffect(() => {
-    if (config?.isOpen && historyRecord?.performedAt) {
-      setCompletedDate(
-        moment(historyRecord.performedAt).format('YYYY-MM-DDTHH:mm'),
-      )
-      setDueDate(
-        historyRecord.dueDate
-          ? moment(historyRecord.dueDate).format('YYYY-MM-DDTHH:mm')
-          : '',
-      )
-      setNotes(historyRecord.notes || '')
-    }
-  }, [config?.isOpen, historyRecord])
-
-  // Don't render modal content if no valid historyRecord
-  if (!historyRecord?.performedAt) {
-    return null
-  }
-
-  if (!config?.isOpen) return null
+  const [dueDate, setDueDate] = useState(() => localDate(historyRecord.dueDate))
+  const [notes, setNotes] = useState(historyRecord.notes || '')
+  const [uploading, setUploading] = useState(false)
 
   if (isUserLoading || isMembersLoading) {
     return (
-      <ResponsiveModal
-        open
-        onClose={config.onClose}
-        title={t('common:loading')}
-      >
+      <AppModal open onClose={onClose} title={t('common:loading')}>
         <CircularProgress aria-label={t('common:loading')} />
-      </ResponsiveModal>
+      </AppModal>
     )
   }
 
-  if (!canEdit) {
+  if (
+    !canEditChoreHistory(
+      historyRecord,
+      userProfile?.id,
+      membersData?.res || [],
+      userProfile?.circleID,
+    )
+  ) {
     return (
       <PermissionDeniedModal
         open
-        onClose={config.onClose}
+        onClose={onClose}
         title={t('common:permissionDenied.historyTitle')}
         description={t('common:permissionDenied.historyDescription')}
       />
     )
   }
 
+  const changed =
+    notes !== (historyRecord.notes || '') ||
+    performedAt !== localDate(historyRecord.performedAt) ||
+    dueDate !== localDate(historyRecord.dueDate)
+  const canSave =
+    changed && !uploading && !update.isPending && Boolean(performedAt)
+  const noteLabel = [
+    ChoreHistoryStatus.SKIPPED,
+    ChoreHistoryStatus.REJECTED,
+  ].includes(historyRecord.status)
+    ? t('detail.reason')
+    : t('edit.note')
+
+  const save = event => {
+    event.preventDefault()
+    if (!canSave) return
+    update.mutate(
+      {
+        choreId,
+        historyId: historyRecord.id,
+        historyData: {
+          performedAt: storedDate(performedAt, historyRecord.performedAt),
+          dueDate: storedDate(dueDate, historyRecord.dueDate),
+          notes: notes || null,
+        },
+      },
+      {
+        onSuccess: data => {
+          onClose()
+          showSuccess(
+            data?.queued
+              ? {
+                  title: t('toast.updateQueued.title'),
+                  message: t('toast.updateQueued.message'),
+                }
+              : { title: t('toast.updated.title') },
+          )
+        },
+      },
+    )
+  }
+
   return (
-    <ResponsiveModal
-      open={config?.isOpen}
-      onClose={config?.onClose}
-      size='lg'
-      // fullWidth={true}
+    <AppModal
+      open
+      showHandle
+      onClose={update.isPending ? undefined : onClose}
+      showCloseButton={!update.isPending}
+      closeOnBackdrop={!changed && !uploading}
       title={t('edit.title')}
+      description={choreName}
       footer={
         <ModalActions
-          secondary={{ label: t('common:cancel'), onClick: config.onClose }}
+          secondary={{
+            label: t('common:cancel'),
+            disabled: update.isPending,
+            onClick: onClose,
+          }}
           primary={{
             label: t('common:save'),
-            onClick: () =>
-              config.onSave({
-                id: historyRecord.id,
-                performedAt: moment(completedDate).toISOString(),
-                dueDate: moment(dueDate).toISOString(),
-                notes,
-              }),
+            type: 'submit',
+            form: formId,
+            disabled: !canSave,
+            loading: update.isPending,
           }}
         />
       }
     >
-      <FormLabel>{t('chores:dueDate')}</FormLabel>
-      <Input
-        type='datetime-local'
-        value={dueDate}
-        onChange={e => {
-          setDueDate(e.target.value)
-        }}
-        sx={{ mb: 2 }}
-      />
-      <FormLabel>{t('edit.completedDate')}</FormLabel>
-      <Input
-        type='datetime-local'
-        value={completedDate}
-        onChange={e => {
-          setCompletedDate(e.target.value)
-        }}
-        sx={{ mb: 2 }}
-      />
-      <FormLabel>{t('edit.note')}</FormLabel>
-      <Input
-        fullWidth
-        multiline
-        label={t('edit.additionalNotes')}
-        placeholder={t('edit.additionalNotes')}
-        value={notes}
-        onChange={e => {
-          if (e.target.value.trim() === '') {
-            setNotes(null)
-            return
-          }
-          setNotes(e.target.value)
-        }}
-        size='md'
+      <Box
+        component='form'
+        id={formId}
+        onSubmit={save}
         sx={{
-          mb: 2,
+          display: 'grid',
+          gap: 2.5,
+          gridTemplateColumns: 'minmax(0, 1fr)',
         }}
-      />
-
-      <ConfirmationModal
-        config={{
-          isOpen: isDeleteModalOpen,
-          onClose: isConfirm => {
-            if (isConfirm) {
-              config.onDelete(historyRecord.id)
-            }
-            setIsDeleteModalOpen(false)
-          },
-          title: t('edit.deleteTitle'),
-          message: t('edit.deleteMessage'),
-          confirmText: t('common:delete'),
-          cancelText: t('common:cancel'),
-          color: 'danger',
-        }}
-      />
-    </ResponsiveModal>
+      >
+        <Box>
+          <Typography level='title-sm' sx={{ mb: 1 }}>
+            {noteLabel}
+          </Typography>
+          <RichTextField
+            ariaLabel={noteLabel}
+            entityId={choreId}
+            entityType='chore_completion_note'
+            placeholder={t('chores:choreView.notePlaceholder')}
+            value={notes}
+            onChange={setNotes}
+            onUploadingChange={setUploading}
+          />
+        </Box>
+        <Box
+          sx={{
+            display: 'grid',
+            gap: 1.5,
+            gridTemplateColumns:
+              'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
+          }}
+        >
+          <FormControl required>
+            <FormLabel>
+              {historyRecord.status === ChoreHistoryStatus.COMPLETED
+                ? t('edit.completedDate')
+                : t('activities.sort.date')}
+            </FormLabel>
+            <Input
+              type='datetime-local'
+              value={performedAt}
+              onChange={e => setPerformedAt(e.target.value)}
+              sx={{ minHeight: 44 }}
+            />
+          </FormControl>
+          <FormControl>
+            <FormLabel>{t('chores:dueDate')}</FormLabel>
+            <Input
+              type='datetime-local'
+              value={dueDate}
+              onChange={e => setDueDate(e.target.value)}
+              sx={{ minHeight: 44 }}
+            />
+          </FormControl>
+        </Box>
+        {update.isError && (
+          <Typography role='alert' color='danger' level='body-sm'>
+            {t('chores:choreView.saveFailed')}
+          </Typography>
+        )}
+      </Box>
+    </AppModal>
   )
+}
+
+EditHistoryModal.propTypes = {
+  choreId: PropTypes.oneOfType([PropTypes.number, PropTypes.string]).isRequired,
+  choreName: PropTypes.string,
+  historyRecord: PropTypes.shape({
+    id: PropTypes.number.isRequired,
+    performedAt: PropTypes.string,
+    dueDate: PropTypes.string,
+    notes: PropTypes.string,
+    status: PropTypes.number,
+  }).isRequired,
+  onClose: PropTypes.func.isRequired,
 }
 export default EditHistoryModal

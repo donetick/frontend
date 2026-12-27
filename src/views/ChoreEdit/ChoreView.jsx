@@ -82,7 +82,6 @@ import LoadingComponent from '../components/Loading.jsx'
 import PendingBadge from '../components/PendingBadge'
 import AssigneeModal from '../Modals/Inputs/AssigneeModal'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
-import NoteViewerModal from '../Modals/Inputs/NoteViewerModal'
 import NudgeModal from '../Modals/Inputs/NudgeModal'
 import WriteNFCModal from '../Modals/Inputs/WriteNFCModal'
 import { useProjects } from '../Projects/ProjectQueries'
@@ -145,7 +144,6 @@ const ChoreView = () => {
   const [sheet, setSheet] = useState(null)
   const [isEditingDescription, setIsEditingDescription] = useState(false)
   const isMobile = useResponsiveQuery('mobile')
-  const [noteViewerConfig, setNoteViewerConfig] = useState({ isOpen: false })
   const [timerActionConfig, setTimerActionConfig] = useState({ isOpen: false })
   const { data: circleMembersData, isLoading: isCircleMembersLoading } =
     useCircleMembers()
@@ -911,18 +909,7 @@ const ChoreView = () => {
             </Button>
           }
         >
-          <TaskActivity
-            entries={recentActivity}
-            performers={performers}
-            onViewNote={content =>
-              setNoteViewerConfig({
-                isOpen: true,
-                title: t('choreView.note'),
-                content,
-                onClose: () => setNoteViewerConfig({ isOpen: false }),
-              })
-            }
-          />
+          <TaskActivity entries={recentActivity} performers={performers} />
         </Section>
       )}
 
@@ -963,7 +950,6 @@ const ChoreView = () => {
 
       <ConfirmationModal config={confirmModelConfig} />
       <ConfirmationModal config={timerActionConfig} />
-      <NoteViewerModal config={noteViewerConfig} />
       {activeModal === 'completeWithDetails' && (
         <CompleteWithDetailsModal
           choreId={chore.id}
