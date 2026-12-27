@@ -2,7 +2,7 @@
   "permissionDenied": {
     "title": "Von jemand anderem verwaltet",
     "itemDescription": "Du kannst dieses Element ansehen, aber nur die Person, die es erstellt hat, kann es bearbeiten oder löschen. Frag sie, wenn sich etwas ändern soll.",
-    "labelDescription": "Diese Beschriftung wurde mit dir geteilt. Nur die Person, die sie erstellt hat, kann sie bearbeiten oder löschen. Du kannst sie trotzdem verwenden, um Aufgaben zu ordnen.",
+    "labelDescription": "Dieses Label wurde mit dir geteilt. Nur die Person, die es erstellt hat, kann es bearbeiten oder löschen. Du kannst es trotzdem verwenden, um Aufgaben zu ordnen.",
     "projectDescription": "Dieses Projekt wurde mit dir geteilt. Nur die Person, die es erstellt hat, kann seine Einstellungen ändern oder es löschen. Du kannst es trotzdem öffnen und die Aufgaben sehen, auf die du Zugriff hast.",
     "historyManageTitle": "Dieser Verlaufseintrag ist schreibgeschützt",
     "historyManageDescription": "Du kannst diesen Eintrag ansehen, hast aber keine Berechtigung, ihn zu bearbeiten oder zu löschen. Frag einen Administrator des Kreises, wenn sich etwas ändern soll.",
@@ -90,7 +90,7 @@
     "mobileNavigation": "Hauptnavigation",
     "archived": "Archiv",
     "things": "Dinge",
-    "labels": "Beschriftungen",
+    "labels": "Labels",
     "projects": "Projekte",
     "filters": "Filter",
     "activities": "Aktivitäten",
@@ -123,7 +123,7 @@
       "archivedTasks": "Archivierte Aufgaben",
       "history": "Notizen",
       "projects": "Projekte",
-      "labels": "Beschriftungen",
+      "labels": "Labels",
       "people": "Personen",
       "settings": "Einstellungen",
       "actions": "Schnellaktionen"

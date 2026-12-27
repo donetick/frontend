@@ -1,7 +1,7 @@
 {
   "title": "Aufgaben",
   "templateLibrary": {
-    "title": "Vorlagenbibliothek",
+    "title": "Fertige Routinen",
     "steps": {
       "choose": "Aufgaben auswählen"
     },
@@ -57,11 +57,11 @@
     "item": "Eintrag {{number}}",
     "nameRequired": "Gib diesem Eintrag einen Namen, um fortzufahren.",
     "scheduleLabel": "Zeitplan für {{name}}",
-    "intro": "Fertige Routinen für die Dinge, um die du dich kümmerst. Wähle eine Vorlage, passe sie an und prüfe alles, bevor die Aufgaben hinzugefügt werden.",
-    "browse": "Vorlagen durchsuchen",
+    "intro": "Fertige Routinen für die Dinge, um die du dich kümmerst. Wähle eine Routine, passe sie an und prüfe alles, bevor die Aufgaben hinzugefügt werden.",
+    "browse": "Routinen durchsuchen",
     "starters": "Beliebte Routinen",
     "moreTemplates": "Weitere Routinen",
-    "search": "Vorlagen und Aufgaben durchsuchen",
+    "search": "Routinen und Aufgaben durchsuchen",
     "category": "Kategorie",
     "categories": {
       "all": "Alle Kategorien",
@@ -75,7 +75,7 @@
       "outdoors": "Draußen & Haustiere",
       "personal": "Persönlich"
     },
-    "back": "Zurück zu den Vorlagen",
+    "back": "Zurück zu den Routinen",
     "addCustomTask": "Aufgabe hinzufügen",
     "confirmAddCustomTask": "Hinzufügen",
     "removeCustomTask": "{{title}} entfernen",
@@ -83,13 +83,13 @@
     "optionalTasks": "Optionale Aufgaben",
     "subtaskCount_one": "{{count}} Unteraufgabe",
     "subtaskCount_other": "{{count}} Unteraufgaben",
-    "results_one": "{{count}} Vorlage",
-    "results_other": "{{count}} Vorlagen",
+    "results_one": "{{count}} Routine",
+    "results_other": "{{count}} Routinen",
     "taskCount_one": "{{count}} wiederkehrende Aufgabe",
     "taskCount_other": "{{count}} wiederkehrende Aufgaben",
-    "empty": "Keine Vorlage passt zu deiner Suche. Versuche einen anderen Suchbegriff oder eine andere Kategorie.",
+    "empty": "Keine Routine passt zu deiner Suche. Versuche einen anderen Suchbegriff oder eine andere Kategorie.",
     "clear": "Filter zurücksetzen",
-    "view": "Vorschau der Vorlage",
+    "view": "Vorschau der Routine",
     "nameEach": "Gib jedem Eintrag einen anderen Namen.",
     "changeSchedule": "Zeitplan für {{name}} ändern: {{schedule}}",
     "weekdayFor": "Wochentag für {{name}}",
@@ -431,7 +431,7 @@
     "noDueDateDesc_other": "{{count}} Aufgaben benötigen eine Frist"
   },
   "labels": {
-    "label": "Beschriftungen"
+    "label": "Labels"
   },
   "actionMenu": {
     "view": "Anzeigen",
@@ -648,7 +648,7 @@
     "more": "Mehr",
     "priority": "Priorität",
     "assignee": "Zugewiesene Person",
-    "labels": "Beschriftungen",
+    "labels": "Labels",
     "labelsHint": "Tippen zum Hinzufügen · erneut tippen zum Entfernen",
     "done": "Fertig",
     "noPriority": "Keine",
@@ -913,7 +913,7 @@
     "deleteAttachmentFailed": "Anhang konnte nicht gelöscht werden.",
     "project": "Projekt",
     "defaultProject": "Standardprojekt",
-    "labels": "Beschriftungen",
+    "labels": "Labels",
     "addNewLabel": "Neues Label hinzufügen",
     "scan": "Scannen",
     "create": "Erstellen"
@@ -1127,7 +1127,7 @@
     "statusHeading": "Status",
     "priority": "Priorität",
     "dueDate": "Fälligkeitsdatum",
-    "labels": "Beschriftungen",
+    "labels": "Labels",
     "projects": "Projekte",
     "defaultProject": "Standardprojekt",
     "points": "Punkte",
@@ -1144,7 +1144,7 @@
     "noTasksDescription": "Erstelle deine erste Aufgabe. Donetick behält im Blick, wann sie fällig ist, wer an der Reihe ist und was als Nächstes kommt.",
     "createTask": "Aufgabe erstellen",
     "moreOptions": "Weitere Optionen",
-    "browseTemplates": "Vorlagen durchsuchen",
+    "browseTemplates": "Routinen durchsuchen",
     "noMatchTitle": "Keine Aufgaben passen zu dieser Ansicht",
     "noMatchSearch": "Keine Treffer für „{{term}}“. Versuche eine andere Suche oder entferne Einschränkungen der Liste.",
     "noMatchFilters": "Du hast Aufgaben, aber keine davon entspricht den aktuell gesetzten Filtern.",
