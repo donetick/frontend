@@ -24,12 +24,14 @@ const TEMPLATE_ENTRY_POINT_SCHEMA =
   'enum:empty_state,project_empty_state,home_empty_state,onboarding,add_task,' +
   'settings,navigation,direct_link,developer,unknown'
 
-// Every screen of the first-run flow, in order. slide_* are the carousel.
+// Every screen of the first-run flow, in order. slide_* are the carousel, and
+// have to match SLIDES in OnboardingView.jsx. slide_reminders is only sent by
+// older builds.
 // After signup the official instance shows heard_about (the attribution
 // question) and self-hosted shows privacy.
 const ONBOARDING_STEP_SCHEMA =
-  'enum:slide_problem,slide_capture,slide_circle,slide_reminders,' +
-  'get_started,signup,heard_about,privacy,circle_setup,circle_waiting,starter,' +
+  'enum:slide_problem,slide_capture,slide_views,slide_circle,' +
+  'slide_reminders,get_started,signup,heard_about,privacy,circle_setup,circle_waiting,starter,' +
   'starter_review,starter_typed,starter_reminders,circle_invite,bridge,ready'
 
 export const EVENT_SCHEMAS = {
@@ -54,9 +56,10 @@ export const EVENT_SCHEMAS = {
     option: 'string',
     step: 'string',
   }),
-  // Sent once when starter tasks are saved: whether they were typed in or
-  // picked from our suggestions, and who they are for. `household` is missing
-  // when that question was left blank. Never the task names.
+  // Sent when starter tasks are saved: whether they were typed in or picked
+  // from our suggestions, and who they are for. If only some could be saved,
+  // trying again sends another one for the rest. `household` is missing when
+  // that question was left blank. Never the task names.
   starter_tasks_added: withCommon({
     task_source: 'enum:typed,suggested',
     // Keep synchronized with HOUSEHOLD_TYPES in src/data/starterTasks.js.

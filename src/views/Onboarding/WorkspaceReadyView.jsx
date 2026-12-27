@@ -19,6 +19,7 @@ import {
 import { haptic } from '../../utils/Onboarding'
 import { authButtonSx } from '../Authorization/authStyles'
 import { IconHalo, OnboardingHeading, OnboardingShell } from './OnboardingParts'
+import { useTickedTasks } from './useTickedTasks'
 import WeekPreview, { WeekStrip } from './WeekPreview'
 
 /**
@@ -31,7 +32,7 @@ const WorkspaceReadyView = () => {
   // Set when an admin has just let this user into an existing circle.
   const { circleName, joinedCircle } = useLocation().state ?? {}
   const queryClient = useQueryClient()
-  const { data: userProfile } = useUserProfile()
+  const { data: userProfile, isLoading: isProfileLoading } = useUserProfile()
   const { data: chores, isError, isPending } = useChores()
   const [busy, setBusy] = useState(null)
 
@@ -88,11 +89,17 @@ const WorkspaceReadyView = () => {
   }
 
   // In a circle of their own, their list is what they just added.
-  const ownTasks = (chores?.res ?? []).filter(
-    chore => !chore.createdBy || chore.createdBy === userProfile?.id,
+  const {
+    isDone,
+    tasks: ownTasks,
+    toggle,
+  } = useTickedTasks(
+    (chores?.res ?? []).filter(
+      chore => !chore.createdBy || chore.createdBy === userProfile?.id,
+    ),
   )
   // Only someone starting out has a list to load.
-  const isLoadingTasks = !joinedCircle && (isPending || !userProfile)
+  const isLoadingTasks = !joinedCircle && (isPending || isProfileLoading)
   const hasTasks = !joinedCircle && ownTasks.length > 0
 
   const heading = () => {
@@ -112,8 +119,8 @@ const WorkspaceReadyView = () => {
         subtitle: t('workspaceReady.weekSubtitle'),
       }
     }
-    // Couldn't load the list, so don't claim it is empty.
-    if (isError) return { title: t('workspaceReady.allSet') }
+    // Couldn't load the list, or tell whose it is: don't claim it is empty.
+    if (isError || !userProfile) return { title: t('workspaceReady.allSet') }
     return {
       title: t('workspaceReady.emptyTitle'),
       subtitle: t('workspaceReady.emptySubtitle'),
@@ -172,7 +179,7 @@ const WorkspaceReadyView = () => {
           <WeekStrip tasks={ownTasks} />
         )}
         <OnboardingHeading {...heading()} />
-        <WeekPreview tasks={ownTasks} />
+        <WeekPreview isDone={isDone} tasks={ownTasks} onToggle={toggle} />
       </OnboardingShell>
     )
   }

@@ -1,6 +1,6 @@
 import { CheckRounded } from '@mui/icons-material'
 import { Box, Link, Typography } from '@mui/joy'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { MOTION } from '../../constants/motion'
 import { swipeSx, useScreenSwipe } from './useScreenSwipe'
@@ -130,6 +130,27 @@ export const OnboardingShell = ({
     onBack: onSwipeBack,
     onForward: onSwipeForward,
   })
+  const footerRef = useRef(null)
+  const hasFooter = Boolean(footer)
+
+  // Lets toasts stack above the buttons; see NotificationProvider.
+  useEffect(() => {
+    if (!hasFooter) return
+    const node = footerRef.current
+    const root = document.documentElement
+    const observer = new ResizeObserver(() =>
+      root.style.setProperty(
+        '--bottom-action-bar-height',
+        `${node.offsetHeight}px`,
+      ),
+    )
+    observer.observe(node)
+    return () => {
+      observer.disconnect()
+      root.style.removeProperty('--bottom-action-bar-height')
+    }
+  }, [hasFooter])
+
   return (
     <Box
       component='main'
@@ -163,6 +184,7 @@ export const OnboardingShell = ({
       </Box>
       {footer && (
         <Box
+          ref={footerRef}
           data-screen-part='footer'
           sx={{
             position: 'sticky',

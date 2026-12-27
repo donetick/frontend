@@ -98,13 +98,16 @@ const CircleInviteView = () => {
   const { t } = useTranslation()
   const navigate = useScreenNavigate()
   const { showNotification } = useNotification()
-  const { data: userProfile } = useUserProfile()
-  const [circles, setCircles] = useState([])
+  const { data: userProfile, isLoading: isProfileLoading } = useUserProfile()
+  const [circles, setCircles] = useState(null)
   const [loadFailed, setLoadFailed] = useState(false)
   const [isSharing, setIsSharing] = useState(false)
 
   const circle = findOwnCircle(circles, userProfile)
   const inviteCode = circle?.invite_code
+  // Loaded, but without a code: say so rather than leave dead buttons.
+  const isUnavailable =
+    loadFailed || (circles && !isProfileLoading && !inviteCode)
 
   const inviteText = circle?.name
     ? t('circleSetup.shareTextNamed', { name: circle.name })
@@ -113,7 +116,10 @@ const CircleInviteView = () => {
   useEffect(() => {
     track('onboarding_step_viewed', { step: 'circle_invite' })
     GetUserCircle()
-      .then(resp => resp.json())
+      .then(resp => {
+        if (!resp?.ok) throw new Error('Circles did not load')
+        return resp.json()
+      })
       .then(data => setCircles(data.res ?? []))
       .catch(() => setLoadFailed(true))
   }, [])
@@ -163,7 +169,7 @@ const CircleInviteView = () => {
       />
 
       <Box sx={{ ...enter(120) }}>
-        {loadFailed && (
+        {isUnavailable && (
           <Typography
             level='body-sm'
             role='status'

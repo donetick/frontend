@@ -867,6 +867,9 @@
     "back": "Back",
     "failedTitle": "Couldn't add your tasks",
     "failedBody": "Check your connection and try again, or skip and add them later.",
+    "partlyFailedTitle_one": "Couldn't add {{count}} task",
+    "partlyFailedTitle_other": "Couldn't add {{count}} tasks",
+    "partlyFailedBody": "The rest are saved. Try again, or skip for now.",
     "remove": "Remove {{name}}",
     "dayAtTime": "{{day}} at {{time}}",
     "typed": {

@@ -83,7 +83,7 @@ const LockScreen = ({ day, time, title }) => {
 /**
  * When to be reminded, asked before the phone's own popup so that has a reason
  * behind it. Either answer saves the tasks with the chosen time, so turning
- * notifications on later just works.
+ * notifications on later just works. `onSkip` leaves without saving.
  */
 const StarterRemindersStage = ({
   isAllowed,
@@ -182,9 +182,11 @@ const StarterRemindersStage = ({
             <QuietLink disabled={Boolean(busy)} onClick={onBack}>
               {t('starterTasks.back')}
             </QuietLink>
-            <QuietLink disabled={Boolean(busy)} onClick={onSkip}>
-              {t('starterTasks.skip')}
-            </QuietLink>
+            {onSkip && (
+              <QuietLink disabled={Boolean(busy)} onClick={onSkip}>
+                {t('starterTasks.skip')}
+              </QuietLink>
+            )}
           </FooterLinks>
         </>
       }
