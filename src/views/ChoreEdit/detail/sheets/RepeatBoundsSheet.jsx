@@ -1,4 +1,4 @@
-import { Box, Divider, Input, Option, Select, Typography } from '@mui/joy'
+import { Box, Divider, Input, Typography } from '@mui/joy'
 import moment from 'moment'
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -8,6 +8,7 @@ import {
   boundedDates,
   boundsFields,
   boundsOf,
+  defaultSeason,
   ENDS,
   firstInSeason,
   getBoundsError,
@@ -17,9 +18,10 @@ import {
 import { describeBounds } from '../describeBounds'
 import { describeRepeat } from '../describeRepeat'
 import DateTile from './DateTile'
-import { ChoiceRow, Reveal, Row, SheetSummary, Stepper } from './FormParts'
+import { Reveal, Row, SheetSummary, Stepper } from './FormParts'
 import FormSheet from './FormSheet'
 import Pills from './Pills'
+import SeasonFields from './SeasonFields'
 
 const DAY_ONLY = 'YYYY-MM-DD'
 const MAX_TIMES = 999
@@ -27,10 +29,6 @@ const DEFAULT_TIMES = 10
 const SHOWN = 4
 
 const softField = { borderRadius: 'md', boxShadow: 'none', minHeight: 44 }
-
-const pad = value => String(value).padStart(2, '0')
-// Any leap year, so that 29 February can be picked.
-const daysIn = month => moment(`2000-${pad(month)}-01`).daysInMonth()
 
 const formatDay = (date, language) =>
   new Intl.DateTimeFormat(language, {
@@ -44,70 +42,13 @@ const formatDay = (date, language) =>
 const toForm = task => {
   const { season, stop } = boundsOf(task)
   const due = moment(task.nextDueDate || undefined)
-  const last = moment(due).add(5, 'months').endOf('month')
   return {
     date: stop?.date || moment(due).add(3, 'months').format(DAY_ONLY),
     ends: stop?.date ? ENDS.DATE : stop?.limit ? ENDS.TIMES : ENDS.NEVER,
-    season: season || {
-      end: last.format('MM-DD'),
-      start: moment(due).startOf('month').format('MM-DD'),
-    },
+    season: season || defaultSeason(due),
     someOfYear: Boolean(season),
     times: Math.max(1, timesLeft(task) ?? DEFAULT_TIMES),
   }
-}
-
-/** A day of the year, without one: a month, and a day in it. */
-const MonthDayRow = ({ label, onChange, value }) => {
-  const { t } = useTranslation('chores')
-  const { language } = useLocalization()
-  const labelId = useId()
-  const [month, day] = value.split('-').map(Number)
-  const set = (nextMonth, nextDay) =>
-    onChange(`${pad(nextMonth)}-${pad(Math.min(nextDay, daysIn(nextMonth)))}`)
-  const names = Array.from({ length: 12 }, (_, index) =>
-    new Intl.DateTimeFormat(language, { month: 'long' }).format(
-      new Date(2000, index, 1),
-    ),
-  )
-  return (
-    <Row label={label} labelId={labelId}>
-      <Box sx={{ display: 'flex', gap: 1 }}>
-        <Select
-          color='neutral'
-          variant='soft'
-          value={day}
-          onChange={(_, next) => next && set(month, next)}
-          slotProps={{
-            button: { 'aria-label': `${label}: ${t('taskPage.bounds.day')}` },
-          }}
-          sx={{ ...softField, minWidth: 72 }}
-        >
-          {Array.from({ length: daysIn(month) }, (_, index) => (
-            <Option key={index + 1} value={index + 1} sx={{ minHeight: 44 }}>
-              {index + 1}
-            </Option>
-          ))}
-        </Select>
-        <Select
-          color='neutral'
-          variant='soft'
-          value={month}
-          onChange={(_, next) => next && set(next, day)}
-          slotProps={{
-            button: { 'aria-label': `${label}: ${t('taskPage.bounds.month')}` },
-          }}
-          sx={{ ...softField, minWidth: 128 }}
-        >
-          {names.map((name, index) => (
-            <Option key={name} value={index + 1} sx={{ minHeight: 44 }}>
-              {name}
-            </Option>
-          ))}
-        </Select>
-      </Box>
-    </Row>
-  )
 }
 
 const Dates = ({ dates, label, marked }) => (
@@ -290,30 +231,11 @@ const RepeatBoundsSheet = ({ onBack, onClose, onSave, task }) => {
       {supportsSeason(task) && (
         <>
           <Divider sx={{ mb: 0.5, mt: 1.5 }} />
-          <ChoiceRow
-            label={t('taskPage.bounds.timeOfYear')}
-            value={someOfYear}
-            options={[
-              { label: t('taskPage.bounds.allYear'), value: false },
-              { label: t('taskPage.bounds.someOfYear'), value: true },
-            ]}
-            onChange={value => change({ someOfYear: value })}
+          <SeasonFields
+            someOfYear={someOfYear}
+            season={season}
+            change={change}
           />
-          <Reveal open={someOfYear}>
-            {['start', 'end'].map(edge => (
-              <MonthDayRow
-                key={edge}
-                label={t(`taskPage.bounds.${edge === 'start' ? 'from' : 'to'}`)}
-                value={season[edge]}
-                onChange={value =>
-                  change({ season: { ...season, [edge]: value } })
-                }
-              />
-            ))}
-            <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
-              {t('taskPage.bounds.seasonHint')}
-            </Typography>
-          </Reveal>
         </>
       )}
 

@@ -132,12 +132,15 @@ const WhoSheet = ({
   onSave,
   people,
   projectIsPrivate,
+  startShared = false,
   task,
 }) => {
   const { t } = useTranslation('chores')
   const { awayNow } = useAwayPeriods()
   const { status } = useAwayText()
-  const [several, setSeveral] = useState(task.assignees?.length > 1)
+  const [several, setSeveral] = useState(
+    startShared || task.assignees?.length > 1,
+  )
 
   if (several) {
     return (

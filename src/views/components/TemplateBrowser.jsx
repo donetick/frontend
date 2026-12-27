@@ -1,10 +1,9 @@
 import {
   ArrowForward,
-  Check,
   ChevronRight,
   Clear,
-  ExpandMore,
   Search,
+  Tune,
 } from '@mui/icons-material'
 import {
   Box,
@@ -29,6 +28,7 @@ import {
   templateTaskTitle,
   visibleTaskIndexes,
 } from '../../data/taskTemplates'
+import { describeTemplateRepeat } from '../../utils/taskImport/templateRepeat'
 import { templateIcon } from './templateIcons'
 
 // Long enough that a pause mid-word is not reported as a failed search.
@@ -41,7 +41,7 @@ const remainingTemplates = taskTemplates.filter(
 
 // Scrolls the modal body only. scrollIntoView would also scroll the modal's
 // clipped outer layers and push its header off screen.
-function centerInScroller(element) {
+function findScroller(element) {
   let scroller = element.parentElement
   while (
     scroller &&
@@ -51,6 +51,11 @@ function centerInScroller(element) {
     )
   )
     scroller = scroller.parentElement
+  return scroller
+}
+
+function centerInScroller(element) {
+  const scroller = findScroller(element)
   if (!scroller) return
   const row = element.getBoundingClientRect()
   const view = scroller.getBoundingClientRect()
@@ -62,7 +67,9 @@ function FeaturedTemplate({ onSelect }) {
   const titleId = useId()
   const previewId = useId()
   const rowKey = `featured:${featuredTemplate.id}`
-  const taskIndexes = visibleTaskIndexes(featuredTemplate)
+  const tasks = visibleTaskIndexes(featuredTemplate).map(
+    index => featuredTemplate.document.tasks[index],
+  )
 
   return (
     <Box
@@ -87,13 +94,11 @@ function FeaturedTemplate({ onSelect }) {
             {featuredTemplate.name}
           </Typography>
         </Stack>
-        <Typography level='body-sm'>
-          {t('templateLibrary.taskCount', { count: taskIndexes.length })}
-        </Typography>
+        <Typography level='body-sm'>{featuredTemplate.description}</Typography>
       </Stack>
       <Stack
         component='ul'
-        spacing={0.75}
+        spacing={0.5}
         sx={{
           p: 0,
           m: 0,
@@ -102,16 +107,23 @@ function FeaturedTemplate({ onSelect }) {
           gridRow: { sm: '1 / span 2' },
         }}
       >
-        {taskIndexes.slice(0, 3).map(index => (
-          <Typography
-            key={index}
+        {tasks.map(task => (
+          <Box
+            key={task.title}
             component='li'
-            level='body-sm'
-            startDecorator={<Check aria-hidden sx={{ fontSize: 16 }} />}
-            sx={{ alignItems: 'baseline' }}
+            sx={{ display: 'flex', gap: 1, alignItems: 'baseline' }}
           >
-            {templateTaskTitle(featuredTemplate.document.tasks[index])}
-          </Typography>
+            <Typography
+              level='body-xs'
+              textColor='text.secondary'
+              sx={{ minWidth: '4ch', fontWeight: 600 }}
+            >
+              {describeTemplateRepeat(task.repeat, t, { shortDay: true })}
+            </Typography>
+            <Typography level='body-sm' textColor='text.primary'>
+              {templateTaskTitle(task)}
+            </Typography>
+          </Box>
         ))}
       </Stack>
       <Button
@@ -158,12 +170,12 @@ function TemplateRows({ onSelect, section, templates }) {
               onClick={() => onSelect(template, rowKey)}
               sx={{
                 display: 'flex',
-                alignItems: 'center',
+                alignItems: 'flex-start',
                 gap: 1.5,
                 width: '100%',
                 minHeight: 48,
                 px: 1,
-                py: 0.75,
+                py: 1.25,
                 border: 'none',
                 borderRadius: 'sm',
                 bgcolor: 'transparent',
@@ -184,18 +196,32 @@ function TemplateRows({ onSelect, section, templates }) {
                 aria-hidden
                 sx={{ fontSize: 22, color: 'text.secondary', flexShrink: 0 }}
               />
-              <Typography level='title-sm' sx={{ flex: 1, minWidth: 0 }}>
-                {template.name}
-              </Typography>
-              <Typography
-                level='body-xs'
-                textColor='text.secondary'
-                sx={{ flexShrink: 0 }}
-              >
-                {t('templateLibrary.taskCount', {
-                  count: visibleTaskIndexes(template).length,
-                })}
-              </Typography>
+              <Box sx={{ flex: 1, minWidth: 0 }}>
+                <Stack
+                  direction='row'
+                  spacing={1}
+                  sx={{
+                    alignItems: 'baseline',
+                    justifyContent: 'space-between',
+                  }}
+                >
+                  <Typography level='title-sm' sx={{ fontWeight: 600 }}>
+                    {template.name}
+                  </Typography>
+                  <Typography
+                    level='body-xs'
+                    textColor='text.secondary'
+                    sx={{ flexShrink: 0 }}
+                  >
+                    {t('templateLibrary.taskCount', {
+                      count: visibleTaskIndexes(template).length,
+                    })}
+                  </Typography>
+                </Stack>
+                <Typography level='body-sm' sx={{ mt: 0.25 }}>
+                  {template.description}
+                </Typography>
+              </Box>
               <ChevronRight
                 aria-hidden
                 sx={{
@@ -226,9 +252,14 @@ function TemplateSection({ onSelect, section, templates, title }) {
       <Typography
         id={headingId}
         component='h3'
-        level='title-sm'
-        textColor='text.secondary'
-        sx={{ px: 1, mb: 0.5, fontWeight: 600 }}
+        level='title-md'
+        sx={{
+          px: 1,
+          pb: 1,
+          borderBottom: '1px solid',
+          borderColor: 'divider',
+          fontWeight: 650,
+        }}
       >
         {title}
       </Typography>
@@ -252,20 +283,18 @@ TemplateSection.propTypes = {
  * Search and category selection go straight to matching templates.
  */
 export default function TemplateBrowser({
-  browsingMore,
   category,
   entryPoint,
   onCategoryChange,
   onQueryChange,
   onSelect,
-  onToggleBrowse,
   query,
   returnTo,
 }) {
   const { t } = useTranslation('chores')
-  const catalogId = useId()
   const rootRef = useRef(null)
   const searchRef = useRef(null)
+  const showTop = () => findScroller(rootRef.current)?.scrollTo({ top: 0 })
   const filtering = Boolean(query.trim()) || category !== 'all'
   const results = filtering ? filterTaskTemplates(query, category) : []
   const searchFailed = Boolean(query.trim()) && !results.length
@@ -297,13 +326,21 @@ export default function TemplateBrowser({
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: { xs: '1fr', sm: 'minmax(0, 1fr) auto' },
+          position: 'sticky',
+          top: 0,
+          zIndex: 2,
+          bgcolor: 'background.surface',
+          py: 0.75,
+          gridTemplateColumns: 'minmax(0, 1fr) auto',
           gap: 1,
         }}
       >
         <Input
           value={query}
-          onChange={event => onQueryChange(event.target.value)}
+          onChange={event => {
+            showTop()
+            onQueryChange(event.target.value)
+          }}
           placeholder={t('templateLibrary.search')}
           startDecorator={<Search />}
           size='lg'
@@ -320,6 +357,7 @@ export default function TemplateBrowser({
                 variant='plain'
                 aria-label={t('templateLibrary.clearSearch')}
                 onClick={() => {
+                  showTop()
                   onQueryChange('')
                   searchRef.current?.focus()
                 }}
@@ -330,12 +368,44 @@ export default function TemplateBrowser({
           }
         />
         <Select
-          aria-label={t('templateLibrary.category')}
+          slotProps={{
+            button: { 'aria-label': t('templateLibrary.category') },
+          }}
+          renderValue={option => (
+            <Stack
+              component='span'
+              direction='row'
+              sx={{ gap: 1, alignItems: 'center', minWidth: 0 }}
+            >
+              <Tune aria-hidden />
+              <Typography
+                noWrap
+                component='span'
+                sx={{
+                  display: {
+                    xs: category === 'all' ? 'none' : 'inline',
+                    sm: 'inline',
+                  },
+                }}
+              >
+                {option?.label}
+              </Typography>
+            </Stack>
+          )}
           value={category}
           onChange={(_, value) => {
-            if (value) onCategoryChange(value)
+            if (value) {
+              showTop()
+              onCategoryChange(value)
+            }
           }}
-          sx={{ minHeight: 44 }}
+          sx={{
+            minHeight: 44,
+            maxWidth: { xs: '44vw', sm: 'none' },
+            ...(category === 'all' && {
+              '& .MuiSelect-indicator': { display: { xs: 'none', sm: 'flex' } },
+            }),
+          }}
         >
           {templateCategories.map(value => (
             <Option key={value} value={value} sx={{ minHeight: 44 }}>
@@ -388,43 +458,22 @@ export default function TemplateBrowser({
             templates={otherStarters}
             onSelect={onSelect}
           />
-          <Button
-            variant='outlined'
-            color='neutral'
-            aria-expanded={browsingMore}
-            aria-controls={catalogId}
-            endDecorator={
-              <ExpandMore
-                sx={{ transform: browsingMore ? 'rotate(180deg)' : undefined }}
-              />
-            }
-            onClick={onToggleBrowse}
-            sx={{ minHeight: 44 }}
-          >
-            {t('templateLibrary.moreTemplates')}
-          </Button>
-          <Box id={catalogId} hidden={!browsingMore}>
-            {browsingMore && (
-              <Stack spacing={2}>
-                {templateCategories.map(value => {
-                  const templates = remainingTemplates.filter(
-                    template => template.category === value,
-                  )
-                  return (
-                    templates.length > 0 && (
-                      <TemplateSection
-                        key={value}
-                        section={value}
-                        title={t(`templateLibrary.categories.${value}`)}
-                        templates={templates}
-                        onSelect={onSelect}
-                      />
-                    )
-                  )
-                })}
-              </Stack>
-            )}
-          </Box>
+          {templateCategories.map(value => {
+            const templates = remainingTemplates.filter(
+              template => template.category === value,
+            )
+            return (
+              templates.length > 0 && (
+                <TemplateSection
+                  key={value}
+                  section={value}
+                  title={t(`templateLibrary.categories.${value}`)}
+                  templates={templates}
+                  onSelect={onSelect}
+                />
+              )
+            )
+          })}
         </>
       )}
     </Stack>
@@ -441,13 +490,11 @@ const visuallyHidden = {
 }
 
 TemplateBrowser.propTypes = {
-  browsingMore: PropTypes.bool.isRequired,
   category: PropTypes.string.isRequired,
   entryPoint: PropTypes.string.isRequired,
   onCategoryChange: PropTypes.func.isRequired,
   onQueryChange: PropTypes.func.isRequired,
   onSelect: PropTypes.func.isRequired,
-  onToggleBrowse: PropTypes.func.isRequired,
   query: PropTypes.string.isRequired,
   returnTo: PropTypes.string,
 }

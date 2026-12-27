@@ -11,22 +11,25 @@ export const templateCategories = [
   'daily',
   'cleaning',
   'kitchen',
+  'pets',
+  'personal',
+  'outdoors',
   'homeAppliances',
   'homeSystems',
   'vehicles',
   'technology',
-  'outdoors',
-  'personal',
 ]
 
 // The short list the library opens with, featured one first. Curated by hand to
 // lead with what people do rather than what they own.
 const STARTER_TEMPLATE_IDS = [
-  'morning-routine',
-  'bedtime-routine',
-  'school-days',
   'home-reset',
+  'meals',
+  'bin-night',
+  'morning-routine',
+  'school-days',
   'pet-care',
+  'shared-home',
 ]
 export const starterTemplates = STARTER_TEMPLATE_IDS.map(id =>
   taskTemplates.find(template => template.id === id),
@@ -67,7 +70,11 @@ const searchIndex = new Map(
       body: toWords(
         [
           template.description,
-          ...template.document.tasks.map(task => task.title),
+          ...templateCapabilities(template).map(group => group.label),
+          ...template.document.tasks.flatMap(task => [
+            templateTaskTitle(task),
+            ...(task.subtasks ?? []),
+          ]),
         ].join(' '),
       ),
     },
@@ -126,11 +133,14 @@ export function templateCapabilities(template) {
 }
 
 // Indexes of the tasks a template offers once `enabled` capabilities are on.
-// Untagged tasks are always included; tagged tasks only when their group is on.
-export function visibleTaskIndexes(template, enabled = []) {
+// Opening and closing tasks are only meaningful when there is a season.
+export function visibleTaskIndexes(template, enabled = [], season = null) {
   return template.document.tasks
     .map((task, index) =>
-      !task.capability || enabled.includes(task.capability) ? index : -1,
+      (!task.seasonOnly || season) &&
+      (!task.capability || enabled.includes(task.capability))
+        ? index
+        : -1,
     )
     .filter(index => index !== -1)
 }
@@ -141,4 +151,6 @@ export function capabilityTaskIndexes(template, capability) {
     .filter(index => index !== -1)
 }
 
-export const templateTaskTitle = task => task.title.replace(' — {{ item }}', '')
+export function templateTaskTitle(task) {
+  return task.title.replace(' — {{ item }}', '')
+}

@@ -15,6 +15,7 @@ export default defineConfig({
     'photo-task.spec.js',
     'reminders.spec.js',
     'schedule.spec.js',
+    'template-library.spec.js',
     'split-pane-shortcuts.spec.js',
   ],
   workers: 1,

@@ -4,7 +4,6 @@ import {
   CalendarMonth,
   Check,
   DeleteOutline,
-  ExpandMore,
   FolderOpen,
   Group,
   LabelOutlined,
@@ -23,7 +22,6 @@ import {
   Stack,
   Typography,
 } from '@mui/joy'
-import moment from 'moment'
 import PropTypes from 'prop-types'
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -35,24 +33,29 @@ import { usePaywall } from '../../contexts/PaywallContext'
 import {
   capabilityTaskIndexes,
   templateCapabilities,
-  templateTaskTitle,
   visibleTaskIndexes,
 } from '../../data/taskTemplates'
 import { useTaskImportRun } from '../../hooks/useTaskImportRun'
 import { formatDueDate } from '../../utils/ChoreCardHelpers'
 import { sanitizeRemindersForPlan } from '../../utils/entitlements'
 import { resolvePhotoURL } from '../../utils/Helpers'
+import { filterMembersForProject } from '../../utils/ProjectAccess'
 import { describeReminders } from '../../utils/ReminderText'
-import { DEFAULT_TIME } from '../../utils/TaskDraft'
+import { defaultSeason } from '../../utils/RepeatBounds'
+import { applyTaskRules } from '../../utils/TaskDraft'
+import { templateAssignments } from '../../utils/taskImport/templateAssignment'
+import { changeSeason } from '../../utils/taskImport/templateSeason'
 import {
   hasNameConflict,
   isTemplateNamed,
-  resolveTemplateSetup,
-  scheduleTasks,
+  prepareTemplateSetup,
+  templateRows,
   templateTaskCount,
 } from '../../utils/taskImport/templateSetup'
-import { DAYS } from '../../utils/WeekdayUtils'
+import { generateUUID } from '../../utils/UUID'
 import DetailRow from '../ChoreEdit/detail/DetailRow'
+import ChoiceSheet from '../ChoreEdit/detail/sheets/ChoiceSheet'
+import SeasonFields from '../ChoreEdit/detail/sheets/SeasonFields'
 import TaskSheets, {
   projectFields,
   SHEET,
@@ -62,28 +65,9 @@ import DueDatePickerModal, {
   splitDueDate,
 } from './DueDatePickerModal'
 import ImportSuccess from './ImportSuccess'
-import TemplateScheduleInput from './TemplateScheduleInput'
-
-const NEW_TASK_REPEAT = 'every month'
-// Phrases are stored lowercase; "Every Monday" is how a person writes it.
-// Several weekdays are shortened to fit beside the title: "Mon–Fri", "Mon, Thu".
-const readable = phrase => {
-  const days = DAYS.filter(day => phrase.toLowerCase().includes(day))
-  if (days.length > 1 && days.length < 7) {
-    const short = day => day[0].toUpperCase() + day.slice(1, 3)
-    const previous = day => DAYS[(DAYS.indexOf(day) + 6) % 7]
-    const starts = days.filter(day => !days.includes(previous(day)))
-    // A single unbroken run, which may wrap around: Sunday to Thursday.
-    if (days.length > 2 && starts.length === 1) {
-      const last = DAYS[(DAYS.indexOf(starts[0]) + days.length - 1) % 7]
-      return `${short(starts[0])}–${short(last)}`
-    }
-    return days.map(short).join(', ')
-  }
-  return phrase
-    .replace(/^\w/, letter => letter.toUpperCase())
-    .replace(/\b\w(?=[a-z]+day$)/, letter => letter.toUpperCase())
-}
+import TemplateRotation from './TemplateRotation'
+import { TemplateDays } from './TemplateScheduleInput'
+import TemplateTaskRow from './TemplateTaskRow'
 
 // One per thing the template covers. The template's own question ("Pet name",
 // "Which room") is the label, so nothing here has to explain what an item is.
@@ -171,170 +155,27 @@ TemplateNames.propTypes = {
   onChange: PropTypes.func.isRequired,
 }
 
-// The schedule is edited where it is read, one row at a time.
-function TemplateTaskRow({
-  checked,
-  description,
-  editing,
-  onCheckedChange,
-  onEditingChange,
-  onRemove,
-  onRepeatChange,
-  repeat,
-  rowId,
-  subtasks = [],
-  title,
-}) {
-  const { t } = useTranslation('chores')
-  const editorId = `template-schedule-${rowId}`
-  return (
-    <Box component='li'>
-      <Stack
-        direction='row'
-        spacing={1}
-        sx={{
-          alignItems: 'center',
-          position: 'relative',
-          minHeight: 44,
-          py: 0.5,
-        }}
-      >
-        <Box
-          sx={{
-            flex: 1,
-            minWidth: 0,
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-        >
-          {onRemove ? (
-            <Typography
-              level='body-sm'
-              textColor='text.primary'
-              sx={{ fontWeight: 500, overflowWrap: 'anywhere' }}
-            >
-              {title}
-            </Typography>
-          ) : (
-            <Checkbox
-              overlay
-              size='sm'
-              label={title}
-              checked={checked}
-              onChange={event => onCheckedChange(event.target.checked)}
-              sx={{ fontWeight: 500 }}
-            />
-          )}
-          {description && (
-            <Typography
-              level='body-xs'
-              textColor='text.secondary'
-              sx={{ ps: 3.25 }}
-            >
-              {description}
-            </Typography>
-          )}
-        </Box>
-        <Button
-          size='sm'
-          variant='plain'
-          color='neutral'
-          aria-expanded={editing}
-          aria-controls={editorId}
-          aria-label={t('templateLibrary.changeSchedule', {
-            name: title,
-            schedule: repeat,
-          })}
-          endDecorator={
-            <ExpandMore
-              aria-hidden
-              sx={{
-                fontSize: 18,
-                transform: editing ? 'rotate(180deg)' : undefined,
-              }}
-            />
-          }
-          onClick={() => onEditingChange(!editing)}
-          // Above the checkbox overlay that makes the rest of the row a target.
-          sx={{ zIndex: 1, flexShrink: 0, minHeight: 44, fontWeight: 400 }}
-        >
-          {readable(repeat)}
-        </Button>
-        {onRemove && (
-          <IconButton
-            size='sm'
-            variant='plain'
-            color='neutral'
-            aria-label={t('templateLibrary.removeCustomTask', { title })}
-            onClick={onRemove}
-          >
-            <DeleteOutline />
-          </IconButton>
-        )}
-      </Stack>
-      <Box id={editorId} hidden={!editing} sx={{ pb: 1.5 }}>
-        {editing && (
-          <TemplateScheduleInput
-            name={title}
-            value={repeat}
-            onChange={onRepeatChange}
-          />
-        )}
-      </Box>
-      {subtasks.length > 0 && (
-        <Box component='details' sx={{ ps: 3.25 }}>
-          <Typography
-            component='summary'
-            level='body-xs'
-            textColor='text.secondary'
-            startDecorator={<ExpandMore aria-hidden />}
-            sx={{
-              display: 'flex',
-              width: 'fit-content',
-              minHeight: 44,
-              cursor: 'pointer',
-              '&::-webkit-details-marker': { display: 'none' },
-              'details[open] > & svg': { transform: 'rotate(180deg)' },
-            }}
-          >
-            {t('templateLibrary.subtaskCount', { count: subtasks.length })}
-          </Typography>
-          <Box component='ul' sx={{ mt: 0, mb: 1, ps: 2.5 }}>
-            {subtasks.map(subtask => (
-              <Typography component='li' level='body-sm' key={subtask}>
-                {subtask}
-              </Typography>
-            ))}
-          </Box>
-        </Box>
-      )}
-    </Box>
-  )
-}
-
-TemplateTaskRow.propTypes = {
-  checked: PropTypes.bool,
-  description: PropTypes.string,
-  editing: PropTypes.bool.isRequired,
-  onCheckedChange: PropTypes.func,
-  onEditingChange: PropTypes.func.isRequired,
-  onRemove: PropTypes.func,
-  onRepeatChange: PropTypes.func.isRequired,
-  repeat: PropTypes.string.isRequired,
-  rowId: PropTypes.string.isRequired,
-  subtasks: PropTypes.arrayOf(PropTypes.string),
-  title: PropTypes.string.isRequired,
-}
-
 // Only asks for a title: the new row carries the same schedule control as
 // every other one.
-function AddTaskForm({ onAdd }) {
+function AddTaskForm({ rows, update }) {
   const { t } = useTranslation('chores')
   const [title, setTitle] = useState('')
   const submit = () => {
     const trimmed = title.trim()
     if (!trimmed) return
-    onAdd(trimmed)
+    const id = `custom-${generateUUID()}`
+    // Prefer a regular chore over a once-a-year opening or closing job.
+    const source =
+      rows.find(row => row.checked && row.timing === 'during') ??
+      rows.find(row => row.checked) ??
+      rows[0]
+    update(latest => ({
+      times: { ...latest.times, [id]: source.time },
+      customTasks: [
+        ...latest.customTasks,
+        { id, title: trimmed, repeat: source.task.repeat },
+      ],
+    }))
     setTitle('')
   }
   return (
@@ -364,7 +205,10 @@ function AddTaskForm({ onAdd }) {
   )
 }
 
-AddTaskForm.propTypes = { onAdd: PropTypes.func.isRequired }
+AddTaskForm.propTypes = {
+  rows: PropTypes.array.isRequired,
+  update: PropTypes.func.isRequired,
+}
 
 // Everything a template adds repeats, which is what the sheets need to know to
 // offer turn-taking.
@@ -385,27 +229,152 @@ const defaultTarget = ({ project, userId }) => {
   return project ? { ...mine, ...projectFields(mine, project) } : mine
 }
 
-/** Who, where and when to remind, as the same rows and sheets the task page uses. */
-function TemplateTarget({ members, onChange, projects, target, userId }) {
+function RoutineSeason({ setup, template, update }) {
+  const season = setup.season ?? setup.savedSeason ?? defaultSeason(setup.start)
+  return (
+    <Box>
+      <SeasonFields
+        someOfYear={Boolean(setup.season)}
+        season={season}
+        change={change =>
+          update(latest =>
+            changeSeason(
+              template,
+              latest,
+              change.season ?? (change.someOfYear ? season : null),
+            ),
+          )
+        }
+      />
+    </Box>
+  )
+}
+
+RoutineSeason.propTypes = {
+  template: PropTypes.object.isRequired,
+  setup: PropTypes.object.isRequired,
+  update: PropTypes.func.isRequired,
+}
+
+function RoutineStart({ hasReminders, setup, update }) {
   const { t } = useTranslation('chores')
-  const { fmt, timeFormat } = useLocalization()
+  const { timeFormat } = useLocalization()
+  const [picker, setPicker] = useState(null)
+  const { start, withDueDates } = setup
+  const mode = start
+    ? 'custom'
+    : withDueDates || hasReminders || setup.season
+      ? 'suggested'
+      : 'none'
+  const options = [
+    {
+      value: 'suggested',
+      label: t('templateLibrary.suggested'),
+      description: t('templateLibrary.suggestedHint'),
+    },
+    {
+      key: 'custom',
+      selected: Boolean(start),
+      label: t('templateLibrary.chooseStart'),
+      description: t('templateLibrary.firstDueHint'),
+      onClick: () => setPicker('date'),
+    },
+    {
+      value: 'none',
+      label: t('choreView.noDueDate'),
+      disabled: hasReminders || Boolean(setup.season),
+      description: setup.season
+        ? t('templateLibrary.seasonNeedsDate')
+        : hasReminders
+          ? t('templateLibrary.reminderNeedsDate')
+          : t('templateLibrary.noDateHint'),
+    },
+  ]
+  return (
+    <>
+      <Box component='ul' sx={{ m: 0, p: 0 }}>
+        <DetailRow
+          icon={<CalendarMonth />}
+          primary={
+            start
+              ? formatDueDate(start, timeFormat)
+              : options.find(option => option.value === mode).label
+          }
+          secondary={
+            mode === 'none'
+              ? t('templateLibrary.noDateHint')
+              : t('templateLibrary.scheduleHint')
+          }
+          actionLabel={t('templateLibrary.firstDue')}
+          onClick={() => setPicker('options')}
+        />
+      </Box>
+      {picker === 'options' && (
+        <ChoiceSheet
+          title={t('templateLibrary.firstDue')}
+          value={mode}
+          onClose={() => setPicker(null)}
+          options={options}
+          onSelect={next =>
+            update({
+              start: null,
+              ...(start && { times: {} }),
+              withDueDates: next === 'suggested',
+            })
+          }
+        />
+      )}
+      {picker === 'date' && (
+        <DueDatePickerModal
+          open
+          title={t('templateLibrary.chooseStart')}
+          applyLabel={t('common:done')}
+          {...splitDueDate(start)}
+          onClose={() => setPicker(null)}
+          onApply={parts => {
+            const date = combineDueDate(parts)
+            if (date)
+              update({
+                start: date.toISOString(),
+                times: {},
+                withDueDates: true,
+              })
+            setPicker(null)
+          }}
+        />
+      )}
+    </>
+  )
+}
+RoutineStart.propTypes = {
+  setup: PropTypes.object.isRequired,
+  update: PropTypes.func.isRequired,
+  hasReminders: PropTypes.bool.isRequired,
+}
+
+/** Who, where and when to remind, as the same rows and sheets the task page uses. */
+function TemplateTarget({
+  members,
+  onChange,
+  projects,
+  split,
+  target,
+  userId,
+}) {
+  const { t } = useTranslation('chores')
   const [sheet, setSheet] = useState(null)
   const people = members.map(member => ({
     ...member,
     displayName: member.displayName || member.username || t('assignee.unknown'),
   }))
   const findPerson = id => people.find(person => person.userId === id)
-  const holder = findPerson(target.assignedTo)
+  const holder = !split && findPerson(target.assignedTo)
   const others = target.assignees
-    .filter(person => person.userId !== target.assignedTo)
+    .filter(person => split || person.userId !== target.assignedTo)
     .map(person => findPerson(person.userId)?.displayName)
     .filter(Boolean)
   const project = projects.find(({ id }) => id === target.projectId)
   const reminders = target.notificationMetadata.templates
-  const setFirstDue = date => {
-    setSheet(null)
-    onChange({ ...target, nextDueDate: date?.toISOString() ?? null })
-  }
   const hasLabels = target.labelsV2.length > 0
   return (
     <>
@@ -429,12 +398,16 @@ function TemplateTarget({ members, onChange, projects, target, userId }) {
               ? holder.userId === userId
                 ? t('choreView.you', { name: holder.displayName })
                 : holder.displayName
-              : t('assignee.anyone')
+              : split
+                ? t('taskPage.who.several')
+                : t('assignee.anyone')
           }
           secondary={
-            others.length > 0
-              ? t('choreView.alsoEligible', { names: others.join(', ') })
-              : null
+            split
+              ? others.join(', ')
+              : others.length > 0
+                ? t('choreView.alsoEligible', { names: others.join(', ') })
+                : null
           }
           actionLabel={t('taskPage.who.change')}
           onClick={() => setSheet(SHEET.WHO)}
@@ -457,24 +430,6 @@ function TemplateTarget({ members, onChange, projects, target, userId }) {
           onClick={() => setSheet(SHEET.LABELS)}
         />
         <DetailRow
-          icon={<CalendarMonth />}
-          muted={!target.nextDueDate && !target.notification}
-          primary={
-            target.nextDueDate
-              ? formatDueDate(target.nextDueDate, timeFormat)
-              : target.notification
-                ? t('templateLibrary.dueNextRepeat', {
-                    time: fmt.time(moment(DEFAULT_TIME, 'HH:mm')),
-                  })
-                : t('choreView.noDueDate')
-          }
-          secondary={
-            target.nextDueDate ? t('templateLibrary.firstDueHint') : null
-          }
-          actionLabel={t('templateLibrary.firstDue')}
-          onClick={() => setSheet(SHEET.WHEN)}
-        />
-        <DetailRow
           icon={<NotificationsNone />}
           muted={!target.notification}
           primary={
@@ -486,17 +441,6 @@ function TemplateTarget({ members, onChange, projects, target, userId }) {
           onClick={() => setSheet(SHEET.REMINDERS)}
         />
       </Box>
-      {sheet === SHEET.WHEN && (
-        <DueDatePickerModal
-          open
-          title={t('templateLibrary.firstDue')}
-          applyLabel={t('common:done')}
-          {...splitDueDate(target.nextDueDate)}
-          onClose={() => setSheet(null)}
-          onApply={parts => setFirstDue(combineDueDate(parts))}
-          onRemove={() => setFirstDue(null)}
-        />
-      )}
       <TaskSheets
         currentUserId={userId}
         onClose={() => setSheet(null)}
@@ -508,8 +452,7 @@ function TemplateTarget({ members, onChange, projects, target, userId }) {
         }
         performers={people}
         projects={projects}
-        // A template can go without a date, which the task's own sheet forbids.
-        sheet={sheet === SHEET.WHEN ? null : sheet}
+        sheet={sheet}
         task={target}
       />
     </>
@@ -517,11 +460,51 @@ function TemplateTarget({ members, onChange, projects, target, userId }) {
 }
 
 TemplateTarget.propTypes = {
+  split: PropTypes.bool.isRequired,
   members: PropTypes.array.isRequired,
   onChange: PropTypes.func.isRequired,
   projects: PropTypes.array.isRequired,
   target: PropTypes.object.isRequired,
   userId: PropTypes.number.isRequired,
+}
+
+function OptionalGroups({ capabilities, enabled, toggleCapability }) {
+  const { t } = useTranslation('chores')
+  return (
+    <Box>
+      <Typography level='title-sm' sx={{ mb: 0.5 }}>
+        {t('templateLibrary.optionalTasks')}
+      </Typography>
+      <Box
+        role='group'
+        aria-label={t('templateLibrary.optionalTasks')}
+        sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}
+      >
+        {capabilities.map(({ description, id, label }) => {
+          const on = enabled.includes(id)
+          return (
+            <Chip
+              key={id}
+              variant={on ? 'soft' : 'outlined'}
+              color={on ? 'primary' : 'neutral'}
+              startDecorator={on ? <Check /> : <Add />}
+              title={description}
+              sx={{ minHeight: 44, whiteSpace: 'normal' }}
+              onClick={() => toggleCapability(id)}
+              slotProps={{ action: { 'aria-pressed': on } }}
+            >
+              {label}
+            </Chip>
+          )
+        })}
+      </Box>
+    </Box>
+  )
+}
+OptionalGroups.propTypes = {
+  capabilities: PropTypes.array.isRequired,
+  enabled: PropTypes.array.isRequired,
+  toggleCapability: PropTypes.func.isRequired,
 }
 
 /**
@@ -532,14 +515,13 @@ export default function TemplateSetup({
   entryPoint,
   footerContainer,
   initialProjectId,
+  onAddAnother,
   onBack,
   onBusyChange,
   onChange,
   onClose,
-  onTargetChange,
   onViewTasks,
   setup,
-  target: chosenTarget,
   template,
   workspace,
 }) {
@@ -550,7 +532,7 @@ export default function TemplateSetup({
   // The initial project comes from a URL, so it only counts if this account
   // can see it.
   const target =
-    chosenTarget ??
+    setup.target ??
     defaultTarget({
       project: projects.find(({ id }) => String(id) === initialProjectId),
       userId,
@@ -560,9 +542,8 @@ export default function TemplateSetup({
   // Fixed once creation starts, so a retry resumes exactly the same list.
   const [tasks, setTasks] = useState(null)
   const [editingRow, setEditingRow] = useState(null)
-  const nextCustomId = useRef(setup.customTasks.length)
 
-  const { customTasks, enabled, names, repeats, selected } = setup
+  const { customTasks, enabled, names, selected } = setup
   // Edits build on the latest setup, never on the one this render saw, so two
   // in quick succession cannot undo each other.
   const update = change =>
@@ -571,9 +552,19 @@ export default function TemplateSetup({
       ...(typeof change === 'function' ? change(latest) : change),
     }))
   const capabilities = templateCapabilities(template)
-  const visible = visibleTaskIndexes(template, enabled)
+  const visible = visibleTaskIndexes(template, enabled, setup.season)
   const allSelected = visible.every(index => selected.includes(index))
   const count = templateTaskCount(setup)
+  const rows = templateRows(template, setup)
+  const assignments = templateAssignments(rows, target, setup.spread)
+  const project = projects.find(item => item.id === target.projectId)
+  const eligible = filterMembersForProject(members, project).map(person => ({
+    ...person,
+    displayName: person.displayName || person.username || t('assignee.unknown'),
+  }))
+  const takingTurns =
+    target.assignStrategy === 'round_robin' && target.assignees.length > 1
+  const onTargetChange = next => update({ target: applyTaskRules(next) })
 
   // Turning a group on adds its tasks pre-checked; turning it off withdraws
   // them so a hidden task can never be created.
@@ -607,12 +598,7 @@ export default function TemplateSetup({
         projectId: target.projectId ?? 'default',
         isPrivate: target.isPrivate,
         reminders,
-        who: {
-          assignees: target.assignees,
-          assignedTo: target.assignedTo,
-          assignmentRotation: target.assignmentRotation,
-          assignStrategy: target.assignStrategy,
-        },
+        who: task => assignments.get(task.rowId),
       },
       createMissing: true,
       extraLabelIds: target.labelsV2.map(label => label.id),
@@ -625,9 +611,13 @@ export default function TemplateSetup({
     })
 
   const start = () => {
-    const resolved = resolveTemplateSetup(template, setup)
+    const resolved = prepareTemplateSetup(template, setup, { reminders })
     if (resolved.errors.length) {
-      setError(resolved.errors[0].message)
+      setError(
+        resolved.errors[0].code
+          ? t('taskPage.bounds.errSeason')
+          : resolved.errors[0].message,
+      )
       return
     }
     track('template_import_started', {
@@ -637,12 +627,8 @@ export default function TemplateSetup({
       custom_task_count: customTasks.length,
       reminder_count: reminders.length,
     })
-    const list = scheduleTasks(resolved.tasks, {
-      start: target.nextDueDate,
-      withDueDates: reminders.length > 0,
-    })
-    setTasks(list)
-    create(list)
+    setTasks(resolved.tasks)
+    create(resolved.tasks)
   }
 
   const started = busy || Object.keys(results).length > 0
@@ -679,21 +665,30 @@ export default function TemplateSetup({
           />
         </Box>
         {footer(
-          <Button
-            fullWidth
-            sx={{ minHeight: 44 }}
-            onClick={
-              onViewTasks
-                ? () => onViewTasks(target.projectId ?? 'default')
-                : onClose
-            }
-          >
-            {t(
-              onViewTasks
-                ? 'templateLibrary.viewTasks'
-                : 'templateLibrary.done',
-            )}
-          </Button>,
+          <Stack {...footerRow}>
+            <Button
+              variant='outlined'
+              color='neutral'
+              sx={{ minHeight: 44 }}
+              onClick={onAddAnother}
+            >
+              {t('templateLibrary.addAnother')}
+            </Button>
+            <Button
+              sx={{ minHeight: 44 }}
+              onClick={
+                onViewTasks
+                  ? () => onViewTasks(target.projectId ?? 'default')
+                  : onClose
+              }
+            >
+              {t(
+                onViewTasks
+                  ? 'templateLibrary.viewTasks'
+                  : 'templateLibrary.done',
+              )}
+            </Button>
+          </Stack>,
         )}
       </>
     )
@@ -761,60 +756,62 @@ export default function TemplateSetup({
       </>
     )
 
-  const rowProps = rowId => ({
-    rowId,
-    editing: editingRow === rowId,
-    onEditingChange: open => setEditingRow(open ? rowId : null),
-  })
-
+  // All named copies use the same dates. Only expand one for preview.
+  const preview = prepareTemplateSetup(
+    template,
+    { ...setup, names: [names[0]] },
+    { reminders },
+  )
+  const firstDue = new Map(
+    preview.tasks.map(task => [task.rowId, task.dueDate]),
+  )
   return (
     <>
       <Stack ref={rootRef} tabIndex={-1} spacing={2} sx={{ outline: 'none' }}>
         <Typography level='body-sm' textColor='text.secondary'>
           {template.description}
         </Typography>
-        <TemplateNames
-          input={template.document.inputs[0]}
-          names={names}
-          onChange={next => update({ names: next })}
+        <RoutineStart
+          setup={setup}
+          update={update}
+          hasReminders={reminders.length > 0}
         />
-        {isTemplateNamed(template, setup) && (
-          <Checkbox
-            size='sm'
-            label={t('templateLibrary.itemAsLabel')}
-            checked={setup.nameAsLabel}
-            onChange={event => update({ nameAsLabel: event.target.checked })}
-          />
+        {template.seasonal && (
+          <RoutineSeason template={template} setup={setup} update={update} />
         )}
-        {capabilities.length > 0 && (
+        {template.week && (
           <Box>
             <Typography level='title-sm' sx={{ mb: 0.5 }}>
-              {t('templateLibrary.optionalTasks')}
+              {template.week.label}
             </Typography>
-            <Box
-              role='group'
-              aria-label={t('templateLibrary.optionalTasks')}
-              sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap' }}
-            >
-              {capabilities.map(({ description, id, label }) => {
-                const on = enabled.includes(id)
-                return (
-                  <Chip
-                    key={id}
-                    variant={on ? 'soft' : 'outlined'}
-                    color={on ? 'primary' : 'neutral'}
-                    startDecorator={on ? <Check /> : <Add />}
-                    title={description}
-                    sx={{ minHeight: 44, whiteSpace: 'normal' }}
-                    onClick={() => toggleCapability(id)}
-                    slotProps={{ action: { 'aria-pressed': on } }}
-                  >
-                    {label}
-                  </Chip>
-                )
-              })}
-            </Box>
+            <TemplateDays
+              label={template.week.label}
+              days={setup.days}
+              onChange={days => update({ days })}
+            />
           </Box>
+        )}
+        {(template.rotation || takingTurns) &&
+          eligible.length > 1 &&
+          userId &&
+          !workspace.failed &&
+          !workspace.loading && (
+            <TemplateRotation
+              target={target}
+              onChange={onTargetChange}
+              people={eligible}
+              userId={userId}
+              canSplit={assignments.size > 1}
+              spread={setup.spread}
+              onSpread={spread => update({ spread })}
+            />
+          )}
+        {capabilities.length > 0 && (
+          <OptionalGroups
+            capabilities={capabilities}
+            enabled={enabled}
+            toggleCapability={toggleCapability}
+          />
         )}
         <Box>
           <Stack
@@ -829,6 +826,7 @@ export default function TemplateSetup({
             <Button
               size='sm'
               variant='plain'
+              color='neutral'
               sx={{ minHeight: 44 }}
               onClick={() => update({ selected: allSelected ? [] : visible })}
             >
@@ -852,67 +850,94 @@ export default function TemplateSetup({
               '& > li + li': { borderTop: '1px solid', borderColor: 'divider' },
             }}
           >
-            {visible.map(index => {
-              const task = template.document.tasks[index]
+            {rows.map(({ checked, id, index, task, time, timing }) => {
+              const custom = index === undefined
               return (
                 <TemplateTaskRow
-                  key={index}
-                  {...rowProps(`task-${index}`)}
-                  title={templateTaskTitle(task)}
+                  key={id}
+                  rowId={id}
+                  firstAssignee={
+                    takingTurns
+                      ? eligible.find(
+                          person =>
+                            person.userId === assignments.get(id)?.assignedTo,
+                        )?.displayName
+                      : undefined
+                  }
+                  editing={editingRow === id}
+                  onEditingChange={open => setEditingRow(open ? id : null)}
+                  title={task.title}
                   description={task.description}
                   subtasks={task.subtasks}
-                  repeat={repeats[index] ?? task.repeat}
-                  onRepeatChange={repeat =>
+                  steps={template.document.tasks[index]?.subtasks}
+                  onStepsChange={subtasks =>
                     update(latest => ({
-                      repeats: { ...latest.repeats, [index]: repeat },
+                      subtasks: { ...latest.subtasks, [index]: subtasks },
                     }))
                   }
-                  checked={selected.includes(index)}
-                  onCheckedChange={checked =>
+                  repeat={task.repeat}
+                  dueDate={firstDue.get(id)}
+                  time={time}
+                  timing={timing}
+                  seasonError={preview.errors.some(error => error.rowId === id)}
+                  onTimingChange={next =>
                     update(latest => ({
-                      selected: checked
+                      timings: { ...latest.timings, [id]: next },
+                    }))
+                  }
+                  onTimeChange={next =>
+                    update(latest => ({
+                      times: { ...latest.times, [id]: next },
+                    }))
+                  }
+                  onRepeatChange={repeat =>
+                    custom
+                      ? update(latest => ({
+                          customTasks: latest.customTasks.map(value =>
+                            value.id === id ? { ...value, repeat } : value,
+                          ),
+                        }))
+                      : update(latest => ({
+                          repeats: { ...latest.repeats, [index]: repeat },
+                        }))
+                  }
+                  checked={checked}
+                  onCheckedChange={next =>
+                    update(latest => ({
+                      selected: next
                         ? [...latest.selected, index]
                         : latest.selected.filter(value => value !== index),
                     }))
                   }
+                  onRemove={
+                    custom
+                      ? () =>
+                          update(latest => ({
+                            customTasks: latest.customTasks.filter(
+                              value => value.id !== id,
+                            ),
+                          }))
+                      : undefined
+                  }
                 />
               )
             })}
-            {customTasks.map(task => (
-              <TemplateTaskRow
-                key={task.id}
-                {...rowProps(task.id)}
-                title={task.title}
-                repeat={task.repeat}
-                onRepeatChange={repeat =>
-                  update(latest => ({
-                    customTasks: latest.customTasks.map(value =>
-                      value.id === task.id ? { ...value, repeat } : value,
-                    ),
-                  }))
-                }
-                onRemove={() =>
-                  update(latest => ({
-                    customTasks: latest.customTasks.filter(
-                      ({ id }) => id !== task.id,
-                    ),
-                  }))
-                }
-              />
-            ))}
           </Box>
-          <AddTaskForm
-            onAdd={title => {
-              const id = `custom-${nextCustomId.current++}`
-              update(latest => ({
-                customTasks: [
-                  ...latest.customTasks,
-                  { id, title, repeat: NEW_TASK_REPEAT },
-                ],
-              }))
-            }}
-          />
+          <AddTaskForm rows={rows} update={update} />
         </Box>
+        <TemplateNames
+          input={template.document.inputs[0]}
+          names={names}
+          onChange={next => update({ names: next })}
+        />
+        {isTemplateNamed(template, setup) && (
+          <Checkbox
+            size='sm'
+            label={t('templateLibrary.itemAsLabel')}
+            checked={setup.nameAsLabel}
+            onChange={event => update({ nameAsLabel: event.target.checked })}
+          />
+        )}
         {workspace.failed ? (
           <Alert
             color='danger'
@@ -930,6 +955,7 @@ export default function TemplateSetup({
           </Typography>
         ) : (
           <TemplateTarget
+            split={takingTurns && setup.spread && assignments.size > 1}
             members={members}
             onChange={onTargetChange}
             projects={projects}
@@ -957,6 +983,7 @@ export default function TemplateSetup({
           <Button
             disabled={
               !count ||
+              preview.errors.some(error => error.code === 'errSeason') ||
               hasNameConflict(setup) ||
               workspace.loading ||
               workspace.failed
@@ -976,14 +1003,13 @@ TemplateSetup.propTypes = {
   entryPoint: PropTypes.string.isRequired,
   footerContainer: PropTypes.object,
   initialProjectId: PropTypes.string,
+  onAddAnother: PropTypes.func.isRequired,
   onBack: PropTypes.func.isRequired,
   onBusyChange: PropTypes.func.isRequired,
   onChange: PropTypes.func.isRequired,
   onClose: PropTypes.func.isRequired,
-  onTargetChange: PropTypes.func.isRequired,
   onViewTasks: PropTypes.func,
   setup: PropTypes.object.isRequired,
-  target: PropTypes.object,
   template: PropTypes.object.isRequired,
   workspace: PropTypes.object.isRequired,
 }
