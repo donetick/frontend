@@ -3,8 +3,13 @@ import {
   ArchiveOutlined,
   ArrowBack,
   AutoAwesomeMotionOutlined,
+  CancelRounded,
   CheckCircleOutline,
+  CheckRounded,
+  CloseRounded,
   DateRangeOutlined,
+  ExpandLessRounded,
+  ExpandMoreRounded,
   FilterAltOutlined,
   FolderOutlined,
   HistoryRounded,
@@ -19,43 +24,36 @@ import {
 } from '@mui/icons-material'
 import {
   Box,
-  Chip,
+  Button,
   CircularProgress,
   Divider,
   IconButton,
   Input,
-  List,
-  ListItemButton,
-  ListItemContent,
-  ListItemDecorator,
   Typography,
 } from '@mui/joy'
-import Fuse from 'fuse.js'
 import PropTypes from 'prop-types'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import AppModal from '../components/common/AppModal'
 import { TEMPLATE_ENTRY_POINT } from '../data/taskTemplates'
+import { useKeyboardViewport } from '../hooks/useKeyboardViewport'
 import {
   filterSearchDocuments,
   getSearchGroup,
   resolveSearchRecents,
 } from './searchProviders'
+import {
+  createSearchIndex,
+  groupMatches,
+  searchDescription,
+} from './searchRanking'
+import { writeRecents } from './searchRecents'
+import { useSearchDocuments } from './useSearchDocuments'
 
-const RECENTS_KEY = 'donetick.globalSearch.recents'
-const FILTER_TASKS_ACTION = 'action:filter-tasks'
-const INCLUDE_ARCHIVED_ACTION = 'action:include-archived'
-const GROUPS = [
-  'tasks',
-  'history',
-  'projects',
-  'labels',
-  'people',
-  'settings',
-  'archivedTasks',
-]
+const SHORTCUTS = ['action:create', 'action:today', 'action:tasks']
+const PREVIEW_SIZE = 3
 
 const ICONS = {
   tasks: <CheckCircleOutline />,
@@ -73,7 +71,6 @@ const buildQuickActions = t => [
     id: 'action:create',
     provider: 'actions',
     title: t('search.actions.createTask'),
-    subtitle: t('search.actions.quickAction'),
     keywords: 'new task chore add create',
     // Reuses the widget deep-link param so this lands on the task list with the
     // quick-add modal open, instead of the full create page.
@@ -83,7 +80,6 @@ const buildQuickActions = t => [
     id: 'action:create-label',
     provider: 'actions',
     title: t('search.actions.createLabel'),
-    subtitle: t('search.actions.quickAction'),
     keywords: 'new label tag add create',
     route: '/labels?create=1',
   },
@@ -91,7 +87,6 @@ const buildQuickActions = t => [
     id: 'action:create-project',
     provider: 'actions',
     title: t('search.actions.createProject'),
-    subtitle: t('search.actions.quickAction'),
     keywords: 'new project folder add create',
     route: '/projects?create=1',
   },
@@ -99,7 +94,6 @@ const buildQuickActions = t => [
     id: 'action:create-filter',
     provider: 'actions',
     title: t('search.actions.createFilter'),
-    subtitle: t('search.actions.quickAction'),
     keywords: 'new filter view saved search add create',
     route: '/filters?create=1',
   },
@@ -193,7 +187,6 @@ const buildQuickActions = t => [
   ].map(action => ({
     ...action,
     provider: 'actions',
-    subtitle: t('search.actions.navigation'),
   })),
 ]
 
@@ -210,34 +203,6 @@ const parseMode = value => {
     : { mode: null, term: text }
 }
 
-const readRecents = () => {
-  try {
-    return JSON.parse(localStorage.getItem(RECENTS_KEY)) || []
-  } catch {
-    return []
-  }
-}
-
-const saveRecent = result => {
-  if (result.provider === 'actions') return
-  const recent = {
-    id: result.id,
-    provider: result.provider,
-    route: result.route,
-    title: result.title,
-    subtitle: result.subtitle,
-  }
-  localStorage.setItem(
-    RECENTS_KEY,
-    JSON.stringify(
-      [recent, ...readRecents().filter(item => item.id !== result.id)].slice(
-        0,
-        6,
-      ),
-    ),
-  )
-}
-
 const Highlight = ({ query, text }) => {
   if (!text || !query.trim()) return text || null
   const words = query.trim().split(/\s+/).filter(Boolean)
@@ -252,7 +217,7 @@ const Highlight = ({ query, text }) => {
         <Box
           component='mark'
           key={index}
-          sx={{ bgcolor: 'warning.softBg', color: 'inherit', borderRadius: 2 }}
+          sx={{ bgcolor: 'transparent', color: 'inherit', fontWeight: 'xl' }}
         >
           {part}
         </Box>
@@ -265,6 +230,7 @@ const Highlight = ({ query, text }) => {
 const SearchContainer = ({ children, onClose, presentation }) => {
   const { t } = useTranslation()
 
+  const keyboard = useKeyboardViewport(presentation === 'page')
   if (presentation === 'page') {
     return (
       <Box
@@ -273,8 +239,12 @@ const SearchContainer = ({ children, onClose, presentation }) => {
           display: 'flex',
           flexDirection: 'column',
           height: '100dvh',
-          pt: 'var(--safe-area-inset-top, 0px)',
-          pb: 'var(--safe-area-inset-bottom, 0px)',
+          pt: keyboard.top
+            ? `${keyboard.top}px`
+            : 'var(--safe-area-inset-top, 0px)',
+          pb: keyboard.bottom
+            ? `${keyboard.bottom}px`
+            : 'var(--safe-area-inset-bottom, 0px)',
           minHeight: 0,
           overflow: 'hidden',
           bgcolor: 'background.body',
@@ -290,460 +260,584 @@ const SearchContainer = ({ children, onClose, presentation }) => {
       open
       onClose={onClose}
       disableRestoreFocus
-      title={t('search.title')}
+      showCloseButton={false}
+      aria-label={t('search.title')}
       size='lg'
       maxHeight='min(720px, calc(100dvh - 48px))'
+      sx={{
+        position: 'absolute',
+        top: 'clamp(24px, calc((100dvh - 720px) / 2), 14dvh)',
+      }}
       contentSx={{
-        p: 0,
+        px: 0,
+        pb: 0,
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
       }}
-      sx={{ height: 'min(720px, calc(100dvh - 48px))' }}
     >
       {children}
     </AppModal>
   )
 }
 
-const GlobalSearchPalette = ({
-  documents,
-  initialQuery,
+const buildRows = ({
+  actions,
+  expanded,
   isLoading,
+  mode,
+  recentItems,
+  results,
+  t,
+  term,
+}) => {
+  const rows = []
+  const addGroup = (group, items, limit = false) => {
+    const open = expanded.includes(group)
+    const preview = limit && items.length > PREVIEW_SIZE
+    const shown = preview && !open ? items.slice(0, PREVIEW_SIZE) : items
+    shown.forEach((item, index) =>
+      rows.push({ item, heading: index === 0 ? group : null }),
+    )
+    if (preview)
+      rows.push({
+        item: {
+          id: 'expand:' + group,
+          expand: group,
+          title: open
+            ? t('search.showLess')
+            : t('search.showAll', { count: items.length }),
+          icon: open ? <ExpandLessRounded /> : <ExpandMoreRounded />,
+        },
+      })
+  }
+  if (!results) {
+    if (mode) addGroup('actions', actions)
+    else {
+      addGroup('recent', recentItems)
+      addGroup(
+        'shortcuts',
+        actions.filter(action => SHORTCUTS.includes(action.id)),
+      )
+    }
+  } else if (mode) {
+    addGroup(
+      'actions',
+      results.top ? [results.top, ...results.matches] : results.matches,
+    )
+  } else if (!isLoading) {
+    if (results.top) addGroup('top', [results.top])
+    const groups = groupMatches(results.matches, getSearchGroup)
+    for (const [group, items] of groups) addGroup(group, items, true)
+    if (!results.count) {
+      rows.push({
+        item: {
+          id: 'action:create-named',
+          provider: 'actions',
+          title: t('search.createNamed', { query: term }),
+          route: '/chores?add_task=1',
+          state: { newTaskText: term },
+        },
+      })
+    } else if (results.canFilterTasks) {
+      rows.push({
+        item: {
+          id: 'action:filter-tasks',
+          provider: 'actions',
+          icon: <FilterAltOutlined />,
+          title: t('search.actions.filterTasks', { query: term }),
+          route: '/chores?search=' + encodeURIComponent(term),
+        },
+      })
+    }
+  }
+  return rows
+}
+
+const GlobalSearchPalette = ({
+  initialQuery,
   onClose,
+  onSelect,
   presentation = 'modal',
+  saved,
 }) => {
   const navigate = useNavigate()
   const { t } = useTranslation()
+  const { documents, isLoading, recents, scope } = useSearchDocuments()
+  const page = presentation === 'page'
   const inputRef = useRef(null)
-  const focusInputRef = useCallback(node => {
-    inputRef.current = node
-    if (node) requestAnimationFrame(() => node.focus())
-  }, [])
-  const [query, setQuery] = useState(() => parseMode(initialQuery).term)
-  const [mode, setMode] = useState(() => parseMode(initialQuery).mode)
-  const [showArchived, setShowArchived] = useState(false)
-  const [selectedIndex, setSelectedIndex] = useState(0)
-  const [recents] = useState(readRecents)
-  const selectedResultRef = useRef(null)
-
-  const quickActions = useMemo(() => buildQuickActions(t), [t])
-  const quickActionIndex = useMemo(
-    () =>
-      new Fuse(quickActions, {
-        threshold: 0.38,
-        distance: 120,
-        ignoreLocation: true,
-        includeScore: true,
-        keys: [
-          { name: 'title', weight: 0.7 },
-          { name: 'keywords', weight: 0.3 },
-        ],
-      }),
-    [quickActions],
+  const listRef = useRef(null)
+  const listId = useId()
+  const [query, setQuery] = useState(
+    () => saved?.query ?? parseMode(initialQuery).term,
   )
-
-  const visibleDocuments = useMemo(
+  const [mode, setMode] = useState(
+    () => saved?.mode ?? parseMode(initialQuery).mode,
+  )
+  const [showArchived, setShowArchived] = useState(saved?.showArchived ?? false)
+  const [expanded, setExpanded] = useState(saved?.expanded ?? [])
+  const [cleared, setCleared] = useState(false)
+  const [selectedIndex, setSelectedIndex] = useState(
+    saved?.selectedIndex ?? (page ? -1 : 0),
+  )
+  const restoreScroll = useRef(saved?.scrollTop)
+  const term = query.trim()
+  const actions = useMemo(() => buildQuickActions(t), [t])
+  const visible = useMemo(
     () => filterSearchDocuments(documents, showArchived),
     [documents, showArchived],
   )
-
-  const searchIndexes = useMemo(
+  const search = useMemo(
+    () => createSearchIndex(mode ? actions : [...visible, ...actions]),
+    [actions, mode, visible],
+  )
+  const results = useMemo(() => (term ? search(term) : null), [term, search])
+  const recentItems = useMemo(
+    () => (cleared ? [] : resolveSearchRecents(recents, visible)),
+    [cleared, recents, visible],
+  )
+  const rows = useMemo(
     () =>
-      new Map(
-        GROUPS.map(group => [
-          group,
-          new Fuse(
-            visibleDocuments.filter(item => getSearchGroup(item) === group),
-            {
-              threshold: 0.38,
-              distance: 120,
-              ignoreLocation: true,
-              includeScore: true,
-              keys:
-                group === 'history'
-                  ? [{ name: 'body', weight: 1 }]
-                  : [
-                      { name: 'title', weight: 0.5 },
-                      { name: 'keywords', weight: 0.25 },
-                      { name: 'body', weight: 0.17 },
-                      { name: 'subtitle', weight: 0.08 },
-                    ],
-            },
-          ),
-        ]),
-      ),
-    [visibleDocuments],
+      buildRows({
+        actions,
+        expanded,
+        isLoading,
+        mode,
+        recentItems,
+        results,
+        t,
+        term,
+      }),
+    [actions, expanded, isLoading, mode, recentItems, results, t, term],
   )
+  const active = rows[selectedIndex]?.item
+  useLayoutEffect(() => {
+    if (isLoading || restoreScroll.current === undefined) return
+    listRef.current.scrollTop = restoreScroll.current
+    restoreScroll.current = undefined
+  }, [isLoading])
 
-  const searchActions = useCallback(
-    normalized => {
-      const matches = (quickActionIndex.search(normalized, { limit: 8 }) || [])
-        .map(match => ({ ...match.item, score: match.score ?? 1 }))
-        .sort((a, b) => a.score - b.score)
-      // An action whose title the query starts spelling out ("create la…") is
-      // what the person is after, so it leads. Anything matched only through
-      // its keywords stays below.
-      const leading = matches.filter(action =>
-        action.title.toLocaleLowerCase().startsWith(normalized),
-      )
-      return [
-        ...leading,
-        ...matches.filter(action => !leading.includes(action)),
-      ]
-    },
-    [quickActionIndex],
-  )
-
-  const results = useMemo(() => {
-    const normalized = query.trim().toLocaleLowerCase()
-
-    // Navigation mode answers only with actions — an empty term lists them all,
-    // which is how the sigil teaches itself the first time someone hits "/".
-    if (mode === 'actions') {
-      return normalized ? searchActions(normalized) : quickActions
-    }
-
-    if (!normalized) {
-      return [
-        ...resolveSearchRecents(recents, visibleDocuments),
-        ...quickActions,
-      ]
-    }
-
-    const grouped = GROUPS.flatMap(group =>
-      (searchIndexes.get(group)?.search(normalized, { limit: 7 }) || [])
-        .map(match => {
-          const title = match.item.title?.toLocaleLowerCase() ?? ''
-          let score = match.score ?? 1
-
-          if (group !== 'history') {
-            if (title === normalized) {
-              score -= 1
-            } else if (title.startsWith(normalized)) {
-              score -= 0.15
-            } else if (title.includes(normalized)) {
-              score -= 0.08
-            }
-          }
-
-          return { ...match.item, score }
-        })
-        .sort((a, b) => a.score - b.score),
-    )
-    // Keyword-only action matches stay below the real content they share words
-    // with; title-prefix matches lead.
-    const actionMatches = searchActions(normalized).slice(0, 4)
-    const leadingActions = actionMatches.filter(action =>
-      action.title.toLocaleLowerCase().startsWith(normalized),
-    )
-    const trailingActions = actionMatches.filter(
-      action => !leadingActions.includes(action),
-    )
-
-    const rows = [
-      ...leadingActions,
-      ...grouped,
-      ...trailingActions,
-      {
-        id: FILTER_TASKS_ACTION,
-        provider: 'actions',
-        title: t('search.actions.filterTasks', { query: query.trim() }),
-        subtitle: t('search.actions.filterTasksSubtitle'),
-        route: `/chores?search=${encodeURIComponent(query.trim())}`,
-      },
-    ]
-    if (!showArchived) {
-      const lastTaskIndex = rows.reduce(
-        (last, row, index) => (row.provider === 'tasks' ? index : last),
-        -1,
-      )
-      // If no task matched, keep the archive option below the task-list action.
-      rows.splice(lastTaskIndex < 0 ? rows.length : lastTaskIndex + 1, 0, {
-        id: INCLUDE_ARCHIVED_ACTION,
-        provider: 'actions',
-        title: t('search.empty.searchArchived'),
-        icon: <ArchiveOutlined />,
-      })
-    }
-    return rows
-  }, [
-    mode,
-    query,
-    quickActions,
-    recents,
-    searchActions,
-    searchIndexes,
-    showArchived,
-    t,
-    visibleDocuments,
-  ])
-
-  const matchCount = results.filter(
-    result =>
-      result.id !== FILTER_TASKS_ACTION &&
-      result.id !== INCLUDE_ARCHIVED_ACTION,
-  ).length
-
-  useEffect(() => {
-    selectedResultRef.current?.scrollIntoView({
-      block: 'nearest',
-      inline: 'nearest',
-    })
-  }, [selectedIndex, results])
-
-  const selectResult = result => {
-    if (result.id === INCLUDE_ARCHIVED_ACTION) {
-      setShowArchived(true)
-      setSelectedIndex(0)
-      inputRef.current?.focus()
-      return
-    }
-    saveRecent(result)
-    navigate(result.route)
-    if (presentation === 'modal') onClose()
+  const resetSelection = () => {
+    restoreScroll.current = undefined
+    setSelectedIndex(page ? -1 : 0)
+    setExpanded([])
+    listRef.current.scrollTop = 0
   }
-
-  const onQueryChange = value => {
-    setSelectedIndex(0)
-    if (!mode) {
+  const changeQuery = value => {
+    resetSelection()
+    if (!value) setShowArchived(false)
+    if (mode) setQuery(value)
+    else {
       const parsed = parseMode(value)
-      setMode(parsed.mode)
       setQuery(parsed.term)
-      return
+      setMode(parsed.mode)
     }
-    setQuery(value)
+  }
+  const exitMode = () => {
+    setMode(null)
+    resetSelection()
+    inputRef.current.focus()
   }
 
+  const select = (item, index) => {
+    if (item.expand) {
+      setExpanded(old =>
+        old.includes(item.expand)
+          ? old.filter(group => group !== item.expand)
+          : [...old, item.expand],
+      )
+      setSelectedIndex(
+        page
+          ? -1
+          : rows.findIndex(
+              row =>
+                getSearchGroup(row.item) === item.expand &&
+                row.heading === item.expand,
+            ),
+      )
+      inputRef.current.focus({ preventScroll: true })
+      return
+    }
+    if (item.provider !== 'actions') {
+      writeRecents(scope, [
+        item.id,
+        ...(cleared ? [] : recents.filter(id => id !== item.id)),
+      ])
+    }
+    onSelect({
+      scope,
+      query,
+      mode,
+      showArchived,
+      expanded,
+      selectedIndex: page ? -1 : index,
+      scrollTop: listRef.current.scrollTop,
+    })
+    navigate(item.route, { state: { fromSearch: true, ...item.state } })
+  }
   const onInputKeyDown = event => {
-    // Backspace on an empty term steps back out of the mode, so the sigil is
-    // one keystroke to enter and one to leave.
+    if (event.nativeEvent.isComposing || event.target !== inputRef.current)
+      return
     if (event.key === 'Backspace' && mode && !query) {
       event.preventDefault()
-      setMode(null)
-      setSelectedIndex(0)
-    } else if (event.key === 'ArrowDown') {
+      exitMode()
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault()
-      if (results.length) {
-        setSelectedIndex(index => Math.min(index + 1, results.length - 1))
-      }
-    } else if (event.key === 'ArrowUp') {
+      if (!rows.length) return
+      const next = Math.max(
+        0,
+        Math.min(
+          rows.length - 1,
+          selectedIndex + (event.key === 'ArrowDown' ? 1 : -1),
+        ),
+      )
+      setSelectedIndex(next)
+      document
+        .getElementById(listId + '-' + next)
+        ?.scrollIntoView({ block: 'nearest' })
+    } else if (event.key === 'Enter' && rows.length) {
       event.preventDefault()
-      setSelectedIndex(index => Math.max(index - 1, 0))
-    } else if (event.key === 'Enter' && results[selectedIndex]) {
-      event.preventDefault()
-      selectResult(results[selectedIndex])
+      const index = active ? selectedIndex : 0
+      select(rows[index].item, index)
     } else if (event.key === 'Escape') {
       event.preventDefault()
+      event.stopPropagation()
       onClose()
     }
   }
-
+  const showScope = Boolean(term && !mode)
+  const empty = results?.count === 0 && !isLoading
   return (
     <SearchContainer onClose={onClose} presentation={presentation}>
-      <Box sx={{ p: { xs: 1.5, sm: 2 } }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          {presentation === 'page' && (
-            <IconButton
-              size='md'
-              variant='plain'
-              onClick={onClose}
-              aria-label={t('backFromSearch')}
-              title={t('back')}
-            >
-              <ArrowBack className='rtl-flip' />
-            </IconButton>
-          )}
-          <Input
-            autoFocus
-            slotProps={{
-              input: {
-                ref: focusInputRef,
-                'aria-label': t('search.inputAriaLabel'),
-              },
-            }}
-            value={query}
-            onChange={event => onQueryChange(event.target.value)}
-            onKeyDown={onInputKeyDown}
-            placeholder={
-              mode
-                ? t('search.modes.actions.placeholder')
-                : t('search.placeholder')
-            }
-            startDecorator={
-              mode ? (
-                <Chip
-                  size='sm'
-                  variant='soft'
-                  color='primary'
-                  onClick={() => {
-                    setMode(null)
-                    setSelectedIndex(0)
-                  }}
-                >
-                  {t('search.modes.actions.label')}
-                </Chip>
-              ) : (
-                <SearchRounded />
-              )
-            }
-            endDecorator={
-              isLoading ? (
-                <CircularProgress size='sm' />
-              ) : presentation === 'modal' ? (
-                <Chip size='sm' variant='outlined'>
-                  {t('search.escape')}
-                </Chip>
-              ) : null
-            }
-            sx={{
-              '--Input-minHeight': '48px',
-              fontSize: 'md',
-              borderRadius: 'lg',
-              flex: 1,
-            }}
-          />
-        </Box>
-        <Typography
-          level='body-xs'
-          sx={{ color: 'text.tertiary', mt: 1, px: 0.5 }}
-        >
-          {t('search.deviceNote')}
-        </Typography>
-      </Box>
-      <Divider />
-
       <Box
         sx={{
-          overflowY: 'auto',
-          flex: 1,
-          pb: 'var(--safe-area-inset-bottom, 0px)',
+          display: 'flex',
+          alignItems: 'center',
+          gap: 0.75,
+          p: 1.5,
+          pl: page ? 0.75 : 2,
+          pr: page ? 1.5 : 1,
         }}
       >
-        {!isLoading && query.trim() && matchCount === 0 && (
-          <Box aria-live='polite' sx={{ px: 3, py: 4, textAlign: 'center' }}>
+        {page && (
+          <IconButton
+            onClick={onClose}
+            aria-label={t('backFromSearch')}
+            sx={{ minWidth: 44, minHeight: 44 }}
+          >
+            <ArrowBack className='rtl-flip' />
+          </IconButton>
+        )}
+        <Input
+          autoFocus
+          slotProps={{
+            input: {
+              ref: inputRef,
+              role: 'combobox',
+              'aria-label': t('search.inputAriaLabel'),
+              'aria-expanded': true,
+              'aria-controls': listId,
+              'aria-autocomplete': 'list',
+              'aria-activedescendant': active
+                ? listId + '-' + selectedIndex
+                : undefined,
+              autoComplete: 'off',
+              enterKeyHint: 'search',
+            },
+          }}
+          value={query}
+          onChange={event => changeQuery(event.target.value)}
+          onKeyDown={onInputKeyDown}
+          placeholder={
+            mode
+              ? t('search.modes.actions.placeholder')
+              : t('search.placeholder')
+          }
+          startDecorator={
+            mode ? (
+              <Button
+                variant='soft'
+                size='sm'
+                color='neutral'
+                aria-label={t('search.exitMode')}
+                endDecorator={<CloseRounded />}
+                sx={{ minHeight: 44 }}
+                onClick={exitMode}
+              >
+                {t('search.modes.actions.label')}
+              </Button>
+            ) : (
+              <SearchRounded />
+            )
+          }
+          endDecorator={
+            <>
+              {isLoading && <CircularProgress size='sm' />}
+              {query && (
+                <IconButton
+                  variant='plain'
+                  aria-label={t('search.clearQuery')}
+                  sx={{ minWidth: 44, minHeight: 44 }}
+                  onMouseDown={event => event.preventDefault()}
+                  onClick={() => {
+                    changeQuery('')
+                    inputRef.current.focus()
+                  }}
+                >
+                  <CancelRounded />
+                </IconButton>
+              )}
+            </>
+          }
+          sx={{
+            '--Input-minHeight': '48px',
+            fontSize: 'md',
+            borderRadius: 'lg',
+            flex: 1,
+            minWidth: 0,
+            pr: 0.75,
+          }}
+        />
+        {!page && (
+          <IconButton aria-label={t('closeDialog')} onClick={onClose}>
+            <CloseRounded />
+          </IconButton>
+        )}
+      </Box>
+      <Divider />
+      <Box
+        ref={listRef}
+        sx={{
+          overflowY: 'auto',
+          overscrollBehavior: 'contain',
+          flex: 1,
+          minHeight: 0,
+          px: 1,
+          py: 0.75,
+        }}
+      >
+        {empty && (
+          <Box role='status' sx={{ px: 2, py: 3, textAlign: 'center' }}>
             <InboxOutlined
-              sx={{ fontSize: 36, color: 'text.tertiary', mb: 1 }}
+              sx={{ fontSize: 30, color: 'text.tertiary', mb: 1 }}
             />
-            <Typography level='title-md'>{t('search.empty.title')}</Typography>
+            <Typography level='title-md'>
+              {t(mode ? 'search.empty.noAction' : 'search.empty.title')}
+            </Typography>
             {mode && (
-              <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
+              <Typography level='body-sm'>
                 {t('search.empty.actionsSubtitle')}
               </Typography>
             )}
           </Box>
         )}
-
-        <List aria-live='polite' sx={{ px: 1, py: 1 }}>
-          {results.map((result, index) => {
-            const group = getSearchGroup(result)
-            const isArchiveRetry = result.id === INCLUDE_ARCHIVED_ACTION
-            const hasQuery = Boolean(query.trim())
-            const previous =
-              results[index - 1]?.id === INCLUDE_ARCHIVED_ACTION
-                ? results[index - 2]
-                : results[index - 1]
-            const showHeading =
-              !isArchiveRetry &&
-              (!previous ||
-                (hasQuery
-                  ? group !== getSearchGroup(previous)
-                  : group === 'actions' && previous.provider !== 'actions'))
+        {!term && !mode && recentItems.length > 0 && (
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              px: 1.5,
+            }}
+          >
+            <Typography
+              level='body-xs'
+              sx={{
+                color: 'text.tertiary',
+                textTransform: 'uppercase',
+                letterSpacing: '0.07em',
+                fontWeight: 'lg',
+              }}
+            >
+              {t('search.recent')}
+            </Typography>
+            <Button
+              size='sm'
+              variant='plain'
+              color='neutral'
+              aria-label={t('search.clearRecentLabel')}
+              sx={{ minHeight: 44 }}
+              onClick={() => {
+                writeRecents(scope, [])
+                setCleared(true)
+                resetSelection()
+                inputRef.current.focus()
+              }}
+            >
+              {t('search.clearRecent')}
+            </Button>
+          </Box>
+        )}
+        <Box
+          id={listId}
+          role='listbox'
+          aria-label={t('search.title')}
+          aria-busy={isLoading}
+        >
+          {rows.map(({ heading, item }, index) => {
+            const group = getSearchGroup(item)
+            const title =
+              heading && heading !== 'recent'
+                ? t('search.groups.' + heading)
+                : null
+            const description = searchDescription(item, term)
+            const subtitle = item.isArchived
+              ? [t('search.archived'), description].filter(Boolean).join(' · ')
+              : description
+            const selected = selectedIndex === index
             return (
-              <Box key={result.id}>
-                {showHeading && (
+              <Box key={item.id} role='presentation'>
+                {title && (
                   <Typography
                     level='body-xs'
+                    role='presentation'
                     sx={{
-                      color: 'text.tertiary',
-                      fontWeight: 'lg',
-                      px: 1.5,
-                      pt: index ? 2 : 0.5,
-                      pb: 0.5,
                       textTransform: 'uppercase',
-                      letterSpacing: '0.08em',
+                      letterSpacing: '0.07em',
+                      fontWeight: 'lg',
+                      color: 'text.tertiary',
+                      px: 1.5,
+                      pt: index ? 1.75 : 0.75,
+                      pb: 0.5,
                     }}
                   >
-                    {!hasQuery && group !== 'actions'
-                      ? t('search.recent')
-                      : t(`search.groups.${group}`)}
+                    {title}
                   </Typography>
                 )}
-                <ListItemButton
-                  ref={index === selectedIndex ? selectedResultRef : null}
-                  selected={index === selectedIndex}
-                  onMouseMove={() => setSelectedIndex(index)}
-                  onClick={() => selectResult(result)}
+                <Box
+                  id={listId + '-' + index}
+                  role='option'
+                  aria-selected={selected}
+                  onMouseMove={page ? undefined : () => setSelectedIndex(index)}
+                  onMouseDown={event => event.preventDefault()}
+                  onClick={() => select(item, index)}
                   sx={{
+                    cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1.5,
+                    px: 1.5,
+                    py: 1,
+                    minHeight: subtitle ? 58 : 46,
                     borderRadius: 'md',
-                    py: isArchiveRetry ? 0 : 1.1,
-                    alignItems: isArchiveRetry ? 'center' : 'flex-start',
+                    bgcolor: selected ? 'neutral.softBg' : undefined,
+                    '@media (hover: hover)': {
+                      '&:hover': { bgcolor: 'neutral.softHoverBg' },
+                    },
+                    '& svg': { fontSize: 20 },
                   }}
                 >
-                  <ListItemDecorator
+                  <Box
                     sx={{
-                      mt: isArchiveRetry ? 0 : 0.25,
-                      color: result.color || 'text.secondary',
+                      display: 'flex',
+                      color: item.color || 'text.secondary',
                     }}
                   >
-                    {result.icon ||
-                      (result.isArchived ? ICONS.archivedTasks : ICONS[group])}
-                  </ListItemDecorator>
-                  <ListItemContent>
-                    <Typography
-                      level='title-sm'
-                      noWrap={isArchiveRetry}
-                      sx={{ overflowWrap: 'anywhere' }}
-                    >
-                      {isArchiveRetry ? (
-                        result.title
-                      ) : (
-                        <Highlight query={query} text={result.title} />
-                      )}
+                    {item.icon || ICONS[group]}
+                  </Box>
+                  <Box sx={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+                    <Typography level={item.expand ? 'body-sm' : 'title-sm'}>
+                      <Highlight query={term} text={item.title} />
                     </Typography>
-                    {(result.subtitle || result.body) && (
+                    {subtitle && (
                       <Typography
-                        level='body-xs'
-                        sx={{ color: 'text.secondary' }}
-                        noWrap
+                        level='body-sm'
+                        sx={{
+                          color: 'text.secondary',
+                          mt: 0.125,
+                          display: '-webkit-box',
+                          WebkitLineClamp: 2,
+                          WebkitBoxOrient: 'vertical',
+                          overflow: 'hidden',
+                        }}
                       >
-                        {[result.subtitle, result.body]
-                          .filter(Boolean)
-                          .join(' · ')}
+                        <Highlight query={term} text={subtitle} />
                       </Typography>
                     )}
-                  </ListItemContent>
-                </ListItemButton>
+                    {group === 'history' && item.subtitle && (
+                      <Typography
+                        level='body-xs'
+                        sx={{ color: 'text.tertiary', mt: 0.25 }}
+                      >
+                        {item.subtitle}
+                      </Typography>
+                    )}
+                  </Box>
+                </Box>
               </Box>
             )
           })}
-        </List>
+        </Box>
       </Box>
-      <Divider />
-      <Box
-        sx={{
-          display: { xs: 'none', sm: 'flex' },
-          gap: 2,
-          px: 2,
-          py: 1,
-          color: 'text.tertiary',
-        }}
-      >
-        <Typography level='body-xs'>
-          ↑↓ {t('search.footer.navigate')}
-        </Typography>
-        <Typography level='body-xs'>↵ {t('search.footer.open')}</Typography>
-        {!mode && (
-          <Typography level='body-xs'>
-            {t('search.footer.slashHint')}
-          </Typography>
-        )}
-        <Typography level='body-xs' sx={{ ml: 'auto' }}>
-          {query.trim() || mode
-            ? t('search.footer.results', { count: matchCount })
-            : t('search.footer.typeToSearch')}
-        </Typography>
-      </Box>
+      {(showScope || !page) && (
+        <>
+          <Divider />
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 1.5,
+              px: 2,
+              py: showScope ? 0.5 : 1.5,
+            }}
+          >
+            {!page && (
+              <>
+                <Typography level='body-xs'>
+                  ↑↓ {t('search.footer.navigate')}
+                </Typography>
+                <Typography level='body-xs'>
+                  ↵ {t('search.footer.open')}
+                </Typography>
+                {!term && !mode && (
+                  <Typography level='body-xs'>
+                    {t('search.footer.slashHint')}
+                  </Typography>
+                )}
+                {results && (
+                  <Typography level='body-xs' role='status'>
+                    {t(
+                      mode
+                        ? 'search.footer.results'
+                        : 'search.footer.deviceResults',
+                      { count: results.count },
+                    )}
+                  </Typography>
+                )}
+              </>
+            )}
+            {showScope && (
+              <>
+                {page && !empty && (
+                  <Typography level='body-xs' sx={{ color: 'text.secondary' }}>
+                    {t('search.deviceNote')}
+                  </Typography>
+                )}
+                <Button
+                  aria-pressed={showArchived}
+                  size='sm'
+                  color='neutral'
+                  variant={showArchived ? 'soft' : 'plain'}
+                  startDecorator={
+                    showArchived ? <CheckRounded /> : <ArchiveOutlined />
+                  }
+                  sx={{ minHeight: 44, marginInlineStart: 'auto' }}
+                  onClick={() => {
+                    resetSelection()
+                    setShowArchived(!showArchived)
+                    inputRef.current.focus()
+                  }}
+                >
+                  {showArchived
+                    ? t('search.archivesOn')
+                    : t('search.empty.searchArchived')}
+                </Button>
+              </>
+            )}
+          </Box>
+        </>
+      )}
     </SearchContainer>
   )
 }
@@ -760,10 +854,10 @@ Highlight.propTypes = {
 }
 
 GlobalSearchPalette.propTypes = {
-  documents: PropTypes.arrayOf(PropTypes.object).isRequired,
   initialQuery: PropTypes.string,
-  isLoading: PropTypes.bool.isRequired,
+  saved: PropTypes.object,
   onClose: PropTypes.func.isRequired,
+  onSelect: PropTypes.func.isRequired,
   presentation: PropTypes.oneOf(['modal', 'page']),
 }
 

@@ -26,7 +26,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 import EmptyState from '../../components/common/EmptyState'
 import KeyboardShortcutHint from '../../components/common/KeyboardShortcutHint'
@@ -144,6 +144,7 @@ const MyChores = () => {
   const { impersonatedUser } = useImpersonateUser()
   const Navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
+  const { state: navigationState } = useLocation()
   const { data: userLabels = [] } = useLabels()
   const { data: projects = EMPTY_PROJECTS, isLoading: projectsLoading } =
     useProjects()
@@ -645,6 +646,10 @@ const MyChores = () => {
   useEffect(() => {
     if (searchParams.get('add_task') === '1') {
       const mode = searchParams.get('mode')
+      // Search passes the draft through router state so the text stays out of the URL.
+      if (typeof navigationState?.newTaskText === 'string') {
+        setAddTaskSectionContext({ text: navigationState.newTaskText })
+      }
       setAddTaskInitialMode(mode === 'voice' || mode === 'scan' ? mode : null)
       setAddTaskModalOpen(true)
       const params = new URLSearchParams(searchParams)
@@ -652,7 +657,7 @@ const MyChores = () => {
       params.delete('mode')
       setSearchParams(params, { replace: true })
     }
-  }, [searchParams, setSearchParams])
+  }, [navigationState, searchParams, setSearchParams])
 
   // Native share targets persist their payload before navigating here. Consume
   // it once so refresh/back cannot reopen an already handled share.

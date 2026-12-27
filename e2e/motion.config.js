@@ -9,6 +9,7 @@ export default defineConfig({
     'click-selection.spec.js',
     'context-menu.spec.js',
     'first-launch-theme.spec.js',
+    'global-search.spec.js',
     'motion.spec.js',
     'motion-theme.spec.js',
     'page-transition.spec.js',
