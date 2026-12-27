@@ -46,6 +46,11 @@ import LABEL_COLORS, {
   getTextColorFromBackgroundColor,
 } from '../../../utils/Colors'
 import { POINTER_POSITION_MODIFIERS } from '../../../utils/contextMenuAnchor'
+import {
+  formatIntl,
+  MONTH_DAY,
+  WEEKDAY_MONTH_DAY,
+} from '../../../utils/IntlFormat'
 import Priorities from '../../../utils/Priorities'
 import { getIconComponent } from '../../../utils/ProjectIcons'
 import { getSafeBottom } from '../../../utils/SafeAreaUtils'
@@ -135,19 +140,20 @@ const DUE_DATE_PRESETS = [
     key: 'today',
     labelKey: 'presetToday',
     resolve: () => dateOnly(moment()),
-    hint: () => moment().format('ddd, MMM D'),
+    hint: () => formatIntl(moment(), WEEKDAY_MONTH_DAY),
   },
   {
     key: 'tomorrow',
     labelKey: 'presetTomorrow',
     resolve: () => dateOnly(moment().add(1, 'day')),
-    hint: () => moment().add(1, 'day').format('ddd, MMM D'),
+    hint: () => formatIntl(moment().add(1, 'day'), WEEKDAY_MONTH_DAY),
   },
   {
     key: 'next-week',
     labelKey: 'presetNextWeek',
     resolve: () => dateOnly(moment().add(1, 'week').startOf('isoWeek')),
-    hint: () => moment().add(1, 'week').startOf('isoWeek').format('ddd, MMM D'),
+    hint: () =>
+      formatIntl(moment().add(1, 'week').startOf('isoWeek'), WEEKDAY_MONTH_DAY),
   },
 ]
 
@@ -419,7 +425,7 @@ const MultiSelectToolbar = ({
   const dueDateValue = summary.dueDate?.isMixed
     ? t('multiToolbar.mixed')
     : summary.dueDate?.value
-      ? moment(summary.dueDate.value).format('MMM D')
+      ? formatIntl(summary.dueDate.value, MONTH_DAY)
       : null
 
   const priorityValue = summary.priority?.isMixed
@@ -439,7 +445,7 @@ const MultiSelectToolbar = ({
   const summaryLine = [
     !summary.dueDate?.isMixed && summary.dueDate?.value
       ? t('multiToolbar.summaryDue', {
-          value: moment(summary.dueDate.value).format('MMM D'),
+          value: formatIntl(summary.dueDate.value, MONTH_DAY),
         })
       : null,
     !summary.priority?.isMixed && priorityValue ? priorityValue : null,

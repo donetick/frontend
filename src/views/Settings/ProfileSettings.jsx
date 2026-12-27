@@ -29,7 +29,7 @@ import { apiClient } from '../../utils/ApiClient'
 import { UpdateUserDetails } from '../../utils/Fetcher'
 import { resolvePhotoURL } from '../../utils/Helpers'
 import { getCroppedImg } from '../../utils/imageCropUtils'
-import { getTimezones } from '../../utils/timezone'
+import { getTimezones, timezoneLabel } from '../../utils/timezone'
 import LoadingComponent from '../components/Loading'
 import SettingsLayout from './SettingsLayout'
 
@@ -226,13 +226,7 @@ const ProfileContent = ({ refetchUserProfile, userProfile }) => {
                 onChange={(event, newValue) => setTimezone(newValue)}
                 options={timezones}
                 getOptionLabel={tz => {
-                  if (!tz) return ''
-                  const formattedTimezone = tz.replace(/_/g, ' ')
-                  const currentTime = new Date().toLocaleString(undefined, {
-                    timeZone: tz,
-                    timeStyle: 'short',
-                  })
-                  return `${formattedTimezone} (${currentTime})`
+                  return timezoneLabel(tz)
                 }}
                 filterOptions={(options, { inputValue }) => {
                   if (!inputValue) return options

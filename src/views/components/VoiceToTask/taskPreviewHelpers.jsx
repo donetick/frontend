@@ -10,6 +10,7 @@ import {
 import moment from 'moment'
 
 import { TASK_COLOR } from '../../../utils/Colors'
+import { formatIntl, MONTH_DAY } from '../../../utils/IntlFormat'
 
 // Shared between the voice-capture preview card and the typed quick-add
 // composer so a parsed task always renders the same way, regardless of how
@@ -31,11 +32,11 @@ export const PRIORITY_LABELS = {
   4: 'P4',
 }
 
-export const formatDue = dueDate => {
-  const m = moment(dueDate)
-  return m.format('HH:mm') === '23:59'
-    ? m.format('MMM D')
-    : m.format('MMM D, h:mm A')
+const formatDue = (dueDate, formatTime) => {
+  const day = formatIntl(dueDate, MONTH_DAY)
+  return moment(dueDate).format('HH:mm') === '23:59'
+    ? day
+    : `${day}, ${formatTime(dueDate)}`
 }
 
 // Compact description for picker-overridden frequencies where the parser's
@@ -45,13 +46,8 @@ export const describeFrequency = (f, t) => {
   if (f.frequencyType === 'interval') {
     const unit = f.frequencyMetadata?.unit || 'days'
     return f.frequency > 1
-      ? t('chores:voiceToTask.frequency.everyN', {
-          count: f.frequency,
-          unit,
-        })
-      : t('chores:voiceToTask.frequency.everyUnit', {
-          unit: unit.replace(/s$/, ''),
-        })
+      ? t(`chores:repeatChip.every.${unit}`, { count: f.frequency })
+      : t(`chores:repeatChip.everyUnit.${unit}`)
   }
   const names = {
     daily: t('chores:voiceToTask.frequency.daily'),
@@ -67,7 +63,7 @@ export const describeFrequency = (f, t) => {
 export const buildChips = (
   effective,
   frequencyLabel,
-  { canRemind, currentUserId, members },
+  { canRemind, currentUserId, formatTime, members },
   t,
 ) => {
   const chips = []
@@ -76,7 +72,7 @@ export const buildChips = (
       key: 'due',
       color: 'warning',
       icon: <CalendarMonth sx={{ fontSize: 12 }} />,
-      label: formatDue(effective.dueDate),
+      label: formatDue(effective.dueDate, formatTime),
     })
   }
   if (frequencyLabel) {

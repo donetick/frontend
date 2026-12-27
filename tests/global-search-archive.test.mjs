@@ -17,6 +17,7 @@ vm.runInNewContext(code, {
     if (name === '../constants/settingsSections')
       return { SETTINGS_SECTIONS: [] }
     if (name === '../utils/Helpers') return { stripHtml: value => value || '' }
+    if (name === '../utils/IntlFormat') return { formatIntl: () => '' }
     throw new Error(`Unexpected import: ${name}`)
   },
 })
@@ -39,6 +40,7 @@ const sources = {
   membersById: new Map(),
   projects: [{ id: 1, name: 'Project' }],
   projectsById: new Map(),
+  t: key => key,
 }
 const documents = Array.from(exports.getSearchProviders()).flatMap(provider =>
   provider.getDocuments(sources),

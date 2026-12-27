@@ -1,6 +1,9 @@
 import { Capacitor } from '@capacitor/core'
+import moment from 'moment'
 import { useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 
+import { useLocalization } from '../contexts/LocalizationContext'
 import { useAway } from '../queries/AwayQueries'
 import { useChores } from '../queries/ChoreQueries'
 import {
@@ -19,6 +22,11 @@ let scheduling = Promise.resolve()
 
 const useLocalNotificationSync = () => {
   const { isAuthenticated } = useAuth()
+  // Scheduled texts are fixed, so a new language or clock reschedules them.
+  // resolvedLanguage only changes once its translations have loaded.
+  const { timeFormat } = useLocalization()
+  const { i18n } = useTranslation('common')
+  const language = i18n.resolvedLanguage
   const enabled = Capacitor.isNativePlatform() && isAuthenticated
   const { data: userProfile } = useUserProfile({ enabled })
   const { data: choresData } = useChores(false, { enabled })
@@ -44,6 +52,7 @@ const useLocalNotificationSync = () => {
           null,
           effective,
           awayPeriods,
+          date => moment(date).format(timeFormat),
         )
       })
       .catch(error => {
@@ -53,7 +62,7 @@ const useLocalNotificationSync = () => {
     return () => {
       cancelled = true
     }
-  }, [enabled, userId, chores, effective, awayPeriods])
+  }, [enabled, userId, chores, effective, awayPeriods, language, timeFormat])
 }
 
 export default useLocalNotificationSync

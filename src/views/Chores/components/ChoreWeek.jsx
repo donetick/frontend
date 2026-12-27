@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useLocalization } from '../../../contexts/LocalizationContext'
 import { useResponsiveQuery } from '../../../hooks/useResponsiveQuery'
+import { formatIntl, intlLocale, MONTH_YEAR } from '../../../utils/IntlFormat'
 import CalendarDayCell, { WeekdayHeader } from './CalendarDayCell'
 import {
   DAY_KEY,
@@ -29,10 +30,11 @@ import WeekBoard from './WeekBoard'
 
 // "December 2026", or "Dec – Jan 2027" when the week straddles two months.
 const weekTitle = (start, end) => {
-  if (start.isSame(end, 'month')) return start.format('MMMM YYYY')
-  if (start.isSame(end, 'year'))
-    return `${start.format('MMM')} – ${end.format('MMM YYYY')}`
-  return `${start.format('MMM YYYY')} – ${end.format('MMM YYYY')}`
+  if (start.isSame(end, 'month')) return formatIntl(start, MONTH_YEAR)
+  return new Intl.DateTimeFormat(intlLocale(), {
+    month: 'short',
+    year: 'numeric',
+  }).formatRange(start.toDate(), end.toDate())
 }
 
 /**

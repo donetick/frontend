@@ -1,0 +1,73 @@
+{
+  "redeem": "Punkte abziehen",
+  "sections": {
+    "overview": "Übersicht"
+  },
+  "redeemModal": {
+    "redeemButton": "Abziehen",
+    "pointsAvailable": "{{count}} Punkte verfügbar",
+    "pointsToRedeem": "Abzuziehende Punkte",
+    "placeholder": "Punkte eingeben...",
+    "cannotExceed": "Darf die verfügbaren Punkte nicht überschreiten",
+    "quickAdd": "Schnellauswahl:",
+    "aboutToRedeem": "Es werden abgezogen:",
+    "amount": "{{count}} Punkte",
+    "remaining": "Verbleibend: {{count}} Punkte"
+  },
+  "leaderboard": {
+    "titlePoints": "Punkte-Rangliste",
+    "titleTasks": "Aufgaben-Rangliste",
+    "subtitlePoints": "Rangliste nach den im ausgewählten Zeitraum verdienten Punkten",
+    "subtitleTasks": "Rangliste nach den im ausgewählten Zeitraum abgeschlossenen Aufgaben",
+    "modePoints": "Punkte",
+    "modeTasks": "Aufgaben",
+    "you": "Du",
+    "tasksAndAvg": "{{tasks}} Aufgaben • Ø {{avg}} pro Aufgabe",
+    "available": "{{count}} verfügbar",
+    "points_one": "{{count}} Punkt",
+    "points_other": "{{count}} Punkte"
+  },
+  "tabs": {
+    "short7d": "7 T.",
+    "short6m": "6 Mon.",
+    "shortAll": "Alle",
+    "allTime": "Gesamter Zeitraum",
+    "short30d": "30T"
+  },
+  "filter": {
+    "title": "Punkte filtern",
+    "timePeriod": "Zeitraum:"
+  },
+  "cards": {
+    "available": {
+      "title": "Verfügbar",
+      "subtext": "Zum Einlösen bereit"
+    },
+    "redeemed": {
+      "title": "Eingelöst",
+      "subtext": "Bereits verwendet"
+    },
+    "total": {
+      "title": "Gesamt",
+      "subtext": "Insgesamt verdient"
+    },
+    "period": {
+      "title": "Punkte im Zeitraum",
+      "allTime": "Gesamter Zeitraum",
+      "last6Months": "Letzte 6 Monate",
+      "lastDays_one": "Letzter {{count}} Tag",
+      "lastDays_other": "Letzte {{count}} Tage"
+    }
+  },
+  "summary": {
+    "selectUser": "Mitglied auswählen, dessen Punkte angezeigt werden sollen",
+    "unknownUser": "Unbekannter Benutzer",
+    "allTime": "Gesamter Zeitraum",
+    "last6Months": "Letzte 6 Monate",
+    "lastDays_one": "Letzter {{count}} Tag",
+    "lastDays_other": "Letzte {{count}} Tage"
+  },
+  "trend": {
+    "title": "Punkteverlauf"
+  }
+}

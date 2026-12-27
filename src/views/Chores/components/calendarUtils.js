@@ -2,6 +2,7 @@ import { keyframes } from '@mui/system'
 import moment from 'moment'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
+import { formatIntl, MONTH_DAY } from '../../../utils/IntlFormat'
 import { activeDueDate } from '../../../utils/TaskDates'
 
 export const DAY_KEY = 'YYYY-MM-DD'
@@ -27,11 +28,7 @@ export const startOfWeek = (date, weekStart) =>
 export const normalizeWeekStart = firstDayOfWeek =>
   [0, 1, 6].includes(firstDayOfWeek) ? firstDayOfWeek : 0
 
-export const shortDate = day =>
-  day.toDate().toLocaleDateString(moment.locale(), {
-    day: 'numeric',
-    month: 'short',
-  })
+export const shortDate = day => formatIntl(day, MONTH_DAY)
 
 export const prefersReducedMotion = () =>
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches

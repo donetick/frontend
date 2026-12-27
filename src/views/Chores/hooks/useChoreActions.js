@@ -33,9 +33,6 @@ const isNetworkError = err =>
   err instanceof TypeError &&
   err.message === 'Failed to fetch'
 
-const plural = count => (count === 1 ? '' : 's')
-const taskCount = count => `${count} task${plural(count)}`
-
 // "No specific time" is stored as end of day, and it has to be exactly
 // 23:59:59 — that stamp is what ChoreEdit writes and what the task card checks
 // to render "Today" rather than "Today 11:59 PM". Rebuilding from HH:mm alone
@@ -646,7 +643,9 @@ export const useChoreActions = ({
               updateChoreInState(updatedChore, 'moved-to-project')
               showSuccess({
                 title: t('actions.movedTitle'),
-                message: `Task moved to ${project?.name || 'Default Project'}.`,
+                message: t('actions.movedMessage', {
+                  name: project?.name || t('multiToolbar.defaultProject'),
+                }),
               })
             }
           } catch (error) {
@@ -921,15 +920,14 @@ export const useChoreActions = ({
       // { title, confirmText, message } — omitted when the picker the user
       // just used is itself the confirmation.
       confirm,
-      // "completed", "rescheduled", … — reads as `2 tasks could not be ${verb}.`
-      // t() key output for the "the whole batch blew up" toast title.
-      failedTitle,
-      failureVerb,
+      // Toast title when the whole batch blew up.
+      failedTitle = t('actions.bulk.failedTitle'),
       onSucceeded,
       perChore,
+      // count => the whole translated sentence. Never glue it from parts: word
+      // order and endings differ per language.
+      successMessage,
       successTitle,
-      // "Completed", "Rescheduled", … — reads as `${verb} 3 tasks.`
-      successVerb,
       targets,
     }) => {
       if (!targets || targets.length === 0) return
@@ -951,7 +949,7 @@ export const useChoreActions = ({
           onSucceeded?.(succeeded)
           showSuccess({
             title: successTitle,
-            message: `${successVerb} ${taskCount(succeeded.length)}.`,
+            message: successMessage(succeeded.length),
             ...(buildUndo ? { undoAction: buildUndo(succeeded) } : {}),
           })
         }
@@ -959,7 +957,9 @@ export const useChoreActions = ({
         if (failed.length > 0) {
           showError({
             title: t('archived.someFailedTitle'),
-            message: `${taskCount(failed.length)} could not be ${failureVerb}.`,
+            message: t('actions.bulk.someFailedMessage', {
+              count: failed.length,
+            }),
           })
         }
 
@@ -972,7 +972,7 @@ export const useChoreActions = ({
           await execute()
         } catch (error) {
           showError({
-            title: failedTitle || `Bulk ${failureVerb} failed`,
+            title: failedTitle,
             message: t('archived.unexpectedError'),
           })
         }
@@ -990,7 +990,7 @@ export const useChoreActions = ({
             await execute()
           } catch (error) {
             showError({
-              title: failedTitle || `Bulk ${failureVerb} failed`,
+              title: failedTitle,
               message: t('archived.unexpectedError'),
             })
           }
@@ -998,6 +998,7 @@ export const useChoreActions = ({
       })
     },
     [
+      t,
       showSuccess,
       showError,
       refetchChores,
@@ -1013,7 +1014,7 @@ export const useChoreActions = ({
       confirm: {
         title: t('actions.bulk.completeTitle'),
         confirmText: t('list.complete'),
-        message: `Mark ${taskCount(targets.length)} as completed?`,
+        message: t('actions.bulk.completeConfirm', { count: targets.length }),
       },
       perChore: chore =>
         expectOk(
@@ -1025,11 +1026,10 @@ export const useChoreActions = ({
           ),
         ),
       successTitle: t('actions.bulk.completedTitle'),
-      successVerb: 'Completed',
-      failureVerb: 'completed',
+      successMessage: count => t('actions.bulk.completedMessage', { count }),
       failedTitle: t('actions.bulk.completeFailedTitle'),
     })
-  }, [getSelectedChoresData, chores, impersonatedUser, runBulk])
+  }, [t, getSelectedChoresData, chores, impersonatedUser, runBulk])
 
   const handleBulkSkip = useCallback(async () => {
     const targets = getSelectedChoresData(chores)
@@ -1038,12 +1038,11 @@ export const useChoreActions = ({
       confirm: {
         title: t('actions.bulk.skipTitle'),
         confirmText: t('multiToolbar.skip'),
-        message: `Skip ${taskCount(targets.length)} to next due date?`,
+        message: t('actions.bulk.skipConfirm', { count: targets.length }),
       },
       perChore: chore => expectOk(SkipChore(chore.id)),
       successTitle: t('actions.bulk.skippedTitle'),
-      successVerb: 'Skipped',
-      failureVerb: 'skipped',
+      successMessage: count => t('actions.bulk.skippedMessage', { count }),
       failedTitle: t('actions.bulk.skipFailedTitle'),
       buildUndo: succeeded => async () => {
         try {
@@ -1053,7 +1052,9 @@ export const useChoreActions = ({
           queryClient.invalidateQueries({ queryKey: ['chores'] })
           showUndo({
             title: t('choreView.undoSuccessful'),
-            message: `Undo skip for ${taskCount(succeeded.length)}.`,
+            message: t('actions.bulk.skipUndoneMessage', {
+              count: succeeded.length,
+            }),
           })
         } catch (error) {
           showError({
@@ -1063,7 +1064,15 @@ export const useChoreActions = ({
         }
       },
     })
-  }, [getSelectedChoresData, chores, runBulk, queryClient, showUndo, showError])
+  }, [
+    t,
+    getSelectedChoresData,
+    chores,
+    runBulk,
+    queryClient,
+    showUndo,
+    showError,
+  ])
 
   const handleBulkArchive = useCallback(async () => {
     const targets = getSelectedChoresData(chores)
@@ -1072,7 +1081,7 @@ export const useChoreActions = ({
       confirm: {
         title: t('actions.bulk.archiveTitle'),
         confirmText: t('actionMenu.archive'),
-        message: `Archive ${taskCount(targets.length)}?`,
+        message: t('actions.bulk.archiveConfirm', { count: targets.length }),
       },
       perChore: chore =>
         new Promise((resolve, reject) => {
@@ -1082,12 +1091,18 @@ export const useChoreActions = ({
           })
         }),
       successTitle: t('actions.bulk.archivedTitle'),
-      successVerb: 'Archived',
-      failureVerb: 'archived',
+      successMessage: count => t('actions.bulk.archivedMessage', { count }),
       failedTitle: t('actions.bulk.archiveFailedTitle'),
       onSucceeded: succeeded => removeLocalChores(succeeded.map(c => c.id)),
     })
-  }, [getSelectedChoresData, chores, runBulk, archiveChore, removeLocalChores])
+  }, [
+    t,
+    getSelectedChoresData,
+    chores,
+    runBulk,
+    archiveChore,
+    removeLocalChores,
+  ])
 
   const handleBulkDelete = useCallback(async () => {
     const targets = getSelectedChoresData(chores)
@@ -1096,16 +1111,15 @@ export const useChoreActions = ({
       confirm: {
         title: t('actions.bulk.deleteTitle'),
         confirmText: t('archived.delete'),
-        message: `Delete ${taskCount(targets.length)}?\n\nThis can't be undone.`,
+        message: t('actions.bulk.deleteConfirm', { count: targets.length }),
       },
       perChore: chore => expectOk(DeleteChore(chore.id)),
       successTitle: t('archived.deletedBulkTitle'),
-      successVerb: 'Deleted',
-      failureVerb: 'deleted',
+      successMessage: count => t('actions.bulk.deletedMessage', { count }),
       failedTitle: t('archived.bulkDeleteFailTitle'),
       onSucceeded: succeeded => removeLocalChores(succeeded.map(c => c.id)),
     })
-  }, [getSelectedChoresData, chores, runBulk, removeLocalChores])
+  }, [t, getSelectedChoresData, chores, runBulk, removeLocalChores])
 
   const handleBulkMoveToProject = useCallback(
     async project => {
@@ -1113,9 +1127,12 @@ export const useChoreActions = ({
       runBulk({
         targets: getSelectedChoresData(chores),
         perChore: chore => expectOk(SaveChore({ ...chore, projectId })),
-        successTitle: 'Tasks Moved',
-        successVerb: `Moved to ${project?.name || 'Default Project'} —`,
-        failureVerb: 'moved',
+        successTitle: t('actions.bulk.movedTitle'),
+        successMessage: count =>
+          t('actions.bulk.movedMessage', {
+            count,
+            name: project?.name || t('multiToolbar.defaultProject'),
+          }),
         onSucceeded: succeeded =>
           patchLocalChores(
             succeeded.map(c => c.id),
@@ -1123,7 +1140,7 @@ export const useChoreActions = ({
           ),
       })
     },
-    [getSelectedChoresData, chores, runBulk, patchLocalChores],
+    [t, getSelectedChoresData, chores, runBulk, patchLocalChores],
   )
 
   const handleBulkMoveToSection = useCallback(
@@ -1139,9 +1156,9 @@ export const useChoreActions = ({
               null,
             ),
           ),
-        successTitle: 'Tasks Moved',
-        successVerb: `Moved to ${section?.name || 'section'} —`,
-        failureVerb: 'moved',
+        successTitle: t('actions.bulk.movedTitle'),
+        successMessage: count =>
+          t('actions.bulk.movedMessage', { count, name: section.name }),
         onSucceeded: succeeded =>
           patchLocalChores(
             succeeded.map(c => c.id),
@@ -1149,7 +1166,7 @@ export const useChoreActions = ({
           ),
       })
     },
-    [getSelectedChoresData, chores, runBulk, patchLocalChores],
+    [t, getSelectedChoresData, chores, runBulk, patchLocalChores],
   )
 
   // Takes the picker's { dueDateOnly, dueTime, useCustomTime } parts, or null to
@@ -1180,9 +1197,13 @@ export const useChoreActions = ({
       runBulk({
         targets: getSelectedChoresData(chores),
         perChore: chore => expectOk(UpdateDueDate(chore.id, dueDateFor(chore))),
-        successTitle: clearing ? 'Due Date Removed' : 'Tasks Scheduled',
-        successVerb: clearing ? 'Unplanned' : 'Rescheduled',
-        failureVerb: clearing ? 'unplanned' : 'rescheduled',
+        successTitle: clearing
+          ? t('actions.bulk.dueDateRemovedTitle')
+          : t('actions.bulk.scheduledTitle'),
+        successMessage: count =>
+          clearing
+            ? t('actions.bulk.dueDateRemovedMessage', { count })
+            : t('actions.bulk.scheduledMessage', { count }),
         onSucceeded: succeeded =>
           patchLocalChores(
             succeeded.map(c => c.id),
@@ -1192,7 +1213,7 @@ export const useChoreActions = ({
           ),
       })
     },
-    [getSelectedChoresData, chores, runBulk, patchLocalChores],
+    [t, getSelectedChoresData, chores, runBulk, patchLocalChores],
   )
 
   const handleBulkAssignee = useCallback(
@@ -1200,9 +1221,8 @@ export const useChoreActions = ({
       runBulk({
         targets: getSelectedChoresData(chores),
         perChore: chore => expectOk(UpdateChoreAssignee(chore.id, assigneeId)),
-        successTitle: 'Tasks Reassigned',
-        successVerb: 'Reassigned',
-        failureVerb: 'reassigned',
+        successTitle: t('actions.bulk.reassignedTitle'),
+        successMessage: count => t('actions.bulk.reassignedMessage', { count }),
         onSucceeded: succeeded =>
           patchLocalChores(
             succeeded.map(c => c.id),
@@ -1210,7 +1230,7 @@ export const useChoreActions = ({
           ),
       })
     },
-    [getSelectedChoresData, chores, runBulk, patchLocalChores],
+    [t, getSelectedChoresData, chores, runBulk, patchLocalChores],
   )
 
   const handleBulkPriority = useCallback(
@@ -1218,9 +1238,9 @@ export const useChoreActions = ({
       runBulk({
         targets: getSelectedChoresData(chores),
         perChore: chore => expectOk(UpdateChorePriority(chore.id, priority)),
-        successTitle: 'Priority Updated',
-        successVerb: 'Updated priority on',
-        failureVerb: 'updated',
+        successTitle: t('actions.bulk.priorityUpdatedTitle'),
+        successMessage: count =>
+          t('actions.bulk.priorityUpdatedMessage', { count }),
         onSucceeded: succeeded =>
           patchLocalChores(
             succeeded.map(c => c.id),
@@ -1228,7 +1248,7 @@ export const useChoreActions = ({
           ),
       })
     },
-    [getSelectedChoresData, chores, runBulk, patchLocalChores],
+    [t, getSelectedChoresData, chores, runBulk, patchLocalChores],
   )
 
   // Add/remove rather than replace: a mixed selection has no single "current"
@@ -1254,11 +1274,11 @@ export const useChoreActions = ({
 
       if (targets.length === 0) {
         showSuccess({
-          title: 'No Changes',
+          title: t('actions.bulk.noChangesTitle'),
           message:
             mode === 'add'
-              ? `Every selected task already has "${label.name}".`
-              : `No selected task has "${label.name}".`,
+              ? t('actions.bulk.labelOnAllMessage', { name: label.name })
+              : t('actions.bulk.labelOnNoneMessage', { name: label.name }),
         })
         clearSelection()
         return
@@ -1268,12 +1288,17 @@ export const useChoreActions = ({
         targets,
         perChore: chore =>
           expectOk(SaveChore({ ...chore, labelsV2: nextLabelsFor(chore) })),
-        successTitle: mode === 'add' ? 'Label Added' : 'Label Removed',
-        successVerb:
+        successTitle:
           mode === 'add'
-            ? `Added "${label.name}" to`
-            : `Removed "${label.name}" from`,
-        failureVerb: 'updated',
+            ? t('actions.bulk.labelAddedTitle')
+            : t('actions.bulk.labelRemovedTitle'),
+        successMessage: count =>
+          mode === 'add'
+            ? t('actions.bulk.labelAddedMessage', { count, name: label.name })
+            : t('actions.bulk.labelRemovedMessage', {
+                count,
+                name: label.name,
+              }),
         onSucceeded: succeeded =>
           patchLocalChores(
             succeeded.map(c => c.id),
@@ -1284,6 +1309,7 @@ export const useChoreActions = ({
       })
     },
     [
+      t,
       getSelectedChoresData,
       chores,
       runBulk,

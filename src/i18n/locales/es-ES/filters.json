@@ -1,0 +1,55 @@
+{
+  "builder": {
+    "errorName": "Por favor, ponle un nombre al filtro",
+    "errorConditions": "Por favor, configura al menos una condición",
+    "editTitle": "Editar filtro",
+    "newTitle": "Nuevo filtro",
+    "addConditions": "Añade condiciones para ver la vista previa",
+    "save": "Guardar filtro",
+    "name": "Nombre del filtro",
+    "namePlaceholder": "ej. Tareas vencidas de Alicia",
+    "color": "Color"
+  },
+  "nameExists": "Ya existe un filtro con este nombre",
+  "tasks_one": "{{count}} tarea",
+  "tasks_other": "{{count}} tareas",
+  "overdue": "{{count}} vencida(s)",
+  "noConditions": "Sin condiciones",
+  "condition_one": "{{count}} condición",
+  "condition_other": "{{count}} condiciones",
+  "usedCount": "Usado {{count}} vez/veces",
+  "delete": {
+    "title": "Eliminar filtro",
+    "message": "¿Seguro que quieres eliminar «{{name}}»? Esta acción no se puede deshacer."
+  },
+  "empty": {
+    "title": "Aún no tienes filtros guardados",
+    "description": "Guarda una combinación de condiciones (como «vencidas y asignadas a mí») para volver a ella cuando quieras con un solo toque.",
+    "createFilter": "Crear un filtro",
+    "noResultsTitle": "Ningún filtro coincide",
+    "noResultsWithSearch": "Ningún filtro guardado coincide con «{{search}}».",
+    "noResultsDefault": "Ningún filtro guardado coincide con el filtro actual.",
+    "clearSearch": "Borrar búsqueda",
+    "showAllFilters": "Mostrar todos los filtros"
+  },
+  "header": {
+    "title": "Filtros",
+    "subtitle": "Guarda tus combinaciones de filtros favoritas para tenerlas siempre a mano. Crea vistas a tu medida para organizar y encontrar tus tareas al instante."
+  },
+  "searchPlaceholder": "Buscar filtros",
+  "sort": {
+    "smart": "Inteligente",
+    "name": "Nombre",
+    "usage": "Más usados",
+    "lastUsed": "Último uso",
+    "created": "Fecha de creación"
+  },
+  "show": {
+    "title": "Mostrar",
+    "all": "Todos los filtros",
+    "pinned": "Fijados",
+    "unpinned": "No fijados"
+  },
+  "pin": "Fijar",
+  "unpin": "Desfijar"
+}

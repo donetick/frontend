@@ -7,7 +7,7 @@ import i18next from 'i18next'
 import { describeCompletion } from '../src/views/ChoreEdit/detail/describeCompletion.js'
 
 const chores = JSON.parse(
-  readFileSync(new URL('../public/locales/en/chores.json', import.meta.url)),
+  readFileSync(new URL('../src/i18n/locales/en/chores.json', import.meta.url)),
 )
 const i18n = i18next.createInstance()
 await i18n.init({

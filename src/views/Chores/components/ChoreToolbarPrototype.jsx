@@ -293,7 +293,7 @@ const ChoreToolbar = ({
         return labels.find(l => l.id === value)?.name || String(value)
       }
       if (condition.type === 'project') {
-        if (value === 'default') return 'Default Project'
+        if (value === 'default') return t('toolbar.defaultProject')
         const project = projects.find(p => p.id === value)
         if (!project) return String(value)
         return project.isPrivate ? `🔒 ${project.name}` : project.name

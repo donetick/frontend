@@ -16,7 +16,7 @@ require('moment/locale/ar')
 moment.updateLocale('ar', { postformat: string => string })
 moment.locale('en')
 
-const localesDir = new URL('../public/locales/', import.meta.url)
+const localesDir = new URL('../src/i18n/locales/', import.meta.url)
 const readLocale = (lang, ns) =>
   JSON.parse(readFileSync(new URL(`${lang}/${ns}.json`, localesDir), 'utf8'))
 const languages = ['en', 'de', 'ar']

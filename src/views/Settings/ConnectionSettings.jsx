@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
 
+import { useLocalization } from '../../contexts/LocalizationContext'
 import { networkManager } from '../../hooks/NetworkManager'
 import {
   getApiFailures,
@@ -63,6 +64,7 @@ const STATE_META = {
 
 const ConnectionSettings = () => {
   const { t } = useTranslation('settings')
+  const { fmt } = useLocalization()
   const { t: tCommon } = useTranslation('common')
   const { showNotification } = useNotification()
 
@@ -110,7 +112,7 @@ const ConnectionSettings = () => {
     if (minutes < 60) return tCommon('sync.minutesAgo', { count: minutes })
     const hours = Math.floor(minutes / 60)
     if (hours < 24) return tCommon('sync.hoursAgo', { count: hours })
-    return new Date(timestamp).toLocaleString()
+    return fmt.dateTime(timestamp)
   }
 
   const handleCheck = async () => {

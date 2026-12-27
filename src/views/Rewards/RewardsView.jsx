@@ -37,6 +37,7 @@ import {
   RedeemReward,
   RejectRedemption,
 } from '../../utils/Fetcher'
+import { intlLocale } from '../../utils/IntlFormat'
 import { getSafeBottomStyles } from '../../utils/SafeAreaUtils'
 import ScrollHideFab from '../components/ScrollHideFab'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
@@ -475,7 +476,7 @@ const RewardsView = ({ embedded = false, view = 'store' }) => {
                 lineHeight: 1,
               }}
             >
-              {availablePoints.toLocaleString()}
+              {availablePoints.toLocaleString(intlLocale())}
               <Typography
                 component='span'
                 level='title-sm'

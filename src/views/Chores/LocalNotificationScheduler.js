@@ -1,9 +1,11 @@
 import { Capacitor } from '@capacitor/core'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { Preferences } from '@capacitor/preferences'
+import i18n from 'i18next'
 import murmurhash from 'murmurhash'
 
 import { reminderBlocks, shouldRemind } from '../../utils/Away'
+import { formatIntl, MONTH_DAY } from '../../utils/IntlFormat'
 
 const MAX_LOCAL_NOTIFICATIONS = 64
 
@@ -123,6 +125,7 @@ const scheduleNotificationFromTemplate = (
   notifications,
   eventPreferences,
   awayBlocks,
+  formatTime,
 ) => {
   for (const template of chore.notificationMetadata?.templates || []) {
     if (!isEventEnabled(eventPreferences, eventTypeForTemplate(template))) {
@@ -138,6 +141,7 @@ const scheduleNotificationFromTemplate = (
       template,
       dueDate,
       time,
+      formatTime,
     )
     if (time > now && shouldRemind(chore, time, awayBlocks)) {
       notifications.push({
@@ -161,6 +165,7 @@ const getNotificationText = (
   template = {},
   dueDate,
   notificationTime,
+  formatTime,
 ) => {
   const startOfDay = date =>
     new Date(date.getFullYear(), date.getMonth(), date.getDate())
@@ -168,34 +173,16 @@ const getNotificationText = (
     (startOfDay(dueDate) - startOfDay(notificationTime)) /
       (24 * 60 * 60 * 1000),
   )
-  const time = dueDate.toLocaleTimeString([], {
-    hour: 'numeric',
-    minute: '2-digit',
-  })
-
-  let dueTime
-  if (dayDifference === 0) {
-    dueTime = `today at ${time}`
-  } else if (dayDifference === 1) {
-    dueTime = `tomorrow at ${time}`
-  } else if (dayDifference === -1) {
-    dueTime = `yesterday at ${time}`
-  } else {
-    const date = dueDate.toLocaleDateString([], {
-      month: 'short',
-      day: 'numeric',
-    })
-    dueTime = `${date} at ${time}`
+  if (!(template.value < 0) && !(template.value > 0)) {
+    return { title: choreName, body: i18n.t('common:reminder.now') }
   }
-
-  let body
-  if (template.value < 0) {
-    body = `Due ${dueTime}`
-  } else if (template.value > 0) {
-    body = `Overdue · Was due ${dueTime}`
-  } else {
-    body = 'Due now'
-  }
+  // Whole sentences, so every language can order the day and time its own way.
+  const day =
+    { '-1': 'yesterday', 0: 'today', 1: 'tomorrow' }[dayDifference] ?? 'date'
+  const body = i18n.t(
+    `common:reminder.${template.value < 0 ? 'due' : 'overdue'}.${day}`,
+    { date: formatIntl(dueDate, MONTH_DAY), time: formatTime(dueDate) },
+  )
 
   return {
     title: choreName,
@@ -221,6 +208,7 @@ const scheduleChoreNotification = async (
   allPerformers,
   effective,
   awayPeriods,
+  formatTime,
 ) => {
   await cancelPendingNotifications()
   // Prefer the freshly fetched map; fall back to the mirror so an offline
@@ -247,6 +235,7 @@ const scheduleChoreNotification = async (
         notifications,
         eventPreferences,
         awayBlocks,
+        formatTime,
       )
     } catch (error) {
       console.error(

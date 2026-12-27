@@ -1,0 +1,76 @@
+{
+  "redeem": "Use points",
+  "sections": {
+    "overview": "Overview"
+  },
+  "redeemModal": {
+    "redeemButton": "Use points",
+    "pointsAvailable_one": "{{count}} point available",
+    "pointsAvailable_other": "{{count}} points available",
+    "pointsToRedeem": "How many?",
+    "placeholder": "Points",
+    "cannotExceed": "That's more than the points available",
+    "quickAdd": "Quick add",
+    "aboutToRedeem": "You're using",
+    "amount_one": "{{count}} point",
+    "amount_other": "{{count}} points",
+    "remaining_one": "{{count}} point left",
+    "remaining_other": "{{count}} points left"
+  },
+  "leaderboard": {
+    "titlePoints": "Who has the most points",
+    "titleTasks": "Who did the most tasks",
+    "subtitlePoints": "Points earned in this period",
+    "subtitleTasks": "Tasks done in this period",
+    "modePoints": "Points",
+    "modeTasks": "Tasks",
+    "you": "You",
+    "tasksAndAvg": "{{tasks}} tasks • about {{avg}} each",
+    "available": "{{count}} available",
+    "points_one": "{{count}} point",
+    "points_other": "{{count}} points"
+  },
+  "tabs": {
+    "short7d": "7D",
+    "short6m": "6M",
+    "shortAll": "All",
+    "allTime": "All Time",
+    "short30d": "30D"
+  },
+  "filter": {
+    "title": "Filter Points",
+    "timePeriod": "Time period:"
+  },
+  "cards": {
+    "available": {
+      "title": "Available",
+      "subtext": "Ready to use"
+    },
+    "redeemed": {
+      "title": "Used",
+      "subtext": "Previously used"
+    },
+    "total": {
+      "title": "Total",
+      "subtext": "All time earned"
+    },
+    "period": {
+      "title": "This period",
+      "allTime": "All time",
+      "last6Months": "Last 6 months",
+      "lastDays_one": "Last {{count}} day",
+      "lastDays_other": "Last {{count}} days"
+    }
+  },
+  "summary": {
+    "selectUser": "Select member to view points for",
+    "unknownUser": "Unknown User",
+    "allTime": "All Time",
+    "last6Months": "Last 6 Months",
+    "lastDays_one": "Last {{count}} Day",
+    "lastDays_other": "Last {{count}} Days"
+  },
+  "trend": {
+    "title": "Points over time"
+  }
+}

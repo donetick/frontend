@@ -1,3 +1,5 @@
+import { formatIntl } from './IntlFormat'
+
 // Resolve IANA aliases before comparing: e.g. US/Eastern and America/New_York.
 export const canonicalTimezone = timezone => {
   if (!timezone) return null
@@ -37,7 +39,7 @@ export const timezoneLabel = timezone => {
   if (!timezone) return ''
   const label = timezone.replace(/_/g, ' ')
   try {
-    const time = new Date().toLocaleTimeString(undefined, {
+    const time = formatIntl(new Date(), {
       timeZone: timezone,
       timeStyle: 'short',
     })

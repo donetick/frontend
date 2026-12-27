@@ -30,7 +30,7 @@ const visible = overrides =>
     ...overrides,
   })
 const ids = list => Array.from(list, section => section.id)
-const locale = JSON.parse(read('public/locales/en/settings.json'))
+const locale = JSON.parse(read('src/i18n/locales/en/settings.json'))
 const router = read('src/contexts/RouterContext.jsx')
 
 test('every destination has one home, a translated label, and a working route', () => {

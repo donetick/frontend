@@ -1,0 +1,70 @@
+{
+  "iconPicker": {
+    "chooseIcon": "Elegir icono del proyecto",
+    "availableIcons": "Iconos disponibles"
+  },
+  "icons": {
+    "FolderOpen": "Carpeta",
+    "Work": "Trabajo",
+    "Home": "Hogar",
+    "School": "Colegio",
+    "BusinessCenter": "Negocios",
+    "Code": "Programación",
+    "Build": "Bricolaje",
+    "Palette": "Diseño",
+    "SportsSoccer": "Deportes",
+    "FitnessCenter": "Fitness",
+    "ShoppingCart": "Compras",
+    "Restaurant": "Cocina",
+    "Flight": "Viajes",
+    "Book": "Estudios",
+    "MusicNote": "Música",
+    "PhotoCamera": "Fotografía",
+    "Games": "Juegos",
+    "Science": "Ciencia",
+    "AccountBalance": "Finanzas",
+    "LocalHospital": "Salud",
+    "DirectionsCar": "Vehículo",
+    "Pets": "Mascotas",
+    "Garden": "Jardinería",
+    "Computer": "Tecnología"
+  },
+  "defaultChip": "Por defecto",
+  "tasks_one": "{{count}} tarea",
+  "tasks_other": "{{count}} tareas",
+  "delete": {
+    "title": "Eliminar proyecto",
+    "message": "¿Seguro que quieres eliminar «{{name}}»? El proyecto se eliminará, pero sus tareas se conservarán (se moverán al Proyecto por defecto)."
+  },
+  "loadError": "Error al cargar los proyectos. Por favor, inténtalo de nuevo.",
+  "search": {
+    "placeholder": "Buscar proyectos",
+    "noResultsTitle": "Ningún proyecto coincide",
+    "noResultsDescription": "Ningún proyecto coincide con «{{searchTerm}}».",
+    "noFilterResultsDescription": "Ningún proyecto coincide con el filtro actual.",
+    "clear": "Borrar búsqueda",
+    "showAll": "Mostrar todos los proyectos"
+  },
+  "defaultDescription": "Tareas que no pertenecen a ningún proyecto concreto",
+  "selector": {
+    "title": "Proyectos",
+    "createNew": "Crear nuevo proyecto",
+    "createNewDescription": "Añade un espacio de trabajo personalizado",
+    "manage": "Gestionar proyectos",
+    "manageDescription": "Ver, editar y organizar todos tus proyectos",
+    "currentProjectTitle": "Proyecto actual: {{project}} (Ctrl+E)",
+    "builtInWorkspace": "Espacio de trabajo integrado"
+  },
+  "modal": {
+    "errorNameRequired": "El nombre del proyecto es obligatorio",
+    "errorUpdate": "Error al actualizar el proyecto",
+    "errorCreate": "Error al crear el proyecto",
+    "namePlaceholder": "Introduce el nombre del proyecto...",
+    "descriptionPlaceholder": "Descripción opcional del proyecto...",
+    "nameLabel": "Nombre del proyecto",
+    "descriptionLabel": "Descripción",
+    "iconLabel": "Icono del proyecto",
+    "selectIcon": "Elegir icono",
+    "colorLabel": "Color del proyecto"
+  }
+}

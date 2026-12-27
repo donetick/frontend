@@ -577,6 +577,7 @@ const MyChores = () => {
     selectedProject,
     impersonatedUser?.userId,
     userProfile?.id,
+    t, // the section names
   ])
 
   useEffect(() => {
