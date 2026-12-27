@@ -1,13 +1,10 @@
 import { Box, Typography } from '@mui/joy'
-import { useQueryClient } from '@tanstack/react-query'
 import moment from 'moment'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useLocalization } from '../../contexts/LocalizationContext'
-import { useMarkChoreComplete } from '../../queries/ChoreQueries'
 import { useNotification } from '../../service/NotificationProvider'
-import { UndoChoreAction } from '../../utils/Fetcher'
 import { haptic } from '../../utils/Onboarding'
 import { enter } from './OnboardingParts'
 import { cardSx, Stage, TaskCard } from './OnboardingVignettes'
@@ -78,22 +75,14 @@ export const WeekStrip = ({ tasks }) => {
 
 /**
  * What the next days look like with the tasks just added. Ticking one really
- * completes it, and unticking takes that back.
+ * completes it, and unticking takes that back (see useTickedTasks.js).
  */
-const WeekPreview = ({ tasks }) => {
+const WeekPreview = ({ isDone, onToggle, tasks }) => {
   const { t } = useTranslation()
-  const queryClient = useQueryClient()
   const { showError } = useNotification()
-  const complete = useMarkChoreComplete()
-  // As they were when ticked. The list itself moves a completed task to its
-  // next date, or drops it, and the row should stay where it was.
-  const [done, setDone] = useState({})
   const [saving, setSaving] = useState([])
 
-  const shown = [
-    ...tasks.filter(task => !done[task.id]),
-    ...Object.values(done),
-  ].sort(
+  const shown = [...tasks].sort(
     (a, b) =>
       new Date(a.nextDueDate) - new Date(b.nextDueDate) ||
       a.name.localeCompare(b.name),
@@ -120,30 +109,12 @@ const WeekPreview = ({ tasks }) => {
     },
   ].filter(group => group.tasks.length > 0)
 
-  const setTicked = (task, isTicked) =>
-    setDone(({ [task.id]: _previous, ...rest }) =>
-      isTicked ? { ...rest, [task.id]: task } : rest,
-    )
-
   const toggle = async task => {
-    const isTicked = !done[task.id]
-    haptic(isTicked ? 'medium' : 'light')
+    haptic(isDone(task) ? 'light' : 'medium')
     setSaving(current => [...current, task.id])
-    setTicked(task, isTicked)
     try {
-      const response = isTicked
-        ? await complete.mutateAsync({
-            body: null,
-            choreId: task.id,
-            completedDate: null,
-            performer: null,
-          })
-        : await UndoChoreAction(task.id)
-      // A completion queued offline has no `ok`.
-      if (!response || response.ok === false) throw new Error('Not saved')
-      if (!isTicked) queryClient.invalidateQueries({ queryKey: ['chores'] })
+      await onToggle(task)
     } catch {
-      setTicked(task, !isTicked)
       showError({ message: t('workspaceReady.updateFailed') })
     } finally {
       setSaving(current => current.filter(id => id !== task.id))
@@ -167,15 +138,15 @@ const WeekPreview = ({ tasks }) => {
             key={task.id}
             disabled={saving.includes(task.id) || task._pendingCreate}
             enterDelay={120 + index * 70}
-            isTicked={Boolean(done[task.id])}
+            isTicked={isDone(task)}
             meta={
-              done[task.id] ? (
+              isDone(task) ? (
                 t('workspaceReady.done')
               ) : (
                 <TaskSchedule task={task} />
               )
             }
-            repeats={!done[task.id] && task.frequencyType !== 'once'}
+            repeats={!isDone(task) && task.frequencyType !== 'once'}
             title={task.name}
             onToggle={() => toggle(task)}
           />

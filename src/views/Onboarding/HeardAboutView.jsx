@@ -52,12 +52,13 @@ const AcquisitionSurvey = ({ onDone }) => {
   }
 
   const finish = () => {
-    const answer = selected === OTHER ? detail.trim() || null : selected
-    if (answer) {
-      recordAcquisitionSource(answer)
+    if (selected) {
+      const typed = selected === OTHER && detail.trim()
+      recordAcquisitionSource(typed || selected)
+      // Only the key: what they typed stays on the device.
       track('onboarding_option_selected', {
         step: 'heard_about',
-        option: answer,
+        option: selected,
       })
     }
     onDone()
@@ -86,6 +87,8 @@ const AcquisitionSurvey = ({ onDone }) => {
       </Box>
 
       <Box
+        role='radiogroup'
+        aria-label={t('onboarding.heardAbout.title')}
         sx={{ display: 'flex', flexDirection: 'column', gap: 1, ...enter(60) }}
       >
         {SOURCES.map(source => {
@@ -95,6 +98,8 @@ const AcquisitionSurvey = ({ onDone }) => {
               key={source}
               component='button'
               type='button'
+              role='radio'
+              aria-checked={active}
               onClick={() => select(source)}
               sx={{
                 display: 'flex',
@@ -111,7 +116,7 @@ const AcquisitionSurvey = ({ onDone }) => {
                 font: 'inherit',
                 fontWeight: 600,
                 fontSize: '0.9rem',
-                textAlign: 'left',
+                textAlign: 'start',
                 cursor: 'pointer',
                 transition: `border-color 200ms ${EASE}, background-color 200ms ${EASE}, transform 200ms ${EASE}`,
                 '&:active': { transform: 'scale(0.985)' },
@@ -126,20 +131,25 @@ const AcquisitionSurvey = ({ onDone }) => {
             </Box>
           )
         })}
-
-        {selected === OTHER && (
-          <Box sx={{ mt: 0.5, ...reveal }}>
-            <Input
-              placeholder={t('onboarding.heardAbout.detailPlaceholder')}
-              value={detail}
-              onChange={e => setDetail(e.target.value)}
-              size='lg'
-              fullWidth
-              autoFocus
-            />
-          </Box>
-        )}
       </Box>
+
+      {selected === OTHER && (
+        <Box sx={{ mt: 1.5, ...reveal }}>
+          <Input
+            placeholder={t('onboarding.heardAbout.detailPlaceholder')}
+            value={detail}
+            onChange={e => setDetail(e.target.value)}
+            slotProps={{
+              input: {
+                'aria-label': t('onboarding.heardAbout.detailPlaceholder'),
+              },
+            }}
+            size='lg'
+            fullWidth
+            autoFocus
+          />
+        </Box>
+      )}
 
       <Box sx={{ mt: 3, ...enter(120) }}>
         <Button size='lg' fullWidth onClick={finish} sx={authButtonSx}>
@@ -154,7 +164,7 @@ const AcquisitionSurvey = ({ onDone }) => {
           level='body-sm'
           color='neutral'
           underline='hover'
-          onClick={finish}
+          onClick={onDone}
         >
           {t('onboarding.heardAbout.skip')}
         </Link>
@@ -238,10 +248,15 @@ const PrivacyPreferences = ({ onDone }) => {
             }}
           >
             <Box sx={{ minWidth: 0 }}>
-              <Typography level='title-sm' sx={{ fontWeight: 600 }}>
+              <Typography
+                id={`privacy-${key}-label`}
+                level='title-sm'
+                sx={{ fontWeight: 600 }}
+              >
                 {t(`onboarding.privacy.${key}Label`)}
               </Typography>
               <Typography
+                id={`privacy-${key}-description`}
                 level='body-sm'
                 sx={{ mt: 0.25, color: 'text.secondary' }}
               >
@@ -251,6 +266,12 @@ const PrivacyPreferences = ({ onDone }) => {
             <Switch
               checked={values[key]}
               onClick={() => toggle(key)}
+              slotProps={{
+                input: {
+                  'aria-labelledby': `privacy-${key}-label`,
+                  'aria-describedby': `privacy-${key}-description`,
+                },
+              }}
               sx={{ flex: '0 0 auto', mt: 0.25 }}
             />
           </Box>

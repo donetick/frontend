@@ -3,6 +3,8 @@ import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import vm from 'node:vm'
 
+import { EVENT_SCHEMAS } from '../src/analytics/eventSchemas.js'
+
 // Loads a source module into a sandbox: imports are dropped (the sandbox
 // provides what the tested functions use) and exports become globals.
 const load = (path, globals = {}) => {
@@ -60,4 +62,18 @@ test('invite links point at the web app, never the WebView origin', () => {
     'https://chores.home.lan/circle/join?code=X',
   )
   assert.equal(inviteLink.buildInviteLink(''), '')
+})
+
+test('every slide has a step name that analytics lets through', () => {
+  const source = readFileSync(
+    new URL('../src/views/Onboarding/OnboardingView.jsx', import.meta.url),
+    'utf8',
+  )
+  const [, slides] = source.match(/const SLIDES = \[([\s\S]*?)\n\]/)
+  const keys = [...slides.matchAll(/^\s*\{ key: '(\w+)'/gm)].map(m => m[1])
+  assert.ok(keys.length > 0)
+  const steps = EVENT_SCHEMAS.onboarding_step_viewed.step
+    .replace('enum:', '')
+    .split(',')
+  for (const key of keys) assert.ok(steps.includes(`slide_${key}`), key)
 })

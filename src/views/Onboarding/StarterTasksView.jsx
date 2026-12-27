@@ -169,6 +169,10 @@ const StarterTasksView = ({ startAt }) => {
   const [isTyping, setIsTyping] = useState(startAt?.stage === 'typed')
   const [isAdding, setIsAdding] = useState(false)
   const [isAllowed, setIsAllowed] = useState(false)
+  // Keys of tasks that made it when others didn't, so trying again adds only
+  // the rest.
+  const [savedKeys, setSavedKeys] = useState(() => new Set())
+  const [hasFailed, setHasFailed] = useState(false)
 
   useEffect(() => {
     track('onboarding_step_viewed', { step: STAGE_STEPS[stage] })
@@ -250,7 +254,9 @@ const StarterTasksView = ({ startAt }) => {
     )
   }
 
-  const picked = suggestions.filter(item => item.selected)
+  const isUnsaved = item => !savedKeys.has(item.key)
+  const offered = suggestions.filter(isUnsaved)
+  const picked = offered.filter(item => item.selected)
 
   /** The payloads to save, once it is known when to remind them. */
   const buildTasks = (hour, typedList) => {
@@ -270,55 +276,73 @@ const StarterTasksView = ({ startAt }) => {
         },
       }))
     }
-    const document = parseTaskImportDocument(
-      starterImportText(picked, new Date(), hour),
-    )
-    const { errors, tasks } = resolveTaskImport(document)
-    if (errors.length) console.error('Starter tasks did not resolve', errors)
-    return tasks.map(task => ({
-      key: task.key,
-      payload: {
-        ...buildImportPayload(task, {
-          labelIds: [],
-          projectId: 'default',
-          reminders: [ON_DUE],
-          userId: userProfile.id,
-        }),
-        source: 'starter',
-      },
-    }))
+    // One at a time: the importer's own keys are only positions, which shift
+    // once part of the list is saved.
+    return picked.flatMap(item => {
+      const document = parseTaskImportDocument(
+        starterImportText([item], new Date(), hour),
+      )
+      const { errors, tasks } = resolveTaskImport(document)
+      if (errors.length) console.error('Starter task did not resolve', errors)
+      return tasks.map(task => ({
+        key: item.key,
+        payload: {
+          ...buildImportPayload(task, {
+            labelIds: [],
+            projectId: 'default',
+            reminders: [ON_DUE],
+            userId: userProfile.id,
+          }),
+          source: 'starter',
+        },
+      }))
+    })
   }
 
-  /** Resolves to whether at least one task was saved. */
+  /** Resolves to whether every task is saved. Says so when one isn't. */
   const saveTasks = async (hour, typedList = typed) => {
-    if (!userProfile?.id) return false
-    const results = new Map()
-    try {
-      await createImportTasks({
-        tasks: buildTasks(hour, typedList),
-        successful: new Set(),
-        buildPayload: task => task.payload,
-        create: payload => createChore.mutateAsync(payload),
-        onResult: (key, result) => results.set(key, result),
-      })
-    } catch (error) {
-      console.error('Starter tasks failed', error)
+    const wanted = (isTyping ? typedList : picked).filter(isUnsaved)
+    const successful = new Set(savedKeys)
+    if (userProfile?.id) {
+      try {
+        await createImportTasks({
+          tasks: buildTasks(hour, typedList),
+          successful,
+          buildPayload: task => task.payload,
+          create: payload => createChore.mutateAsync(payload),
+          onResult: (key, { message, ok }) => {
+            if (!ok) console.error('Starter task failed', message)
+          },
+        })
+      } catch (error) {
+        console.error('Starter tasks failed', error)
+      }
     }
-    const savedCount = [...results.values()].filter(result => result.ok).length
-    const isSaved = savedCount > 0
-    if (isSaved) {
+    const savedCount = successful.size - savedKeys.size
+    const failedCount = wanted.length - savedCount
+    if (savedCount > 0) {
       track('starter_tasks_added', {
         task_source: isTyping ? 'typed' : 'suggested',
         task_count: savedCount,
         ...(household && { household }),
       })
-    } else {
-      showError({
-        title: t('starterTasks.failedTitle'),
-        message: t('starterTasks.failedBody'),
-      })
     }
-    return isSaved
+    if (failedCount === 0) return true
+
+    setHasFailed(true)
+    setSavedKeys(successful)
+    showError(
+      successful.size > 0
+        ? {
+            title: t('starterTasks.partlyFailedTitle', { count: failedCount }),
+            message: t('starterTasks.partlyFailedBody'),
+          }
+        : {
+            title: t('starterTasks.failedTitle'),
+            message: t('starterTasks.failedBody'),
+          },
+    )
+    return false
   }
 
   // The reminder question needs a phone to remind on and something to remind
@@ -341,11 +365,13 @@ const StarterTasksView = ({ startAt }) => {
     if (isSaved) goNext()
   }
 
-  const pickedPlan = picked.map(item => ({
-    title: item.title,
-    dueAt: hour => starterDueDate(item, new Date(), hour),
-    usesHour: true,
-  }))
+  const planPicked = list =>
+    list.map(item => ({
+      title: item.title,
+      dueAt: hour => starterDueDate(item, new Date(), hour),
+      usesHour: true,
+    }))
+  const pickedPlan = planPicked(picked)
   const typedPlan = list =>
     list.map(({ parsed }) => {
       const task = buildChorePayload(parsed, { userProfile })
@@ -382,7 +408,7 @@ const StarterTasksView = ({ startAt }) => {
       <StarterTypedStage
         canSwipeOn={list => leadsToReminders(typedPlan(list))}
         isSaving={isAdding}
-        list={typed}
+        list={typed.filter(isUnsaved)}
         userProfile={userProfile}
         onBack={() => goBackTo('questions')}
         onChange={setTyped}
@@ -400,11 +426,18 @@ const StarterTasksView = ({ startAt }) => {
       <StarterRemindersStage
         isAllowed={isAllowed}
         isTyped={isTyping}
-        tasks={isTyping ? typedPlan(typed) : pickedPlan}
+        // Saved ones too: what is left may have no date to show here.
+        tasks={
+          isTyping
+            ? typedPlan(typed)
+            : planPicked(suggestions.filter(item => item.selected))
+        }
         onBack={() => goBackTo(isTyping ? 'typed' : 'review')}
         onDone={goNext}
         onSave={saveTasks}
-        onSkip={skip}
+        // "Not now" already moves on, and saves. Skipping loses the tasks, so
+        // it is only the way out when they can't be saved.
+        onSkip={hasFailed ? skip : undefined}
       />
     )
   }
@@ -457,7 +490,7 @@ const StarterTasksView = ({ startAt }) => {
             aria-label={t('starterTasks.reviewTitle')}
             sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}
           >
-            {suggestions.map((item, index) => (
+            {offered.map((item, index) => (
               <TaskCard
                 key={item.key}
                 color={INTEREST_COLORS[item.interest]}
