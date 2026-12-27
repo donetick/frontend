@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next'
 
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { ChoreHistoryStatus } from '../../utils/Chores'
-import { resolvePhotoURL, stripHtml } from '../../utils/Helpers'
+import { resolvePhotoURL } from '../../utils/Helpers'
+import ActivityNote from '../components/ActivityNote'
 import PendingBadge from '../components/PendingBadge'
 import { HISTORY_STATUS } from './historyStatus'
 
@@ -27,7 +28,6 @@ const HistoryCard = ({
   historyEntry,
   onToggleActions,
   onViewDetails,
-  onViewNote,
   pendingCommands,
   performers,
 }) => {
@@ -72,7 +72,6 @@ const HistoryCard = ({
     return null
   }
 
-  const note = stripHtml(historyEntry.notes || '').trim()
   const facts = [
     fmt.dateTime(historyEntry.performedAt || historyEntry.updatedAt),
     getTimingLine(),
@@ -185,44 +184,12 @@ const HistoryCard = ({
           </Box>
         </Box>
 
-        {note && (
-          <Typography
-            component={onViewNote ? 'button' : 'div'}
-            type={onViewNote ? 'button' : undefined}
-            level='body-sm'
-            onClick={
-              onViewNote ? () => onViewNote(historyEntry.notes) : undefined
-            }
-            sx={{
-              bgcolor: 'background.level1',
-              border: 0,
-              borderRadius: 'sm',
-              color: 'text.secondary',
-              cursor: onViewNote ? 'pointer' : undefined,
-              display: 'block',
-              mb: 1,
-              minHeight: 44,
-              // Under the text: 16px edge + 24px icon + 12px gap.
-              marginInlineStart: '52px',
-              px: 1.25,
-              py: 0.75,
-              textAlign: 'start',
-              width: 'calc(100% - 60px)',
-            }}
-          >
-            <Box
-              component='span'
-              sx={{
-                display: '-webkit-box',
-                overflow: 'hidden',
-                overflowWrap: 'anywhere',
-                WebkitBoxOrient: 'vertical',
-                WebkitLineClamp: 3,
-              }}
-            >
-              {note}
-            </Box>
-          </Typography>
+        {historyEntry.notes && (
+          <ActivityNote
+            value={historyEntry.notes}
+            // Align with the status after the edge, icon and gap.
+            sx={{ marginInlineStart: '52px', marginInlineEnd: 1, mb: 1, mt: 0 }}
+          />
         )}
       </Box>
 

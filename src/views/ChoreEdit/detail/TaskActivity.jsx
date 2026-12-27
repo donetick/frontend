@@ -3,11 +3,12 @@ import { useTranslation } from 'react-i18next'
 
 import { useLocalization } from '../../../contexts/LocalizationContext'
 import { ChoreHistoryStatus } from '../../../utils/Chores'
-import { resolvePhotoURL, stripHtml } from '../../../utils/Helpers'
+import { resolvePhotoURL } from '../../../utils/Helpers'
+import ActivityNote from '../../components/ActivityNote'
 import { HISTORY_STATUS } from '../../History/historyStatus'
 
 /** The last few things that happened, with the notes people left. */
-const TaskActivity = ({ entries, onViewNote, performers }) => {
+const TaskActivity = ({ entries, performers }) => {
   const { t } = useTranslation('history')
   const { fmt } = useLocalization()
 
@@ -22,7 +23,6 @@ const TaskActivity = ({ entries, onViewNote, performers }) => {
         HISTORY_STATUS[ChoreHistoryStatus.COMPLETED]
         const person = performers.find(p => p.userId === entry.completedBy)
         const at = entry.performedAt || entry.updatedAt
-        const note = stripHtml(entry.notes || '').trim()
 
         return (
           <Box
@@ -99,41 +99,7 @@ const TaskActivity = ({ entries, onViewNote, performers }) => {
                   {fmt.relative(at)}
                 </Typography>
               </Box>
-              {note && (
-                <Typography
-                  component='button'
-                  type='button'
-                  level='body-sm'
-                  onClick={() => onViewNote(entry.notes)}
-                  sx={{
-                    bgcolor: 'background.level1',
-                    border: 0,
-                    borderRadius: 'sm',
-                    color: 'text.secondary',
-                    cursor: 'pointer',
-                    display: 'block',
-                    minHeight: 44,
-                    mt: 0.5,
-                    px: 1.25,
-                    py: 0.75,
-                    textAlign: 'start',
-                    width: '100%',
-                  }}
-                >
-                  <Box
-                    component='span'
-                    sx={{
-                      display: '-webkit-box',
-                      overflow: 'hidden',
-                      overflowWrap: 'anywhere',
-                      WebkitBoxOrient: 'vertical',
-                      WebkitLineClamp: 3,
-                    }}
-                  >
-                    {note}
-                  </Box>
-                </Typography>
-              )}
+              {entry.notes && <ActivityNote value={entry.notes} />}
             </Box>
           </Box>
         )
