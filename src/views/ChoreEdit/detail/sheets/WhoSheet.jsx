@@ -13,6 +13,7 @@ import { resolvePhotoURL } from '../../../../utils/Helpers'
 import { useAwayText } from '../../../Away/useAwayText'
 import AssigneeRoster from '../../../components/AssigneeRoster'
 import AssignmentRotationFields from '../../../components/AssignmentRotationFields'
+import InvitePeople from '../../../components/InvitePeople'
 import ChoiceSheet from './ChoiceSheet'
 import FormSheet from './FormSheet'
 import Pills from './Pills'
@@ -184,6 +185,7 @@ const WhoSheet = ({
     <ChoiceSheet
       title={t('taskPage.who.title')}
       value={current}
+      footer={!projectIsPrivate && <InvitePeople />}
       onClose={onClose}
       onSelect={select}
       options={[

@@ -12,6 +12,7 @@ import {
 import AppModal from '../../../components/common/AppModal'
 import { useAwayPeriods } from '../../../queries/AwayQueries'
 import { useAwayText } from '../../Away/useAwayText'
+import InvitePeople from '../../components/InvitePeople'
 
 /**
  * Assignee picker used by the "delegate" action. Lists every circle member —
@@ -43,6 +44,7 @@ function AssigneeModal({
       title={title}
       mobilePresentation='sheet'
       showHandle
+      footer={<InvitePeople />}
       size='sm'
       contentSx={{ px: 0, pb: 1 }}
     >

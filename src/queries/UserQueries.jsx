@@ -29,12 +29,19 @@ export const useAllUsers = () => {
   })
 }
 
+// Join requests share the members endpoint. Only approved people can take tasks.
+const activeMembers = data => ({
+  ...data,
+  res: (data.res || []).filter(member => member.isActive !== false),
+})
+
 export const useCircleMembers = () => {
   const queryClient = useQueryClient()
   const token = localStorage.getItem('token')
 
   const { data, error, isLoading } = useQuery({
     queryKey: ['allCircleMembers'],
+    select: activeMembers,
     queryFn: async () => {
       try {
         const result = await GetAllCircleMembers()
