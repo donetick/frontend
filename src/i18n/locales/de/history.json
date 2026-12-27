@@ -162,6 +162,23 @@
     "noResultsTitle": "Kein Verlauf passt zu diesen Filtern",
     "noResultsDescription": "Hier gibt es Verlaufseinträge, aber keiner davon passt zu den aktuell aktiven Filtern."
   },
+  "summary": {
+    "done_one": "Einmal erledigt",
+    "done_other": "{{count}}-mal erledigt",
+    "doneRecently_one": "Einmal in den letzten {{days}} Tagen erledigt",
+    "doneRecently_other": "{{count}}-mal in den letzten {{days}} Tagen erledigt",
+    "notDoneRecently_one": "Seit einem Tag nicht erledigt",
+    "notDoneRecently_other": "In den letzten {{count}} Tagen nicht erledigt",
+    "pace_one": "Etwa jeden Tag",
+    "pace_other": "Etwa alle {{count}} Tage",
+    "onTime": "Meistens pünktlich",
+    "late_one": "Meistens einen Tag zu spät",
+    "late_other": "Meistens {{count}} Tage zu spät",
+    "early_one": "Meistens einen Tag früher",
+    "early_other": "Meistens {{count}} Tage früher",
+    "recent_one": "Letztes Mal",
+    "recent_other": "Die letzten {{count}} Male"
+  },
   "noteViewer": {
     "updatedAt": "Aktualisiert am {{date}}"
   },

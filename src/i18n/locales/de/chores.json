@@ -59,10 +59,13 @@
     "scheduleLabel": "Zeitplan für {{name}}",
     "intro": "Fertige Routinen für die Dinge, um die du dich kümmerst. Wähle eine Vorlage, passe sie an und prüfe alles, bevor die Aufgaben hinzugefügt werden.",
     "browse": "Vorlagen durchsuchen",
+    "starters": "Beliebte Routinen",
+    "moreTemplates": "Weitere Routinen",
     "search": "Vorlagen und Aufgaben durchsuchen",
     "category": "Kategorie",
     "categories": {
       "all": "Alle Kategorien",
+      "daily": "Alltag",
       "cleaning": "Putzen",
       "kitchen": "Küche",
       "homeAppliances": "Haushaltsgeräte",
@@ -77,13 +80,26 @@
     "confirmAddCustomTask": "Hinzufügen",
     "removeCustomTask": "{{title}} entfernen",
     "capabilities": "Was hat deins?",
+    "optionalTasks": "Optionale Aufgaben",
+    "subtaskCount_one": "{{count}} Unteraufgabe",
+    "subtaskCount_other": "{{count}} Unteraufgaben",
     "results_one": "{{count}} Vorlage",
     "results_other": "{{count}} Vorlagen",
     "taskCount_one": "{{count}} wiederkehrende Aufgabe",
     "taskCount_other": "{{count}} wiederkehrende Aufgaben",
     "empty": "Keine Vorlage passt zu deiner Suche. Versuche einen anderen Suchbegriff oder eine andere Kategorie.",
     "clear": "Filter zurücksetzen",
-    "view": "Vorschau der Vorlage"
+    "view": "Vorschau der Vorlage",
+    "nameEach": "Gib jedem Eintrag einen anderen Namen.",
+    "changeSchedule": "Zeitplan für {{name}} ändern: {{schedule}}",
+    "weekdayFor": "Wochentag für {{name}}",
+    "setupNote": "Du kannst jede Aufgabe später ändern.",
+    "viewTasks": "Aufgaben anzeigen",
+    "noLabels": "Keine Labels",
+    "noReminders": "Keine Erinnerungen",
+    "firstDue": "Erstes Fälligkeitsdatum",
+    "firstDueHint": "Erstes Fälligkeitsdatum für alle Aufgaben. Aufgaben mit festem Wochentag beginnen am nächsten passenden Tag.",
+    "dueNextRepeat": "Zuerst fällig bei der nächsten Wiederholung jeder Aufgabe, {{time}}"
   },
   "bulkImport": {
     "assignmentTitle": "Zuweisung",
@@ -120,6 +136,8 @@
     "queued": "Offline in der Warteschlange",
     "retryWarning": "Beim erneuten Versuch werden nur Aufgaben gesendet, deren Erstellung nicht bestätigt wurde. Falls eine Antwort verloren gegangen ist, prüfe vorher deine Aufgabenliste, um Duplikate zu vermeiden.",
     "progress": "{{completed}} von {{count}} Aufgaben erstellt oder in der Warteschlange",
+    "progress_one": "{{completed}} von {{count}} Aufgabe hinzugefügt",
+    "progress_other": "{{completed}} von {{count}} Aufgaben hinzugefügt",
     "edit": "Eingabe bearbeiten",
     "editValues": "Werte bearbeiten",
     "retry": "Verbleibende Aufgaben erneut versuchen",
@@ -148,6 +166,25 @@
     "window": "Diese Aufgabe kann noch nicht abgeschlossen werden.",
     "failed": "Diese Aktion konnte nicht ausgeführt werden. Bitte lade die Seite neu und versuche es noch einmal.",
     "editTime": "Nur der Besitzer der Aufgabe oder eine berechtigte zugewiesene Person kann Zeiteinträge bearbeiten."
+  },
+  "calendarView": {
+    "previousMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat",
+    "previousWeek": "Vorherige Woche",
+    "nextWeek": "Nächste Woche",
+    "addTaskOn": "Aufgabe für {{day}} hinzufügen",
+    "addTaskShort": "Aufgabe hinzufügen",
+    "previousYear": "Vorheriges Jahr",
+    "nextYear": "Nächstes Jahr",
+    "jumpTo": "{{label}}, Monat auswählen",
+    "jumpTitle": "Zu Monat springen",
+    "hasTasks": "hat Aufgaben",
+    "dueToday": "Heute fällig",
+    "addTask": "Aufgabe für diesen Tag hinzufügen",
+    "taskCount_one": "{{count}} Aufgabe",
+    "taskCount_other": "{{count}} Aufgaben",
+    "overdueCount_one": "{{count}} überfällige Aufgabe",
+    "overdueCount_other": "{{count}} überfällige Aufgaben"
   },
   "createSuggestion": "\"{{value}}\" erstellen",
   "allChores": "Alle Aufgaben",
@@ -236,7 +273,41 @@
     "failedDelegate": "Übertragung fehlgeschlagen",
     "unableChangeAssignee": "Zuständige Person konnte nicht geändert werden",
     "availableToCompleteStarting": "Ab {{date}} erledigbar",
-    "delegateToSomeoneElse": "An jemand anderen übertragen"
+    "delegateToSomeoneElse": "An jemand anderen übertragen",
+    "you": "{{name}} (du)",
+    "lastDone": "Zuletzt {{when}} erledigt",
+    "lastDoneOn": "Zuletzt erledigt: {{date}}",
+    "lastBy": "Zuletzt: {{name}}",
+    "notDoneYet": "Noch nie erledigt",
+    "usualPace_one": "Meistens jeden Tag",
+    "usualPace_other": "Meistens alle {{count}} Tage",
+    "alwaysHint": "Kein Fälligkeitsdatum. Mach es, wann du willst.",
+    "overdueSince": "Überfällig · {{date}}",
+    "nextUp": "Als Nächstes: {{name}}",
+    "alsoEligible": "Können es auch erledigen: {{names}}",
+    "showLess": "Weniger anzeigen",
+    "editTitle": "Titel bearbeiten",
+    "titlePlaceholder": "Aufgabenname",
+    "titleRequired": "Eine Aufgabe braucht einen Namen.",
+    "saveFailed": "Deine Änderungen konnten nicht gespeichert werden",
+    "editDescription": "Beschreibung bearbeiten",
+    "addDescription": "Beschreibung hinzufügen…",
+    "seeAll": "Alle anzeigen",
+    "subtaskProgress": "{{done}} von {{total}}",
+    "completeWithDetails": "Notiz hinzufügen oder Zeitpunkt ändern",
+    "completedAt": "Erledigt",
+    "completedNow": "Gerade eben",
+    "completedEarlier": "Früher",
+    "note": "Notiz",
+    "createdOn": "Erstellt von {{name}} am {{date}}",
+    "createdOnDate": "Erstellt am {{date}}",
+    "waitingApproval": "Genehmigung ausstehend",
+    "submittedBy": "{{name}} hat das {{when}} als erledigt markiert",
+    "archivedBanner": "Diese Aufgabe ist archiviert",
+    "timerRunningSince": "Läuft seit {{time}}",
+    "timerDetails": "Timer-Details",
+    "noDueDate": "Kein Fälligkeitsdatum",
+    "taskSkipped": "Aufgabe übersprungen"
   },
   "toolbar": {
     "defaultProject": "Standardprojekt",
@@ -247,6 +318,7 @@
     "cards": "Karten",
     "compact": "Kompakt",
     "calendar": "Kalender",
+    "week": "Woche",
     "list": "Liste",
     "board": "Board",
     "filters": "Filter",
@@ -331,7 +403,13 @@
     "dueThisWeek": "Diese Woche fällig",
     "noDueDate": "Kein Fälligkeitsdatum",
     "dueDate": "Fälligkeitsdatum",
-    "dueLater": "Später fällig"
+    "dueLater": "Später fällig",
+    "started": "Begonnen",
+    "next7Days": "Nächste 7 Tage",
+    "laterThisMonth": "Später in diesem Monat",
+    "later": "Später",
+    "noDate": "Kein Datum",
+    "priority": "Priorität {{level}}"
   },
   "insights": {
     "highPriority": "Hohe Priorität",
@@ -376,10 +454,14 @@
     "rescheduledTitle": "Aufgabe neu geplant",
     "unplannedTitle": "Planung der Aufgabe aufgehoben",
     "archivedTitle": "Aufgabe archiviert",
+    "archivedMessage": "Du kannst sie aus dem Archiv zurückholen.",
     "startedTitle": "Aufgabe gestartet",
     "pausedTitle": "Aufgabe pausiert",
     "undoable": {
-      "completed": "Aufgabe abgeschlossen"
+      "completed": "Aufgabe abgeschlossen",
+      "approved": "Aufgabe genehmigt",
+      "rejected": "Aufgabe abgelehnt",
+      "skipped": "Aufgabe übersprungen"
     },
     "completionPending": "Aufgabenabschluss ausstehend",
     "failCompleteTitle": "Abschluss fehlgeschlagen",
@@ -413,8 +495,55 @@
       "deleteTitle": "Aufgaben löschen",
       "skipTitle": "Aufgaben überspringen",
       "skippedTitle": "⏭️ Aufgaben übersprungen",
-      "skipFailedTitle": "Das Überspringen mehrere Aufgaben ist fehlgeschlagen"
-    }
+      "skipFailedTitle": "Das Überspringen mehrere Aufgaben ist fehlgeschlagen",
+      "completeConfirm_one": "{{count}} Aufgabe als abgeschlossen markieren?",
+      "completeConfirm_other": "{{count}} Aufgaben als abgeschlossen markieren?",
+      "skipConfirm_one": "{{count}} Aufgabe bis zum nächsten Fälligkeitsdatum überspringen?",
+      "skipConfirm_other": "{{count}} Aufgaben bis zu ihrem nächsten Fälligkeitsdatum überspringen?",
+      "archiveConfirm_one": "{{count}} Aufgabe archivieren?",
+      "archiveConfirm_other": "{{count}} Aufgaben archivieren?",
+      "deleteConfirm_one": "{{count}} Aufgabe löschen?\n\nDas kann nicht rückgängig gemacht werden.",
+      "deleteConfirm_other": "{{count}} Aufgaben löschen?\n\nDas kann nicht rückgängig gemacht werden.",
+      "completedMessage_one": "{{count}} Aufgabe abgeschlossen.",
+      "completedMessage_other": "{{count}} Aufgaben abgeschlossen.",
+      "skippedMessage_one": "{{count}} Aufgabe übersprungen.",
+      "skippedMessage_other": "{{count}} Aufgaben übersprungen.",
+      "skipUndoneMessage_one": "{{count}} Aufgabe hat wieder ihr früheres Fälligkeitsdatum.",
+      "skipUndoneMessage_other": "{{count}} Aufgaben haben wieder ihr früheres Fälligkeitsdatum.",
+      "archivedMessage_one": "{{count}} Aufgabe archiviert.",
+      "archivedMessage_other": "{{count}} Aufgaben archiviert.",
+      "deletedMessage_one": "{{count}} Aufgabe gelöscht.",
+      "deletedMessage_other": "{{count}} Aufgaben gelöscht.",
+      "movedMessage_one": "{{count}} Aufgabe nach „{{name}}“ verschoben.",
+      "movedMessage_other": "{{count}} Aufgaben nach „{{name}}“ verschoben.",
+      "scheduledMessage_one": "{{count}} Aufgabe neu geplant.",
+      "scheduledMessage_other": "{{count}} Aufgaben neu geplant.",
+      "dueDateRemovedMessage_one": "Fälligkeitsdatum von {{count}} Aufgabe entfernt.",
+      "dueDateRemovedMessage_other": "Fälligkeitsdatum von {{count}} Aufgaben entfernt.",
+      "reassignedMessage_one": "{{count}} Aufgabe neu zugewiesen.",
+      "reassignedMessage_other": "{{count}} Aufgaben neu zugewiesen.",
+      "priorityUpdatedMessage_one": "Priorität von {{count}} Aufgabe geändert.",
+      "priorityUpdatedMessage_other": "Priorität von {{count}} Aufgaben geändert.",
+      "labelAddedMessage_one": "„{{name}}“ zu {{count}} Aufgabe hinzugefügt.",
+      "labelAddedMessage_other": "„{{name}}“ zu {{count}} Aufgaben hinzugefügt.",
+      "labelRemovedMessage_one": "„{{name}}“ von {{count}} Aufgabe entfernt.",
+      "labelRemovedMessage_other": "„{{name}}“ von {{count}} Aufgaben entfernt.",
+      "someFailedMessage_one": "{{count}} Aufgabe konnte nicht geändert werden.",
+      "someFailedMessage_other": "{{count}} Aufgaben konnten nicht geändert werden.",
+      "failedTitle": "Aufgaben konnten nicht geändert werden",
+      "movedTitle": "Aufgaben verschoben",
+      "scheduledTitle": "Aufgaben neu geplant",
+      "dueDateRemovedTitle": "Fälligkeitsdatum entfernt",
+      "reassignedTitle": "Aufgaben neu zugewiesen",
+      "priorityUpdatedTitle": "Priorität geändert",
+      "labelAddedTitle": "Label hinzugefügt",
+      "labelRemovedTitle": "Label entfernt",
+      "noChangesTitle": "Keine Änderungen",
+      "labelOnAllMessage": "Alle ausgewählten Aufgaben haben „{{name}}“ schon.",
+      "labelOnNoneMessage": "Keine ausgewählte Aufgabe hat „{{name}}“."
+    },
+    "offlineQueued": "Du bist offline. Das wird später synchronisiert.",
+    "movedMessage": "Aufgabe nach „{{name}}“ verschoben."
   },
   "archived": {
     "restoredTitle": "Aufgabe wiederhergestellt",
@@ -524,6 +653,8 @@
     "done": "Fertig",
     "noPriority": "Keine",
     "dueDateTitle": "Fälligkeitsdatum für {{count}} Aufgabe(n)",
+    "dueDateTitle_one": "Fälligkeitsdatum für {{count}} Aufgabe",
+    "dueDateTitle_other": "Fälligkeitsdatum für {{count}} Aufgaben",
     "toolbarLabel": "Sammelaktionen",
     "countSelected_one": "{{count}} ausgewählt",
     "countSelected_other": "{{count}} ausgewählt",
@@ -594,7 +725,17 @@
   "shortcuts": {
     "allSelectedTitle": "✅ Alle Aufgaben ausgewählt",
     "someSelectedTitle": "🎯 Aufgaben ausgewählt",
-    "allSelectedAltTitle": "🎯 Alle Aufgaben ausgewählt"
+    "allSelectedAltTitle": "🎯 Alle Aufgaben ausgewählt",
+    "allFilteredSelected_one": "Die {{count}} gefilterte Aufgabe ist schon ausgewählt.",
+    "allFilteredSelected_other": "Alle {{count}} gefilterten Aufgaben sind schon ausgewählt.",
+    "filteredSelected_one": "{{count}} gefilterte Aufgabe ausgewählt.",
+    "filteredSelected_other": "{{count}} gefilterte Aufgaben ausgewählt.",
+    "allSelected_one": "Die einzige Aufgabe ist schon ausgewählt.",
+    "allSelected_other": "Alle {{count}} Aufgaben sind schon ausgewählt, auch in zugeklappten Abschnitten.",
+    "allWithCollapsedSelected_one": "{{count}} Aufgabe ausgewählt, auch in zugeklappten Abschnitten.",
+    "allWithCollapsedSelected_other": "Alle {{count}} Aufgaben ausgewählt, auch in zugeklappten Abschnitten.",
+    "expandedSelected_one": "{{count}} Aufgabe aus aufgeklappten Abschnitten ausgewählt.",
+    "expandedSelected_other": "{{count}} Aufgaben aus aufgeklappten Abschnitten ausgewählt."
   },
   "overview": {
     "title": "Aufgabenübersicht",
@@ -666,6 +807,14 @@
     "image": "Bild",
     "scanFailedTitle": "Scan fehlgeschlagen"
   },
+  "shortcutTips": {
+    "description": "Beschreibung schreiben",
+    "addSubtask": "Unteraufgabe hinzufügen",
+    "dueTomorrow": "Morgen fällig",
+    "selectOne": "Eine Aufgabe auswählen",
+    "selectRange": "Alle Aufgaben dazwischen auswählen",
+    "click": "Klick"
+  },
   "searchBar": {
     "placeholder": "Donetick durchsuchen",
     "clearAria": "Aufgabensuche zurücksetzen"
@@ -675,6 +824,7 @@
     "actions": "Unteraufgaben-Aktionen",
     "edit": "Bearbeiten",
     "moveUpLevel": "Eine Ebene nach oben",
+    "nest": "Der Unteraufgabe darüber unterordnen",
     "delete": "Loschen",
     "editTitle": "Unteraufgabe bearbeiten",
     "addTitle": "Unteraufgabe hinzufugen"
@@ -696,6 +846,8 @@
     "reminder_one": "{{count}} Erinnerung",
     "reminder_other": "{{count}} Erinnerungen",
     "points": "{{count}} Pkt.",
+    "points_one": "{{count}} Punkt",
+    "points_other": "{{count}} Punkte",
     "frequency": {
       "daily": "Täglich",
       "weekly": "Wöchentlich",
@@ -728,6 +880,17 @@
     "failedTitle": "Keine Aufgabe gefunden"
   },
   "descriptionPlaceholder": "Beschreibung eingeben...",
+  "richText": {
+    "formatting": "Formatierung",
+    "bold": "Fett",
+    "italic": "Kursiv",
+    "bulletList": "Aufzählung",
+    "numberedList": "Nummerierte Liste",
+    "link": "Link",
+    "linkPlaceholder": "Link einfügen oder eintippen",
+    "removeLink": "Link entfernen",
+    "image": "Bild hinzufügen"
+  },
   "notificationTemplate": {
     "timing": {
       "before": "Vorher",
@@ -759,15 +922,27 @@
     "descriptionLabel": "Beschreibung:",
     "defaultProject": "Standardprojekt",
     "selectSection": "Abschnitt auswählen",
+    "date": "Datum",
+    "you": "Du",
+    "open": "Öffnen",
+    "openFullPage": "Ganze Seite öffnen",
     "anyone": "Jeder",
     "subtasksChip": "Unteraufgaben",
     "createCount": "{{count}} Aufgaben erstellen",
+    "createCount_one": "{{count}} Aufgabe erstellen",
+    "createCount_other": "{{count}} Aufgaben erstellen",
     "useTask": "Aufgabe übernehmen",
     "processing": "Verarbeitung läuft",
     "create": "Erstellen",
     "findingDetails": "Suche Aufgabendetails aus deinem Foto…",
     "detailsFound": "Wir haben Aufgabendetails gefunden",
     "useSuggestion": "Vorschlag verwenden",
+    "replaceWithSuggestion": "Durch Vorschlag ersetzen",
+    "dismiss": "Verwerfen",
+    "tryAgain": "Erneut versuchen",
+    "photo": "Foto",
+    "photoReview": "Angaben aus deinem Foto",
+    "viewPhoto": "Foto ansehen",
     "noDetailsFound": "Keine Aufgabendetails gefunden",
     "analysisFailed": "Dieses Foto konnte nicht analysiert werden",
     "continueManually": "Du kannst die Aufgabe weiterhin manuell erstellen."
@@ -1001,7 +1176,9 @@
     "lowestPriority": "Niedrigste Priorität",
     "noPriority": "Keine Priorität",
     "assignedToOther": "Anderer Person zugewiesen",
-    "tasksCount": "{{count}} Aufgaben"
+    "tasksCount": "{{count}} Aufgaben",
+    "tasksCount_one": "{{count}} Aufgabe",
+    "tasksCount_other": "{{count}} Aufgaben"
   },
   "activitiesCard": {
     "justNow": "Gerade eben",
@@ -1020,6 +1197,8 @@
     "unknownUser": "Unbekannt",
     "unknownChore": "Unbekannte Aufgabe",
     "pointsShort": "{{count}} Pkt.",
+    "pointsShort_one": "{{count}} Pkt.",
+    "pointsShort_other": "{{count}} Pkt.",
     "noRecentActivities": "Keine aktuellen Aktivitäten",
     "today": "Heute",
     "yesterday": "Gestern",
@@ -1114,7 +1293,24 @@
     "createAThingOnTheThingsPage": "Lege auf der Seite „Dinge“ ein Ding an, um Ding-Aktionen hinzuzufügen.",
     "action": "Aktion",
     "selectAThingAndEnterAValid": "Wähle ein Ding aus und gib einen gültigen Wert ein.",
-    "changeAThing": "Ein Ding ändern"
+    "changeAThing": "Ein Ding ändern",
+    "amount": "Anzahl",
+    "value": "Wert",
+    "conditionSummary": {
+      "eq": "Wenn {{name}} auf „{{value}}“ steht",
+      "neq": "Wenn {{name}} nicht auf „{{value}}“ steht",
+      "gt": "Wenn {{name}} größer als {{value}} ist",
+      "gte": "Wenn {{name}} mindestens {{value}} ist",
+      "lt": "Wenn {{name}} kleiner als {{value}} ist",
+      "lte": "Wenn {{name}} höchstens {{value}} ist"
+    },
+    "thingActions_one": "{{count}} Ding-Aktion",
+    "thingActions_other": "{{count}} Ding-Aktionen",
+    "discardTitle": "Änderungen verwerfen?",
+    "discardMessage": "Du hast sie noch nicht gespeichert.",
+    "discardConfirm": "Verwerfen",
+    "keepEditing": "Weiter bearbeiten",
+    "approvalRequired": "Genehmigung erforderlich"
   },
   "dueChip": {
     "noDueDate": "Kein Fälligkeitsdatum",
@@ -1152,6 +1348,313 @@
       "months_other": "Alle {{count}} Monate",
       "years_one": "Jedes {{count}} Jahr",
       "years_other": "Alle {{count}} Jahre"
+    }
+  },
+  "taskPage": {
+    "updated": "Aufgabe geändert",
+    "when": {
+      "title": "Wann ist sie fällig?",
+      "noDate": "Kein Datum",
+      "time": "Uhrzeit",
+      "noTime": "Keine Uhrzeit",
+      "otherTime": "Andere Uhrzeit"
+    },
+    "repeat": {
+      "title": "Wiederholung",
+      "change": "Wiederholung ändern",
+      "never": "Wiederholt sich nicht",
+      "afterDone": "Zählt ab dem Erledigen",
+      "options": {
+        "once": "Wiederholt sich nicht",
+        "daily": "Jeden Tag",
+        "weekly": "Jede Woche",
+        "monthly": "Jeden Monat",
+        "yearly": "Jedes Jahr",
+        "custom": "Benutzerdefiniert",
+        "adaptive": "Nach deinen Gewohnheiten",
+        "always": "Jederzeit",
+        "trigger": "Wenn sich ein Ding ändert",
+        "weekdays": "Montag bis Freitag"
+      },
+      "hints": {
+        "adaptive": "Wählt den nächsten Termin danach, wie oft du es machst.",
+        "always": "Kein Fälligkeitsdatum. Mach es jederzeit und so oft du willst.",
+        "trigger": "Fällig, sobald ein Ding einen Wert erreicht, den du festlegst."
+      },
+      "errInterval": "Gib eine Zahl größer als 0 ein",
+      "onDays": "Jeden {{days}}",
+      "onMonthDays": "{{days}}: {{occurrences}} im Monat",
+      "presets": {
+        "weekly": "Jede Woche am {{day}}",
+        "monthly": "Jeden Monat am {{day}}",
+        "yearly": "Jedes Jahr am {{date}}"
+      },
+      "customOption": "Benutzerdefiniert…",
+      "customTitle": "Eigene Wiederholung",
+      "other": "Andere Arten der Planung",
+      "form": {
+        "every": "Abstand",
+        "less": "Verringern",
+        "more": "Erhöhen",
+        "units": {
+          "hours_one": "Stunde",
+          "hours_other": "Stunden",
+          "days_one": "Tag",
+          "days_other": "Tage",
+          "weeks_one": "Woche",
+          "weeks_other": "Wochen",
+          "months_one": "Monat",
+          "months_other": "Monate",
+          "years_one": "Jahr",
+          "years_other": "Jahre"
+        },
+        "on": "Am",
+        "monthBy": {
+          "date": "Tag des Monats",
+          "weekday": "Wochentag"
+        },
+        "everyMonth": "Jeden Monat",
+        "someMonths": "Bestimmte Monate",
+        "shortMonths": "In kürzeren Monaten gilt deren letzter Tag.",
+        "nextDate": "Nächster Termin",
+        "nextFrom": {
+          "schedule": "Bleibt im Zeitplan",
+          "skip": "Überspringt verpasste Termine",
+          "done": "Zählt ab dem Erledigen"
+        },
+        "nextFromHint": {
+          "schedule": "Auch wenn diese zu spät erledigt wird.",
+          "skip": "Wenn diese zu spät erledigt wird.",
+          "done": "Der Abstand beginnt, sobald du fertig bist."
+        },
+        "restDepend": "Alles Weitere hängt davon ab, wann sie erledigt wird.",
+        "late": {
+          "title": "Zum Beispiel, wenn sie zu spät erledigt wird:",
+          "due": "Fällig",
+          "done": "Erledigt",
+          "next": "Wieder fällig",
+          "why": {
+            "schedule": "Der Termin {{date}} wurde verpasst und ist deshalb noch offen.",
+            "skip": "Der Termin {{date}} wurde verpasst und wird deshalb übersprungen.",
+            "done": "Der Abstand beginnt an dem Tag, an dem sie erledigt wird."
+          }
+        },
+        "comingUp": "Demnächst"
+      }
+    },
+    "bounds": {
+      "title": "Beginn und Ende",
+      "none": "Kein Ende",
+      "starts": "Beginnt",
+      "next": "Nächster Termin",
+      "dueDate": "Das Fälligkeitsdatum",
+      "firstInSeason": "Der erste Termin in diesem Zeitraum",
+      "ends": "Endet",
+      "endsOn": {
+        "never": "Nie",
+        "date": "An einem Datum",
+        "times": "Nach Anzahl"
+      },
+      "lastDay": "Letzter Tag",
+      "toDo": "Wie oft",
+      "moreToDo": "Wie oft noch",
+      "timesHint": "Zählt jedes Mal, wenn sie erledigt wird. Überspringst du einen Termin, verschiebt sich der letzte nach hinten.",
+      "timeOfYear": "Zeit im Jahr",
+      "allYear": "Ganzes Jahr",
+      "someOfYear": "Teil des Jahres",
+      "from": "Von",
+      "to": "Bis",
+      "day": "Tag",
+      "month": "Monat",
+      "seasonHint": "Macht den Rest des Jahres Pause und beginnt dann wieder.",
+      "last": "Letzter Termin",
+      "lastOne": "letzter Termin",
+      "until": "bis {{date}}",
+      "times_one": "{{count}}-mal",
+      "times_other": "{{count}}-mal",
+      "moreTimes_one": "noch {{count}}-mal",
+      "moreTimes_other": "noch {{count}}-mal",
+      "season": "{{from}} bis {{to}}",
+      "onlyMonth": "nur im {{month}}",
+      "ended": "Diese Aufgabe wiederholt sich nicht mehr",
+      "endedToast": "Erledigt. Das war das letzte Mal",
+      "keepRepeating": "Weiter wiederholen",
+      "errDate": "Wähle den letzten Tag",
+      "errTimes": "Gib eine Zahl größer als 0 ein",
+      "errEndsBefore": "Der letzte Tag darf nicht vor diesem Datum liegen: {{date}}",
+      "errSeason": "In diesem Teil des Jahres ist sie nie fällig"
+    },
+    "who": {
+      "title": "Wer macht es?",
+      "change": "Ändern, wer es macht",
+      "several": "Mehrere Personen",
+      "severalHint": "Wechselt euch ab oder wählt eine andere Art",
+      "severalOnceHint": "Eine Person ist dran, die anderen können übernehmen",
+      "onePerson": "Nur eine Person",
+      "anyoneHint": "Wer zuerst dazu kommt",
+      "addPeople": "Personen hinzufügen",
+      "alsoThem": "Können es auch machen",
+      "nextTime": "Wer ist nächstes Mal dran?",
+      "strategy": {
+        "round_robin": "Reihum",
+        "random_except_last_assigned": "Zufällig",
+        "least_completed": "Wer es am seltensten gemacht hat",
+        "keep_last_assigned": "Dieselbe Person",
+        "least_assigned": "Wer am seltensten dran war",
+        "no_assignee": "Niemand"
+      }
+    },
+    "reminders": {
+      "onDue": "Erinnerung bei Fälligkeit",
+      "before": {
+        "m_one": "Erinnerung {{count}} Minute vorher",
+        "m_other": "Erinnerung {{count}} Minuten vorher",
+        "h_one": "Erinnerung {{count}} Stunde vorher",
+        "h_other": "Erinnerung {{count}} Stunden vorher",
+        "d_one": "Erinnerung {{count}} Tag vorher",
+        "d_other": "Erinnerung {{count}} Tage vorher"
+      },
+      "after": {
+        "m_one": "Erinnerung {{count}} Minute danach",
+        "m_other": "Erinnerung {{count}} Minuten danach",
+        "h_one": "Erinnerung {{count}} Stunde danach",
+        "h_other": "Erinnerung {{count}} Stunden danach",
+        "d_one": "Erinnerung {{count}} Tag danach",
+        "d_other": "Erinnerung {{count}} Tage danach"
+      },
+      "add": "Erinnere mich",
+      "whenDue": "Bei Fälligkeit",
+      "offset": {
+        "before": {
+          "m_one": "{{count}} Minute vorher",
+          "m_other": "{{count}} Minuten vorher",
+          "h_one": "{{count}} Stunde vorher",
+          "h_other": "{{count}} Stunden vorher",
+          "d_one": "{{count}} Tag vorher",
+          "d_other": "{{count}} Tage vorher"
+        },
+        "after": {
+          "m_one": "{{count}} Minute danach",
+          "m_other": "{{count}} Minuten danach",
+          "h_one": "{{count}} Stunde danach",
+          "h_other": "{{count}} Stunden danach",
+          "d_one": "{{count}} Tag danach",
+          "d_other": "{{count}} Tage danach"
+        }
+      },
+      "units": {
+        "m_one": "Minute",
+        "m_other": "Minuten",
+        "h_one": "Stunde",
+        "h_other": "Stunden",
+        "d_one": "Tag",
+        "d_other": "Tage"
+      },
+      "custom": "Benutzerdefiniert",
+      "howLong": "Wie lange",
+      "direction": "Vorher oder danach",
+      "remove": "Entfernen: {{reminder}}",
+      "passed": "{{when}} (schon vorbei)",
+      "none": "Keine Erinnerungen",
+      "noTime": "Es ist keine Uhrzeit festgelegt, daher ist die Aufgabe um {{time}} fällig.",
+      "plusHint": "Erinnerungen vor oder nach dem Fälligkeitsdatum gibt es mit Plus.",
+      "limit": "Du kannst bis zu {{count}} Erinnerungen haben."
+    },
+    "completion": {
+      "title": "Wenn sie erledigt ist",
+      "pointsHint": "Gehen an die Person, die die Aufgabe erledigt",
+      "usualPoints": "Übliche Werte",
+      "pointsUnit_one": "Punkt",
+      "pointsUnit_other": "Punkte",
+      "worthPoints_one": "Bringt {{count}} Punkt",
+      "worthPoints_other": "Bringt {{count}} Punkte",
+      "pointsOnceApproved_one": "Bringt {{count}} Punkt, sobald sie genehmigt ist",
+      "pointsOnceApproved_other": "Bringt {{count}} Punkte, sobald sie genehmigt ist",
+      "onceApproved": "Gilt als erledigt, sobald sie genehmigt ist",
+      "rightAway": "Gilt sofort als erledigt",
+      "approvalHint": "Alle mit der Rolle Administrator oder Verwalter können sie genehmigen",
+      "approvedBy": "Genehmigen kann das {{names}}",
+      "ifRejected": "Wird sie abgelehnt, muss sie noch einmal erledigt werden.",
+      "steps": {
+        "title": "So läuft es ab:",
+        "marked": "Als erledigt markiert",
+        "approved": "Genehmigt",
+        "done": "Erledigt"
+      },
+      "fewerPoints": "Weniger Punkte",
+      "morePoints": "Mehr Punkte",
+      "things": "Dinge ändern",
+      "thingsHint": "Ändert ein Ding jedes Mal, wenn die Aufgabe erledigt wird. Überspringen zählt nicht.",
+      "add": "Dazuzählen",
+      "subtract": "Abziehen",
+      "setTo": "Setzen auf",
+      "turnOn": "Einschalten",
+      "turnOff": "Ausschalten",
+      "removeThing": "Entfernen: {{name}}"
+    },
+    "availability": {
+      "title": "Ab wann kann sie erledigt werden?",
+      "hint": "Vorher lässt sie sich nicht als erledigt markieren.",
+      "anyTime": "Jederzeit",
+      "hours_one": "{{count}} Stunde vor Fälligkeit",
+      "hours_other": "{{count}} Stunden vor Fälligkeit",
+      "unit_one": "Stunde vor Fälligkeit",
+      "unit_other": "Stunden vor Fälligkeit",
+      "summary_one": "Ab {{count}} Stunde vorher möglich",
+      "summary_other": "Ab {{count}} Stunden vorher möglich"
+    },
+    "visibility": {
+      "title": "Wer kann sie sehen?",
+      "everyone": "Alle in deinem Kreis",
+      "limited": "Nur du und die Personen, für die sie ist",
+      "limitedHint": "Für den Rest deines Kreises ausgeblendet",
+      "limitedNeedsPerson": "Wähle zuerst, wer sie macht",
+      "inherited": "Vom Projekt festgelegt"
+    },
+    "files": {
+      "remove": "{{name}} entfernen"
+    },
+    "add": {
+      "title": "Zu dieser Aufgabe hinzufügen",
+      "reminders": "Erinnerung",
+      "priority": "Priorität",
+      "labels": "Labels",
+      "labelCount_one": "{{count}} Label",
+      "labelCount_other": "{{count}} Labels",
+      "file": "Datei",
+      "scan": "Scannen",
+      "project": "Projekt",
+      "completion": "Punkte und Genehmigung",
+      "availability": "Verfügbar ab",
+      "visibility": "Sichtbarkeit einschränken"
+    },
+    "create": {
+      "copyOf": "Kopie von {{name}}",
+      "useDefault": "Diese Personen für neue Aufgaben verwenden",
+      "defaultSaved": "Für neue Aufgaben gespeichert",
+      "copyFailed": "Diese Aufgabe konnte nicht kopiert werden",
+      "created": "Aufgabe erstellt"
+    },
+    "trigger": {
+      "now": "Jetzt {{value}}",
+      "turns": "Schaltet sich ein oder aus",
+      "turnsOn": "Schaltet sich ein",
+      "turnsOff": "Schaltet sich aus",
+      "text": "Entspricht diesem Text",
+      "conditions": {
+        "gte": "Ist mindestens",
+        "lte": "Ist höchstens",
+        "eq": "Ist genau",
+        "neq": "Ist nicht",
+        "gt": "Ist größer als",
+        "lt": "Ist kleiner als"
+      },
+      "errThing": "Wähle ein Ding",
+      "errValue": "Gib einen Wert für {{name}} ein",
+      "search": "Dinge durchsuchen",
+      "noMatch": "Nichts passt zu „{{term}}“.",
+      "emptyTitle": "Noch keine Dinge",
+      "emptyDescription": "Ein Ding verfolgt einen Wert, etwa einen Zähler oder einen Schalter. Leg eins an, dann kann eine Aufgabe fällig werden, wenn es sich ändert."
     }
   }
 }

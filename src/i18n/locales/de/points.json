@@ -6,13 +6,19 @@
   "redeemModal": {
     "redeemButton": "Abziehen",
     "pointsAvailable": "{{count}} Punkte verfügbar",
+    "pointsAvailable_one": "{{count}} Punkt verfügbar",
+    "pointsAvailable_other": "{{count}} Punkte verfügbar",
     "pointsToRedeem": "Abzuziehende Punkte",
     "placeholder": "Punkte eingeben...",
     "cannotExceed": "Darf die verfügbaren Punkte nicht überschreiten",
     "quickAdd": "Schnellauswahl:",
     "aboutToRedeem": "Es werden abgezogen:",
     "amount": "{{count}} Punkte",
-    "remaining": "Verbleibend: {{count}} Punkte"
+    "amount_one": "{{count}} Punkt",
+    "amount_other": "{{count}} Punkte",
+    "remaining": "Verbleibend: {{count}} Punkte",
+    "remaining_one": "Noch {{count}} Punkt übrig",
+    "remaining_other": "Noch {{count}} Punkte übrig"
   },
   "leaderboard": {
     "titlePoints": "Punkte-Rangliste",

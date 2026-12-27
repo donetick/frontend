@@ -48,7 +48,8 @@
       "preferences": "Präferenzen",
       "connections": "Verbindungen",
       "data": "Daten & Privatsphäre",
-      "advanced": "Erweitert"
+      "advanced": "Erweitert",
+      "apps": "Apps & Daten"
     },
     "upgrade": {
       "title": "Auf Plus upgraden",
@@ -79,6 +80,11 @@
       "profile": {
         "title": "Profileinstellungen",
         "description": "Aktualisiere deine Profildaten, dein Foto, deinen Anzeigenamen und deine Zeitzone."
+      },
+      "away": {
+        "title": "Abwesenheit",
+        "description": "Aufgaben ruhen lassen, während du weg bist",
+        "keywords": "urlaub ferien feiertag reise verreist krank pause auszeit frei abwesend weg"
       },
       "circle": {
         "title": "Kreiseinstellungen",
@@ -117,6 +123,7 @@
         "description": "Sichere und stelle deine Daten wieder her, verwalte lokalen Speicher und Sync-Einstellungen."
       },
       "layout": {
+        "title": "Layout & Navigation",
         "description": "Lege fest, mit welchem Bildschirm die App startet und welche Verknüpfungen und Panels ihn umgeben."
       },
       "theme": {
@@ -162,8 +169,15 @@
       "connection": {
         "title": "Verbindung & Server",
         "description": "Prüfe, ob Donetick seinen Server erreicht, und sieh nach, welchen Server diese App nutzt."
+      },
+      "things": {
+        "title": "Dinge",
+        "description": "Behalte Zustände, Zähler und Schalter im Blick, die Aufgaben auslösen oder von anderen Apps geändert werden können."
       }
-    }
+    },
+    "search": "Einstellungen durchsuchen",
+    "clearSearch": "Suche löschen",
+    "noResults": "Keine Einstellung passt zu „{{query}}“"
   },
   "profile": {
     "title": "Profileinstellungen",
@@ -558,6 +572,7 @@
     "editPermissions": "Berechtigungen bearbeiten",
     "savePermissions": "Berechtigungen speichern",
     "expiresAt": "Läuft ab am (Ortszeit)",
+    "neverExpires": "Läuft nie ab",
     "mfaCode": "MFA- oder Backup-Code",
     "legacy": "Alter Zugriff",
     "legacyHelp": "Dieses Token funktioniert weiter mit seinen bisherigen Berechtigungen, solange dein Server alten Zugriff erlaubt. Du kannst es umstellen, ohne sein Geheimnis zu ersetzen.",
@@ -776,6 +791,8 @@
     "serverTitle": "Serverspeichernutzung",
     "usagePlaceholder": "-- MB belegt / -- MB gesamt (--)",
     "usage": "{{used}} MB belegt / {{total}} MB gesamt ({{percent}} %)",
+    "usageWithoutQuota": "{{used}} MB belegt · Unbegrenzt",
+    "loadFailed": "Speicherplatz konnte nicht geladen werden.",
     "localTitleApp": "Lokaler App-Speicher & Cache",
     "localTitleBrowser": "Lokaler Browser-Speicher & Cache",
     "localDescription": "Das sind Daten, die für schnelleren Zugriff lokal in deinem Browser gespeichert werden. Das Löschen wirkt sich nicht auf deine Serverdaten aus, meldet dich aber möglicherweise ab.",
@@ -849,6 +866,10 @@
     "title": "Seitenleisten-Anpassung",
     "description": "Lege fest, welche Karten in der Seitenleiste erscheinen und in welcher Reihenfolge. Ziehe die Karten zum Sortieren oder schalte ihre Sichtbarkeit um.",
     "resetToDefaults": "Auf Standard zurücksetzen",
+    "hidden": {
+      "title": "Seitenleiste anzeigen",
+      "description": "Nur am Desktop."
+    },
     "cards": {
       "welcome": {
         "name": "Benutzerwechsel",
@@ -917,7 +938,20 @@
     "detailedDescription": "Layout und Sichtbarkeit von Abschnitten auf dem Startbildschirm anpassen."
   },
   "layout": {
+    "title": "Layout & Navigation",
     "detailedDescription": "Wähle den Bildschirm, mit dem die App startet, und welche Verknüpfungen und Panels ihn umgeben.",
+    "inline": {
+      "done": "Fertig",
+      "add": "Element hinzufügen",
+      "remove": "{{name}} aus dem Layout entfernen",
+      "show": "{{name}} einblenden",
+      "hide": "{{name}} ausblenden",
+      "noPreview": "Gerade gibt es nichts anzuzeigen.",
+      "reset": "Auf Standard zurücksetzen",
+      "editSidepanel": "Layout bearbeiten",
+      "hideSidepanel": "Seitenleiste ausblenden",
+      "sidepanelMenu": "Optionen der Seitenleiste"
+    },
     "quickAddSettings": {
       "title": "Schnellerfassung anpassen",
       "description": "Wähle, welche Aufgabenfelder in der Schnellerfassung sichtbar bleiben und welche unter „Mehr“ liegen. Diese Einstellung wird auf diesem Gerät gespeichert.",
@@ -941,6 +975,14 @@
         "home": {
           "name": "Übersicht",
           "description": "Eine Zusammenfassung dessen, was heute ansteht – mit Schnellerfassung"
+        },
+        "today": {
+          "name": "Heute",
+          "description": "Deine Aufgaben, die heute fällig sind"
+        },
+        "upcoming": {
+          "name": "Nächste 7 Tage",
+          "description": "Deine Aufgaben für die kommende Woche"
         },
         "tasks": {
           "name": "Aufgabenliste",
@@ -1190,7 +1232,24 @@
     "newOwner": "Neuer Besitzer",
     "logoutNotice": "Nach erfolgreicher Löschung wirst du abgemeldet und zur Anmeldeseite weitergeleitet.",
     "passwordLabel": "Passwort",
-    "typeToConfirm": "Tippe „{{word}}“ zur Bestätigung"
+    "typeToConfirm": "Tippe „{{word}}“ zur Bestätigung",
+    "linkTitle": "Konto löschen",
+    "linkIntro": "Damit wir sicher sind, dass du es bist, schicken wir einen Link an {{email}}. Es wird nichts gelöscht, bis du ihn öffnest und bestätigst.",
+    "linkIntroNoAddress": "Damit wir sicher sind, dass du es bist, schicken wir dir einen Link per E-Mail. Es wird nichts gelöscht, bis du ihn öffnest und bestätigst.",
+    "linkSend": "Link per E-Mail schicken",
+    "linkSentTitle": "Schau in dein Postfach",
+    "linkSent": "Wir haben einen Link an {{email}} geschickt.",
+    "linkSentHelp": "Öffne ihn innerhalb von 30 Minuten, um dein Konto endgültig zu löschen. Wenn du noch einen anforderst, funktioniert nur der neueste Link.",
+    "linkResend": "Noch einmal schicken",
+    "linkResent": "Wir haben dir einen neuen Link geschickt.",
+    "linkDone": "Fertig",
+    "linkCooldown": "Wir haben dir gerade erst einen Link geschickt. Warte eine Minute, bevor du einen neuen anforderst.",
+    "linkRateLimited": "Zu viele Versuche. Warte eine Minute und versuche es dann noch einmal.",
+    "linkNoEmail": "Für dieses Konto ist keine E-Mail-Adresse hinterlegt, daher können wir keinen Link schicken.",
+    "linkNeedsOwner": "Dir gehört ein Kreis, der erst an jemand anderen übergehen muss: {{circles}}. Wende dich dafür an den Support.",
+    "linkNeedsOwnerGeneric": "Dir gehört ein Kreis, der erst an jemand anderen übergehen muss. Wende dich dafür an den Support.",
+    "linkUnsupported": "Dein Server kann noch keine Links zum Löschen verschicken. Er muss erst aktualisiert werden.",
+    "linkFailed": "Der Link konnte nicht verschickt werden. Versuche es noch einmal."
   },
   "realtime": {
     "titleSse": "Echtzeit-Aktualisierungen (SSE)",
