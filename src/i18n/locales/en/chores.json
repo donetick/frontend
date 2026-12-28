@@ -474,6 +474,7 @@
     "defaultProject": "Default Project"
   },
   "actions": {
+    "taskChanged": "This task changed since you opened it. Review the latest details before marking it done.",
     "rescheduledTitle": "Due date changed",
     "unplannedTitle": "Due date removed",
     "archivedTitle": "Task archived",

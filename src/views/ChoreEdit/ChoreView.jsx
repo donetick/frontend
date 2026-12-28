@@ -25,6 +25,7 @@ import { useImpersonateUser } from '../../contexts/ImpersonateUserContext.jsx'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { usePaywall } from '../../contexts/PaywallContext'
 import { useChorePermissions } from '../../hooks/useChorePermissions'
+import { useCompleteVisibleTask } from '../../hooks/useCompleteVisibleTask'
 import { usePendingCommands } from '../../hooks/usePendingCommands'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useChore, useChoreHistory } from '../../queries/ChoreQueries.jsx'
@@ -58,7 +59,6 @@ import {
   ApproveChore,
   ArchiveChore,
   DeleteChore,
-  MarkChoreComplete,
   NudgeChore,
   RejectChore,
   SkipChore,
@@ -128,6 +128,7 @@ const ChoreView = () => {
       completedCount: choreHistoryData ? summary.totalCompletedCount : null,
     }
   }, [choreRecord, choreHistoryData])
+  const completeVisibleTask = useCompleteVisibleTask()
   const permissions = useChorePermissions(chore)
   const onHoldText = useOnHoldText(chore)
   const navigate = useNavigate()
@@ -229,13 +230,12 @@ const ChoreView = () => {
   } = {}) => {
     setIsCompleting(true)
     try {
-      const resp = await MarkChoreComplete(
-        choreId,
+      const resp = await completeVisibleTask(
+        choreRecord.id ? choreRecord : choreData.res,
         impersonatedUser
           ? { completedBy: impersonatedUser.userId, note }
           : { note },
         completedDate,
-        null,
       )
       if (resp.ok) {
         const data = await resp.json()

@@ -3,6 +3,7 @@ import moment from 'moment'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useCompleteVisibleTask } from '../../../hooks/useCompleteVisibleTask'
 import {
   useArchiveChore,
   useUnArchiveChore,
@@ -14,7 +15,6 @@ import {
   ApproveChore,
   DeleteChore,
   GetChoreByID,
-  MarkChoreComplete,
   NudgeChore,
   RejectChore,
   SaveChore,
@@ -75,6 +75,7 @@ export const useChoreActions = ({
 }) => {
   const { t } = useTranslation('chores')
   const queryClient = useQueryClient()
+  const completeVisibleTask = useCompleteVisibleTask()
   const archiveChore = useArchiveChore()
   const unarchiveChore = useUnArchiveChore()
   const startChore = useStartChore()
@@ -201,13 +202,11 @@ export const useChoreActions = ({
       switch (action) {
         case 'complete':
           try {
-            const response = await MarkChoreComplete(
-              chore.id,
+            const response = await completeVisibleTask(
+              chore,
               impersonatedUser
                 ? { completedBy: impersonatedUser.userId }
                 : null,
-              null,
-              null,
             )
             if (response.ok) {
               // Online: hide the chore and show undo
@@ -709,6 +708,7 @@ export const useChoreActions = ({
       chores,
       setChores,
       updateChoreInState,
+      completeVisibleTask,
       showError,
       showSuccess,
       setConfirmModelConfig,
@@ -787,11 +787,10 @@ export const useChoreActions = ({
     async newDate => {
       if (!modalChore) return
       try {
-        const response = await MarkChoreComplete(
-          modalChore.id,
+        const response = await completeVisibleTask(
+          modalChore,
           impersonatedUser ? { completedBy: impersonatedUser.userId } : null,
           new Date(newDate).toISOString(),
-          null,
         )
         const data = await response.json()
         updateChoreInState(data.res, 'completed')
@@ -800,7 +799,14 @@ export const useChoreActions = ({
         showError({ message: error.message })
       }
     },
-    [modalChore, impersonatedUser, updateChoreInState, closeModal, showError],
+    [
+      completeVisibleTask,
+      modalChore,
+      impersonatedUser,
+      updateChoreInState,
+      closeModal,
+      showError,
+    ],
   )
 
   // Expanding the eligible people needs a whole-task save. List rows omit
@@ -863,13 +869,11 @@ export const useChoreActions = ({
     async note => {
       if (!modalChore) return
       try {
-        const response = await MarkChoreComplete(
-          modalChore.id,
+        const response = await completeVisibleTask(
+          modalChore,
           impersonatedUser
             ? { note, completedBy: impersonatedUser.userId }
             : { note },
-          null,
-          null,
         )
         const data = await response.json()
         updateChoreInState(data.res, 'completed')
@@ -878,7 +882,14 @@ export const useChoreActions = ({
         showError({ message: error.message })
       }
     },
-    [modalChore, impersonatedUser, updateChoreInState, closeModal, showError],
+    [
+      completeVisibleTask,
+      modalChore,
+      impersonatedUser,
+      updateChoreInState,
+      closeModal,
+      showError,
+    ],
   )
 
   const handleNudge = useCallback(
@@ -1047,18 +1058,23 @@ export const useChoreActions = ({
       },
       perChore: chore =>
         expectOk(
-          MarkChoreComplete(
-            chore.id,
+          completeVisibleTask(
+            chore,
             impersonatedUser ? { completedBy: impersonatedUser.userId } : null,
-            null,
-            null,
           ),
         ),
       successTitle: t('actions.bulk.completedTitle'),
       successMessage: count => t('actions.bulk.completedMessage', { count }),
       failedTitle: t('actions.bulk.completeFailedTitle'),
     })
-  }, [t, getSelectedChoresData, chores, impersonatedUser, runBulk])
+  }, [
+    t,
+    getSelectedChoresData,
+    chores,
+    impersonatedUser,
+    runBulk,
+    completeVisibleTask,
+  ])
 
   const handleBulkSkip = useCallback(async () => {
     const targets = getSelectedChoresData(chores)
