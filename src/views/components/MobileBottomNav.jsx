@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 import { NAV_ICONS } from '../../constants/navigationIcons'
+import { useBottomControlRef } from '../../hooks/useBottomControlRef'
 import { setMobileBottomNavVisible } from '../../hooks/useMobileBottomNavVisible'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useScrollDirection } from '../../hooks/useScrollDirection'
@@ -115,6 +116,7 @@ NavItem.propTypes = {
 
 const MobileBottomNav = () => {
   const { t } = useTranslation('common')
+  const controlRef = useBottomControlRef()
   const isMobile = useResponsiveQuery('mobile')
   const location = useLocation()
   const navigate = useNavigate()
@@ -140,7 +142,7 @@ const MobileBottomNav = () => {
 
   const scrolledAway = useScrollDirection({ enabled: isMobile && !hidden })
 
-  // Toasts anchor to the top while this bar owns the bottom edge.
+  // Notifications use the centered mobile layout when the tabs are present.
   useEffect(() => {
     setMobileBottomNavVisible(!hidden)
     return () => setMobileBottomNavVisible(false)
@@ -163,6 +165,7 @@ const MobileBottomNav = () => {
     <>
       <Sheet
         component='nav'
+        ref={controlRef}
         aria-label={t('navigation.mobileNavigation', {
           defaultValue: 'Primary navigation',
         })}

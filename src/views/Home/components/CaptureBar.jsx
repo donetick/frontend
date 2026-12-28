@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { viewportMedia } from '../../../constants/responsive'
+import { useBottomControlRef } from '../../../hooks/useBottomControlRef'
 import { useResponsiveQuery } from '../../../hooks/useResponsiveQuery'
 import { useScrollDirection } from '../../../hooks/useScrollDirection'
 import { localAIService } from '../../../service/LocalAIService'
@@ -22,6 +23,7 @@ import { createTaskPaneInsetRef } from '../../../utils/taskPaneInset'
 const CaptureBar = ({ onCapture }) => {
   const { t } = useTranslation('common')
   const [paneInsetRef] = useState(createTaskPaneInsetRef)
+  const controlRef = useBottomControlRef(paneInsetRef)
   const [voiceReady, setVoiceReady] = useState(false)
   const [scanReady, setScanReady] = useState(false)
   const isMobile = useResponsiveQuery('mobile')
@@ -46,7 +48,7 @@ const CaptureBar = ({ onCapture }) => {
   return (
     <Portal>
       <Box
-        ref={paneInsetRef}
+        ref={controlRef}
         sx={{
           bottom: getSafeBottom(12, 4),
           display: 'flex',
