@@ -1,4 +1,4 @@
-import { RadioButtonChecked, RadioButtonUnchecked } from '@mui/icons-material'
+import { RadioButtonUnchecked } from '@mui/icons-material'
 import {
   Avatar,
   List,
@@ -8,28 +8,24 @@ import {
   ListItemDecorator,
   Typography,
 } from '@mui/joy'
+import { useTranslation } from 'react-i18next'
 
 import AppModal from '../../../components/common/AppModal'
 import { useAwayPeriods } from '../../../queries/AwayQueries'
 import { useAwayText } from '../../Away/useAwayText'
 import InvitePeople from '../../components/InvitePeople'
 
-/**
- * Assignee picker used by the "delegate" action. Lists every circle member —
- * not just the chore's current assignee pool — because from the user's
- * perspective picking anyone should just work, the same way assignee pickers
- * behave in most task trackers. Selecting someone outside the pool is handled
- * by the caller (added to the chore's assignees, then assigned), so this
- * component stays a plain list with no "add new" step of its own.
- */
 function AssigneeModal({
   assignedTo,
+  canEdit = false,
   isOpen,
   members = [],
   onClose,
   onSave,
   title,
 }) {
+  const { t } = useTranslation('chores')
+  const alternatives = members.filter(member => member.userId !== assignedTo)
   const { awayNow } = useAwayPeriods()
   const { status } = useAwayText()
   const handleSelect = member => {
@@ -41,21 +37,25 @@ function AssigneeModal({
     <AppModal
       open={isOpen}
       onClose={onClose}
-      title={title}
+      title={alternatives.length ? title : t('modals.noSubstitute')}
+      description={
+        alternatives.length
+          ? undefined
+          : t(canEdit ? 'modals.inviteSubstitute' : 'modals.askCreator')
+      }
       mobilePresentation='sheet'
       showHandle
-      footer={<InvitePeople />}
+      footer={canEdit && <InvitePeople />}
       size='sm'
       contentSx={{ px: 0, pb: 1 }}
     >
       <List sx={{ '--ListItem-radius': '8px', px: 1 }}>
-        {members.map(member => {
-          const isCurrent = member.userId === assignedTo
+        {alternatives.map(member => {
           const away = awayNow(member.userId)
           return (
             <ListItem key={member.userId}>
               <ListItemButton
-                selected={isCurrent}
+                sx={{ minHeight: 44 }}
                 onClick={() => handleSelect(member)}
               >
                 <ListItemDecorator>
@@ -74,14 +74,7 @@ function AssigneeModal({
                     </Typography>
                   )}
                 </ListItemContent>
-                {isCurrent ? (
-                  <RadioButtonChecked color='success' fontSize='small' />
-                ) : (
-                  <RadioButtonUnchecked
-                    fontSize='small'
-                    sx={{ color: 'text.tertiary' }}
-                  />
-                )}
+                <RadioButtonUnchecked sx={{ color: 'text.tertiary' }} />
               </ListItemButton>
             </ListItem>
           )

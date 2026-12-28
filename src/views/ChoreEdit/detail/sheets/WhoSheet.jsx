@@ -185,7 +185,16 @@ const WhoSheet = ({
     <ChoiceSheet
       title={t('taskPage.who.title')}
       value={current}
-      footer={!projectIsPrivate && <InvitePeople />}
+      footer={
+        <>
+          {people.length > 1 && (
+            <Typography level='body-sm' sx={{ mb: 1 }}>
+              {t('taskPage.who.singleHint')}
+            </Typography>
+          )}
+          {!projectIsPrivate && <InvitePeople />}
+        </>
+      }
       onClose={onClose}
       onSelect={select}
       options={[

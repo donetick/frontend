@@ -132,6 +132,9 @@ const TaskFacts = ({
               : due
         }
         secondary={[
+          !canEdit &&
+            chore.isActive !== false &&
+            t('taskPage.who.askToReschedule'),
           chore.deadlineOffset > 0 &&
             chore.nextDueDate &&
             t('choreView.deadline', {

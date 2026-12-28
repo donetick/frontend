@@ -741,6 +741,9 @@
     "changeDueDate": "Change due date",
     "completePast": "When did you do it?",
     "delegate": "Give to someone else",
+    "noSubstitute": "No one else can take this task yet",
+    "inviteSubstitute": "Invite someone to your circle. Once approved, they can take this task.",
+    "askCreator": "Ask the task creator to add someone under Several people.",
     "addNote": "Add a note",
     "complete": "Complete"
   },
@@ -1505,6 +1508,8 @@
     "who": {
       "title": "Who does it?",
       "change": "Change who does it",
+      "singleHint": "Pick one person to do it alone. Choose Several people to allow handoffs.",
+      "askToReschedule": "Ask the task creator to change the date.",
       "several": "Several people",
       "severalHint": "Take turns, or choose another way",
       "severalOnceHint": "One has it now, the others can take over",
