@@ -38,13 +38,7 @@ import {
 } from '../../utils/ServerInfo'
 import { syncEngine } from '../../utils/SyncEngine'
 import SettingsLayout from './SettingsLayout'
-
-const surfaceSx = {
-  bgcolor: 'background.surface',
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: 'xl',
-}
+import { surfaceSx } from './settingsStyles'
 
 const heroBackground = color =>
   `linear-gradient(145deg, var(--joy-palette-background-surface) 30%, var(--joy-palette-${color}-softBg) 140%)`
@@ -146,7 +140,7 @@ const ConnectionSettings = () => {
 
   return (
     <SettingsLayout title={t('connection.title')}>
-      <Box id='connection' sx={{ maxWidth: 760, pb: 4 }}>
+      <Box id='connection' sx={{ pb: 4 }}>
         <Sheet
           sx={{
             ...surfaceSx,

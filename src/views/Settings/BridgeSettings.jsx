@@ -43,6 +43,7 @@ import {
 import { canAccessAdminSettings } from '../../utils/UserHelpers'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import SettingsLayout from './SettingsLayout'
+import { surfaceSx } from './settingsStyles'
 
 const DEFAULT_BASE_URL = 'https://bridge.donetick.com'
 
@@ -63,13 +64,6 @@ const emptyForm = {
 
 const heroBackground =
   'linear-gradient(145deg, var(--joy-palette-background-surface) 30%, var(--joy-palette-primary-softBg) 140%)'
-
-const surfaceSx = {
-  bgcolor: 'background.surface',
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: 'xl',
-}
 
 const benefitItems = [
   {
@@ -505,7 +499,7 @@ const BridgeSettings = () => {
 
   return (
     <SettingsLayout title={t('bridge.title')}>
-      <Box id='bridge' sx={{ maxWidth: 760, pb: 4 }}>
+      <Box id='bridge' sx={{ pb: 4 }}>
         <BridgeIntro connected={connected} loading={loading} t={t} />
 
         {loading ? (
