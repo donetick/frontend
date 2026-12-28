@@ -36,6 +36,7 @@ import { describeCompletion } from './describeCompletion'
 import { describeRepeat } from './describeRepeat'
 import { useTriggerText } from './describeTrigger'
 import DetailRow from './DetailRow'
+import ReminderDelivery from './ReminderDelivery'
 import { SHEET } from './TaskSheets'
 
 /**
@@ -270,6 +271,12 @@ const TaskFacts = ({
         <DetailRow
           icon={<NotificationsNone />}
           primary={reminderText}
+          secondary={
+            <ReminderDelivery
+              assignedTo={chore.assignedTo}
+              templates={templates}
+            />
+          }
           actionLabel={t('remind.title')}
           onClick={edit(SHEET.REMINDERS)}
         />

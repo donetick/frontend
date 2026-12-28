@@ -1079,7 +1079,7 @@
     "featureCircle": "Bis zu {{plus}} Personen in deinem Kreis",
     "featureAutomation": "Erweiterte Aufgabenautomatisierung",
     "planYearly": "Jährlich",
-    "reasonAdvancedReminders": "Erinnerungen vor Fälligkeit und Nachfass‑Erinnerungen sind eine Plus‑Funktion. Dein aktueller Tarif erinnert dich am Fälligkeitstag.",
+    "reasonAdvancedReminders": "Kostenlos kannst du eine Erinnerung zum Fälligkeitstermin einstellen. Erinnerungen davor oder danach gibt es mit Plus.",
     "reasonReminderChannels": "Das Senden von Aufgaben‑Erinnerungen an eine Telegram‑Gruppe ist eine Plus‑Funktion.",
     "reasonHistoryWindow": "Dein aktueller Tarif zeigt die letzten 30 Tage. Upgrade auf Plus für die vollständige Historie und langfristige Trends.",
     "reasonThingTriggers": "Automatisches Auslösen von Aufgaben, wenn sich der Zustand eines Dings ändert, ist eine Plus‑Funktion.",

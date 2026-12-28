@@ -687,6 +687,13 @@
     "summaryDue": "Due {{value}}"
   },
   "remind": {
+    "assigneeSettings": "Delivery depends on the assignee’s notification settings.",
+    "muted": "Some selected reminders are off in Settings → Notifications.",
+    "integration": "A notification integration is configured. Check Settings → Notifications for delivery options.",
+    "checkSettings": "Check reminder permissions in Settings → Notifications.",
+    "registered_one": "One device registered for notifications.",
+    "registered_other": "{{count}} devices registered for notifications.",
+    "noDevice": "No device registered. Set up reminders in the mobile app under Settings → Notifications.",
     "title": "Reminders",
     "remind": "Remind",
     "onDueDate": "On due date",

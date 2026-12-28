@@ -583,7 +583,7 @@
     }
   },
   "subscription": {
-    "reasonAdvancedReminders": "期限前のリマインダーと期限後のフォローアップはPlusの機能です。現在のプランでは期限日にリマインドされます。",
+    "reasonAdvancedReminders": "無料プランでは期限に合わせてリマインダーを設定できます。期限の前後に設定するには Plus が必要です。",
     "reasonReminderChannels": "タスクのリマインダーをTelegramグループに送信するのはPlusの機能です。",
     "reasonHistoryWindow": "現在のプランでは直近30日分を表示します。フル履歴や長期の傾向を見るにはPlusにアップグレードしてください。",
     "reasonThingTriggers": "状態変化によってタスクを自動でトリガーするのはPlusの機能です。",
