@@ -595,12 +595,12 @@
       "overdue": "Achterstallig",
       "dueToday": "Vandaag",
       "needsReview": "Te beoordelen",
-      "comingUp": "Binnenkort",
+      "comingUp": "Morgen",
       "unplanned": "Ongepland",
       "allClear": "Niets achterstallig, niets wachtend"
     },
     "nextUp": {
-      "title": "Binnenkort",
+      "title": "Vandaag en morgen",
       "action": "Alles bekijken"
     },
     "nextUpFallback": {

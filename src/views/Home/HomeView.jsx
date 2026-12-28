@@ -63,12 +63,11 @@ const CAPTURE_CLEARANCE = 11
 const SectionHeader = ({ action, actionTo, title }) => (
   <Box
     sx={{
-      alignItems: 'baseline',
+      alignItems: 'center',
       display: 'flex',
       gap: 2,
       justifyContent: 'space-between',
-      mb: 1.25,
-      mt: 2.25,
+      mt: 1,
     }}
   >
     <Typography level='title-sm' sx={{ letterSpacing: '0.01em' }}>
@@ -78,12 +77,17 @@ const SectionHeader = ({ action, actionTo, title }) => (
       <Typography
         component={Link}
         to={actionTo}
-        level='body-xs'
+        level='body-sm'
         sx={{
-          color: 'primary.plainColor',
+          display: 'inline-flex',
+          alignItems: 'center',
+          minHeight: 44,
+          minWidth: 44,
+          justifyContent: 'end',
+          color: 'text.primary',
           fontWeight: 550,
-          textDecoration: 'none',
-          '&:hover': { textDecoration: 'underline' },
+          textDecoration: 'underline',
+          textUnderlineOffset: '3px',
         }}
       >
         {action}

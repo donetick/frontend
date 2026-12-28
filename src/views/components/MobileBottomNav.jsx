@@ -47,7 +47,7 @@ const NavItem = ({ active, hideLabel, icon, label, onClick, to }) => {
           alignItems: 'center',
           bgcolor: active ? 'primary.softBg' : 'transparent',
           borderRadius: 999,
-          color: active ? 'primary.plainColor' : 'text.secondary',
+          color: active ? 'text.primary' : 'text.secondary',
           display: 'flex',
           height: 30,
           justifyContent: 'center',
@@ -63,7 +63,7 @@ const NavItem = ({ active, hideLabel, icon, label, onClick, to }) => {
         <Typography
           level='body-xs'
           sx={{
-            color: active ? 'primary.plainColor' : 'text.secondary',
+            color: active ? 'text.primary' : 'text.secondary',
             fontSize: 11,
             fontWeight: active ? 700 : 550,
             lineHeight: 1,

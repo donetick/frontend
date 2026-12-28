@@ -41,7 +41,7 @@ export const DEFAULT_HOME_SECTIONS_CONFIG = [
   },
   {
     id: 'nextUp',
-    name: 'Coming Up',
+    name: 'Today and tomorrow',
     description: "What's due today and tomorrow",
     iconName: 'Upcoming',
     enabled: true,

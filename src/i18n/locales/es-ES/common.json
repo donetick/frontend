@@ -594,12 +594,12 @@
       "overdue": "Vencidas",
       "dueToday": "Vencen hoy",
       "needsReview": "Requiere revisión",
-      "comingUp": "Próximamente",
+      "comingUp": "Mañana",
       "unplanned": "Sin planificar",
       "allClear": "Todo al día: sin tareas vencidas ni en espera"
     },
     "nextUp": {
-      "title": "Próximamente",
+      "title": "Hoy y mañana",
       "action": "Ver todas"
     },
     "nextUpFallback": {

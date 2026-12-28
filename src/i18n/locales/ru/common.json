@@ -661,12 +661,12 @@
       "overdue": "Просрочено",
       "dueToday": "Сегодня",
       "needsReview": "Ждут проверки",
-      "comingUp": "Скоро",
+      "comingUp": "Завтра",
       "unplanned": "Без срока",
       "allClear": "Просроченных задач и задач на проверке нет"
     },
     "nextUp": {
-      "title": "Ближайшие задачи",
+      "title": "Сегодня и завтра",
       "action": "Показать все"
     },
     "nextUpFallback": {

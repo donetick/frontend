@@ -782,12 +782,12 @@
       "overdue": "Overdue",
       "dueToday": "Due today",
       "needsReview": "Needs approval",
-      "comingUp": "Coming up",
+      "comingUp": "Tomorrow",
       "unplanned": "No date",
       "allClear": "Nothing overdue, nothing waiting"
     },
     "nextUp": {
-      "title": "Coming up",
+      "title": "Today and tomorrow",
       "action": "View all"
     },
     "nextUpFallback": {

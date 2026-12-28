@@ -95,11 +95,12 @@ const CaptureBar = ({ onCapture }) => {
               flex: 1,
               font: 'inherit',
               minWidth: 0,
+              minHeight: 44,
               p: 0,
               textAlign: 'start',
             }}
           >
-            <Typography level='body-md' textColor='text.tertiary' noWrap>
+            <Typography level='body-md' textColor='text.secondary' noWrap>
               {t('home.capture.placeholder')}
             </Typography>
           </Box>
@@ -111,7 +112,7 @@ const CaptureBar = ({ onCapture }) => {
               size='sm'
               onClick={() => onCapture('voice')}
               aria-label={t('home.capture.voice')}
-              sx={{ borderRadius: '50%' }}
+              sx={{ borderRadius: '50%', height: 44, width: 44 }}
             >
               <MicNone sx={{ fontSize: 19 }} />
             </IconButton>
@@ -123,7 +124,7 @@ const CaptureBar = ({ onCapture }) => {
               size='sm'
               onClick={() => onCapture('scan')}
               aria-label={t('home.capture.scan')}
-              sx={{ borderRadius: '50%' }}
+              sx={{ borderRadius: '50%', height: 44, width: 44 }}
             >
               <DocumentScanner sx={{ fontSize: 18 }} />
             </IconButton>
@@ -133,8 +134,9 @@ const CaptureBar = ({ onCapture }) => {
             color='primary'
             size='sm'
             onClick={() => onCapture(null)}
+            data-testid='open-add-task-modal'
             aria-label={t('home.capture.add')}
-            sx={{ borderRadius: '50%' }}
+            sx={{ borderRadius: '50%', height: 44, width: 44 }}
           >
             <Add sx={{ fontSize: 20 }} />
           </IconButton>

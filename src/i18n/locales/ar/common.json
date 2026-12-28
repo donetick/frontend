@@ -595,12 +595,12 @@
       "overdue": "متأخرة",
       "dueToday": "مستحقة اليوم",
       "needsReview": "استعراض الاحتياجات",
-      "comingUp": "قادمة",
+      "comingUp": "غدًا",
       "unplanned": "غير مخطط",
       "allClear": "لا شيء متأخر، لا ينتظر"
     },
     "nextUp": {
-      "title": "قادمة",
+      "title": "اليوم وغدًا",
       "action": "عرض الكل"
     },
     "nextUpFallback": {

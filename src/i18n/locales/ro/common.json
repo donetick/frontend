@@ -627,12 +627,12 @@
       "overdue": "Restante",
       "dueToday": "Scadente astăzi",
       "needsReview": "Necesită verificare",
-      "comingUp": "În curând",
+      "comingUp": "Mâine",
       "unplanned": "Neplanificate",
       "allClear": "Nimic restant, nimic în așteptare"
     },
     "nextUp": {
-      "title": "În curând",
+      "title": "Azi și mâine",
       "action": "Vezi tot"
     },
     "nextUpFallback": {
