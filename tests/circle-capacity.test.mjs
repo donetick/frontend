@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+
 import { canAddCircleMember } from '../src/utils/entitlements.js'
 
 test('circle capacity follows hosted limits and leaves unlimited servers alone', () => {
