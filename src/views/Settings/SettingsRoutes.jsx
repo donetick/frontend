@@ -13,6 +13,7 @@ const SettingsRoutes = () => {
   return (
     <Box sx={{ alignItems: 'flex-start', display: 'flex' }}>
       <Box
+        component='aside'
         sx={{
           borderInlineEnd: '1px solid',
           borderColor: 'divider',
@@ -23,7 +24,7 @@ const SettingsRoutes = () => {
           pt: 'var(--safe-area-inset-top, 0px)',
           px: 1.5,
           top: 0,
-          width: 272,
+          width: 254,
         }}
       >
         <SettingsNav sidebar />

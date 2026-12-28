@@ -4,21 +4,25 @@ import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink, useLocation } from 'react-router-dom'
 
+import { viewportMedia } from '../../constants/responsive'
 import { SETTINGS_SECTIONS } from '../../constants/settingsSections'
-import SettingsLinks from './SettingsLinks'
 
 const SettingsLayout = ({ children, title }) => {
   const { t } = useTranslation('settings')
   const { pathname } = useLocation()
   const id = pathname.split('/').filter(Boolean).at(-1)
   const section = SETTINGS_SECTIONS.find(section => section.id === id)
-  const related = SETTINGS_SECTIONS.filter(item => item.parent === id).map(
-    item => item.id,
-  )
 
   return (
-    <Container maxWidth={false} sx={{ maxWidth: 760, mx: 'auto' }}>
-      <Box sx={{ py: 2 }}>
+    <Container
+      maxWidth={false}
+      sx={{
+        maxWidth: 768,
+        mx: 'auto',
+        [viewportMedia.desktopNav]: { mx: 0, px: 4 },
+      }}
+    >
+      <Box sx={{ pt: 2, pb: 3, [viewportMedia.desktopNav]: { pt: 3 } }}>
         {/* Only nested pages need a way up: the app bar and, on desktop, the
             settings sidebar already cover the top level. */}
         {section?.parent && (
@@ -29,7 +33,7 @@ const SettingsLayout = ({ children, title }) => {
               <ChevronLeft className='rtl-flip' sx={{ fontSize: 18 }} />
             }
             to={`/settings/${section.parent}`}
-            sx={{ minHeight: 32, ml: -0.5 }}
+            sx={{ minHeight: 44, ml: -0.5 }}
           >
             {t(`overview.sections.${section.parent}.title`)}
           </Link>
@@ -52,11 +56,6 @@ const SettingsLayout = ({ children, title }) => {
             </Chip>
           )}
         </Box>
-        {related.length > 0 && (
-          <Box sx={{ mb: 2 }}>
-            <SettingsLinks ids={related} />
-          </Box>
-        )}
         {children}
       </Box>
     </Container>

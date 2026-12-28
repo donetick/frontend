@@ -16,6 +16,7 @@ export default defineConfig({
     'photo-task.spec.js',
     'reminders.spec.js',
     'schedule.spec.js',
+    'settings.spec.js',
     'template-library.spec.js',
     'task-activity.spec.js',
     'split-pane-shortcuts.spec.js',

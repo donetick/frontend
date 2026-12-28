@@ -54,17 +54,12 @@ import AwayChip from '../Away/AwayChip'
 import LoadingComponent from '../components/Loading'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import SettingsLayout from './SettingsLayout'
+import { SettingsSubpages } from './SettingsLinks'
+import { surfaceSx } from './settingsStyles'
 
 const sectionTitleSx = {
   fontWeight: 650,
   letterSpacing: '-0.01em',
-}
-
-const surfaceSx = {
-  bgcolor: 'background.surface',
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: 'xl',
 }
 
 // Transient ring drawn on the join-requests card when the screen is opened
@@ -362,7 +357,7 @@ const CircleSettings = () => {
 
   return (
     <SettingsLayout title={t('circleSettings.title')}>
-      <Box sx={{ maxWidth: 760, pb: 4 }}>
+      <Box sx={{ pb: 4 }}>
         <Sheet
           sx={{
             ...surfaceSx,
@@ -467,6 +462,9 @@ const CircleSettings = () => {
             </Box>
           )}
         </Sheet>
+        <Box sx={{ mt: 2 }}>
+          <SettingsSubpages parent='circle' />
+        </Box>
 
         {isAdmin && (
           <Box

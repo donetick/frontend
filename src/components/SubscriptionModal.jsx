@@ -19,6 +19,7 @@ import ModalActions from './common/ModalActions'
 // pitch when the modal is opened from Settings rather than from a blocked action.
 const REASON_KEYS = {
   advanced_reminders: 'subscription.reasonAdvancedReminders',
+  task_summaries: 'subscription.reasonTaskSummaries',
   reminder_channels: 'subscription.reasonReminderChannels',
   history_window: 'subscription.reasonHistoryWindow',
   thing_triggers: 'subscription.reasonThingTriggers',

@@ -32,13 +32,7 @@ import { getCroppedImg } from '../../utils/imageCropUtils'
 import { getTimezones, timezoneLabel } from '../../utils/timezone'
 import LoadingComponent from '../components/Loading'
 import SettingsLayout from './SettingsLayout'
-
-const surfaceSx = {
-  bgcolor: 'background.surface',
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: 'xl',
-}
+import { surfaceSx } from './settingsStyles'
 
 const ProfileContent = ({ refetchUserProfile, userProfile }) => {
   const { t } = useTranslation('settings')
@@ -147,7 +141,7 @@ const ProfileContent = ({ refetchUserProfile, userProfile }) => {
 
   return (
     <SettingsLayout title={t('profile.title')}>
-      <Box id='profile' sx={{ maxWidth: 680, pb: 4 }}>
+      <Box id='profile' sx={{ pb: 4 }}>
         <Sheet
           sx={{
             ...surfaceSx,
