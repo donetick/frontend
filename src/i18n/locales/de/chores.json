@@ -57,11 +57,11 @@
     "item": "Eintrag {{number}}",
     "nameRequired": "Gib diesem Eintrag einen Namen, um fortzufahren.",
     "scheduleLabel": "Zeitplan für {{name}}",
-    "intro": "Fertige Routinen für die Dinge, um die du dich kümmerst. Wähle eine Routine, passe sie an und prüfe alles, bevor die Aufgaben hinzugefügt werden.",
+    "intro": "Fertige Routinen. Du kannst vor dem Hinzufügen alles anpassen.",
     "browse": "Routinen durchsuchen",
-    "starters": "Beliebte Routinen",
+    "starters": "Für den Alltag",
     "moreTemplates": "Weitere Routinen",
-    "search": "Routinen und Aufgaben durchsuchen",
+    "search": "Routinen durchsuchen",
     "category": "Kategorie",
     "categories": {
       "all": "Alle Kategorien",
@@ -87,7 +87,7 @@
     "results_other": "{{count}} Routinen",
     "taskCount_one": "{{count}} wiederkehrende Aufgabe",
     "taskCount_other": "{{count}} wiederkehrende Aufgaben",
-    "empty": "Keine Routine passt zu deiner Suche. Versuche einen anderen Suchbegriff oder eine andere Kategorie.",
+    "empty": "Keine passenden Routinen",
     "clear": "Filter zurücksetzen",
     "view": "Vorschau der Routine",
     "nameEach": "Gib jedem Eintrag einen anderen Namen.",
@@ -99,7 +99,7 @@
     "noReminders": "Keine Erinnerungen",
     "firstDue": "Erstes Fälligkeitsdatum",
     "firstDueHint": "Erstes Fälligkeitsdatum für alle Aufgaben. Aufgaben mit festem Wochentag beginnen am nächsten passenden Tag.",
-    "dueNextRepeat": "Zuerst fällig bei der nächsten Wiederholung jeder Aufgabe, {{time}}"
+    "dueNextRepeat": "Erstmals fällig bei der jeweils nächsten Wiederholung, {{time}}"
   },
   "bulkImport": {
     "assignmentTitle": "Zuweisung",
@@ -994,11 +994,11 @@
       "week_of_month": "Die Aufgabe wiederholt sich an bestimmten Wochentagsvorkommen jedes Monats (z. B. 1. Montag, 3. Freitag)"
     },
     "occurrence": {
-      "1": "1. Vorkommen",
-      "2": "2. Vorkommen",
-      "3": "3. Vorkommen",
-      "4": "4. Vorkommen",
-      "last": "Letztes Vorkommen"
+      "1": "1.",
+      "2": "2.",
+      "3": "3.",
+      "4": "4.",
+      "last": "letzten"
     },
     "ordinal": {
       "1": "1.",
@@ -1383,7 +1383,7 @@
       },
       "errInterval": "Gib eine Zahl größer als 0 ein",
       "onDays": "Jeden {{days}}",
-      "onMonthDays": "{{days}}: {{occurrences}} im Monat",
+      "onMonthDays": "Jeden {{occurrences}} {{days}} im Monat",
       "presets": {
         "weekly": "Jede Woche am {{day}}",
         "monthly": "Jeden Monat am {{day}}",
@@ -1488,7 +1488,7 @@
       "title": "Wer macht es?",
       "change": "Ändern, wer es macht",
       "several": "Mehrere Personen",
-      "severalHint": "Wechselt euch ab oder wählt eine andere Art",
+      "severalHint": "Abwechseln oder anders verteilen",
       "severalOnceHint": "Eine Person ist dran, die anderen können übernehmen",
       "onePerson": "Nur eine Person",
       "anyoneHint": "Wer zuerst dazu kommt",
@@ -1573,7 +1573,7 @@
       "onceApproved": "Gilt als erledigt, sobald sie genehmigt ist",
       "rightAway": "Gilt sofort als erledigt",
       "approvalHint": "Alle mit der Rolle Administrator oder Verwalter können sie genehmigen",
-      "approvedBy": "Genehmigen kann das {{names}}",
+      "approvedBy": "Genehmigung durch {{names}}",
       "ifRejected": "Wird sie abgelehnt, muss sie noch einmal erledigt werden.",
       "steps": {
         "title": "So läuft es ab:",

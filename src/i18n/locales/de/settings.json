@@ -1246,8 +1246,8 @@
     "linkCooldown": "Wir haben dir gerade erst einen Link geschickt. Warte eine Minute, bevor du einen neuen anforderst.",
     "linkRateLimited": "Zu viele Versuche. Warte eine Minute und versuche es dann noch einmal.",
     "linkNoEmail": "Für dieses Konto ist keine E-Mail-Adresse hinterlegt, daher können wir keinen Link schicken.",
-    "linkNeedsOwner": "Dir gehört ein Kreis, der erst an jemand anderen übergehen muss: {{circles}}. Wende dich dafür an den Support.",
-    "linkNeedsOwnerGeneric": "Dir gehört ein Kreis, der erst an jemand anderen übergehen muss. Wende dich dafür an den Support.",
+    "linkNeedsOwner": "Dir gehört ein Kreis, der zuerst übertragen werden muss: {{circles}}. Wende dich dafür an den Support.",
+    "linkNeedsOwnerGeneric": "Dir gehört ein Kreis, der zuerst übertragen werden muss. Wende dich dafür an den Support.",
     "linkUnsupported": "Dein Server kann noch keine Links zum Löschen verschicken. Er muss erst aktualisiert werden.",
     "linkFailed": "Der Link konnte nicht verschickt werden. Versuche es noch einmal."
   },

@@ -167,7 +167,7 @@
     "done_other": "{{count}}-mal erledigt",
     "doneRecently_one": "Einmal in den letzten {{days}} Tagen erledigt",
     "doneRecently_other": "{{count}}-mal in den letzten {{days}} Tagen erledigt",
-    "notDoneRecently_one": "Seit einem Tag nicht erledigt",
+    "notDoneRecently_one": "In den letzten 24 Stunden nicht erledigt",
     "notDoneRecently_other": "In den letzten {{count}} Tagen nicht erledigt",
     "pace_one": "Etwa jeden Tag",
     "pace_other": "Etwa alle {{count}} Tage",
