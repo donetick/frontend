@@ -878,6 +878,14 @@
   "homeSections": {
     "title": "Übersicht Anpassung",
     "description": "Lege fest, welche Abschnitte in welcher Reihenfolge auf dem Startbildschirm erscheinen. Ziehen und Ablegen um die Abschnitte neu anzuordnen oder wechsle ihre Sichtbarkeit.",
+    "taskScope": {
+      "title": "Wessen Aufgaben",
+      "label": "Anzeigen",
+      "description": "„Dein Kreis“ zeigt immer alle.",
+      "myTasks": "Meine Aufgaben",
+      "allCircleTasks": "Aufgaben von allen"
+    },
+    "sectionsTitle": "Abschnitte",
     "resetToDefaults": "Auf Standard zurücksetzen",
     "sections": {
       "greeting": {
@@ -917,6 +925,8 @@
   },
   "layout": {
     "detailedDescription": "Wähle den Bildschirm, mit dem die App startet, und welche Verknüpfungen und Panels ihn umgeben.",
+    "preview": "Vorschau",
+    "reorderItem": "{{name}} verschieben",
     "quickAddSettings": {
       "title": "Schnellerfassung anpassen",
       "description": "Wähle, welche Aufgabenfelder in der Schnellerfassung sichtbar bleiben und welche unter „Mehr“ liegen. Diese Einstellung wird auf diesem Gerät gespeichert.",
@@ -949,6 +959,8 @@
     },
     "bottomNav": {
       "title": "Untere Navigation",
+      "selectedCount": "{{count}} von {{max}} ausgewählt",
+      "limitHint": "Schalte eine aus, um eine andere auszuwählen.",
       "description": "Wähle bis zu {{max}} Verknüpfungen für die untere Navigationsleiste auf dem Handy und ordne sie per Drag-and-drop. „Mehr“ bleibt immer der letzte Eintrag und öffnet das vollständige Menü.",
       "resetToDefaults": "Auf Standard zurücksetzen",
       "hideLabels": {
@@ -963,7 +975,23 @@
   "theme": {
     "title": "Design-Einstellungen",
     "description": "Lege fest, wie die Seite für dich aussieht. Wähle ein festes Design oder synchronisiere mit deinem System, um automatisch zwischen hellem und dunklem Design zu wechseln.",
+    "skin": "Farbschema",
+    "skinDescription": "Alle Farben funktionieren im hellen und im dunklen Modus.",
+    "skins": {
+      "default": "Standard",
+      "forest": "Wald",
+      "lavender": "Lavendel",
+      "sand": "Sand",
+      "ocean": "Ozean",
+      "rose": "Rose",
+      "sunset": "Sonnenuntergang",
+      "bubblegum": "Pink",
+      "mint": "Minze",
+      "graphite": "Graphit"
+    },
     "themeMode": "Designmodus",
+    "modeDescription": "Wähle hell, dunkel oder wie auf deinem Gerät.",
+    "systemHint": "„System“ richtet sich nach deinem Gerät.",
     "light": "Hell",
     "dark": "Dunkel",
     "system": "System"
