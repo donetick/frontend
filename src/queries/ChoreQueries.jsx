@@ -340,11 +340,10 @@ export const useUpdateChore = () => {
   })
 }
 
-export const useChoresHistory = (initialLimit, includeMembers) => {
-  const [limit, setLimit] = useState(initialLimit) // Initially, no limit is selected
-
-  const { data, error, isLoading } = useQuery({
-    queryKey: ['choresHistory', limit],
+export const useChoresHistory = (limit, includeMembers) => {
+  return useQuery({
+    queryKey: ['choresHistory', limit, includeMembers],
+    networkMode: 'always',
     queryFn: async () => {
       try {
         const resp = await GetChoresHistory(limit, includeMembers)
@@ -363,12 +362,6 @@ export const useChoresHistory = (initialLimit, includeMembers) => {
     },
     staleTime: 0,
   })
-
-  const handleLimitChange = newLimit => {
-    setLimit(newLimit)
-  }
-
-  return { data, error, isLoading, handleLimitChange }
 }
 
 // Local placeholders don't mark partial sync records as fresh or overwrite

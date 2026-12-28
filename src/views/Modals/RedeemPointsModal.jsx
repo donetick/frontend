@@ -10,7 +10,8 @@ import {
   Stack,
   Typography,
 } from '@mui/joy'
-import { useEffect, useState } from 'react'
+import PropTypes from 'prop-types'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import ModalActions from '../../components/common/ModalActions.jsx'
@@ -24,10 +25,6 @@ function RedeemPointsModal({ config }) {
 
   const [points, setPoints] = useState(0)
   const predefinedPoints = [1, 5, 10, 25, 50]
-
-  useEffect(() => {
-    setPoints(0)
-  }, [config])
 
   const addPredefinedPoints = point => {
     const newPoints = points + point
@@ -53,6 +50,7 @@ function RedeemPointsModal({ config }) {
             label: t('redeemModal.redeemButton'),
             startDecorator: <CreditCard />,
             disabled: !canRedeem,
+            loading: config?.saving,
             onClick: () =>
               config?.onSave({
                 points: Number(points),
@@ -83,7 +81,7 @@ function RedeemPointsModal({ config }) {
             </Avatar>
             <Box sx={{ flex: 1 }}>
               <Typography level='title-sm' sx={{ fontWeight: 600 }}>
-                {config?.user?.displayName || 'User'}
+                {config?.user?.displayName || t('summary.unknownUser')}
               </Typography>
               <Chip
                 size='sm'
@@ -146,7 +144,7 @@ function RedeemPointsModal({ config }) {
             {predefinedPoints.map(point => (
               <IconButton
                 key={point}
-                aria-label={`Add ${point} points`}
+                aria-label={t('redeemModal.add', { count: point })}
                 variant='outlined'
                 disabled={points + point > config?.available}
                 onClick={() => addPredefinedPoints(point)}
@@ -156,14 +154,6 @@ function RedeemPointsModal({ config }) {
                   minHeight: 45,
                   fontWeight: 600,
                   fontSize: 'sm',
-                  '&:hover:not(:disabled)': {
-                    transform: 'scale(1.05)',
-                    boxShadow: 'sm',
-                  },
-                  '&:disabled': {
-                    opacity: 0.3,
-                  },
-                  transition: 'all 0.2s ease',
                 }}
               >
                 +{point}
@@ -180,8 +170,6 @@ function RedeemPointsModal({ config }) {
             sx={{
               p: 2,
               textAlign: 'center',
-              background:
-                'linear-gradient(135deg, rgba(25,118,210,0.1) 0%, rgba(25,118,210,0.05) 100%)',
             }}
           >
             <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
@@ -207,5 +195,7 @@ function RedeemPointsModal({ config }) {
     </ResponsiveModal>
   )
 }
+
+RedeemPointsModal.propTypes = { config: PropTypes.object.isRequired }
 
 export default RedeemPointsModal

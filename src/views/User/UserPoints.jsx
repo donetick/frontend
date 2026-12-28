@@ -1,829 +1,428 @@
 import {
-  AssignmentTurnedInRounded,
-  EmojiEventsRounded,
-  KeyboardArrowDownRounded,
-  MilitaryTechRounded,
-  RedeemRounded,
-  TollRounded,
-  TrendingUpRounded,
-  WorkspacePremiumRounded,
+  ArrowBack,
+  ChevronRight,
+  CreditCard,
+  RedeemOutlined,
+  TrendingUp,
 } from '@mui/icons-material'
 import {
   Avatar,
   Box,
   Button,
-  Chip,
+  CircularProgress,
   Container,
-  Divider,
   Option,
   Select,
-  Sheet,
-  Tab,
-  TabList,
-  Tabs,
   Typography,
 } from '@mui/joy'
-import moment from 'moment'
+import PropTypes from 'prop-types'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useSearchParams } from 'react-router-dom'
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from 'recharts'
+import { Link, useSearchParams } from 'react-router-dom'
 
-import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext.jsx'
-import { useChoresHistory } from '../../queries/ChoreQueries.jsx'
-import { useCircleMembers, useUserProfile } from '../../queries/UserQueries.jsx'
-import { isPlusHistoryWindow } from '../../utils/entitlements.js'
-import { RedeemPoints } from '../../utils/Fetcher.jsx'
-import { resolvePhotoURL } from '../../utils/Helpers.jsx'
-import LoadingComponent from '../components/Loading.jsx'
+import SectionHeader from '../../components/common/SectionHeader'
+import PageActions, { PageActionsSlot } from '../../components/PageActions'
+import PageHeader from '../../components/PageHeader'
+import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
+import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
+import { useNotification } from '../../service/NotificationProvider'
+import { ChoreHistoryStatus } from '../../utils/Chores'
+import { RedeemPoints } from '../../utils/Fetcher'
+import { resolvePhotoURL } from '../../utils/Helpers'
+import { getSafeBottomPadding } from '../../utils/SafeAreaUtils'
+import LoadingComponent from '../components/Loading'
+import ActivityBreakdown from '../History/ActivityBreakdown'
+import { MemberSelect, PeriodSelect } from '../History/ActivityControls'
+import ActivityList from '../History/ActivityList'
+import { useActivity, useActivityScope } from '../History/useActivity'
 import RedeemPointsModal from '../Modals/RedeemPointsModal'
-import { useRedemptions } from '../Rewards/RewardQueries.jsx'
-import RewardsView from '../Rewards/RewardsView.jsx'
+import { useRedemptions } from '../Rewards/RewardQueries'
+import RewardsView from '../Rewards/RewardsView'
 
-const PERIODS = [
-  { shortKey: 'tabs.short7d', value: 7 },
-  { shortKey: 'tabs.short30d', value: 30 },
-  { shortKey: 'tabs.short6m', value: 6 * 30, plus: true },
-  { shortKey: 'tabs.shortAll', value: 24 * 30, plus: true },
-]
-
-const surfaceSx = {
-  bgcolor: 'background.surface',
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: 'xl',
+const headingSx = {
+  fontSize: 'clamp(1.5rem,6vw,1.75rem)',
+  letterSpacing: '-0.028em',
+  lineHeight: 1.15,
+  overflowWrap: 'anywhere',
 }
 
-const buildHistorySummary = (history, userId, period) => {
-  let count
-  let unit
-  let keyFormat
-  let labelFormat
-
-  if (period === 7) {
-    count = 7
-    unit = 'day'
-    keyFormat = 'YYYY-MM-DD'
-    labelFormat = 'ddd'
-  } else if (period === 30) {
-    count = 30
-    unit = 'day'
-    keyFormat = 'YYYY-MM-DD'
-    labelFormat = 'D'
-  } else if (period === 6 * 30) {
-    count = 6
-    unit = 'month'
-    keyFormat = 'YYYY-MM'
-    labelFormat = 'MMM'
-  } else {
-    count = 12
-    unit = 'year'
-    keyFormat = 'YYYY'
-    labelFormat = 'YYYY'
-  }
-
-  const buckets = Array.from({ length: count }, (_, index) => {
-    const date = moment().subtract(count - index - 1, unit)
-    return {
-      key: date.format(keyFormat),
-      label: date.format(labelFormat),
-      points: 0,
-      tasks: 0,
-    }
-  })
-  const bucketByKey = new Map(buckets.map(bucket => [bucket.key, bucket]))
-
-  history.forEach(entry => {
-    if (userId && entry.completedBy !== userId) return
-    const bucket = bucketByKey.get(moment(entry.performedAt).format(keyFormat))
-    if (!bucket) return
-    bucket.points += entry.points || 0
-    bucket.tasks += 1
-  })
-
-  return buckets
-}
-
-const getRankIcon = rank => {
-  if (rank === 1)
-    return <EmojiEventsRounded sx={{ color: '#D99B16', fontSize: 21 }} />
-  if (rank === 2)
-    return <WorkspacePremiumRounded sx={{ color: '#8B95A5', fontSize: 21 }} />
-  if (rank === 3)
-    return <MilitaryTechRounded sx={{ color: '#B87345', fontSize: 21 }} />
-  return (
-    <Typography
-      level='body-sm'
-      textColor='text.tertiary'
-      sx={{ fontWeight: 650 }}
-    >
-      {rank}
-    </Typography>
-  )
-}
-
-const getPeriodLabel = (period, t) => {
-  if (period === 24 * 30) return t('summary.allTime')
-  if (period === 6 * 30) return t('summary.last6Months')
-  return t('summary.lastDays', { count: period })
-}
-
-const UserPoints = () => {
+function CircleContributions({ days, entries, members, onSelect, selected }) {
   const { t } = useTranslation('points')
-  const [period, setPeriod] = useState(7)
-  const [selectedUser, setSelectedUser] = useState(null)
-  const [leaderboardMode, setLeaderboardMode] = useState('points')
-  const [isRedeemModalOpen, setIsRedeemModalOpen] = useState(false)
-  const [searchParams, setSearchParams] = useSearchParams()
-  const requestedSection = searchParams.get('tab')
-
-  const {
-    data: circleMembersData,
-    handleRefetch: refetchCircleMembers,
-    isLoading: isCircleMembersLoading,
-  } = useCircleMembers()
-  const {
-    data: choresHistoryData,
-    handleLimitChange: changeHistoryLimit,
-    isLoading: isChoresHistoryLoading,
-  } = useChoresHistory(7, true)
-  const { data: userProfile } = useUserProfile()
-  const { data: pendingRedemptions = [] } = useRedemptions('pending')
-  const { isPlus, showPaywall } = usePaywall()
-
-  const circleUsers = useMemo(
-    () => circleMembersData?.res || [],
-    [circleMembersData?.res],
-  )
-  const history = useMemo(() => choresHistoryData || [], [choresHistoryData])
-  const activeSelectedUser = selectedUser || userProfile?.id
-  const currentMembership = circleUsers.find(
-    user => user.userId === userProfile?.id,
-  )
-  const canManageRewards =
-    currentMembership?.role === 'admin' || currentMembership?.role === 'manager'
-  const activeSection =
-    requestedSection === 'requests' && canManageRewards
-      ? 'requests'
-      : requestedSection === 'rewards' || requestedSection === 'requests'
-        ? 'rewards'
-        : 'overview'
-
-  const handlePeriodChange = nextPeriod => {
-    if (!isPlus && isPlusHistoryWindow(nextPeriod)) {
-      showPaywall(PAYWALL_REASON.HISTORY_WINDOW)
-      return
-    }
-    setPeriod(nextPeriod)
-    changeHistoryLimit(nextPeriod)
-  }
-
-  const selectedHistory = useMemo(
-    () => buildHistorySummary(history, activeSelectedUser, period),
-    [activeSelectedUser, history, period],
-  )
-
-  const leaderboardData = useMemo(() => {
+  const [mode, setMode] = useState('points')
+  const rows = useMemo(() => {
     const stats = new Map(
-      circleUsers.map(user => [
-        user.userId,
-        {
-          ...user,
-          availablePoints: (user.points || 0) - (user.pointsRedeemed || 0),
-          periodPoints: 0,
-          periodTasks: 0,
-        },
-      ]),
+      members.map(m => [m.userId, { ...m, earned: 0, tasks: 0 }]),
     )
+    for (const entry of entries) {
+      const row = stats.get(entry.completedBy)
+      if (!row) continue
+      if (entry.points > 0) row.earned += entry.points
+      if (Number(entry.status) === ChoreHistoryStatus.COMPLETED) row.tasks++
+    }
+    const field = mode === 'points' ? 'earned' : 'tasks'
+    return [...stats.values()].sort((a, b) => b[field] - a[field])
+  }, [entries, members, mode])
 
-    history.forEach(entry => {
-      const user = stats.get(entry.completedBy)
-      if (!user) return
-      user.periodPoints += entry.points || 0
-      user.periodTasks += 1
-    })
-
-    const sortField =
-      leaderboardMode === 'points' ? 'periodPoints' : 'periodTasks'
-    return [...stats.values()]
-      .sort((a, b) => b[sortField] - a[sortField])
-      .map((user, index) => ({
-        ...user,
-        rank: index + 1,
-        avgPointsPerTask:
-          user.periodTasks > 0
-            ? (user.periodPoints / user.periodTasks).toFixed(1)
-            : 0,
-      }))
-  }, [circleUsers, history, leaderboardMode])
-
-  const pageTabs = (
-    <Tabs
-      value={activeSection}
-      onChange={(event, value) => {
-        setSearchParams(
-          previous => {
-            const next = new URLSearchParams(previous)
-            if (value === 'overview') next.delete('tab')
-            else next.set('tab', value)
-            return next
-          },
-          { replace: true },
-        )
-      }}
-      sx={{
-        bgcolor: 'background.level1',
-        borderRadius: 'lg',
-        mb: 3,
-        p: 0.5,
-        width: { xs: '100%', sm: canManageRewards ? 430 : 320 },
-      }}
-    >
-      <TabList disableUnderline sx={{ gap: 0.5 }}>
-        <Tab
-          value='overview'
-          disableIndicator
-          sx={{
-            borderRadius: 'md',
-            flex: 1,
-            fontWeight: 600,
-            '&.Mui-selected': {
-              bgcolor: 'background.surface',
-              boxShadow: 'sm',
-            },
-          }}
-        >
-          {t('sections.overview')}
-        </Tab>
-        <Tab
-          value='rewards'
-          disableIndicator
-          sx={{
-            borderRadius: 'md',
-            flex: 1,
-            fontWeight: 600,
-            '&.Mui-selected': {
-              bgcolor: 'background.surface',
-              boxShadow: 'sm',
-            },
-          }}
-        >
-          {t('common:navigation.rewards')}
-        </Tab>
-        {canManageRewards && (
-          <Tab
-            value='requests'
-            disableIndicator
-            sx={{
-              borderRadius: 'md',
-              flex: 1,
-              fontWeight: 600,
-              '&.Mui-selected': {
-                bgcolor: 'background.surface',
-                boxShadow: 'sm',
-              },
-            }}
-          >
-            {t('rewards:tabs.requests')}
-            {pendingRedemptions.length > 0 && (
-              <Chip
-                size='sm'
-                variant='solid'
-                color='warning'
-                sx={{
-                  '--Chip-paddingInline': '0px',
-                  borderRadius: '50%',
-                  height: 20,
-                  ml: 0.75,
-                  minHeight: 20,
-                  minWidth: 20,
-                  width: 20,
-                  '& .MuiChip-label': {
-                    alignItems: 'center',
-                    display: 'flex',
-                    justifyContent: 'center',
-                    lineHeight: 1,
-                    p: 0,
-                    width: '100%',
-                  },
-                }}
-              >
-                {pendingRedemptions.length}
-              </Chip>
-            )}
-          </Tab>
-        )}
-      </TabList>
-    </Tabs>
-  )
-
-  if (
-    requestedSection === 'requests' &&
-    (isCircleMembersLoading || !userProfile)
-  ) {
-    return <LoadingComponent />
-  }
-
-  if (activeSection === 'rewards' || activeSection === 'requests') {
-    return (
-      <Container
-        maxWidth='md'
-        sx={{ px: { xs: 2, sm: 3 }, pb: 6, pt: { xs: 1, sm: 2 } }}
-      >
-        {pageTabs}
-        <RewardsView
-          embedded
-          view={activeSection === 'requests' ? 'requests' : 'store'}
-        />
-      </Container>
-    )
-  }
-
-  if (isChoresHistoryLoading || isCircleMembersLoading || !userProfile) {
-    return <LoadingComponent />
-  }
-
-  const selectedUserData = circleUsers.find(
-    user => user.userId === activeSelectedUser,
-  )
-  const totalPoints = selectedUserData?.points || 0
-  const redeemedPoints = selectedUserData?.pointsRedeemed || 0
-  const availablePoints = totalPoints - redeemedPoints
-  const periodPoints = selectedHistory.reduce(
-    (sum, bucket) => sum + bucket.points,
-    0,
-  )
-  const isAdmin = currentMembership?.role === 'admin'
-  const periodLabel = getPeriodLabel(period, t)
-
+  if (members.length < 2) return null
   return (
-    <Container
-      maxWidth='md'
-      sx={{ px: { xs: 2, sm: 3 }, pb: 6, pt: { xs: 1, sm: 2 } }}
-    >
-      {pageTabs}
-
+    <Box component='section' sx={{ mt: 2.25 }}>
       <Box
         sx={{
-          alignItems: { xs: 'flex-start', sm: 'center' },
           display: 'flex',
-          flexDirection: { xs: 'column', sm: 'row' },
-          gap: 2,
+          alignItems: 'center',
           justifyContent: 'space-between',
-          mb: 3,
+          gap: 1,
+          mb: 1,
         }}
       >
         <Box>
-          <Typography
-            level='h2'
-            sx={{
-              fontSize: 'clamp(1.5rem, 6vw, 1.75rem)',
-              letterSpacing: '-0.028em',
-              lineHeight: 1.15,
-            }}
-          >
-            {t(
-              `leaderboard.title${leaderboardMode === 'points' ? 'Points' : 'Tasks'}`,
-            )}
+          <Typography level='title-sm' component='h2' fontWeight={650}>
+            {t('circle')}
+          </Typography>
+          <Typography level='body-xs' textColor='text.secondary'>
+            {t('cards.period.lastDays', { count: days })}
+          </Typography>
+        </Box>
+        <Select
+          aria-label={t('compare')}
+          value={mode}
+          onChange={(_, value) => value && setMode(value)}
+          size='sm'
+          variant='plain'
+          sx={{ minHeight: 44 }}
+        >
+          <Option value='points' sx={{ minHeight: 44 }}>
+            {t('leaderboard.modePoints')}
+          </Option>
+          <Option value='tasks' sx={{ minHeight: 44 }}>
+            {t('leaderboard.modeTasks')}
+          </Option>
+        </Select>
+      </Box>
+      {rows.map(row => (
+        <Box
+          component='button'
+          key={row.userId}
+          type='button'
+          aria-pressed={selected === row.userId}
+          onClick={() => onSelect(row.userId)}
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 1.25,
+            minHeight: 52,
+            border: 0,
+            bgcolor: 'transparent',
+            textAlign: 'start',
+            cursor: 'pointer',
+            width: '100%',
+            p: 0,
+            borderRadius: 'sm',
+            color: 'text.secondary',
+            '&:hover': { bgcolor: 'background.level1' },
+          }}
+        >
+          <Avatar size='sm' alt='' src={resolvePhotoURL(row.image)}>
+            {row.displayName?.[0]}
+          </Avatar>
+          <Typography level='title-sm' noWrap sx={{ flex: 1, fontWeight: 600 }}>
+            {row.displayName}
           </Typography>
           <Typography
             level='body-sm'
-            textColor='text.secondary'
-            sx={{ mt: 0.5, maxWidth: 520, textWrap: 'pretty' }}
+            sx={{ fontVariantNumeric: 'tabular-nums' }}
           >
-            {t(
-              `leaderboard.subtitle${leaderboardMode === 'points' ? 'Points' : 'Tasks'}`,
-            )}
+            {mode === 'points'
+              ? t('history:detail.points', { count: row.earned })
+              : t('tasks', { count: row.tasks })}
           </Typography>
+          <ChevronRight className='rtl-flip' sx={{ fontSize: 18 }} />
         </Box>
+      ))}
+    </Box>
+  )
+}
 
-        <Tabs
-          value={period}
-          onChange={(event, value) => handlePeriodChange(value)}
-          size='sm'
-          sx={{ bgcolor: 'background.level1', borderRadius: 'lg', p: 0.5 }}
-        >
-          <TabList disableUnderline sx={{ gap: 0.25 }}>
-            {PERIODS.map(item => (
-              <Tab
-                key={item.value}
-                value={item.value}
-                disableIndicator
-                sx={{
-                  borderRadius: 'md',
-                  minWidth: 0,
-                  px: { xs: 1.25, sm: 1.75 },
-                  '&.Mui-selected': {
-                    bgcolor: 'background.surface',
-                    boxShadow: 'sm',
-                  },
-                }}
-              >
-                {t(item.shortKey)}
-              </Tab>
-            ))}
-          </TabList>
-        </Tabs>
-      </Box>
+function Overview({ canManage, current, members, refresh, user }) {
+  const { t } = useTranslation('points')
+  const { showError } = useNotification()
+  const { days, member, setDays, update } = useActivityScope()
+  const { entries, isLoading } = useActivity(days)
+  const { data: requests = [] } = useRedemptions('pending')
+  const [showTrend, setShowTrend] = useState(false)
+  const [redeem, setRedeem] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const selected = members.find(m => m.userId === member) || current
+  const personal = selected.userId === user.id
+  const earned = selected.points ?? 0
+  const used = selected.pointsRedeemed ?? 0
+  const available = Math.max(0, earned - used)
+  const earnings = useMemo(
+    () =>
+      entries.filter(
+        entry => entry.completedBy === selected.userId && entry.points > 0,
+      ),
+    [entries, selected.userId],
+  )
+  const total = earnings.reduce((sum, e) => sum + e.points, 0)
+  const historyLink =
+    '/activities?' +
+    new URLSearchParams({ days, member: selected.userId, hasPoints: 1 })
+  const selectMember = id => update({ member: id === user.id ? null : id })
+  async function save({ points, userId }) {
+    if (saving || current.role !== 'admin') return
+    setSaving(true)
+    try {
+      const response = await RedeemPoints(userId, points, user.circleID)
+      if (!response.ok) throw new Error()
+      setRedeem(false)
+      refresh()
+    } catch {
+      showError({ title: t('failed') })
+    } finally {
+      setSaving(false)
+    }
+  }
 
-      <Sheet sx={{ ...surfaceSx, overflow: 'hidden', mb: 3 }}>
-        <Box
-          sx={{
-            alignItems: { xs: 'flex-start', sm: 'center' },
-            display: 'flex',
-            flexDirection: { xs: 'column', sm: 'row' },
-            gap: 2,
-            justifyContent: 'space-between',
-            p: { xs: 2, sm: 2.5 },
-          }}
-        >
-          <Box
-            sx={{
-              alignItems: 'center',
-              display: 'flex',
-              gap: 1.5,
-              minWidth: 0,
-            }}
+  const desktop = useResponsiveQuery('desktopNav')
+  const picker = (
+    <MemberSelect
+      personal
+      members={members}
+      value={selected.userId}
+      onChange={selectMember}
+    />
+  )
+  return (
+    <>
+      {desktop ? <PageActionsSlot>{picker}</PageActionsSlot> : picker}
+      <PageActions
+        actions={[
+          {
+            key: 'trend',
+            label: t('trend.title'),
+            icon: <TrendingUp />,
+            onClick: () => setShowTrend(true),
+          },
+          current.role === 'admin' && {
+            key: 'manual',
+            label: t('manual'),
+            icon: <CreditCard />,
+            disabled: !available,
+            onClick: () => setRedeem(true),
+          },
+          canManage && {
+            key: 'requests',
+            label: t('rewards:tabs.requests'),
+            icon: <RedeemOutlined />,
+            onClick: () => update({ tab: 'requests' }),
+          },
+        ]}
+      />
+      <Box sx={{ mt: 1, mb: 3 }}>
+        <Typography level='h2' sx={headingSx}>
+          {t('redeemModal.pointsAvailable', { count: available })}
+        </Typography>
+        {(earned > 0 || used > 0) && (
+          <Typography
+            level='body-sm'
+            textColor='text.secondary'
+            sx={{ mt: 0.625 }}
           >
-            <Avatar
-              size='lg'
-              src={resolvePhotoURL(selectedUserData?.image)}
-              sx={{ bgcolor: 'primary.softBg', color: 'primary.softColor' }}
-            >
-              {selectedUserData?.displayName?.charAt(0)}
-            </Avatar>
-            <Box sx={{ minWidth: 0 }}>
-              {circleUsers.length > 1 ? (
-                <Select
-                  value={activeSelectedUser}
-                  onChange={(event, value) => value && setSelectedUser(value)}
-                  variant='plain'
-                  size='sm'
-                  indicator={<KeyboardArrowDownRounded />}
-                  aria-label={t('summary.selectUser')}
-                  renderValue={() => (
-                    <Typography
-                      level='body-sm'
-                      textColor='text.secondary'
-                      sx={{ fontWeight: 650 }}
-                      noWrap
-                    >
-                      {selectedUserData?.displayName ||
-                        t('summary.unknownUser')}
-                    </Typography>
-                  )}
-                  sx={{
-                    ml: -0.75,
-                    minHeight: 0,
-                    px: 0.75,
-                    py: 0.25,
-                    '&:hover': { bgcolor: 'background.level1' },
-                  }}
-                >
-                  {circleUsers.map(user => (
-                    <Option key={user.userId} value={user.userId}>
-                      <Box
-                        sx={{
-                          alignItems: 'center',
-                          display: 'flex',
-                          gap: 1,
-                          width: '100%',
-                        }}
-                      >
-                        <Avatar
-                          size='sm'
-                          src={resolvePhotoURL(user.image)}
-                          sx={{ '--Avatar-size': '22px' }}
-                        >
-                          {user.displayName?.charAt(0)}
-                        </Avatar>
-                        <Typography level='body-sm' sx={{ flex: 1 }} noWrap>
-                          {user.displayName}
-                        </Typography>
-                        {user.userId === userProfile.id && (
-                          <Chip size='sm' variant='soft' color='primary'>
-                            {t('leaderboard.you')}
-                          </Chip>
-                        )}
-                      </Box>
-                    </Option>
-                  ))}
-                </Select>
-              ) : (
-                <Typography level='body-sm' textColor='text.secondary' noWrap>
-                  {selectedUserData?.displayName || t('summary.unknownUser')}
-                </Typography>
-              )}
-              <Box sx={{ alignItems: 'baseline', display: 'flex', gap: 0.75 }}>
-                <Typography
-                  sx={{
-                    fontSize: 'clamp(2rem, 9vw, 2.75rem)',
-                    fontWeight: 700,
-                    letterSpacing: '-0.045em',
-                    lineHeight: 1.05,
-                  }}
-                >
-                  {availablePoints}
-                </Typography>
-                <Typography level='title-sm' textColor='text.secondary'>
-                  {t('cards.available.title')}
-                </Typography>
-              </Box>
-              <Typography level='body-xs' textColor='text.tertiary'>
-                {t('cards.available.subtext')}
-              </Typography>
-            </Box>
-          </Box>
-
-          {isAdmin && (
+            {t('balance', { earned, used })}
+          </Typography>
+        )}
+        <Box sx={{ display: 'flex', gap: 1, mt: 2, flexWrap: 'wrap' }}>
+          {personal ? (
             <Button
+              component={Link}
+              to={`/points?tab=rewards&days=${days}`}
+              startDecorator={<RedeemOutlined />}
               variant='soft'
-              startDecorator={<RedeemRounded />}
-              onClick={() => setIsRedeemModalOpen(true)}
-              sx={{ width: { xs: '100%', sm: 'auto' } }}
+              sx={{ minHeight: 44, width: { xs: '100%', sm: 'auto' } }}
             >
-              {t('redeem')}
+              {t('browse')}
             </Button>
+          ) : (
+            <>
+              {current.role === 'admin' && available > 0 && (
+                <Button
+                  variant='soft'
+                  onClick={() => setRedeem(true)}
+                  sx={{ minHeight: 44 }}
+                >
+                  {t('manual')}
+                </Button>
+              )}
+              <Button
+                variant='plain'
+                onClick={() => selectMember(user.id)}
+                sx={{ minHeight: 44 }}
+              >
+                {t('back')}
+              </Button>
+            </>
           )}
         </Box>
-
-        <Divider />
-        <Box
-          sx={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(3, 1fr)',
-            bgcolor: 'background.level1',
-          }}
-        >
-          {[
-            { label: t('cards.period.title'), value: periodPoints },
-            { label: t('cards.total.title'), value: totalPoints },
-            { label: t('cards.redeemed.title'), value: redeemedPoints },
-          ].map((stat, index) => (
-            <Box
-              key={stat.label}
-              sx={{
-                borderLeft: index ? '1px solid' : 0,
-                borderColor: 'divider',
-                minWidth: 0,
-                px: { xs: 1.25, sm: 2.5 },
-                py: 1.5,
-              }}
-            >
-              <Typography level='title-md' sx={{ fontWeight: 650 }}>
-                {stat.value}
-              </Typography>
-              <Typography level='body-xs' textColor='text.secondary' noWrap>
-                {stat.label}
-              </Typography>
-            </Box>
-          ))}
-        </Box>
-      </Sheet>
-
-      <Box component='section' sx={{ mb: 3.5 }}>
-        <Box
-          sx={{
-            alignItems: 'flex-end',
-            display: 'flex',
-            justifyContent: 'space-between',
-            mb: 1.25,
-          }}
-        >
-          <Box>
-            <Typography level='title-md' sx={{ fontWeight: 650 }}>
-              {t('trend.title')}
-            </Typography>
-            <Typography level='body-xs' textColor='text.tertiary'>
-              {periodLabel}
-            </Typography>
-          </Box>
-          <Chip
-            size='sm'
+        {canManage && requests.length > 0 && (
+          <Button
+            component={Link}
+            to={`/points?tab=requests&days=${days}&member=${selected.userId}`}
+            fullWidth
             variant='soft'
-            color='primary'
-            startDecorator={<TrendingUpRounded />}
+            color='warning'
+            endDecorator={<ChevronRight className='rtl-flip' />}
+            sx={{
+              '[data-joy-color-scheme="light"] &': { color: '#80530d' },
+              minHeight: 44,
+              mt: 1.25,
+              justifyContent: 'space-between',
+              textAlign: 'start',
+            }}
           >
-            {t('leaderboard.points', { count: periodPoints })}
-          </Chip>
-        </Box>
-        <Sheet sx={{ ...surfaceSx, height: 260, p: { xs: 1, sm: 2 } }}>
-          <ResponsiveContainer width='100%' height='100%'>
-            <BarChart
-              data={selectedHistory}
-              margin={{ top: 12, right: 8, left: -24, bottom: 0 }}
-            >
-              <CartesianGrid
-                vertical={false}
-                stroke='var(--joy-palette-divider)'
-              />
-              <XAxis
-                dataKey='label'
-                axisLine={false}
-                tickLine={false}
-                tick={{
-                  fill: 'var(--joy-palette-text-tertiary)',
-                  fontSize: 11,
-                }}
-                interval={period === 30 ? 4 : 0}
-              />
-              <YAxis
-                axisLine={false}
-                tickLine={false}
-                allowDecimals={false}
-                tick={{
-                  fill: 'var(--joy-palette-text-tertiary)',
-                  fontSize: 11,
-                }}
-              />
-              <Tooltip
-                cursor={{ fill: 'var(--joy-palette-background-level1)' }}
-                contentStyle={{
-                  background: 'var(--joy-palette-background-surface)',
-                  border: '1px solid var(--joy-palette-divider)',
-                  borderRadius: 10,
-                  boxShadow: 'var(--joy-shadow-md)',
-                  fontSize: 12,
-                }}
-              />
-              <Bar
-                dataKey='points'
-                fill='var(--joy-palette-primary-500)'
-                maxBarSize={32}
-                radius={[6, 6, 2, 2]}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        </Sheet>
+            {t('requests', { count: requests.length })}
+          </Button>
+        )}
       </Box>
-
       <Box component='section'>
-        <Box
-          sx={{
-            alignItems: 'center',
-            display: 'flex',
-            gap: 1.5,
-            justifyContent: 'space-between',
-            mb: 1.25,
-          }}
-        >
-          <Typography level='title-md' sx={{ fontWeight: 650 }}>
-            {t(
-              `leaderboard.title${leaderboardMode === 'points' ? 'Points' : 'Tasks'}`,
-            )}
-          </Typography>
-          <Tabs
-            value={leaderboardMode}
-            onChange={(event, value) => setLeaderboardMode(value)}
+        <SectionHeader
+          title={t('recent')}
+          action={earnings.length ? t('chores:choreView.seeAll') : undefined}
+          actionTo={historyLink}
+        />
+        <PeriodSelect
+          days={days}
+          onChange={setDays}
+          summary={[
+            total > 0 && t('periodEarned', { count: total }),
+            t('cards.period.lastDays', { count: days }),
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        />
+        {isLoading ? (
+          <CircularProgress
             size='sm'
-            sx={{ bgcolor: 'background.level1', borderRadius: 'lg', p: 0.375 }}
-          >
-            <TabList disableUnderline>
-              <Tab
-                value='points'
-                disableIndicator
-                sx={{ borderRadius: 'md', px: 1.25 }}
-              >
-                {t('leaderboard.modePoints')}
-              </Tab>
-              <Tab
-                value='tasks'
-                disableIndicator
-                sx={{ borderRadius: 'md', px: 1.25 }}
-              >
-                {t('leaderboard.modeTasks')}
-              </Tab>
-            </TabList>
-          </Tabs>
-        </Box>
-
-        <Sheet sx={{ ...surfaceSx, overflow: 'hidden' }}>
-          {leaderboardData.map((user, index) => {
-            const isSelected = user.userId === activeSelectedUser
-            const isCurrentUser = user.userId === userProfile.id
-            return (
-              <Box key={user.userId}>
-                {index > 0 && <Divider sx={{ ml: 7.5 }} />}
-                <Box
-                  component='button'
-                  type='button'
-                  onClick={() => setSelectedUser(user.userId)}
-                  aria-pressed={isSelected}
-                  sx={{
-                    alignItems: 'center',
-                    appearance: 'none',
-                    bgcolor: isSelected ? 'primary.softBg' : 'transparent',
-                    border: 0,
-                    color: 'inherit',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    font: 'inherit',
-                    gap: 1.25,
-                    p: { xs: 1.25, sm: 1.5 },
-                    textAlign: 'start',
-                    transition: 'background-color 150ms ease',
-                    width: '100%',
-                    '&:hover': {
-                      bgcolor: isSelected
-                        ? 'primary.softHoverBg'
-                        : 'background.level1',
-                    },
-                    '&:focus-visible': {
-                      outline: '2px solid',
-                      outlineColor: 'primary.500',
-                      outlineOffset: -2,
-                    },
-                  }}
-                >
-                  <Box
-                    sx={{ display: 'grid', placeItems: 'center', width: 28 }}
-                  >
-                    {getRankIcon(user.rank)}
-                  </Box>
-                  <Avatar size='sm' src={resolvePhotoURL(user.image)}>
-                    {user.displayName?.charAt(0)}
-                  </Avatar>
-                  <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Box
-                      sx={{ alignItems: 'center', display: 'flex', gap: 0.75 }}
-                    >
-                      <Typography level='title-sm' noWrap>
-                        {user.displayName}
-                      </Typography>
-                      {isCurrentUser && (
-                        <Chip size='sm' variant='soft' color='primary'>
-                          {t('leaderboard.you')}
-                        </Chip>
-                      )}
-                    </Box>
-                    <Typography
-                      level='body-xs'
-                      textColor='text.secondary'
-                      noWrap
-                    >
-                      {t('leaderboard.tasksAndAvg', {
-                        tasks: user.periodTasks,
-                        avg: user.avgPointsPerTask,
-                      })}
-                    </Typography>
-                  </Box>
-                  <Box sx={{ textAlign: 'end', flex: '0 0 auto' }}>
-                    <Typography
-                      level='title-md'
-                      startDecorator={
-                        leaderboardMode === 'points' ? (
-                          <TollRounded sx={{ fontSize: 16 }} />
-                        ) : (
-                          <AssignmentTurnedInRounded sx={{ fontSize: 16 }} />
-                        )
-                      }
-                      sx={{ color: 'primary.plainColor', fontWeight: 700 }}
-                    >
-                      {leaderboardMode === 'points'
-                        ? user.periodPoints
-                        : user.periodTasks}
-                    </Typography>
-                    <Typography level='body-xs' textColor='text.tertiary'>
-                      {leaderboardMode === 'points'
-                        ? t('leaderboard.available', {
-                            count: user.availablePoints,
-                          })
-                        : t('leaderboard.points', { count: user.periodPoints })}
-                    </Typography>
-                  </Box>
-                </Box>
-              </Box>
-            )
-          })}
-        </Sheet>
+            aria-label={t('common:loading')}
+            sx={{ display: 'block', mx: 'auto', my: 4 }}
+          />
+        ) : earnings.length ? (
+          <ActivityList
+            entries={earnings.slice(0, 3)}
+            members={members}
+            earnings
+          />
+        ) : (
+          <Typography level='body-sm' textColor='text.secondary' sx={{ mt: 1 }}>
+            {t('empty')}
+          </Typography>
+        )}
       </Box>
+      {!isLoading && (
+        <CircleContributions
+          members={members}
+          entries={entries}
+          days={days}
+          selected={selected.userId}
+          onSelect={id => {
+            selectMember(id)
+            window.scrollTo({ top: 0, behavior: 'instant' })
+          }}
+        />
+      )}
+      {showTrend && (
+        <ActivityBreakdown
+          points
+          entries={earnings}
+          members={members}
+          person={selected}
+          days={days}
+          onClose={() => setShowTrend(false)}
+        />
+      )}
+      {redeem && (
+        <RedeemPointsModal
+          key={selected.userId}
+          config={{
+            isOpen: true,
+            available,
+            user: selected,
+            saving,
+            onSave: save,
+            onClose: () => !saving && setRedeem(false),
+          }}
+        />
+      )}
+    </>
+  )
+}
 
-      <RedeemPointsModal
-        config={{
-          isOpen: isRedeemModalOpen,
-          available: availablePoints,
-          user: selectedUserData,
-          onClose: () => setIsRedeemModalOpen(false),
-          onSave: ({ points, userId }) => {
-            RedeemPoints(userId, points, userProfile.circleID)
-              .then(() => {
-                setIsRedeemModalOpen(false)
-                refetchCircleMembers()
-              })
-              .catch(error => console.error(error))
-          },
-        }}
-      />
+export default function UserPoints() {
+  const { t } = useTranslation('points')
+  const [params] = useSearchParams()
+  const { data: circle, handleRefetch, isLoading } = useCircleMembers()
+  const { data: user } = useUserProfile()
+  const members = circle?.res || []
+  const current = members.find(m => m.userId === user?.id)
+  const canManage = current?.role === 'admin' || current?.role === 'manager'
+  const tab = params.get('tab')
+  const requests = tab === 'requests' && canManage
+  const back = new URLSearchParams(params)
+  back.delete('tab')
+
+  if (isLoading || !user) return <LoadingComponent />
+  return (
+    <Container
+      maxWidth='md'
+      sx={{ px: { xs: 2, sm: 3 }, pt: 1, pb: getSafeBottomPadding(10) }}
+    >
+      <PageHeader />
+      {tab === 'rewards' || tab === 'requests' ? (
+        <>
+          <Button
+            component={Link}
+            to={{ pathname: '/points', search: back.toString() }}
+            replace
+            variant='plain'
+            color='neutral'
+            startDecorator={<ArrowBack className='rtl-flip' />}
+            sx={{ minHeight: 44, marginInlineStart: -1 }}
+          >
+            {t('common:navigation.points')}
+          </Button>
+          <Typography level='h2' sx={{ ...headingSx, mt: 1, mb: 2 }}>
+            {requests
+              ? t('rewards:tabs.requests')
+              : t('common:navigation.rewards')}
+          </Typography>
+          <RewardsView embedded view={requests ? 'requests' : 'store'} />
+        </>
+      ) : current ? (
+        <Overview
+          members={members}
+          current={current}
+          user={user}
+          refresh={handleRefetch}
+          canManage={canManage}
+        />
+      ) : (
+        <Typography>{t('unavailable')}</Typography>
+      )}
     </Container>
   )
 }
 
-export default UserPoints
+CircleContributions.propTypes = {
+  members: PropTypes.array.isRequired,
+  entries: PropTypes.array.isRequired,
+  onSelect: PropTypes.func.isRequired,
+  selected: PropTypes.number.isRequired,
+  days: PropTypes.number.isRequired,
+}
+Overview.propTypes = {
+  canManage: PropTypes.bool.isRequired,
+  current: PropTypes.object.isRequired,
+  members: PropTypes.array.isRequired,
+  refresh: PropTypes.func.isRequired,
+  user: PropTypes.object.isRequired,
+}
