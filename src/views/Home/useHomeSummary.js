@@ -94,7 +94,9 @@ const useHomeSummary = (
     error: userProfileError,
     isLoading: profileLoading,
   } = useUserProfile()
-  const { data: membersData } = useCircleMembers()
+  const { data: membersData } = useCircleMembers({
+    watchAdminId: userProfile?.id,
+  })
   const { data: projects = [] } = useProjects()
   const { data: filters = [] } = useFilters()
   // The open list can't say what anyone finished, and the circle ring is a

@@ -29,6 +29,7 @@ import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
 import Logo from '../../Logo'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
+import { activeCircleMembers } from '../../utils/CircleMembers'
 import { copyText } from '../../utils/Clipboard'
 import {
   AcceptCircleMemberRequest,
@@ -146,7 +147,7 @@ const Settings = () => {
       })
     })
     GetAllCircleMembers().then(data => {
-      setCircleMembers(data.res ? data.res : [])
+      setCircleMembers(activeCircleMembers(data.res || []))
     })
   }, [])
   // useEffect when circleMembers and userprofile:
@@ -548,7 +549,7 @@ const Settings = () => {
                         // Refresh local state
                         refreshMemberRequests()
                         GetAllCircleMembers().then(data => {
-                          setCircleMembers(data.res ? data.res : [])
+                          setCircleMembers(activeCircleMembers(data.res || []))
                         })
                       }
                     })

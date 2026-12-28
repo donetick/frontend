@@ -32,6 +32,7 @@ import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
 import { useShareInvite } from '../../hooks/useShareInvite'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
+import { activeCircleMembers } from '../../utils/CircleMembers'
 import { copyText } from '../../utils/Clipboard'
 import {
   canAddCircleMember,
@@ -175,9 +176,8 @@ const CircleSettings = () => {
   const isAdmin = circleMembers.some(
     member => member.userId === userProfile?.id && member.role === 'admin',
   )
-  const activeMemberCount = circleMembers.filter(
-    member => member.isActive,
-  ).length
+  const activeMembers = activeCircleMembers(circleMembers)
+  const activeMemberCount = activeMembers.length
   const canAcceptMoreMembers = canAddCircleMember(activeMemberCount, isPlus)
 
   // Arriving from a "someone wants to join your Circle" push tap
@@ -275,6 +275,7 @@ const CircleSettings = () => {
             type: 'success',
             message: t('circleSettings.requestDeclined'),
           })
+          queryClient.invalidateQueries({ queryKey: ['allCircleMembers'] })
           setCircleMemberRequests(requests =>
             requests.filter(item => item.id !== request.id),
           )
@@ -593,11 +594,11 @@ const CircleSettings = () => {
           <Typography level='title-md' sx={{ ...sectionTitleSx, mb: 1.25 }}>
             {t('circleSettings.circleMembers')}
             <Chip size='sm' variant='soft' sx={{ ml: 1 }}>
-              {circleMembers.length}
+              {activeMemberCount}
             </Chip>
           </Typography>
           <Sheet sx={{ ...surfaceSx, overflow: 'hidden' }}>
-            {circleMembers.map((member, index) => {
+            {activeMembers.map((member, index) => {
               const isCurrentUser = member.userId === userProfile.id
               return (
                 <Box key={member.id || member.userId}>
@@ -631,32 +632,15 @@ const CircleSettings = () => {
                           {member.displayName}
                           {isCurrentUser ? ` ${t('circleSettings.you')}` : ''}
                         </Typography>
-                        <Chip
-                          size='sm'
-                          variant='soft'
-                          color={member.isActive ? 'neutral' : 'warning'}
-                        >
-                          {member.isActive
-                            ? roleLabel(member.role)
-                            : t('circleSettings.pendingApproval')}
+                        <Chip size='sm' variant='soft' color='neutral'>
+                          {roleLabel(member.role)}
                         </Chip>
                         <AwayChip userId={member.userId} />
                       </Box>
-                      <Typography
-                        level='body-xs'
-                        textColor={
-                          member.isActive
-                            ? 'text.tertiary'
-                            : 'danger.plainColor'
-                        }
-                      >
-                        {member.isActive
-                          ? t('circleSettings.joinedOn', {
-                              date: fmt.date(member.createdAt),
-                            })
-                          : t('circleSettings.requestedToJoin', {
-                              date: fmt.date(member.updatedAt),
-                            })}
+                      <Typography level='body-xs' textColor='text.tertiary'>
+                        {t('circleSettings.joinedOn', {
+                          date: fmt.date(member.createdAt),
+                        })}
                       </Typography>
                     </Box>
 
@@ -672,7 +656,6 @@ const CircleSettings = () => {
                         <Select
                           size='sm'
                           value={member.role}
-                          disabled={!member.isActive}
                           aria-label={roleLabel(member.role)}
                           renderValue={() => roleLabel(member.role)}
                           onChange={(event, value) => {
@@ -716,49 +699,47 @@ const CircleSettings = () => {
                             </Option>
                           ))}
                         </Select>
-                        {member.isActive && (
-                          <IconButton
-                            variant='plain'
-                            color='danger'
-                            size='sm'
-                            aria-label={t('common.remove')}
-                            onClick={() => {
-                              showConfirmation(
-                                t('circleSettings.removeMemberMessage', {
-                                  name: member.displayName,
-                                }),
-                                t('circleSettings.removeMemberTitle'),
-                                async () => {
-                                  const resp = await DeleteCircleMember(
-                                    member.circleId,
-                                    member.userId,
-                                  )
-                                  if (!resp.ok) return
-                                  showNotification({
-                                    type: 'success',
-                                    message: t('circleSettings.memberRemoved'),
-                                  })
-                                  queryClient.invalidateQueries({
-                                    queryKey: ['circleMembers'],
-                                  })
-                                  queryClient.invalidateQueries({
-                                    queryKey: ['userCircle'],
-                                  })
-                                  setCircleMembers(members =>
-                                    members.filter(
-                                      item => item.userId !== member.userId,
-                                    ),
-                                  )
-                                },
-                                t('common.remove'),
-                                t('common.cancel'),
-                                'danger',
-                              )
-                            }}
-                          >
-                            <DeleteOutlineRounded />
-                          </IconButton>
-                        )}
+                        <IconButton
+                          variant='plain'
+                          color='danger'
+                          size='sm'
+                          aria-label={t('common.remove')}
+                          onClick={() => {
+                            showConfirmation(
+                              t('circleSettings.removeMemberMessage', {
+                                name: member.displayName,
+                              }),
+                              t('circleSettings.removeMemberTitle'),
+                              async () => {
+                                const resp = await DeleteCircleMember(
+                                  member.circleId,
+                                  member.userId,
+                                )
+                                if (!resp.ok) return
+                                showNotification({
+                                  type: 'success',
+                                  message: t('circleSettings.memberRemoved'),
+                                })
+                                queryClient.invalidateQueries({
+                                  queryKey: ['allCircleMembers'],
+                                })
+                                queryClient.invalidateQueries({
+                                  queryKey: ['userCircle'],
+                                })
+                                setCircleMembers(members =>
+                                  members.filter(
+                                    item => item.userId !== member.userId,
+                                  ),
+                                )
+                              },
+                              t('common.remove'),
+                              t('common.cancel'),
+                              'danger',
+                            )
+                          }}
+                        >
+                          <DeleteOutlineRounded />
+                        </IconButton>
                       </Box>
                     )}
                   </Box>

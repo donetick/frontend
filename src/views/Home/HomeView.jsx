@@ -597,6 +597,20 @@ const HomeView = () => {
             onCustomizeLayout={() => setEditingLayout(true)}
           />
           <AwayLine />
+          {currentMember?.role === 'admin' &&
+            !impersonatedUser &&
+            membersData.pendingCount > 0 && (
+              <Button
+                component={Link}
+                to='/settings/circle?focus=requests'
+                variant='soft'
+                startDecorator={<GroupAdd />}
+                sx={{ mb: 1.5, minHeight: 44 }}
+              >
+                {t('settings:circleSettings.circleMemberRequests')} (
+                {membersData.pendingCount})
+              </Button>
+            )}
           {visibleSections}
           <CaptureBar onCapture={openCapture} />
         </>
