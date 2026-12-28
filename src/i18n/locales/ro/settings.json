@@ -870,7 +870,7 @@
     "featureRichText": "Descrieri cu text formatat și încărcare de imagini",
     "featureThingTriggers": "Declanșarea sarcinilor pe baza elementelor",
     "featureApiTokens": "Tokenuri API pentru integrări",
-    "featureImageUploads": "Încărcare de imagini în descrieri",
+    "featureCircle": "Până la {{plus}} persoane în cercul tău",
     "featureAutomation": "Automatizare avansată a sarcinilor",
     "planYearly": "Anual",
     "reasonAdvancedReminders": "Memento-urile înainte de scadență și cele ulterioare sunt o funcție Plus. Planul tău actual trimite memento-uri la data scadentă.",

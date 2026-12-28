@@ -686,6 +686,7 @@
     "incompleteTitle": "This link isn't complete",
     "incompleteSubtitle": "Ask the person who invited you for a new one.",
     "goToDonetick": "Go to Donetick",
+    "capacity": "Free circles fit {{free}} people and Plus circles fit {{plus}}. If the circle is full, your request will wait for a place.",
     "signedOutSubtitle": "Sign in or create an account to join.",
     "signIn": "Sign in",
     "createAccount": "Create an account",

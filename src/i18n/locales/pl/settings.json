@@ -616,7 +616,7 @@
     "featureRichText": "Formatowane opisy zadań z przesyłaniem zdjęć",
     "featureThingTriggers": "Wyzwalanie zadań na podstawie rzeczy",
     "featureApiTokens": "Tokeny API do integracji",
-    "featureImageUploads": "Przesyłanie zdjęć w opisach",
+    "featureCircle": "Do {{plus}} osób w kręgu",
     "featureAutomation": "Zaawansowana automatyzacja zadań",
     "planYearly": "Roczny",
     "reasonAdvancedReminders": "Przypomnienia przed terminem i powiadomienia po nim to funkcja Plus. Twój obecny plan przypomina jedynie w dniu terminu.",

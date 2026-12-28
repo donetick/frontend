@@ -26,11 +26,13 @@ import RealTimeSettings from '../../components/RealTimeSettings'
 import SubscriptionModal from '../../components/SubscriptionModal'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
+import { useCircleLimits } from '../../hooks/useCircleLimits'
 import Logo from '../../Logo'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { activeCircleMembers } from '../../utils/CircleMembers'
 import { copyText } from '../../utils/Clipboard'
+import { canAddCircleMember } from '../../utils/entitlements'
 import {
   AcceptCircleMemberRequest,
   CancelSubscription,
@@ -50,6 +52,7 @@ import {
   NATIVE_PAYWALL_INVOKER,
   presentNativePaywall,
 } from '../../utils/NativePaywall'
+import CircleCapacity from '../components/CircleCapacity'
 import LoadingComponent from '../components/Loading'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import NativeCancelSubscriptionModal from '../Modals/Inputs/NativeCancelSubscriptionModal'
@@ -70,7 +73,8 @@ import ThemeToggle from './ThemeToggle'
 const Settings = () => {
   const { t } = useTranslation('settings')
   const { data: userProfile } = useUserProfile()
-  const { showPaywall } = usePaywall()
+  const { isPlus, showPaywall } = usePaywall()
+  const limits = useCircleLimits()
   const queryClient = useQueryClient()
   const { showNotification } = useNotification()
   const navigate = useNavigate()
@@ -81,6 +85,7 @@ const Settings = () => {
   const [circleMemberRequests, setCircleMemberRequests] = useState([])
   const [circleInviteCode, setCircleInviteCode] = useState('')
   const [circleMembers, setCircleMembers] = useState([])
+  const full = !canAddCircleMember(circleMembers.length, isPlus, limits)
   const [webhookURL, setWebhookURL] = useState(null)
   const [webhookError, setWebhookError] = useState(null)
   const [isAdmin, setIsAdmin] = useState(false)
@@ -247,6 +252,7 @@ const Settings = () => {
         <Typography level='body-md'>
           {t('circleSettings.description')}
         </Typography>
+        <CircleCapacity />
         <Typography level='title-sm' mb={-1}>
           {userCircles[0]?.userRole === 'member'
             ? t('circleSettings.memberOf', { name: userCircles[0]?.name })
@@ -525,8 +531,13 @@ const Settings = () => {
             </Typography>
             <Button
               variant='soft'
-              color='success'
+              color={full ? 'primary' : 'success'}
+              disabled={full && Boolean(isPlus)}
               onClick={() => {
+                if (full) {
+                  showPaywall(PAYWALL_REASON.CIRCLE_MEMBER_LIMIT)
+                  return
+                }
                 showConfirmation(
                   t('circleSettings.acceptRequestMessage', {
                     name: request.displayName,
@@ -559,7 +570,13 @@ const Settings = () => {
                 )
               }}
             >
-              {t('circleSettings.accept')}
+              {t(
+                full
+                  ? isPlus
+                    ? 'circleSettings.full'
+                    : 'circleSettings.upgrade'
+                  : 'circleSettings.accept',
+              )}
             </Button>
           </Card>
         ))}

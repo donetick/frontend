@@ -657,7 +657,7 @@
     "featureRichText": "Formátované popisy s nahráváním obrázků",
     "featureThingTriggers": "Spouštění úkolů podle věcí",
     "featureApiTokens": "API tokeny pro integrace",
-    "featureImageUploads": "Nahrávání obrázků do popisů",
+    "featureCircle": "Až {{plus}} lidí v kruhu",
     "featureAutomation": "Pokročilá automatizace úkolů",
     "planYearly": "Ročně",
     "reasonAdvancedReminders": "Připomínky před termínem a následná upozornění po něm jsou funkcí Plus. Váš současný tarif vás upozorňuje v den termínu.",

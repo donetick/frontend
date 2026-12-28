@@ -29,15 +29,13 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
+import { useCircleLimits } from '../../hooks/useCircleLimits'
 import { useShareInvite } from '../../hooks/useShareInvite'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { activeCircleMembers } from '../../utils/CircleMembers'
 import { copyText } from '../../utils/Clipboard'
-import {
-  canAddCircleMember,
-  FREE_CIRCLE_MEMBER_LIMIT,
-} from '../../utils/entitlements'
+import { canAddCircleMember } from '../../utils/entitlements'
 import {
   AcceptCircleMemberRequest,
   DeclineCircleMemberRequest,
@@ -50,6 +48,7 @@ import {
   UpdateMemberRole,
 } from '../../utils/Fetcher'
 import { resolvePhotoURL } from '../../utils/Helpers'
+import { findOwnCircle } from '../../utils/JoinRequest'
 import AwayChip from '../Away/AwayChip'
 import LoadingComponent from '../components/Loading'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
@@ -178,7 +177,13 @@ const CircleSettings = () => {
   )
   const activeMembers = activeCircleMembers(circleMembers)
   const activeMemberCount = activeMembers.length
-  const canAcceptMoreMembers = canAddCircleMember(activeMemberCount, isPlus)
+  const limits = useCircleLimits()
+  const canAcceptMoreMembers = canAddCircleMember(
+    activeMemberCount,
+    isPlus,
+    limits,
+  )
+  const limit = isPlus ? limits?.plus : limits?.free
 
   // Arriving from a "someone wants to join your Circle" push tap
   // (/settings/circle?focus=requests). The section only exists once members
@@ -201,7 +206,7 @@ const CircleSettings = () => {
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusRequests, isAdmin])
-  const circle = userCircles[0]
+  const circle = findOwnCircle(userCircles, userProfile)
   const myMembership = circleMembers.find(
     member => member.userId === userProfile?.id,
   )
@@ -225,7 +230,7 @@ const CircleSettings = () => {
 
   const acceptRequest = request => {
     if (!canAcceptMoreMembers) {
-      showPaywall(PAYWALL_REASON.CIRCLE_MEMBER_LIMIT)
+      if (!isPlus) showPaywall(PAYWALL_REASON.CIRCLE_MEMBER_LIMIT)
       return
     }
     showConfirmation(
@@ -238,7 +243,14 @@ const CircleSettings = () => {
         setAcceptingRequest(request.id)
         try {
           const resp = await AcceptCircleMemberRequest(request.id)
-          if (!resp.ok) return
+          if (!resp.ok) {
+            showNotification({
+              type: 'error',
+              message: t('circleSettings.acceptFailed'),
+            })
+            await loadMembers()
+            return
+          }
           setNewMember(request)
           queryClient.invalidateQueries({ queryKey: ['allCircleMembers'] })
           queryClient.invalidateQueries({ queryKey: ['circleMemberRequests'] })
@@ -387,6 +399,18 @@ const CircleSettings = () => {
             </Box>
           </Box>
 
+          {limits && activeMemberCount > 0 && !isPendingApproval && (
+            <Typography level='body-sm'>
+              {t('circleSettings.capacity', { used: activeMemberCount, limit })}{' '}
+              {!canAcceptMoreMembers &&
+                t(
+                  isPlus
+                    ? 'circleSettings.plusFull'
+                    : 'circleSettings.freeFull',
+                  { plus: limits.plus },
+                )}
+            </Typography>
+          )}
           {isPendingApproval ? (
             <Button
               color='danger'
@@ -511,9 +535,7 @@ const CircleSettings = () => {
                   {t('circleSettings.memberLimitReachedTitle')}
                 </Typography>
                 <Typography level='body-xs' textColor='text.secondary'>
-                  {t('circleSettings.memberLimitReachedMessage', {
-                    memberLimit: FREE_CIRCLE_MEMBER_LIMIT,
-                  })}
+                  {t('circleSettings.requestPending')}
                 </Typography>
               </Sheet>
             )}
@@ -547,12 +569,13 @@ const CircleSettings = () => {
                         display: 'flex',
                         gap: 1.5,
                         p: 1.5,
+                        flexWrap: 'wrap',
                       }}
                     >
                       <Avatar size='sm'>
                         {request.displayName?.charAt(0).toUpperCase()}
                       </Avatar>
-                      <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Box sx={{ flex: 1, minWidth: 112 }}>
                         <Typography level='title-sm' noWrap>
                           {request.displayName}
                         </Typography>
@@ -562,15 +585,28 @@ const CircleSettings = () => {
                           })}
                         </Typography>
                       </Box>
-                      <Box sx={{ display: 'flex', gap: 0.75 }}>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          gap: 0.75,
+                          '& button': { minHeight: 44 },
+                        }}
+                      >
                         <Button
                           size='sm'
-                          color='success'
+                          color={canAcceptMoreMembers ? 'success' : 'primary'}
+                          disabled={!canAcceptMoreMembers && Boolean(isPlus)}
                           variant='soft'
                           loading={acceptingRequest === request.id}
                           onClick={() => acceptRequest(request)}
                         >
-                          {t('circleSettings.accept')}
+                          {t(
+                            canAcceptMoreMembers
+                              ? 'circleSettings.accept'
+                              : isPlus
+                                ? 'circleSettings.full'
+                                : 'circleSettings.upgrade',
+                          )}
                         </Button>
                         <Button
                           size='sm'

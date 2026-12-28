@@ -657,7 +657,7 @@
     "featureRichText": "Descripciones con texto enriquecido e imágenes",
     "featureThingTriggers": "Disparadores de tareas basados en objetos",
     "featureApiTokens": "Tokens de API para integraciones",
-    "featureImageUploads": "Subida de imágenes en descripciones",
+    "featureCircle": "Hasta {{plus}} personas en tu círculo",
     "featureAutomation": "Automatización avanzada de tareas",
     "planYearly": "Anual",
     "reasonAdvancedReminders": "Los recordatorios previos y los avisos de seguimiento son una función de Plus. Tu plan actual te avisa el día del vencimiento.",

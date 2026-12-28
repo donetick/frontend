@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 import useAcknowledgmentModal from '../../hooks/useAcknowledgmentModal'
+import { useCircleLimits } from '../../hooks/useCircleLimits'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { JoinCircle } from '../../utils/Fetcher'
@@ -33,6 +34,7 @@ const enter = (delay = 0) => ({
 
 const JoinCircleView = () => {
   const { t } = useTranslation()
+  const limits = useCircleLimits()
   const { data: userProfile, isLoading: isProfileLoading } = useUserProfile()
   // Read the token rather than useAuth(): the provider's copy only updates
   // through its own login(), so signup and the OAuth callback — which save
@@ -321,6 +323,11 @@ const JoinCircleView = () => {
           )}
         </Box>
 
+        {limits && code && !isJoining && (
+          <Typography level='body-sm' sx={{ textAlign: 'center', mb: 2 }}>
+            {t('joinCircle.capacity', limits)}
+          </Typography>
+        )}
         <Box sx={{ ...enter(120) }}>{body}</Box>
       </Box>
 
