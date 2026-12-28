@@ -7,6 +7,7 @@ import {
   useArchiveChore,
   useUnArchiveChore,
 } from '../../../queries/ChoreQueries'
+import { patchTaskDetail } from '../../../queries/TaskDetailCache'
 import { usePauseChore, useStartChore } from '../../../queries/TimeQueries'
 import { commandQueue, CommandType } from '../../../utils/CommandQueue'
 import {
@@ -571,10 +572,15 @@ export const useChoreActions = ({
             try {
               const response = await UpdateDueDate(chore.id, extraData.date)
               if (response.ok) {
-                chore.nextDueDate = extraData.date
+                patchTaskDetail(queryClient, chore.id, {
+                  nextDueDate: extraData.date,
+                })
                 const eventType =
                   extraData.date === null ? 'due-date-removed' : 'rescheduled'
-                updateChoreInState(chore, eventType)
+                updateChoreInState(
+                  { ...chore, nextDueDate: extraData.date },
+                  eventType,
+                )
               } else {
                 showError({
                   title:
@@ -718,6 +724,7 @@ export const useChoreActions = ({
       try {
         const response = await UpdateDueDate(modalChore.id, newDate)
         if (response.ok) {
+          patchTaskDetail(queryClient, modalChore.id, { nextDueDate: newDate })
           updateChoreInState(
             { ...modalChore, nextDueDate: newDate },
             'rescheduled',
@@ -1196,7 +1203,11 @@ export const useChoreActions = ({
 
       runBulk({
         targets: getSelectedChoresData(chores),
-        perChore: chore => expectOk(UpdateDueDate(chore.id, dueDateFor(chore))),
+        perChore: async chore => {
+          const nextDueDate = dueDateFor(chore)
+          await expectOk(UpdateDueDate(chore.id, nextDueDate))
+          patchTaskDetail(queryClient, chore.id, { nextDueDate })
+        },
         successTitle: clearing
           ? t('actions.bulk.dueDateRemovedTitle')
           : t('actions.bulk.scheduledTitle'),
@@ -1213,7 +1224,7 @@ export const useChoreActions = ({
           ),
       })
     },
-    [t, getSelectedChoresData, chores, runBulk, patchLocalChores],
+    [t, getSelectedChoresData, chores, runBulk, patchLocalChores, queryClient],
   )
 
   const handleBulkAssignee = useCallback(
