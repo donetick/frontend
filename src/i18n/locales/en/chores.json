@@ -1751,5 +1751,7 @@
       "emptyTitle": "No Things yet",
       "emptyDescription": "A Thing keeps track of a value, like a counter or an on/off switch. Create one, then a task can be due when it changes."
     }
-  }
+  },
+  "selectTaskNamed": "Select {{name}}",
+  "filterByLabel": "Filter by label {{name}}"
 }
