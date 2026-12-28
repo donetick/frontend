@@ -13,6 +13,7 @@ import { commandQueue, CommandType } from '../../../utils/CommandQueue'
 import {
   ApproveChore,
   DeleteChore,
+  GetChoreByID,
   MarkChoreComplete,
   NudgeChore,
   RejectChore,
@@ -24,8 +25,10 @@ import {
   UpdateDueDate,
 } from '../../../utils/Fetcher'
 import { MoveProjectChore } from '../../../utils/Fetcher'
+import { isPlusAccount } from '../../../utils/Helpers'
 import { offlineDB } from '../../../utils/OfflineDB'
 import { isOfflineFeatureEnabled } from '../../../utils/OfflineFeatureToggle'
+import { toTaskRequest } from '../../../utils/TaskDraft'
 
 // Effectively "can this action be queued offline?" — requires the offline
 // feature, otherwise there is no command queue to replay it later.
@@ -800,11 +803,8 @@ export const useChoreActions = ({
     [modalChore, impersonatedUser, updateChoreInState, closeModal, showError],
   )
 
-  // Picking a circle member who isn't yet in the chore's assignee pool must
-  // not surface the backend's "assignee not in assignees list" rejection —
-  // assigning someone should always just work, so this adds them to the pool
-  // first (existing per-chore state, no dedicated endpoint for it) and only
-  // then assigns.
+  // Expanding the eligible people needs a whole-task save. List rows omit
+  // details such as steps, so read the current task before editing the roster.
   const handleAssigneeChange = useCallback(
     async assigneeId => {
       if (!modalChore) return
@@ -813,20 +813,34 @@ export const useChoreActions = ({
         const isInPool = (modalChore.assignees || []).some(
           a => a.userId === assigneeId,
         )
-        if (!isInPool) {
-          const saveResponse = await SaveChore({
-            ...modalChore,
-            assignees: [
-              ...(modalChore.assignees || []),
-              { userId: assigneeId },
-            ],
+        let assigned
+        if (isInPool) {
+          const response = await UpdateChoreAssignee(modalChore.id, assigneeId)
+          if (!response.ok) throw new Error(t('actions.failAssignMessage'))
+          assigned = (await response.json()).res
+        } else {
+          const response = await GetChoreByID(modalChore.id)
+          const task = response.ok && (await response.json()).res
+          if (!task) throw new Error(t('actions.failAssignMessage'))
+          const assignees = task.assignees || []
+          assigned = toTaskRequest(
+            {
+              ...task,
+              assignedTo: assigneeId,
+              assignees: assignees.some(person => person.userId === assigneeId)
+                ? assignees
+                : [...assignees, { userId: assigneeId }],
+            },
+            { isPlus: isPlusAccount(userProfile) },
+          )
+          const saved = await SaveChore({
+            ...assigned,
+            updatedAt: task.updatedAt,
           })
-          if (!saveResponse.ok) throw new Error(t('actions.failAssignMessage'))
+          if (!saved.ok) throw new Error(t('actions.failAssignMessage'))
         }
-        const response = await UpdateChoreAssignee(modalChore.id, assigneeId)
-        if (!response.ok) throw new Error(t('actions.failAssignMessage'))
-        const data = await response.json()
-        updateChoreInState(data.res, 'assigned')
+        patchTaskDetail(queryClient, modalChore.id, assigned)
+        updateChoreInState(assigned, 'assigned')
       } catch (error) {
         showError({
           title: t('actions.failAssignTitle'),
@@ -834,7 +848,15 @@ export const useChoreActions = ({
         })
       }
     },
-    [modalChore, updateChoreInState, closeModal, showError, t],
+    [
+      modalChore,
+      updateChoreInState,
+      closeModal,
+      showError,
+      t,
+      queryClient,
+      userProfile,
+    ],
   )
 
   const handleCompleteWithNote = useCallback(
@@ -1231,7 +1253,17 @@ export const useChoreActions = ({
     async assigneeId => {
       runBulk({
         targets: getSelectedChoresData(chores),
-        perChore: chore => expectOk(UpdateChoreAssignee(chore.id, assigneeId)),
+        perChore: async chore => {
+          const response = await expectOk(
+            UpdateChoreAssignee(chore.id, assigneeId),
+          )
+          const { res } = await response.json()
+          patchTaskDetail(
+            queryClient,
+            chore.id,
+            res || { assignedTo: assigneeId },
+          )
+        },
         successTitle: t('actions.bulk.reassignedTitle'),
         successMessage: count => t('actions.bulk.reassignedMessage', { count }),
         onSucceeded: succeeded =>
@@ -1241,7 +1273,7 @@ export const useChoreActions = ({
           ),
       })
     },
-    [t, getSelectedChoresData, chores, runBulk, patchLocalChores],
+    [t, getSelectedChoresData, chores, runBulk, patchLocalChores, queryClient],
   )
 
   const handleBulkPriority = useCallback(

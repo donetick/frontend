@@ -28,6 +28,7 @@ import { useChorePermissions } from '../../hooks/useChorePermissions'
 import { usePendingCommands } from '../../hooks/usePendingCommands'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useChore, useChoreHistory } from '../../queries/ChoreQueries.jsx'
+import { patchTaskDetail } from '../../queries/TaskDetailCache'
 import {
   useChoreTimer,
   useDeleteTimeSession,
@@ -605,6 +606,7 @@ const ChoreView = () => {
       const response = await UpdateChoreAssignee(chore.id, assigneeId)
       if (!response.ok) throw new Error(t('choreView.unableChangeAssignee'))
       const data = await response.json()
+      patchTaskDetail(queryClient, chore.id, data.res)
       setChore(data.res)
       queryClient.invalidateQueries({ queryKey: ['chores'] })
     } catch (error) {

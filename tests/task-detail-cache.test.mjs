@@ -25,3 +25,23 @@ test('a row reschedule updates an already visited task before the next edit', as
   patchTaskDetail(client, 9, { nextDueDate: null })
   assert.equal(client.getQueryData(['chore', '9']), undefined)
 })
+
+test('handing off a task updates the eligible people without losing rotation details', () => {
+  const client = new QueryClient()
+  const queryKey = ['chore', '7']
+  const rotation = { interval: 2 }
+  client.setQueryData(queryKey, {
+    res: {
+      assignedTo: 1,
+      assignees: [{ userId: 1 }],
+      assignmentRotation: rotation,
+    },
+  })
+  const assignees = [{ userId: 1 }, { userId: 2 }]
+  patchTaskDetail(client, 7, { assignedTo: 2, assignees })
+  assert.deepEqual(client.getQueryData(queryKey).res, {
+    assignedTo: 2,
+    assignees,
+    assignmentRotation: rotation,
+  })
+})
