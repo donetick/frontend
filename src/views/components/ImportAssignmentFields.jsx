@@ -18,6 +18,7 @@ import { useTranslation } from 'react-i18next'
 
 import { IMPORT_ASSIGN_STRATEGIES } from '../../utils/taskImport/importAssignment'
 import EditorSection from '../ChoreEdit/EditorSection'
+import InvitePeople from './InvitePeople'
 
 export default function ImportAssignmentFields({
   anyone,
@@ -138,6 +139,7 @@ export default function ImportAssignmentFields({
               </ListItem>
             ))}
           </List>
+          {!disabled && <InvitePeople />}
           {!anyone && !userIds.length && (
             <FormControl error>
               <FormHelperText>

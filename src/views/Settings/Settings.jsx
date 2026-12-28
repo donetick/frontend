@@ -59,6 +59,7 @@ import HomeSectionsSettings from './HomeSectionsSettings'
 import LayoutSettings from './LayoutSettings'
 import LocalizationSettings from './LocalizationSettings'
 import MFASettings from './MFASettings'
+import NewMemberTasks from './NewMemberTasks'
 import NotificationSetting from './NotificationSetting'
 import ProfileSettings from './ProfileSettings'
 import { SettingsRows } from './SettingsRow'
@@ -75,6 +76,7 @@ const Settings = () => {
   const { fmt } = useLocalization()
 
   const [userCircles, setUserCircles] = useState([])
+  const [newMember, setNewMember] = useState(null)
   const [circleMemberRequests, setCircleMemberRequests] = useState([])
   const [circleInviteCode, setCircleInviteCode] = useState('')
   const [circleMembers, setCircleMembers] = useState([])
@@ -533,13 +535,9 @@ const Settings = () => {
                   () => {
                     AcceptCircleMemberRequest(request.id).then(resp => {
                       if (resp.ok) {
-                        showNotification({
-                          type: 'success',
-                          message: t('circleSettings.requestAccepted'),
-                        })
-                        // Invalidate and refetch circle-related queries
+                        setNewMember(request)
                         queryClient.invalidateQueries({
-                          queryKey: ['circleMembers'],
+                          queryKey: ['allCircleMembers'],
                         })
                         queryClient.invalidateQueries({
                           queryKey: ['circleMemberRequests'],
@@ -547,13 +545,6 @@ const Settings = () => {
                         queryClient.invalidateQueries({
                           queryKey: ['userCircle'],
                         })
-                        queryClient.refetchQueries({
-                          queryKey: ['circleMembers'],
-                        })
-                        queryClient.refetchQueries({
-                          queryKey: ['circleMemberRequests'],
-                        })
-                        queryClient.refetchQueries({ queryKey: ['userCircle'] })
                         // Refresh local state
                         refreshMemberRequests()
                         GetAllCircleMembers().then(data => {
@@ -931,6 +922,9 @@ const Settings = () => {
       </div>
 
       {/* Modals */}
+      {newMember && (
+        <NewMemberTasks member={newMember} onClose={() => setNewMember(null)} />
+      )}
       {confirmModalConfig?.isOpen && (
         <ConfirmationModal config={confirmModalConfig} />
       )}

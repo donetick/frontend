@@ -27,9 +27,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 
-import { track } from '../../analytics'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
+import { useShareInvite } from '../../hooks/useShareInvite'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { copyText } from '../../utils/Clipboard'
@@ -49,10 +49,10 @@ import {
   UpdateMemberRole,
 } from '../../utils/Fetcher'
 import { resolvePhotoURL } from '../../utils/Helpers'
-import { buildInviteLink, shareInviteLink } from '../../utils/InviteLink'
 import AwayChip from '../Away/AwayChip'
 import LoadingComponent from '../components/Loading'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
+import NewMemberTasks from './NewMemberTasks'
 import SettingsLayout from './SettingsLayout'
 
 const sectionTitleSx = {
@@ -86,6 +86,7 @@ const CircleSettings = () => {
   const [searchParams, setSearchParams] = useSearchParams()
 
   const [userCircles, setUserCircles] = useState([])
+  const [newMember, setNewMember] = useState(null)
   const [circleMemberRequests, setCircleMemberRequests] = useState([])
   const [circleInviteCode, setCircleInviteCode] = useState('')
   const [circleMembers, setCircleMembers] = useState([])
@@ -212,7 +213,11 @@ const CircleSettings = () => {
   const isPendingApproval =
     circle?.userRole === 'member' && myMembership && !myMembership.isActive
   const inviteCode = circle?.invite_code || ''
-  const inviteLink = buildInviteLink(inviteCode)
+  const { shareInvite } = useShareInvite(
+    circle,
+    'circle_settings',
+    showNotification,
+  )
 
   const copyInviteCode = async () => {
     if (!inviteCode) return
@@ -221,25 +226,6 @@ const CircleSettings = () => {
       type: 'success',
       message: t('circleSettings.codeCopied'),
     })
-  }
-
-  const shareInvite = async () => {
-    const circleName = circle?.name || t('circleSettings.myCircle')
-    const outcome = await shareInviteLink({
-      url: inviteLink,
-      title: t('circleSettings.shareTitle', { name: circleName }),
-      text: t('circleSettings.shareText', { name: circleName }),
-      dialogTitle: t('circleSettings.shareDialogTitle'),
-    })
-    if (outcome === 'shared' || outcome === 'copied') {
-      track('invite_shared', { source: 'circle_settings', method: outcome })
-    }
-    if (outcome === 'copied') {
-      showNotification({
-        type: 'success',
-        message: t('circleSettings.linkCopied'),
-      })
-    }
   }
 
   const acceptRequest = request => {
@@ -258,11 +244,8 @@ const CircleSettings = () => {
         try {
           const resp = await AcceptCircleMemberRequest(request.id)
           if (!resp.ok) return
-          showNotification({
-            type: 'success',
-            message: t('circleSettings.requestAccepted'),
-          })
-          queryClient.invalidateQueries({ queryKey: ['circleMembers'] })
+          setNewMember(request)
+          queryClient.invalidateQueries({ queryKey: ['allCircleMembers'] })
           queryClient.invalidateQueries({ queryKey: ['circleMemberRequests'] })
           queryClient.invalidateQueries({ queryKey: ['userCircle'] })
           await Promise.all([refreshMemberRequests(), loadMembers()])
@@ -456,7 +439,7 @@ const CircleSettings = () => {
                 </Button>
                 <Button
                   variant='solid'
-                  disabled={!inviteLink}
+                  disabled={!inviteCode}
                   startDecorator={<IosShareRounded />}
                   onClick={shareInvite}
                   sx={{ flex: { xs: 1, sm: 'none' } }}
@@ -885,6 +868,9 @@ const CircleSettings = () => {
         )}
       </Box>
 
+      {newMember && (
+        <NewMemberTasks member={newMember} onClose={() => setNewMember(null)} />
+      )}
       {confirmModalConfig?.isOpen && (
         <ConfirmationModal config={confirmModalConfig} />
       )}
