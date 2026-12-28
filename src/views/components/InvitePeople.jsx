@@ -18,7 +18,7 @@ import { GetUserCircle } from '../../utils/Fetcher'
 import { findOwnCircle } from '../../utils/JoinRequest'
 import CircleCapacity from './CircleCapacity'
 
-const InvitePeople = () => {
+const InvitePeople = ({ source = 'assignee' }) => {
   const { t } = useTranslation(['common', 'settings'])
   const { data: profile } = useUserProfile()
   const { data: members } = useCircleMembers()
@@ -39,7 +39,7 @@ const InvitePeople = () => {
   })
   const { copyLink, emailHref, shareInvite } = useShareInvite(
     circle,
-    'assignee',
+    source,
     setFeedback,
   )
   if (!enabled) return null

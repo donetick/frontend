@@ -63,7 +63,13 @@ const dueDateFirstSorter = (a, b) => {
  * cases rather than a template — every branch is a real translatable sentence,
  * and the last one always resolves, so the screen is never headless.
  */
-const buildVerdict = ({ dueToday, hasAnyTask, needsReview, overdue }) => {
+const buildVerdict = ({
+  dueToday,
+  hasAnyTask,
+  needsReview,
+  overdue,
+  unplanned,
+}) => {
   if (overdue.length > 0) {
     return { count: overdue.length, id: 'late' }
   }
@@ -76,6 +82,7 @@ const buildVerdict = ({ dueToday, hasAnyTask, needsReview, overdue }) => {
   if (!hasAnyTask) {
     return { count: 0, id: 'firstRun' }
   }
+  if (unplanned.length) return { count: unplanned.length, id: 'unplanned' }
   return { count: 0, id: 'clear' }
 }
 
@@ -196,6 +203,7 @@ const useHomeSummary = (
         hasAnyTask: chores.length > 0,
         needsReview,
         overdue,
+        unplanned,
       }),
     }
   }, [chores, scope, scopedChores, userId])

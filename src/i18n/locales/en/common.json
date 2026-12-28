@@ -768,6 +768,11 @@
         "title": "You’re all caught up.",
         "body": "Nothing scheduled today, nothing late."
       },
+      "unplanned": {
+        "title_one": "{{count}} task without a date.",
+        "title_other": "{{count}} tasks without dates.",
+        "body": "Nothing scheduled today, nothing late."
+      },
       "firstRun": {
         "title": "Let’s get the first one down.",
         "body": "Home fills in as you add tasks."
