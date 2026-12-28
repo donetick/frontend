@@ -141,7 +141,7 @@
     "linkCopied": "招待リンクをクリップボードにコピーしました",
     "myCircle": "私のサークル",
     "shareTitle": "Donetickで{{name}}に参加しませんか",
-    "shareText": "Donetickの{{name}}にご招待します。",
+    "shareText": "Donetick の {{name}} に招待します。リンクを開いて管理者に参加を申請してください。",
     "shareDialogTitle": "サークルの招待を共有",
     "leave": "サークルを退出",
     "leaveConfirmTitle": "サークルを退出",

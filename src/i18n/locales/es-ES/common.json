@@ -502,7 +502,7 @@
   },
   "circleSetup": {
     "inviteTitle": "Trae a tu equipo",
-    "inviteSubtitle": "Todas las personas que se unan a tu círculo verán las mismas tareas, tendrán sus propios turnos y estarán sincronizadas automáticamente.",
+    "inviteSubtitle": "Invita a otras personas a compartir tareas. Aprueba sus solicitudes en Inicio.",
     "joinTitle": "Unirse a un círculo",
     "joinSubtitle": "Introduce el código que te hayan dado y enviaremos una solicitud de unión; quien administre el círculo solo tendrá que aceptarla.",
     "continue": "Continuar",
@@ -510,7 +510,7 @@
     "joinButton": "Unirse al círculo",
     "back": "Atrás",
     "codeCopied": "Código copiado al portapapeles",
-    "linkCopied": "Enlace copiado al portapapeles",
+    "linkCopied": "Invitación y enlace copiados",
     "alreadyMember": "Ya eres miembro de este círculo",
     "joinFailed": "Error al unirse al círculo"
   },
@@ -519,7 +519,7 @@
     "incompleteTitle": "El enlace de invitación está incompleto",
     "incompleteSubtitle": "A este enlace de invitación le falta el código. Pídele a la persona que te invitó que te envíe uno nuevo.",
     "goToDonetick": "Ir a Donetick",
-    "signedOutSubtitle": "Inicia sesión o crea una cuenta en Donetick para continuar. Enviaremos tu solicitud en cuanto entres.",
+    "signedOutSubtitle": "Inicia sesión o crea una cuenta para revisar la invitación. Un administrador debe aprobar tu solicitud.",
     "signIn": "Iniciar sesión",
     "createAccount": "Crear una cuenta",
     "sendingTitle": "Enviando tu solicitud",

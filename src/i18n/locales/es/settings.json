@@ -124,7 +124,7 @@
     "codeCopied": "Código copiado al portapapeles",
     "linkCopied": "Enlace de invitación copiado al portapapeles",
     "shareTitle": "Únete a {{name}} en Donetick",
-    "shareText": "Me gustaría invitarte a unirte a {{name}} en Donetick.",
+    "shareText": "Te invito a {{name}} en Donetick. Abre el enlace para solicitar acceso al administrador.",
     "leaveConfirmButton": "Salir",
     "circleMembers": "Círculo Miembros",
     "you": "(Tú)",

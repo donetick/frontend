@@ -43,12 +43,12 @@ import {
   GetAllCircleMembers,
   GetCircleMemberRequests,
   GetUserCircle,
-  JoinCircle,
   LeaveCircle,
   UpdateMemberRole,
 } from '../../utils/Fetcher'
 import { resolvePhotoURL } from '../../utils/Helpers'
-import { findOwnCircle } from '../../utils/JoinRequest'
+import { findOwnCircle, parseInviteCode } from '../../utils/JoinRequest'
+import { joinCirclePath } from '../../utils/PendingInvite'
 import AwayChip from '../Away/AwayChip'
 import LoadingComponent from '../components/Loading'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
@@ -87,7 +87,6 @@ const CircleSettings = () => {
   const [circleMembers, setCircleMembers] = useState([])
   const [lastRefresh, setLastRefresh] = useState(null)
   const [isRefreshing, setIsRefreshing] = useState(false)
-  const [isJoining, setIsJoining] = useState(false)
   const [acceptingRequest, setAcceptingRequest] = useState(null)
   const [decliningRequest, setDecliningRequest] = useState(null)
   const [confirmModalConfig, setConfirmModalConfig] = useState({})
@@ -328,25 +327,9 @@ const CircleSettings = () => {
     )
   }
 
-  const joinCircle = async () => {
-    const code = circleInviteCode.trim()
-    if (!code) return
-    setIsJoining(true)
-    try {
-      const resp = await JoinCircle(code)
-      showNotification({
-        type: resp.ok ? 'success' : 'error',
-        message: resp.ok
-          ? t('circleSettings.joinedPending')
-          : resp.status === 409
-            ? t('circleSettings.alreadyMember')
-            : t('circleSettings.joinFailed'),
-      })
-      if (resp.ok) setCircleInviteCode('')
-      setTimeout(() => navigate('/'), 3000)
-    } finally {
-      setIsJoining(false)
-    }
+  const joinCircle = () => {
+    const code = parseInviteCode(circleInviteCode)
+    if (code) navigate(joinCirclePath(code))
   }
 
   if (!userProfile) return <LoadingComponent />
@@ -825,7 +808,6 @@ const CircleSettings = () => {
                     sx={{ flex: 1 }}
                   />
                   <Button
-                    loading={isJoining}
                     disabled={!circleInviteCode.trim()}
                     onClick={joinCircle}
                   >

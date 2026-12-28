@@ -141,7 +141,7 @@
     "linkCopied": "邀请链接已复制到剪贴板",
     "myCircle": "我的圈子",
     "shareTitle": "在 Donetick 加入 {{name}}",
-    "shareText": "我想邀请你加入 Donetick 上的 {{name}}。",
+    "shareText": "邀请你加入 Donetick 的 {{name}}。打开链接向管理员申请加入。",
     "shareDialogTitle": "分享圈子邀请",
     "leave": "退出圈子",
     "leaveConfirmTitle": "退出圈子",

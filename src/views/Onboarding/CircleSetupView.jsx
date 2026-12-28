@@ -3,24 +3,20 @@ import {
   ChevronRightRounded,
   GroupAddRounded,
 } from '@mui/icons-material'
-import {
-  Box,
-  Button,
-  FormControl,
-  FormHelperText,
-  Input,
-  Typography,
-} from '@mui/joy'
+import { Box, Button, FormControl, Input, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 import { track } from '../../analytics'
 import { useResource } from '../../queries/ResourceQueries'
-import { JoinCircle } from '../../utils/Fetcher'
-import { parseInviteCode, setJoinRequest } from '../../utils/JoinRequest'
+import { parseInviteCode } from '../../utils/JoinRequest'
 import { haptic } from '../../utils/Onboarding'
-import { clearPendingInvite, getPendingInvite } from '../../utils/PendingInvite'
+import {
+  clearPendingInvite,
+  getPendingInvite,
+  joinCirclePath,
+} from '../../utils/PendingInvite'
 import { authButtonSx } from '../Authorization/authStyles'
 import {
   EASE,
@@ -114,9 +110,6 @@ const CircleSetupView = () => {
     pendingInvite || location.state?.mode === 'join' ? 'join' : 'choose',
   )
   const [joinCode, setJoinCode] = useState(pendingInvite ?? '')
-  const [joinError, setJoinError] = useState(null)
-  const [isJoining, setIsJoining] = useState(false)
-
   // Everyone on such a server already shares its one circle: nothing to choose.
   const isSingleCircle = Boolean(resource?.single_circle_instance)
 
@@ -137,50 +130,23 @@ const CircleSetupView = () => {
     moveScreen(
       () => {
         setJoinCode('')
-        setJoinError(null)
         setMode('choose')
       },
       { back: true },
     )
   }
 
-  const joinCircle = async event => {
+  const joinCircle = event => {
     event.preventDefault()
     const code = parseInviteCode(joinCode)
-    if (!code || isJoining) return
-    setIsJoining(true)
-    setJoinError(null)
-    haptic()
-    try {
-      const resp = await JoinCircle(code)
-      if (resp.ok) {
-        clearPendingInvite()
-        setJoinRequest(code)
-        moveTo('/circle-waiting', { replace: true, state: { code } })
-        return
-      }
-      setJoinError(
-        resp.status === 409
-          ? t('circleSetup.alreadyMember')
-          : resp.status === 400
-            ? t('circleSetup.codeNotFound')
-            : t('circleSetup.joinFailed'),
-      )
-    } catch {
-      setJoinError(t('circleSetup.joinFailed'))
-    } finally {
-      setIsJoining(false)
-    }
+    if (code) moveTo(joinCirclePath(code), { state: { fromSetup: true } })
   }
 
   if (isSingleCircle) return null
 
   if (mode === 'join') {
     return (
-      <OnboardingShell
-        key='join'
-        onSwipeBack={isJoining ? undefined : backToChoice}
-      >
+      <OnboardingShell key='join' onSwipeBack={backToChoice}>
         <IconHalo icon={<GroupAddRounded />} />
         <OnboardingHeading
           title={t('circleSetup.joinTitle')}
@@ -196,13 +162,12 @@ const CircleSetupView = () => {
             ...enter(120),
           }}
         >
-          <FormControl error={Boolean(joinError)}>
+          <FormControl>
             <Input
               placeholder={t('circleSetup.codePlaceholder')}
               value={joinCode}
               onChange={e => {
                 setJoinCode(e.target.value)
-                setJoinError(null)
               }}
               size='lg'
               fullWidth
@@ -218,22 +183,18 @@ const CircleSetupView = () => {
                 },
               }}
             />
-            {joinError && (
-              <FormHelperText role='alert'>{joinError}</FormHelperText>
-            )}
           </FormControl>
           <Button
             type='submit'
             size='lg'
             fullWidth
-            loading={isJoining}
             disabled={!joinCode.trim()}
             sx={authButtonSx}
           >
-            {t('circleSetup.joinButton')}
+            {t('circleSetup.continue')}
           </Button>
           <Box sx={{ textAlign: 'center' }}>
-            <QuietLink disabled={isJoining} onClick={backToChoice}>
+            <QuietLink onClick={backToChoice}>
               {t('circleSetup.back')}
             </QuietLink>
           </Box>

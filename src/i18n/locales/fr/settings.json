@@ -215,7 +215,7 @@
     "linkCopied": "Lien copié",
     "myCircle": "mon cercle",
     "shareTitle": "Rejoins {{name}} sur Donetick",
-    "shareText": "Rejoins {{name}} sur Donetick pour partager nos tâches.",
+    "shareText": "Rejoins {{name}} sur Donetick. Ouvre le lien pour demander l’accès à un administrateur.",
     "shareDialogTitle": "Inviter dans le cercle",
     "leave": "Quitter le cercle",
     "leaveConfirmTitle": "Quitter le cercle ?",

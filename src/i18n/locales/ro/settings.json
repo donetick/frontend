@@ -189,7 +189,7 @@
     "linkCopied": "Linkul de invitație a fost copiat în clipboard",
     "myCircle": "grupul meu",
     "shareTitle": "Alătură-te grupului {{name}} pe Donetick",
-    "shareText": "Te invit să te alături grupului {{name}} pe Donetick.",
+    "shareText": "Te invit în {{name}} pe Donetick. Deschide linkul pentru a cere acces administratorului.",
     "shareDialogTitle": "Distribuie invitația în grup",
     "leave": "Părăsește grupul",
     "leaveConfirmTitle": "Părăsește grupul",

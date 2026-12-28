@@ -137,7 +137,7 @@
     "linkCopied": "קישור ההזמנה הועתק ללוח",
     "myCircle": "המעגל שלי",
     "shareTitle": "הצטרפו ל-{{name}} ב-Donetick",
-    "shareText": "אני רוצה להזמין אתכם להצטרף ל-{{name}} ב-Donetick.",
+    "shareText": "הזמנה להצטרף אל {{name}} ב-Donetick. יש לפתוח את הקישור כדי לבקש אישור ממנהל המעגל.",
     "shareDialogTitle": "שיתוף הזמנה למעגל",
     "leave": "עזיבת המעגל",
     "leaveConfirmTitle": "עזיבת המעגל",

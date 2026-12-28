@@ -145,7 +145,7 @@
     "linkCopied": "Link z zaproszeniem skopiowano do schowka",
     "myCircle": "Mój krąg",
     "shareTitle": "Dołącz do {{name}} w Donetick",
-    "shareText": "Zapraszam Cię do dołączenia do kręgu {{name}} w Donetick.",
+    "shareText": "Zapraszam do {{name}} w Donetick. Otwórz link, aby poprosić administratora o dostęp.",
     "shareDialogTitle": "Udostępnij zaproszenie do kręgu",
     "leave": "Opuść krąg",
     "leaveConfirmTitle": "Opuść krąg",

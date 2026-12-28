@@ -145,7 +145,7 @@
     "linkCopied": "Enlace de invitación copiado al portapapeles",
     "myCircle": "Mi círculo",
     "shareTitle": "Únete a {{name}} en Donetick",
-    "shareText": "Me gustaría invitarte a unirte a {{name}} en Donetick.",
+    "shareText": "Te invito a {{name}} en Donetick. Abre el enlace para solicitar acceso al administrador.",
     "shareDialogTitle": "Compartir invitación al círculo",
     "leave": "Salir del círculo",
     "leaveConfirmTitle": "Salir del círculo",

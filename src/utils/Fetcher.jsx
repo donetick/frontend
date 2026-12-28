@@ -359,6 +359,12 @@ const GetUserCircle = () => {
   })
 }
 
+export const PreviewCircleInvite = inviteCode =>
+  Fetch(`/circles/invite?invite_code=${encodeURIComponent(inviteCode)}`, {
+    method: 'GET',
+    headers: HEADERS(),
+  })
+
 const JoinCircle = inviteCode => {
   return Fetch(`/circles/join?invite_code=${encodeURIComponent(inviteCode)}`, {
     method: 'POST',

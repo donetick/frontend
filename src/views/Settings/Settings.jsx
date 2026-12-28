@@ -40,18 +40,20 @@ import {
   GetAllCircleMembers,
   GetCircleMemberRequests,
   GetUserCircle,
-  JoinCircle,
   LeaveCircle,
   PutWebhookURL,
   UpdateMemberRole,
   UpdatePassword,
 } from '../../utils/Fetcher'
 import { isPlusAccount } from '../../utils/Helpers'
+import { buildInviteLink } from '../../utils/InviteLink'
+import { findOwnCircle, parseInviteCode } from '../../utils/JoinRequest'
 import {
   isNativePurchasePlatform,
   NATIVE_PAYWALL_INVOKER,
   presentNativePaywall,
 } from '../../utils/NativePaywall'
+import { joinCirclePath } from '../../utils/PendingInvite'
 import CircleCapacity from '../components/CircleCapacity'
 import LoadingComponent from '../components/Loading'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
@@ -80,7 +82,7 @@ const Settings = () => {
   const navigate = useNavigate()
   const { fmt } = useLocalization()
 
-  const [userCircles, setUserCircles] = useState([])
+  const [circle, setCircle] = useState(null)
   const [newMember, setNewMember] = useState(null)
   const [circleMemberRequests, setCircleMemberRequests] = useState([])
   const [circleInviteCode, setCircleInviteCode] = useState('')
@@ -139,10 +141,12 @@ const Settings = () => {
   }
 
   useEffect(() => {
+    if (!userProfile?.circleID) return
     GetUserCircle().then(resp => {
       resp.json().then(data => {
-        setUserCircles(data.res ? data.res : [])
-        setWebhookURL(data.res ? data.res[0].webhook_url : null)
+        const own = findOwnCircle(data.res, { circleID: userProfile.circleID })
+        setCircle(own)
+        setWebhookURL(own?.webhook_url ?? null)
       })
     })
     GetCircleMemberRequests().then(resp => {
@@ -154,7 +158,7 @@ const Settings = () => {
     GetAllCircleMembers().then(data => {
       setCircleMembers(activeCircleMembers(data.res || []))
     })
-  }, [])
+  }, [userProfile?.circleID])
   // useEffect when circleMembers and userprofile:
   useEffect(() => {
     if (userProfile && userProfile.id) {
@@ -254,12 +258,12 @@ const Settings = () => {
         </Typography>
         <CircleCapacity />
         <Typography level='title-sm' mb={-1}>
-          {userCircles[0]?.userRole === 'member'
-            ? t('circleSettings.memberOf', { name: userCircles[0]?.name })
+          {circle?.userRole === 'member'
+            ? t('circleSettings.memberOf', { name: circle?.name })
             : t('circleSettings.yourCircleCode')}
 
           <Input
-            value={userCircles[0]?.invite_code}
+            value={circle?.invite_code}
             disabled
             size='lg'
             sx={{
@@ -270,7 +274,8 @@ const Settings = () => {
           <Button
             variant='soft'
             onClick={async () => {
-              if (!(await copyText(userCircles[0]?.invite_code))) return
+              if (!circle?.invite_code || !(await copyText(circle.invite_code)))
+                return
               showNotification({
                 type: 'success',
                 message: t('circleSettings.codeCopied'),
@@ -284,12 +289,8 @@ const Settings = () => {
             sx={{ ml: 1 }}
             onClick={async () => {
               if (
-                !(await copyText(
-                  window.location.protocol +
-                    '//' +
-                    window.location.host +
-                    `/circle/join?code=${userCircles[0]?.invite_code}`,
-                ))
+                !circle?.invite_code ||
+                !(await copyText(buildInviteLink(circle.invite_code)))
               )
                 return
               showNotification({
@@ -300,7 +301,7 @@ const Settings = () => {
           >
             {t('circleSettings.copyLink')}
           </Button>
-          {userCircles.length > 0 && userCircles[0]?.userRole === 'member' && (
+          {circle?.userRole === 'member' && (
             <Button
               color='danger'
               variant='outlined'
@@ -310,7 +311,7 @@ const Settings = () => {
                   t('circleSettings.leaveConfirmMessage'),
                   t('circleSettings.leaveConfirmTitle'),
                   () => {
-                    LeaveCircle(userCircles[0]?.id).then(resp => {
+                    LeaveCircle(circle?.id).then(resp => {
                       if (resp.ok) {
                         showNotification({
                           type: 'success',
@@ -601,28 +602,8 @@ const Settings = () => {
           <Button
             variant='soft'
             onClick={() => {
-              JoinCircle(circleInviteCode).then(resp => {
-                if (resp.ok) {
-                  showNotification({
-                    type: 'success',
-                    message: t('circleSettings.joinedPending'),
-                  })
-                  setTimeout(() => navigate('/'), 3000)
-                } else {
-                  if (resp.status === 409) {
-                    showNotification({
-                      type: 'error',
-                      message: t('circleSettings.alreadyMember'),
-                    })
-                  } else {
-                    showNotification({
-                      type: 'error',
-                      message: t('circleSettings.joinFailed'),
-                    })
-                  }
-                  setTimeout(() => navigate('/'), 3000)
-                }
-              })
+              const code = parseInviteCode(circleInviteCode)
+              if (code) navigate(joinCirclePath(code))
             }}
           >
             {t('circleSettings.joinCircle')}
