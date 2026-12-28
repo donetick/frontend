@@ -1,8 +1,10 @@
-import { useCallback, useRef, useState } from 'react'
+import { Typography } from '@mui/joy'
+import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import NotificationTemplate from '../../../../components/NotificationTemplate'
 import { getDefaultReminders } from '../../../../utils/ReminderDefaults'
+import ReminderDelivery from '../ReminderDelivery'
 import FormSheet from './FormSheet'
 
 // Someone adding a reminder wants one, so the sheet opens with the default
@@ -14,9 +16,9 @@ const RemindersSheet = ({ onClose, onSave, task }) => {
   const { t } = useTranslation('chores')
   const metadata = task.notificationMetadata
   const [initial] = useState(() => startingValue(metadata))
-  const templates = useRef(initial.templates)
+  const [templates, setTemplates] = useState(initial.templates)
   const handleChange = useCallback(({ notifications }) => {
-    templates.current = notifications
+    setTemplates(notifications)
   }, [])
 
   return (
@@ -27,11 +29,14 @@ const RemindersSheet = ({ onClose, onSave, task }) => {
       onDone={() => {
         onClose()
         onSave({
-          notification: templates.current.length > 0,
-          notificationMetadata: { ...metadata, templates: templates.current },
+          notification: templates.length > 0,
+          notificationMetadata: { ...metadata, templates },
         })
       }}
     >
+      <Typography level='body-sm' sx={{ mb: 1 }}>
+        <ReminderDelivery assignedTo={task.assignedTo} templates={templates} />
+      </Typography>
       <NotificationTemplate
         dueDate={task.nextDueDate}
         value={initial}

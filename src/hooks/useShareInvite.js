@@ -11,12 +11,19 @@ export const useShareInvite = (circle, source, notify) => {
   const title = t('circleSettings.shareTitle', { name })
   const text = t('circleSettings.shareText', { name })
 
-  const report = method => {
+  const report = (method, linkOnly = false) => {
     if (method === 'shared' || method === 'copied') {
       track('invite_shared', { source, method })
     }
     if (method === 'copied') {
-      notify({ type: 'success', message: t('circleSettings.linkCopied') })
+      notify({
+        type: 'success',
+        message: t(
+          linkOnly
+            ? 'circleSettings.linkCopied'
+            : 'circleSettings.inviteCopied',
+        ),
+      })
     } else if (method === 'failed') {
       notify({ type: 'error', message: t('circleSettings.shareFailed') })
     }
@@ -36,7 +43,7 @@ export const useShareInvite = (circle, source, notify) => {
 
   const copyLink = async () => {
     if (!url) return
-    report((await copyText(url)) ? 'copied' : 'failed')
+    report((await copyText(url)) ? 'copied' : 'failed', true)
   }
 
   const subject = encodeURIComponent(title.replace(/[\r\n]+/g, ' '))

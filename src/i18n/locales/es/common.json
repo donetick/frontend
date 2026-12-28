@@ -290,7 +290,7 @@
   },
   "circleSetup": {
     "inviteTitle": "Trae a tu equipo",
-    "inviteSubtitle": "Todos los que se unen a tu Círculo ven las mismas tareas, toman su propio turno y se mantienen sincronizados automáticamente.",
+    "inviteSubtitle": "Invita a otras personas a compartir tareas. Aprueba sus solicitudes en Inicio.",
     "joinTitle": "Unirse a un círculo",
     "joinSubtitle": "Introduce el código que te dieron y enviaremos una solicitud para unirte; el propietario del círculo solo necesita aprobarla.",
     "continue": "Continuar",
@@ -298,7 +298,7 @@
     "joinButton": "Unirse al Círculo",
     "back": "Atrás",
     "codeCopied": "Código copiado al portapapeles",
-    "linkCopied": "Enlace copiado al portapapeles",
+    "linkCopied": "Invitación y enlace copiados",
     "alreadyMember": "Ya eres miembro de este círculo",
     "joinFailed": "Error al unirse al círculo"
   },

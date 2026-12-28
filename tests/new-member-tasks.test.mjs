@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import { test } from 'node:test'
 
 import { canGiveTaskToNewMember } from '../src/utils/ChoreAccess.js'
+import { memberSummary } from '../src/utils/CircleMembers.js'
 
 const profile = { id: 7, circleID: 1 }
 const projects = [
@@ -46,4 +47,21 @@ test('approval leaves private, shared, busy and unrelated tasks alone', () => {
     { projectId: 99 },
   ])
     assert.equal(eligible(fields), false, JSON.stringify(fields))
+})
+
+test('join requests are counted separately from approved and legacy members', () => {
+  const data = {
+    res: [
+      { userId: 1, isActive: true },
+      { userId: 2, isActive: false },
+      { userId: 3 },
+    ],
+  }
+  const summary = memberSummary(data)
+  assert.deepEqual(
+    summary.res.map(member => member.userId),
+    [1, 3],
+  )
+  assert.equal(summary.pendingCount, 1)
+  assert.equal(data.res.length, 3)
 })

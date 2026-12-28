@@ -141,7 +141,7 @@
     "linkCopied": "邀请链接已复制到剪贴板",
     "myCircle": "我的圈子",
     "shareTitle": "在 Donetick 加入 {{name}}",
-    "shareText": "我想邀请你加入 Donetick 上的 {{name}}。",
+    "shareText": "邀请你加入 Donetick 的 {{name}}。打开链接向管理员申请加入。",
     "shareDialogTitle": "分享圈子邀请",
     "leave": "退出圈子",
     "leaveConfirmTitle": "退出圈子",
@@ -580,7 +580,7 @@
     }
   },
   "subscription": {
-    "reasonAdvancedReminders": "到期前的提醒和到期后的跟进是 Plus 功能。你当前的套餐只会在到期当天提醒。",
+    "reasonAdvancedReminders": "免费版可设置到期提醒。提前或逾期提醒需要 Plus。",
     "reasonReminderChannels": "将任务提醒发送到 Telegram 群组是 Plus 功能。",
     "reasonHistoryWindow": "你当前的套餐显示最近 30 天。升级到 Plus 可查看完整历史和长期趋势。",
     "reasonThingTriggers": "根据设备状态变化自动触发任务是 Plus 功能。",

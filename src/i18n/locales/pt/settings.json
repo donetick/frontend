@@ -141,7 +141,7 @@
     "linkCopied": "Link de convite copiado para a área de transferência",
     "myCircle": "meu círculo",
     "shareTitle": "Entre em {{name}} no Donetick",
-    "shareText": "Gostaria de convidar você para entrar em {{name}} no Donetick.",
+    "shareText": "Convido-te para {{name}} no Donetick. Abre o link para pedir acesso ao administrador.",
     "shareDialogTitle": "Compartilhar convite do círculo",
     "leave": "Sair do círculo",
     "leaveConfirmTitle": "Sair do círculo",
@@ -581,7 +581,7 @@
     }
   },
   "subscription": {
-    "reasonAdvancedReminders": "Lembretes antes de uma tarefa vencer e acompanhamentos depois são uma funcionalidade do Plus. O teu plano atual lembra-te na data de vencimento.",
+    "reasonAdvancedReminders": "Podes agendar um lembrete para o prazo gratuitamente. Para lembretes antes ou depois do prazo, precisas do Plus.",
     "reasonReminderChannels": "Enviar lembretes de tarefas para um grupo de Telegram é uma funcionalidade do Plus.",
     "reasonHistoryWindow": "O teu plano atual mostra os últimos 30 dias. Atualiza para Plus para ver todo o histórico e tendências a longo prazo.",
     "reasonThingTriggers": "Ativar tarefas automaticamente quando o estado de um objeto muda é uma funcionalidade do Plus.",

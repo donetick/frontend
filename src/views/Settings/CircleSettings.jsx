@@ -29,14 +29,13 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
+import { useCircleLimits } from '../../hooks/useCircleLimits'
 import { useShareInvite } from '../../hooks/useShareInvite'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
+import { activeCircleMembers } from '../../utils/CircleMembers'
 import { copyText } from '../../utils/Clipboard'
-import {
-  canAddCircleMember,
-  FREE_CIRCLE_MEMBER_LIMIT,
-} from '../../utils/entitlements'
+import { canAddCircleMember } from '../../utils/entitlements'
 import {
   AcceptCircleMemberRequest,
   DeclineCircleMemberRequest,
@@ -44,11 +43,12 @@ import {
   GetAllCircleMembers,
   GetCircleMemberRequests,
   GetUserCircle,
-  JoinCircle,
   LeaveCircle,
   UpdateMemberRole,
 } from '../../utils/Fetcher'
 import { resolvePhotoURL } from '../../utils/Helpers'
+import { findOwnCircle, parseInviteCode } from '../../utils/JoinRequest'
+import { joinCirclePath } from '../../utils/PendingInvite'
 import AwayChip from '../Away/AwayChip'
 import LoadingComponent from '../components/Loading'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
@@ -87,7 +87,6 @@ const CircleSettings = () => {
   const [circleMembers, setCircleMembers] = useState([])
   const [lastRefresh, setLastRefresh] = useState(null)
   const [isRefreshing, setIsRefreshing] = useState(false)
-  const [isJoining, setIsJoining] = useState(false)
   const [acceptingRequest, setAcceptingRequest] = useState(null)
   const [decliningRequest, setDecliningRequest] = useState(null)
   const [confirmModalConfig, setConfirmModalConfig] = useState({})
@@ -175,10 +174,15 @@ const CircleSettings = () => {
   const isAdmin = circleMembers.some(
     member => member.userId === userProfile?.id && member.role === 'admin',
   )
-  const activeMemberCount = circleMembers.filter(
-    member => member.isActive,
-  ).length
-  const canAcceptMoreMembers = canAddCircleMember(activeMemberCount, isPlus)
+  const activeMembers = activeCircleMembers(circleMembers)
+  const activeMemberCount = activeMembers.length
+  const limits = useCircleLimits()
+  const canAcceptMoreMembers = canAddCircleMember(
+    activeMemberCount,
+    isPlus,
+    limits,
+  )
+  const limit = isPlus ? limits?.plus : limits?.free
 
   // Arriving from a "someone wants to join your Circle" push tap
   // (/settings/circle?focus=requests). The section only exists once members
@@ -201,7 +205,7 @@ const CircleSettings = () => {
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [focusRequests, isAdmin])
-  const circle = userCircles[0]
+  const circle = findOwnCircle(userCircles, userProfile)
   const myMembership = circleMembers.find(
     member => member.userId === userProfile?.id,
   )
@@ -225,7 +229,7 @@ const CircleSettings = () => {
 
   const acceptRequest = request => {
     if (!canAcceptMoreMembers) {
-      showPaywall(PAYWALL_REASON.CIRCLE_MEMBER_LIMIT)
+      if (!isPlus) showPaywall(PAYWALL_REASON.CIRCLE_MEMBER_LIMIT)
       return
     }
     showConfirmation(
@@ -238,7 +242,14 @@ const CircleSettings = () => {
         setAcceptingRequest(request.id)
         try {
           const resp = await AcceptCircleMemberRequest(request.id)
-          if (!resp.ok) return
+          if (!resp.ok) {
+            showNotification({
+              type: 'error',
+              message: t('circleSettings.acceptFailed'),
+            })
+            await loadMembers()
+            return
+          }
           setNewMember(request)
           queryClient.invalidateQueries({ queryKey: ['allCircleMembers'] })
           queryClient.invalidateQueries({ queryKey: ['circleMemberRequests'] })
@@ -275,6 +286,7 @@ const CircleSettings = () => {
             type: 'success',
             message: t('circleSettings.requestDeclined'),
           })
+          queryClient.invalidateQueries({ queryKey: ['allCircleMembers'] })
           setCircleMemberRequests(requests =>
             requests.filter(item => item.id !== request.id),
           )
@@ -315,25 +327,9 @@ const CircleSettings = () => {
     )
   }
 
-  const joinCircle = async () => {
-    const code = circleInviteCode.trim()
-    if (!code) return
-    setIsJoining(true)
-    try {
-      const resp = await JoinCircle(code)
-      showNotification({
-        type: resp.ok ? 'success' : 'error',
-        message: resp.ok
-          ? t('circleSettings.joinedPending')
-          : resp.status === 409
-            ? t('circleSettings.alreadyMember')
-            : t('circleSettings.joinFailed'),
-      })
-      if (resp.ok) setCircleInviteCode('')
-      setTimeout(() => navigate('/'), 3000)
-    } finally {
-      setIsJoining(false)
-    }
+  const joinCircle = () => {
+    const code = parseInviteCode(circleInviteCode)
+    if (code) navigate(joinCirclePath(code))
   }
 
   if (!userProfile) return <LoadingComponent />
@@ -386,6 +382,18 @@ const CircleSettings = () => {
             </Box>
           </Box>
 
+          {limits && activeMemberCount > 0 && !isPendingApproval && (
+            <Typography level='body-sm'>
+              {t('circleSettings.capacity', { used: activeMemberCount, limit })}{' '}
+              {!canAcceptMoreMembers &&
+                t(
+                  isPlus
+                    ? 'circleSettings.plusFull'
+                    : 'circleSettings.freeFull',
+                  { plus: limits.plus },
+                )}
+            </Typography>
+          )}
           {isPendingApproval ? (
             <Button
               color='danger'
@@ -510,9 +518,7 @@ const CircleSettings = () => {
                   {t('circleSettings.memberLimitReachedTitle')}
                 </Typography>
                 <Typography level='body-xs' textColor='text.secondary'>
-                  {t('circleSettings.memberLimitReachedMessage', {
-                    memberLimit: FREE_CIRCLE_MEMBER_LIMIT,
-                  })}
+                  {t('circleSettings.requestPending')}
                 </Typography>
               </Sheet>
             )}
@@ -546,12 +552,13 @@ const CircleSettings = () => {
                         display: 'flex',
                         gap: 1.5,
                         p: 1.5,
+                        flexWrap: 'wrap',
                       }}
                     >
                       <Avatar size='sm'>
                         {request.displayName?.charAt(0).toUpperCase()}
                       </Avatar>
-                      <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Box sx={{ flex: 1, minWidth: 112 }}>
                         <Typography level='title-sm' noWrap>
                           {request.displayName}
                         </Typography>
@@ -561,15 +568,28 @@ const CircleSettings = () => {
                           })}
                         </Typography>
                       </Box>
-                      <Box sx={{ display: 'flex', gap: 0.75 }}>
+                      <Box
+                        sx={{
+                          display: 'flex',
+                          gap: 0.75,
+                          '& button': { minHeight: 44 },
+                        }}
+                      >
                         <Button
                           size='sm'
-                          color='success'
+                          color={canAcceptMoreMembers ? 'success' : 'primary'}
+                          disabled={!canAcceptMoreMembers && Boolean(isPlus)}
                           variant='soft'
                           loading={acceptingRequest === request.id}
                           onClick={() => acceptRequest(request)}
                         >
-                          {t('circleSettings.accept')}
+                          {t(
+                            canAcceptMoreMembers
+                              ? 'circleSettings.accept'
+                              : isPlus
+                                ? 'circleSettings.full'
+                                : 'circleSettings.upgrade',
+                          )}
                         </Button>
                         <Button
                           size='sm'
@@ -593,11 +613,11 @@ const CircleSettings = () => {
           <Typography level='title-md' sx={{ ...sectionTitleSx, mb: 1.25 }}>
             {t('circleSettings.circleMembers')}
             <Chip size='sm' variant='soft' sx={{ ml: 1 }}>
-              {circleMembers.length}
+              {activeMemberCount}
             </Chip>
           </Typography>
           <Sheet sx={{ ...surfaceSx, overflow: 'hidden' }}>
-            {circleMembers.map((member, index) => {
+            {activeMembers.map((member, index) => {
               const isCurrentUser = member.userId === userProfile.id
               return (
                 <Box key={member.id || member.userId}>
@@ -631,32 +651,15 @@ const CircleSettings = () => {
                           {member.displayName}
                           {isCurrentUser ? ` ${t('circleSettings.you')}` : ''}
                         </Typography>
-                        <Chip
-                          size='sm'
-                          variant='soft'
-                          color={member.isActive ? 'neutral' : 'warning'}
-                        >
-                          {member.isActive
-                            ? roleLabel(member.role)
-                            : t('circleSettings.pendingApproval')}
+                        <Chip size='sm' variant='soft' color='neutral'>
+                          {roleLabel(member.role)}
                         </Chip>
                         <AwayChip userId={member.userId} />
                       </Box>
-                      <Typography
-                        level='body-xs'
-                        textColor={
-                          member.isActive
-                            ? 'text.tertiary'
-                            : 'danger.plainColor'
-                        }
-                      >
-                        {member.isActive
-                          ? t('circleSettings.joinedOn', {
-                              date: fmt.date(member.createdAt),
-                            })
-                          : t('circleSettings.requestedToJoin', {
-                              date: fmt.date(member.updatedAt),
-                            })}
+                      <Typography level='body-xs' textColor='text.tertiary'>
+                        {t('circleSettings.joinedOn', {
+                          date: fmt.date(member.createdAt),
+                        })}
                       </Typography>
                     </Box>
 
@@ -672,7 +675,6 @@ const CircleSettings = () => {
                         <Select
                           size='sm'
                           value={member.role}
-                          disabled={!member.isActive}
                           aria-label={roleLabel(member.role)}
                           renderValue={() => roleLabel(member.role)}
                           onChange={(event, value) => {
@@ -716,49 +718,47 @@ const CircleSettings = () => {
                             </Option>
                           ))}
                         </Select>
-                        {member.isActive && (
-                          <IconButton
-                            variant='plain'
-                            color='danger'
-                            size='sm'
-                            aria-label={t('common.remove')}
-                            onClick={() => {
-                              showConfirmation(
-                                t('circleSettings.removeMemberMessage', {
-                                  name: member.displayName,
-                                }),
-                                t('circleSettings.removeMemberTitle'),
-                                async () => {
-                                  const resp = await DeleteCircleMember(
-                                    member.circleId,
-                                    member.userId,
-                                  )
-                                  if (!resp.ok) return
-                                  showNotification({
-                                    type: 'success',
-                                    message: t('circleSettings.memberRemoved'),
-                                  })
-                                  queryClient.invalidateQueries({
-                                    queryKey: ['circleMembers'],
-                                  })
-                                  queryClient.invalidateQueries({
-                                    queryKey: ['userCircle'],
-                                  })
-                                  setCircleMembers(members =>
-                                    members.filter(
-                                      item => item.userId !== member.userId,
-                                    ),
-                                  )
-                                },
-                                t('common.remove'),
-                                t('common.cancel'),
-                                'danger',
-                              )
-                            }}
-                          >
-                            <DeleteOutlineRounded />
-                          </IconButton>
-                        )}
+                        <IconButton
+                          variant='plain'
+                          color='danger'
+                          size='sm'
+                          aria-label={t('common.remove')}
+                          onClick={() => {
+                            showConfirmation(
+                              t('circleSettings.removeMemberMessage', {
+                                name: member.displayName,
+                              }),
+                              t('circleSettings.removeMemberTitle'),
+                              async () => {
+                                const resp = await DeleteCircleMember(
+                                  member.circleId,
+                                  member.userId,
+                                )
+                                if (!resp.ok) return
+                                showNotification({
+                                  type: 'success',
+                                  message: t('circleSettings.memberRemoved'),
+                                })
+                                queryClient.invalidateQueries({
+                                  queryKey: ['allCircleMembers'],
+                                })
+                                queryClient.invalidateQueries({
+                                  queryKey: ['userCircle'],
+                                })
+                                setCircleMembers(members =>
+                                  members.filter(
+                                    item => item.userId !== member.userId,
+                                  ),
+                                )
+                              },
+                              t('common.remove'),
+                              t('common.cancel'),
+                              'danger',
+                            )
+                          }}
+                        >
+                          <DeleteOutlineRounded />
+                        </IconButton>
                       </Box>
                     )}
                   </Box>
@@ -808,7 +808,6 @@ const CircleSettings = () => {
                     sx={{ flex: 1 }}
                   />
                   <Button
-                    loading={isJoining}
                     disabled={!circleInviteCode.trim()}
                     onClick={joinCircle}
                   >

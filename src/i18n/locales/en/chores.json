@@ -474,6 +474,7 @@
     "defaultProject": "Default Project"
   },
   "actions": {
+    "taskChanged": "This task changed since you opened it. Review the latest details before marking it done.",
     "rescheduledTitle": "Due date changed",
     "unplannedTitle": "Due date removed",
     "archivedTitle": "Task archived",
@@ -687,6 +688,13 @@
     "summaryDue": "Due {{value}}"
   },
   "remind": {
+    "assigneeSettings": "Delivery depends on the assignee’s notification settings.",
+    "muted": "Some selected reminders are off in Settings → Notifications.",
+    "integration": "A notification integration is configured. Check Settings → Notifications for delivery options.",
+    "checkSettings": "Check reminder permissions in Settings → Notifications.",
+    "registered_one": "One device registered for notifications.",
+    "registered_other": "{{count}} devices registered for notifications.",
+    "noDevice": "No device registered. Set up reminders in the mobile app under Settings → Notifications.",
     "title": "Reminders",
     "remind": "Remind",
     "onDueDate": "On due date",
@@ -741,6 +749,9 @@
     "changeDueDate": "Change due date",
     "completePast": "When did you do it?",
     "delegate": "Give to someone else",
+    "noSubstitute": "No one else can take this task yet",
+    "inviteSubstitute": "Invite someone to your circle. Once approved, they can take this task.",
+    "askCreator": "Ask the task creator to add someone under Several people.",
     "addNote": "Add a note",
     "complete": "Complete"
   },
@@ -1505,6 +1516,8 @@
     "who": {
       "title": "Who does it?",
       "change": "Change who does it",
+      "singleHint": "Pick one person to do it alone. Choose Several people to allow handoffs.",
+      "askToReschedule": "Ask the task creator to change the date.",
       "several": "Several people",
       "severalHint": "Take turns, or choose another way",
       "severalOnceHint": "One has it now, the others can take over",

@@ -63,7 +63,13 @@ const dueDateFirstSorter = (a, b) => {
  * cases rather than a template — every branch is a real translatable sentence,
  * and the last one always resolves, so the screen is never headless.
  */
-const buildVerdict = ({ dueToday, hasAnyTask, needsReview, overdue }) => {
+const buildVerdict = ({
+  dueToday,
+  hasAnyTask,
+  needsReview,
+  overdue,
+  unplanned,
+}) => {
   if (overdue.length > 0) {
     return { count: overdue.length, id: 'late' }
   }
@@ -76,6 +82,7 @@ const buildVerdict = ({ dueToday, hasAnyTask, needsReview, overdue }) => {
   if (!hasAnyTask) {
     return { count: 0, id: 'firstRun' }
   }
+  if (unplanned.length) return { count: unplanned.length, id: 'unplanned' }
   return { count: 0, id: 'clear' }
 }
 
@@ -94,7 +101,9 @@ const useHomeSummary = (
     error: userProfileError,
     isLoading: profileLoading,
   } = useUserProfile()
-  const { data: membersData } = useCircleMembers()
+  const { data: membersData } = useCircleMembers({
+    watchAdminId: userProfile?.id,
+  })
   const { data: projects = [] } = useProjects()
   const { data: filters = [] } = useFilters()
   // The open list can't say what anyone finished, and the circle ring is a
@@ -194,6 +203,7 @@ const useHomeSummary = (
         hasAnyTask: chores.length > 0,
         needsReview,
         overdue,
+        unplanned,
       }),
     }
   }, [chores, scope, scopedChores, userId])

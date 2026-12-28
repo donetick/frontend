@@ -45,7 +45,7 @@ export const EVENT_SCHEMAS = {
   }),
   // Count completed shares and copies. Opening a draft or cancelling doesn't count.
   invite_shared: withCommon({
-    source: 'enum:onboarding,circle_settings,assignee',
+    source: 'enum:onboarding,circle_settings,assignee,home',
     method: 'enum:shared,copied',
   }),
   onboarding_option_selected: withCommon({

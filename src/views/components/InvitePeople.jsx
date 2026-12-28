@@ -16,8 +16,9 @@ import { useResource } from '../../queries/ResourceQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { GetUserCircle } from '../../utils/Fetcher'
 import { findOwnCircle } from '../../utils/JoinRequest'
+import CircleCapacity from './CircleCapacity'
 
-const InvitePeople = () => {
+const InvitePeople = ({ source = 'assignee' }) => {
   const { t } = useTranslation(['common', 'settings'])
   const { data: profile } = useUserProfile()
   const { data: members } = useCircleMembers()
@@ -38,7 +39,7 @@ const InvitePeople = () => {
   })
   const { copyLink, emailHref, shareInvite } = useShareInvite(
     circle,
-    'assignee',
+    source,
     setFeedback,
   )
   if (!enabled) return null
@@ -93,6 +94,7 @@ const InvitePeople = () => {
                 name: circle.name || t('settings:circleSettings.myCircle'),
               })}
             </Typography>
+            <CircleCapacity />
             <Box sx={{ display: 'flex', gap: 1, my: 1.5 }}>
               <Button
                 variant='soft'

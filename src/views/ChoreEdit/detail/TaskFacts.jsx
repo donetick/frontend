@@ -36,6 +36,7 @@ import { describeCompletion } from './describeCompletion'
 import { describeRepeat } from './describeRepeat'
 import { useTriggerText } from './describeTrigger'
 import DetailRow from './DetailRow'
+import ReminderDelivery from './ReminderDelivery'
 import { SHEET } from './TaskSheets'
 
 /**
@@ -132,6 +133,9 @@ const TaskFacts = ({
               : due
         }
         secondary={[
+          !canEdit &&
+            chore.isActive !== false &&
+            t('taskPage.who.askToReschedule'),
           chore.deadlineOffset > 0 &&
             chore.nextDueDate &&
             t('choreView.deadline', {
@@ -267,6 +271,12 @@ const TaskFacts = ({
         <DetailRow
           icon={<NotificationsNone />}
           primary={reminderText}
+          secondary={
+            <ReminderDelivery
+              assignedTo={chore.assignedTo}
+              templates={templates}
+            />
+          }
           actionLabel={t('remind.title')}
           onClick={edit(SHEET.REMINDERS)}
         />

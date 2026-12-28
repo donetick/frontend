@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { apiClient } from '../utils/ApiClient'
+import { activeCircleMembers } from '../utils/CircleMembers'
 import { offlineDB } from '../utils/OfflineDB'
 import { isParentUser } from '../utils/UserHelpers'
 import { getSearchProviders } from './searchProviders'
@@ -56,7 +57,9 @@ const loadDocuments = async (queryClient, t, token) => {
     item => item.id,
   )
   const members = uniqueBy(
-    unwrap(queryClient.getQueryData(['allCircleMembers']) ?? offlineMembers),
+    activeCircleMembers(
+      unwrap(queryClient.getQueryData(['allCircleMembers']) ?? offlineMembers),
+    ),
     item => item.userId,
   )
   const chores = uniqueBy(

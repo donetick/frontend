@@ -77,9 +77,9 @@ export const INSIGHT_FILTER_DEFS = {
       operator: 'AND',
     },
   },
-  // What Home's "Coming up" triage tile links back into: due tomorrow.
+  // What Home's "Tomorrow" triage tile links back into: due tomorrow.
   'coming-up': {
-    name: 'Coming Up',
+    name: 'Tomorrow',
     filter: {
       conditions: [
         { type: 'dueDate', operator: 'isDueTomorrow', value: null },

@@ -137,7 +137,7 @@
     "linkCopied": "קישור ההזמנה הועתק ללוח",
     "myCircle": "המעגל שלי",
     "shareTitle": "הצטרפו ל-{{name}} ב-Donetick",
-    "shareText": "אני רוצה להזמין אתכם להצטרף ל-{{name}} ב-Donetick.",
+    "shareText": "הזמנה להצטרף אל {{name}} ב-Donetick. יש לפתוח את הקישור כדי לבקש אישור ממנהל המעגל.",
     "shareDialogTitle": "שיתוף הזמנה למעגל",
     "leave": "עזיבת המעגל",
     "leaveConfirmTitle": "עזיבת המעגל",
@@ -594,7 +594,7 @@
     }
   },
   "subscription": {
-    "reasonAdvancedReminders": "תזכורות לפני תאריך היעד ומעקב אחרי הן תכונת Plus. התוכנית הנוכחית שלך מזכירה בתאריך היעד.",
+    "reasonAdvancedReminders": "אפשר לתזמן תזכורת למועד היעד בחינם. לתזכורות לפני או אחרי המועד נדרש מנוי Plus.",
     "reasonReminderChannels": "שליחת תזכורות משימות לקבוצת Telegram היא תכונת Plus.",
     "reasonHistoryWindow": "התוכנית שלך מציגה את 30 הימים האחרונים. שדרג/י ל‑Plus כדי לקבל את כל ההיסטוריה ומגמות לטווח ארוך.",
     "reasonThingTriggers": "הפעלת משימות אוטומטית כאשר פריט משנה מצב היא תכונת Plus.",

@@ -19,7 +19,7 @@ import {
   Toll,
   Webhook,
 } from '@mui/icons-material'
-import { Box, Button, CircularProgress, IconButton } from '@mui/joy'
+import { Box, Button, CircularProgress, IconButton, Typography } from '@mui/joy'
 import { useTranslation } from 'react-i18next'
 
 import ActionMenu from '../../../components/common/ActionMenu'
@@ -33,6 +33,7 @@ import { describeReminders } from '../../../utils/ReminderText'
 import { getTaskKind, TASK_KIND } from '../../../utils/TaskDetail'
 import { describeBounds } from '../../ChoreEdit/detail/describeBounds'
 import { describeRepeat } from '../../ChoreEdit/detail/describeRepeat'
+import ReminderDelivery from '../../ChoreEdit/detail/ReminderDelivery'
 import { SHEET } from '../../ChoreEdit/detail/TaskSheets'
 
 const FieldChip = ({
@@ -292,6 +293,14 @@ const QuickAddChips = ({
           </IconButton>
         }
       />
+      {scheduled && task.nextDueDate && templates.length > 0 && (
+        <Typography level='body-sm' sx={{ width: '100%', px: 0.75 }}>
+          <ReminderDelivery
+            assignedTo={task.assignedTo}
+            templates={templates}
+          />
+        </Typography>
+      )}
     </Box>
   )
 }
