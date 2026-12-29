@@ -9,10 +9,10 @@ import {
 
 const SHARED_VIEW_MODES = ['default', 'compact', 'calendar', 'week']
 
-const readSharedViewMode = fallback => {
+const readSharedViewMode = () => {
   const stored = localStorage.getItem('choreCardViewMode')
   // Older versions also wrote project-only layouts to this key.
-  return SHARED_VIEW_MODES.includes(stored) ? stored : fallback
+  return SHARED_VIEW_MODES.includes(stored) ? stored : 'default'
 }
 
 const projectViewKey = projectId => `choreCardViewMode:project:${projectId}`
@@ -22,10 +22,10 @@ const readProjectViewMode = projectId => {
   return viewModeToProjectView(stored) ? stored : null
 }
 
-export const useChoreViewMode = (projectId = null, fallback = 'default') => {
+export const useChoreViewMode = (projectId = null) => {
   const [viewMode, setViewMode] = useState(() =>
     projectId === null
-      ? readSharedViewMode(fallback)
+      ? readSharedViewMode()
       : readProjectViewMode(projectId) || 'default',
   )
   const lastSyncedProjectIdRef = useRef(null)
@@ -35,7 +35,7 @@ export const useChoreViewMode = (projectId = null, fallback = 'default') => {
   useEffect(() => {
     if (projectId === null) {
       lastSyncedProjectIdRef.current = null
-      setViewMode(readSharedViewMode(fallback))
+      setViewMode(readSharedViewMode())
       return
     }
     if (lastSyncedProjectIdRef.current === projectId) return
@@ -51,7 +51,7 @@ export const useChoreViewMode = (projectId = null, fallback = 'default') => {
     ) {
       lastSyncedProjectIdRef.current = projectId
     }
-  }, [projectId, savedProjectView, fallback])
+  }, [projectId, savedProjectView])
 
   const toggleViewMode = useCallback(
     value => {

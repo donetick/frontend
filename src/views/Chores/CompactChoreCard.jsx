@@ -36,8 +36,8 @@ const NO_PERMISSIONS = {}
 
 // Hoisted so emotion isn't re-serializing an identical object for every row
 const ACTION_MENU_SX = {
-  width: 44,
-  height: 44,
+  width: 32,
+  height: 32,
   color: 'text.tertiary',
   flexShrink: 0,
   '&:hover': {
@@ -198,9 +198,9 @@ const CompactChoreCard = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          width: showLeadingSlot ? 44 : 0,
-          height: 44,
-          mr: showLeadingSlot ? 1 : 0,
+          width: showLeadingSlot ? 40 : 0,
+          height: 40,
+          mr: showLeadingSlot ? 1.5 : 0,
           flexShrink: 0,
           overflow: 'hidden',
           transition: 'width 0.3s ease-in-out, margin 0.3s ease-in-out',
@@ -248,9 +248,8 @@ const CompactChoreCard = ({
                       onAction('approve', chore)
                     }}
                     sx={{
-                      width: 44,
-                      height: 44,
-                      color: 'text.primary',
+                      width: 24,
+                      height: 24,
                       borderRadius: '50%',
                       transition: 'all 0.2s ease',
                       '&:hover': {
@@ -261,7 +260,7 @@ const CompactChoreCard = ({
                       },
                     }}
                   >
-                    <ThumbUp sx={{ fontSize: 18 }} />
+                    <ThumbUp sx={{ fontSize: 12 }} />
                   </IconButton>
                   {/* <IconButton
                       variant='soft'
@@ -315,9 +314,8 @@ const CompactChoreCard = ({
                   notInCompletionWindow(chore)
                 }
                 sx={{
-                  width: 44,
-                  height: 44,
-                  color: 'text.primary',
+                  width: 32,
+                  height: 32,
                   borderRadius: '50%',
                   transition: 'all 0.2s ease',
                   '&:hover': {
@@ -334,11 +332,11 @@ const CompactChoreCard = ({
                 }}
               >
                 {chore.status === 0 ? (
-                  <Check sx={{ fontSize: 20 }} />
+                  <Check sx={{ fontSize: 16 }} />
                 ) : chore.status === 1 ? (
-                  <Pause sx={{ fontSize: 20 }} />
+                  <Pause sx={{ fontSize: 16 }} />
                 ) : (
-                  <PlayArrow sx={{ fontSize: 20 }} />
+                  <PlayArrow sx={{ fontSize: 16 }} />
                 )}
               </IconButton>
             )}
@@ -399,7 +397,7 @@ const CompactChoreCard = ({
         sx={{
           flex: 1,
           minWidth: 0,
-          mr: 0.5,
+          mr: 1.5,
           display: 'flex',
           flexDirection: 'column',
         }}
@@ -411,8 +409,7 @@ const CompactChoreCard = ({
             alignItems: 'flex-start',
             justifyContent: 'space-between',
             mb: 0.25,
-            flexWrap: 'wrap',
-            gap: 0.5,
+            gap: 1,
           }}
         >
           {/* Chore Name */}
@@ -422,7 +419,8 @@ const CompactChoreCard = ({
               fontWeight: 600,
               fontSize: 14,
               lineHeight: 1.4,
-              flex: '1 1 100px',
+              mr: 1,
+              flex: 1,
               minWidth: 0,
               whiteSpace: 'normal',
               overflowWrap: 'anywhere',
@@ -457,12 +455,11 @@ const CompactChoreCard = ({
               size='sm'
               color={due.color}
               sx={{
-                fontSize: 12,
-                color: 'text.primary',
-                minHeight: 22,
-                maxWidth: '100%',
+                fontSize: 10,
+                height: 18,
                 px: 0.75,
                 flexShrink: 0,
+                ml: 1,
               }}
             >
               {due.text}
@@ -487,7 +484,7 @@ const CompactChoreCard = ({
             level='body-xs'
             color='text.secondary'
             sx={{
-              fontSize: 12,
+              fontSize: 11,
               lineHeight: 1.4,
               whiteSpace: 'normal',
               overflowWrap: 'anywhere',
@@ -572,7 +569,7 @@ const CompactChoreCard = ({
           transform: showTrailingSlot
             ? 'translateX(0) scale(1)'
             : 'translateX(20px) scale(0.8)',
-          width: showTrailingSlot ? 44 : 0,
+          width: showTrailingSlot ? 32 : 0,
           marginRight: showTrailingSlot ? undefined : 0,
           overflow: 'hidden',
           pointerEvents: showTrailingSlot ? 'auto' : 'none',

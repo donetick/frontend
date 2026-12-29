@@ -79,7 +79,7 @@ export const INSIGHT_FILTER_DEFS = {
   },
   // Keep the original unscoped URL available for older links.
   'coming-up': {
-    name: 'Tomorrow',
+    name: 'Coming Up',
     filter: {
       conditions: [
         { type: 'dueDate', operator: 'isDueTomorrow', value: null },

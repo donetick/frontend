@@ -317,6 +317,7 @@ const HomeView = () => {
     circle: circle.length > 0 && (
       <>
         <SectionHeader
+          compact
           title={t('home.circle.title')}
           action={t('home.circle.action')}
           actionTo='/settings/circle'
@@ -327,6 +328,7 @@ const HomeView = () => {
     review: needsReview.length > 0 && (
       <>
         <SectionHeader
+          compact
           title={
             canReviewTasks
               ? t('home.review.title')
@@ -349,6 +351,7 @@ const HomeView = () => {
     overdue: overduePreview.length > 0 && (
       <>
         <SectionHeader
+          compact
           title={t('home.overdue.title')}
           action={t('home.overdue.action')}
           actionTo={`/chores?filterId=home-overdue-${taskScope}`}
@@ -371,6 +374,7 @@ const HomeView = () => {
         {nextUp.length > 0 && (
           <>
             <SectionHeader
+              compact
               title={t('home.nextUp.title')}
               action={t('home.nextUp.action')}
               actionTo={`/chores?filterId=home-due-next-two-days-${taskScope}`}
@@ -382,6 +386,7 @@ const HomeView = () => {
         {!nextUp.length && nextUpFallback.length > 0 && (
           <>
             <SectionHeader
+              compact
               title={t('home.nextUpFallback.title')}
               action={t('home.nextUpFallback.action')}
               actionTo={`/chores?filterId=home-due-this-week-${taskScope}`}
@@ -393,6 +398,7 @@ const HomeView = () => {
         {showClearState && unplanned.length > 0 && (
           <>
             <SectionHeader
+              compact
               title={t('home.triage.unplanned')}
               action={t('home.nextUp.action')}
               actionTo={`/chores?filterId=home-unplanned-${taskScope}`}
@@ -437,6 +443,7 @@ const HomeView = () => {
     filters: filterPulse.length > 0 && (
       <>
         <SectionHeader
+          compact
           title={t('home.filters.title')}
           action={t('home.filters.action')}
           actionTo='/filters'
@@ -447,6 +454,7 @@ const HomeView = () => {
     projects: projectPulse.length > 0 && (
       <>
         <SectionHeader
+          compact
           title={t('home.projects.title')}
           action={t('home.projects.action')}
           actionTo='/projects'

@@ -759,12 +759,12 @@
       "overdue": "En retard",
       "dueToday": "Échéance aujourd'hui",
       "needsReview": "À approuver",
-      "comingUp": "Demain",
+      "comingUp": "À venir",
       "unplanned": "Sans échéance",
       "allClear": "Rien en retard, rien en attente"
     },
     "nextUp": {
-      "title": "Aujourd’hui et demain",
+      "title": "À venir",
       "action": "Tout voir"
     },
     "nextUpFallback": {
