@@ -531,7 +531,7 @@
   },
   "circleSetup": {
     "inviteTitle": "Invită-ți echipa",
-    "inviteSubtitle": "Toți cei care se alătură grupului tău văd aceleași sarcini, își preiau rândul și rămân sincronizați automat.",
+    "inviteSubtitle": "Invită alte persoane să împărțiți sarcinile. Aprobă cererile pe pagina principală.",
     "joinTitle": "Alătură-te unui grup",
     "joinSubtitle": "Introdu codul primit și vom trimite o cerere de alăturare — proprietarul grupului trebuie doar să o aprobe.",
     "continue": "Continuă",
@@ -539,7 +539,7 @@
     "joinButton": "Alătură-te grupului",
     "back": "Înapoi",
     "codeCopied": "Cod copiat în clipboard",
-    "linkCopied": "Link copiat în clipboard",
+    "linkCopied": "Invitația și linkul au fost copiate",
     "alreadyMember": "Ești deja membru al acestui grup",
     "joinFailed": "Alăturarea la grup a eșuat"
   },
@@ -548,7 +548,7 @@
     "incompleteTitle": "Linkul de invitație este incomplet",
     "incompleteSubtitle": "Acestui link de invitație îi lipsește codul. Cere persoanei care te-a invitat să trimită un link nou.",
     "goToDonetick": "Mergi la Donetick",
-    "signedOutSubtitle": "Autentifică-te sau creează un cont Donetick pentru a continua. Vom trimite cererea de alăturare după autentificare.",
+    "signedOutSubtitle": "Conectează-te sau creează un cont pentru a verifica invitația. Un administrator trebuie să aprobe cererea.",
     "signIn": "Autentifică-te",
     "createAccount": "Creează un cont",
     "sendingTitle": "Se trimite cererea",
@@ -627,12 +627,12 @@
       "overdue": "Restante",
       "dueToday": "Scadente astăzi",
       "needsReview": "Necesită verificare",
-      "comingUp": "În curând",
+      "comingUp": "Mâine",
       "unplanned": "Neplanificate",
       "allClear": "Nimic restant, nimic în așteptare"
     },
     "nextUp": {
-      "title": "În curând",
+      "title": "Azi și mâine",
       "action": "Vezi tot"
     },
     "nextUpFallback": {

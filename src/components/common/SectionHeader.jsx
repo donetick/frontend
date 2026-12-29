@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 const SectionHeader = ({ action, actionTo, title }) => (
   <Box
     sx={{
-      alignItems: 'baseline',
+      alignItems: 'center',
       display: 'flex',
       gap: 2,
       justifyContent: 'space-between',
@@ -24,16 +24,18 @@ const SectionHeader = ({ action, actionTo, title }) => (
       <Typography
         component={Link}
         to={actionTo}
-        level='body-xs'
+        level='body-sm'
         sx={{
           display: 'inline-flex',
           alignItems: 'center',
           minHeight: 44,
+          minWidth: 44,
+          justifyContent: 'end',
           my: -1.5,
-          color: 'primary.softColor',
+          color: 'text.primary',
           fontWeight: 550,
-          textDecoration: 'none',
-          '&:hover': { textDecoration: 'underline' },
+          textDecoration: 'underline',
+          textUnderlineOffset: '3px',
         }}
       >
         {action}

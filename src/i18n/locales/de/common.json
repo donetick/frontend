@@ -549,7 +549,7 @@
   },
   "circleSetup": {
     "inviteTitle": "Hol dein Team dazu",
-    "inviteSubtitle": "Alle, die deinem Kreis beitreten, sehen dieselben Aufgaben, übernehmen ihren eigenen Anteil und bleiben automatisch synchron.",
+    "inviteSubtitle": "Lade andere ein, Aufgaben zu teilen. Bestätige ihre Anfragen auf der Startseite.",
     "joinTitle": "Einem Kreis beitreten",
     "joinSubtitle": "Gib den erhaltenen Code ein. Wir senden eine Beitrittsanfrage, die nur noch vom Besitzer des Kreises genehmigt werden muss.",
     "continue": "Weiter",
@@ -557,7 +557,7 @@
     "joinButton": "Kreis beitreten",
     "back": "Zurück",
     "codeCopied": "Code in die Zwischenablage kopiert",
-    "linkCopied": "Link in die Zwischenablage kopiert",
+    "linkCopied": "Einladung und Link kopiert",
     "alreadyMember": "Du bist bereits Mitglied dieses Kreises",
     "joinFailed": "Beitritt zum Kreis fehlgeschlagen"
   },
@@ -566,7 +566,7 @@
     "incompleteTitle": "Einladungslink ist unvollständig",
     "incompleteSubtitle": "In diesem Einladungslink fehlt ein Code. Bitte die einladende Person um einen neuen Link.",
     "goToDonetick": "Zu Donetick",
-    "signedOutSubtitle": "Melde dich an oder erstelle ein Donetick-Konto, um fortzufahren. Deine Beitrittsanfrage wird gesendet, sobald du angemeldet bist.",
+    "signedOutSubtitle": "Melde dich an oder erstelle ein Konto, um die Einladung zu prüfen. Ein Kreisadmin muss deine Anfrage bestätigen.",
     "signIn": "Anmelden",
     "createAccount": "Konto erstellen",
     "sendingTitle": "Anfrage wird gesendet",
@@ -641,12 +641,12 @@
       "overdue": "Überfällig",
       "dueToday": "Heute fällig",
       "needsReview": "Prüfung erforderlich",
-      "comingUp": "Demnächst",
+      "comingUp": "Morgen",
       "unplanned": "Nicht geplant",
       "allClear": "Nichts ist überfällig, nichts wartet"
     },
     "nextUp": {
-      "title": "Demnächst",
+      "title": "Heute und morgen",
       "action": "Alle anzeigen"
     },
     "nextUpFallback": {

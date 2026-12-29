@@ -58,7 +58,7 @@ const SettingsNav = ({ sidebar = false }) => {
         display: 'grid',
         gap: sidebar ? 2 : 2.5,
         gridTemplateColumns: 'minmax(0, 1fr)',
-        py: sidebar ? 2 : 0,
+        py: sidebar ? 3 : 0,
       }}
     >
       <Typography

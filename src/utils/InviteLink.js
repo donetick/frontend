@@ -25,7 +25,7 @@ export const buildInviteLink = (inviteCode, apiURL) =>
 
 /**
  * Opens the native share sheet for an invite link, falling back to copying
- * the link where sharing is unavailable (desktop browsers) or fails.
+ * the message and link where sharing is unavailable (desktop browsers) or fails.
  * Resolves to 'shared', 'copied', 'cancelled' or 'failed'.
  */
 export const shareInviteLink = async ({ dialogTitle, text, title, url }) => {
@@ -34,6 +34,8 @@ export const shareInviteLink = async ({ dialogTitle, text, title, url }) => {
     return 'shared'
   } catch (error) {
     if (error?.message?.toLowerCase().includes('cancel')) return 'cancelled'
-    return (await copyText(url)) ? 'copied' : 'failed'
+    return (await copyText([text?.trim(), url].filter(Boolean).join('\n\n')))
+      ? 'copied'
+      : 'failed'
   }
 }

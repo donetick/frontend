@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 
 export const useProjectFilter = (projects, projectsLoaded = false) => {
-  const [, setSearchParams] = useSearchParams()
+  const [searchParams, setSearchParams] = useSearchParams()
   const [selectedProject, setSelectedProject] = useState(() => {
     const saved = localStorage.getItem('selectedProject')
     return saved ? JSON.parse(saved) : null
@@ -31,6 +31,14 @@ export const useProjectFilter = (projects, projectsLoaded = false) => {
       setSelectedProject(finalProject)
       localStorage.setItem('selectedProject', JSON.stringify(finalProject))
 
+      // A project opened from search already has the right URL. Replacing
+      // it again would discard the navigation state used by the Back button.
+      if (
+        finalProject &&
+        searchParams.get('project') === String(finalProject.id)
+      )
+        return
+
       // Must go through the router, not window.history: a raw replaceState
       // leaves useSearchParams() holding the old `?project=` value, and the
       // consumer effect that syncs URL → selection then immediately reapplies
@@ -47,7 +55,7 @@ export const useProjectFilter = (projects, projectsLoaded = false) => {
         { replace: true },
       )
     },
-    [setSearchParams],
+    [searchParams, setSearchParams],
   )
 
   // The cached selection is a whole project object, so a stale one keeps

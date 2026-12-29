@@ -503,7 +503,7 @@
   },
   "circleSetup": {
     "inviteTitle": "Haal je huisgenoten erbij",
-    "inviteSubtitle": "Iedereen die lid wordt van je kring ziet dezelfde taken, komt zelf aan de beurt en blijft automatisch gesynchroniseerd.",
+    "inviteSubtitle": "Nodig anderen uit om taken te delen en keur hun verzoeken goed op de startpagina.",
     "joinTitle": "Lid worden van een kring",
     "joinSubtitle": "Voer de code in die je hebt gekregen, dan sturen we een verzoek om lid te worden — de eigenaar van de kring hoeft het alleen goed te keuren.",
     "continue": "Doorgaan",
@@ -511,7 +511,7 @@
     "joinButton": "Lid worden",
     "back": "Terug",
     "codeCopied": "Code gekopieerd naar klembord",
-    "linkCopied": "Link gekopieerd naar klembord",
+    "linkCopied": "Uitnodiging en link gekopieerd",
     "alreadyMember": "Je bent al lid van deze kring",
     "joinFailed": "Lid worden van kring mislukt"
   },
@@ -520,7 +520,7 @@
     "incompleteTitle": "Uitnodigingslink is onvolledig",
     "incompleteSubtitle": "Deze uitnodigingslink mist een code. Vraag degene die je uitnodigde om een nieuwe link.",
     "goToDonetick": "Naar Donetick",
-    "signedOutSubtitle": "Log in of maak een Donetick-account aan om verder te gaan. We sturen je verzoek zodra je bent ingelogd.",
+    "signedOutSubtitle": "Log in of maak een account aan om de uitnodiging te bekijken. Een beheerder moet je verzoek goedkeuren.",
     "signIn": "Inloggen",
     "createAccount": "Account aanmaken",
     "sendingTitle": "Je verzoek wordt verstuurd",
@@ -595,12 +595,12 @@
       "overdue": "Achterstallig",
       "dueToday": "Vandaag",
       "needsReview": "Te beoordelen",
-      "comingUp": "Binnenkort",
+      "comingUp": "Morgen",
       "unplanned": "Ongepland",
       "allClear": "Niets achterstallig, niets wachtend"
     },
     "nextUp": {
-      "title": "Binnenkort",
+      "title": "Vandaag en morgen",
       "action": "Alles bekijken"
     },
     "nextUpFallback": {

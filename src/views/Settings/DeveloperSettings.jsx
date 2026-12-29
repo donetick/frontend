@@ -30,8 +30,18 @@ import BulkTaskImportModal from '../components/BulkTaskImportModal'
 import FeedbackModal from '../Modals/FeedbackModal'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import PolicyUpdateModal from '../Modals/PolicyUpdateModal'
+import SettingsLayout from './SettingsLayout'
 
 const DeveloperSettings = () => {
+  const { t } = useTranslation('settings')
+  return (
+    <SettingsLayout title={t('overview.sections.developer.title')}>
+      <DeveloperTools />
+    </SettingsLayout>
+  )
+}
+
+const DeveloperTools = () => {
   const { t } = useTranslation('settings')
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -451,17 +461,11 @@ const DeveloperSettings = () => {
   }
 
   return (
-    <div className='grid gap-4 py-4' id='developer'>
+    <div className='grid gap-4' id='developer'>
       {bulkImportOpen && (
         <BulkTaskImportModal onClose={() => setBulkImportOpen(false)} />
       )}
-      <Typography level='h3'>Developer Settings</Typography>
-      <Divider />
-      <Typography level='body-md'>
-        {t('developer.intro')}
-        state. This information is useful for debugging and development
-        purposes.
-      </Typography>
+      <Typography level='body-sm'>{t('developer.intro')}</Typography>
 
       <Card variant='outlined'>
         <Typography level='title-lg'>{t('chores:bulkImport.title')}</Typography>

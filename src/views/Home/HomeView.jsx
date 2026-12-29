@@ -38,6 +38,7 @@ import { useChoreActions } from '../Chores/hooks/useChoreActions'
 import { useChoreModals } from '../Chores/hooks/useChoreModals'
 import TaskInput from '../components/AddTaskModal'
 import InlineLayoutEditor from '../components/InlineLayoutEditor'
+import InvitePeople from '../components/InvitePeople'
 import LoadingComponent from '../components/Loading'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import CaptureBar from './components/CaptureBar'
@@ -398,7 +399,22 @@ const HomeView = () => {
           </>
         )}
 
-        {showClearState && (
+        {showClearState && unplanned.length > 0 && (
+          <>
+            <SectionHeader
+              title={t('home.triage.unplanned')}
+              action={t('home.nextUp.action')}
+              actionTo='/chores?filterId=unplanned'
+            />
+            <HomeChoreList
+              chores={unplanned.slice(0, 3)}
+              performers={performers}
+              onAction={handleChoreAction}
+              userProfile={userProfile}
+            />
+          </>
+        )}
+        {showClearState && unplanned.length === 0 && (
           <Sheet
             variant='soft'
             sx={{
@@ -450,42 +466,14 @@ const HomeView = () => {
   }
 
   const renderSection = ({ id }) => {
-    if (hasAnyTask || id === 'greeting') return homeSections[id]
-    if (id === 'circle' && circle.length === 0) {
+    if (id === 'circle' && membersData?.res?.length === 1) {
       return (
-        <>
-          <SectionHeader title={t('home.circle.title')} />
-          <Sheet
-            variant='soft'
-            sx={{
-              borderRadius: 'lg',
-              display: 'grid',
-              gap: 1,
-              px: 2,
-              py: 2,
-            }}
-          >
-            <Typography level='title-sm'>
-              {t('home.circle.emptyTitle')}
-            </Typography>
-            <Typography level='body-sm' textColor='text.secondary'>
-              {t('home.circle.emptyBody')}
-            </Typography>
-            <Button
-              component={Link}
-              to='/settings/circle'
-              variant='soft'
-              size='sm'
-              startDecorator={<GroupAdd />}
-              sx={{ justifySelf: 'start' }}
-            >
-              {t('home.circle.emptyAction')}
-            </Button>
-          </Sheet>
-        </>
+        <Box sx={{ mt: 1.5 }}>
+          <InvitePeople source='home' />
+        </Box>
       )
     }
-    return null
+    return hasAnyTask || id === 'greeting' ? homeSections[id] : null
   }
 
   const visibleSections = sections
@@ -510,6 +498,7 @@ const HomeView = () => {
       0,
       <EmptyState
         key='first-task'
+        size='sm'
         icon={<AddTask />}
         title={t('home.firstTask.title')}
         description={t('home.firstTask.description')}
@@ -560,6 +549,20 @@ const HomeView = () => {
             onCustomizeLayout={() => setEditingLayout(true)}
           />
           <AwayLine />
+          {currentMember?.role === 'admin' &&
+            !impersonatedUser &&
+            membersData.pendingCount > 0 && (
+              <Button
+                component={Link}
+                to='/settings/circle?focus=requests'
+                variant='soft'
+                startDecorator={<GroupAdd />}
+                sx={{ mb: 1.5, minHeight: 44 }}
+              >
+                {t('settings:circleSettings.circleMemberRequests')} (
+                {membersData.pendingCount})
+              </Button>
+            )}
           {visibleSections}
           <CaptureBar onCapture={openCapture} />
         </>

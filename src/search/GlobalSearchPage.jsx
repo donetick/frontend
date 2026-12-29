@@ -1,32 +1,20 @@
-import { useEffect } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
 
 import { useGlobalSearch } from './GlobalSearchContext'
 import GlobalSearchPalette from './GlobalSearchPalette'
 
 const GlobalSearchPage = () => {
   const location = useLocation()
-  const navigate = useNavigate()
-  const { documents, isLoading, loadDocuments } = useGlobalSearch()
-
-  useEffect(() => {
-    loadDocuments()
-  }, [loadDocuments])
-
-  const handleClose = () => {
-    if (window.history.state?.idx > 0) navigate(-1)
-    else navigate('/chores', { replace: true })
-  }
-
+  const { closeSearch, rememberSearch, saved } = useGlobalSearch()
   return (
     <GlobalSearchPalette
-      documents={documents}
+      key={location.key}
       initialQuery={location.state?.initialQuery || ''}
-      isLoading={isLoading}
-      onClose={handleClose}
+      saved={saved}
+      onSelect={rememberSearch}
+      onClose={closeSearch}
       presentation='page'
     />
   )
 }
-
 export default GlobalSearchPage

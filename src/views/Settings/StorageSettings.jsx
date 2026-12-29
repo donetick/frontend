@@ -1,5 +1,5 @@
 import { Capacitor } from '@capacitor/core'
-import { Button, Card, Chip, LinearProgress, Typography } from '@mui/joy'
+import { Button, Chip, LinearProgress, Typography } from '@mui/joy'
 import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -11,6 +11,7 @@ import { GetStorageUsage } from '../../utils/Fetcher'
 import { isPlusAccount } from '../../utils/Helpers'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import SettingsLayout from './SettingsLayout'
+import SettingsSection from './SettingsSection'
 
 const StorageSettings = () => {
   const { t } = useTranslation('settings')
@@ -79,8 +80,7 @@ const StorageSettings = () => {
   return (
     <SettingsLayout title={t('storage.title')}>
       <div className='grid gap-4' id='storage'>
-        <Card className='p-4'>
-          <Typography level='title-sm'>{t('storage.serverTitle')}</Typography>
+        <SettingsSection title={t('storage.serverTitle')}>
           {cloudLoading || (isCloud && profileLoading) || usageLoading ? (
             <>
               <LinearProgress sx={{ mb: 1 }} />
@@ -127,14 +127,15 @@ const StorageSettings = () => {
               </Typography>
             </>
           )}
-        </Card>
+        </SettingsSection>
 
-        <Card className='p-4'>
-          <Typography level='title-sm'>
-            {Capacitor.isNativePlatform()
+        <SettingsSection
+          title={
+            Capacitor.isNativePlatform()
               ? t('storage.localTitleApp')
-              : t('storage.localTitleBrowser')}
-          </Typography>
+              : t('storage.localTitleBrowser')
+          }
+        >
           <Typography level='body-sm' sx={{ mb: 1 }}>
             {t('storage.localDescription')}
           </Typography>
@@ -157,16 +158,17 @@ const StorageSettings = () => {
           >
             {t('storage.clearLocal')}
           </Button>
-        </Card>
+        </SettingsSection>
 
         {Capacitor.isNativePlatform() && (
-          <Card className='p-4'>
-            <Typography level='title-sm'>
-              {t('storage.appPreferences')}
-              <Chip variant='soft' color='info' sx={{ ml: 1 }}>
+          <SettingsSection
+            title={t('storage.appPreferences')}
+            action={
+              <Chip variant='soft' color='neutral'>
                 {t('storage.deviceOnly')}
               </Chip>
-            </Typography>
+            }
+          >
             <Typography level='body-sm' sx={{ mb: 1 }}>
               {t('storage.appPreferencesDescription')}
             </Typography>
@@ -195,7 +197,7 @@ const StorageSettings = () => {
             >
               {t('storage.clearPreferences')}
             </Button>
-          </Card>
+          </SettingsSection>
         )}
 
         {/* Modals */}

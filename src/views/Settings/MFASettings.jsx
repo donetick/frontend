@@ -1,4 +1,4 @@
-import { CheckCircle, Security, Smartphone } from '@mui/icons-material'
+import { CheckCircle, Smartphone } from '@mui/icons-material'
 import { Alert, Box, Button, Card, Input, Stack, Typography } from '@mui/joy'
 import QRCode from 'qrcode'
 import { useEffect, useState } from 'react'
@@ -14,6 +14,7 @@ import {
 } from '../../utils/Fetcher'
 import LoadingComponent from '../components/Loading'
 import SettingsLayout from './SettingsLayout'
+import SettingsRow, { SettingsRows } from './SettingsRow'
 
 const MFASettings = () => {
   const { t } = useTranslation('settings')
@@ -193,40 +194,28 @@ const MFASettings = () => {
           </Alert>
         )}
 
-        <Card variant='outlined'>
-          <Box className='flex items-center justify-between'>
-            <Box className='flex items-center gap-3'>
-              <Security color='primary' />
-              <Box>
-                <Typography level='title-md'>{t('mfa.twoFactor')}</Typography>
-                <Typography level='body-sm' sx={{ color: 'text.secondary' }}>
-                  {mfaEnabled
-                    ? t('mfa.enabledSubtitle')
-                    : t('mfa.disabledSubtitle')}
-                </Typography>
-              </Box>
-            </Box>
-            <Box className='flex items-center gap-2'>
-              {mfaEnabled ? (
-                <Button
-                  color='danger'
-                  variant='outlined'
-                  onClick={() => setDisableModalOpen(true)}
-                >
-                  {t('mfa.disable')}
-                </Button>
-              ) : (
-                <Button
-                  color='primary'
-                  variant='solid'
-                  onClick={handleSetupMFA}
-                >
-                  {t('mfa.enable')}
-                </Button>
-              )}
-            </Box>
-          </Box>
-        </Card>
+        <SettingsRows>
+          <SettingsRow
+            title={t('mfa.twoFactor')}
+            hint={
+              mfaEnabled ? t('mfa.enabledSubtitle') : t('mfa.disabledSubtitle')
+            }
+          >
+            {mfaEnabled ? (
+              <Button
+                color='danger'
+                variant='outlined'
+                onClick={() => setDisableModalOpen(true)}
+              >
+                {t('mfa.disable')}
+              </Button>
+            ) : (
+              <Button color='primary' variant='solid' onClick={handleSetupMFA}>
+                {t('mfa.enable')}
+              </Button>
+            )}
+          </SettingsRow>
+        </SettingsRows>
         {/*
       {mfaEnabled && (
         <Card variant='outlined'>

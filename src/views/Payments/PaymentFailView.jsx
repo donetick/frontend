@@ -4,17 +4,25 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import Logo from '../../Logo'
+import {
+  isCircleCheckout,
+  rememberCircleCheckout,
+} from '../../utils/CheckoutReturn'
 
 const PaymentCancelledView = () => {
   const { t } = useTranslation('settings')
   const navigate = useNavigate()
+  const fromCircle = isCircleCheckout()
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      navigate('/chores')
+      rememberCircleCheckout(false)
+      navigate(fromCircle ? '/settings/circle?focus=requests' : '/chores', {
+        replace: true,
+      })
     }, 5000)
     return () => clearTimeout(timer)
-  }, [navigate])
+  }, [navigate, fromCircle])
 
   return (
     <Container component='main' maxWidth='xs'>
@@ -43,7 +51,11 @@ const PaymentCancelledView = () => {
             {t('payment.cancelledTitle')}
           </Typography>
           <Typography level='body-md' sx={{ mb: 2 }}>
-            {t('payment.cancelledRedirect')}
+            {t(
+              fromCircle
+                ? 'payment.circleRedirect'
+                : 'payment.cancelledRedirect',
+            )}
           </Typography>
         </Sheet>
       </Box>

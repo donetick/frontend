@@ -1,4 +1,4 @@
-import { Chip, Switch } from '@mui/joy'
+import { Box, Chip, Switch } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -15,6 +15,7 @@ import {
 import { syncEngine } from '../../utils/SyncEngine'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import SettingsLayout from './SettingsLayout'
+import { SettingsSubpages } from './SettingsLinks'
 import SettingsRow, { SettingsRows } from './SettingsRow'
 
 const AdvancedSettings = () => {
@@ -124,6 +125,9 @@ const AdvancedSettings = () => {
         </SettingsRow>
         <RealTimeSettings />
       </SettingsRows>
+      <Box sx={{ mt: 2 }}>
+        <SettingsSubpages parent='advanced' />
+      </Box>
       {confirmModalConfig?.isOpen && (
         <ConfirmationModal config={confirmModalConfig} />
       )}

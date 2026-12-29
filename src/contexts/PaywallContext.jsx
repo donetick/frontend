@@ -21,6 +21,7 @@ import {
 // analytics event, so we can see which gate actually drives upgrades.
 export const PAYWALL_REASON = {
   ADVANCED_REMINDERS: 'advanced_reminders',
+  TASK_SUMMARIES: 'task_summaries',
   REMINDER_CHANNELS: 'reminder_channels',
   HISTORY_WINDOW: 'history_window',
   THING_TRIGGERS: 'thing_triggers',
