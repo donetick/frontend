@@ -190,6 +190,9 @@ const evaluateDueDate = (chore, operator, value) => {
     case 'isOverdue':
       return isOverdue(chore, now)
 
+    case 'isDueLaterToday':
+      return dueDate >= now && dueDate < tomorrow
+
     case 'isDueToday':
       return dueDate.toDateString() === today.toDateString()
 
@@ -377,7 +380,13 @@ export const validateFilter = (filter, context = {}) => {
     // Check assignee references
     if (
       type === 'assignee' &&
-      !['me', 'others', 'anyone', 'available_for_me'].includes(value)
+      ![
+        'me',
+        'others',
+        'anyone',
+        'available_for_me',
+        'assigned_to_me',
+      ].includes(value)
     ) {
       const userIds = Array.isArray(value) ? value : [value]
       const invalidUsers = userIds.filter(

@@ -8,7 +8,12 @@ import { isPlusHistoryWindow } from '../../utils/entitlements'
 import { resolvePhotoURL } from '../../utils/Helpers'
 import { PERIODS } from './useActivity'
 
-export function PeriodSelect({ days, onChange, summary }) {
+export function PeriodSelect({
+  days,
+  includeToday = false,
+  onChange,
+  summary,
+}) {
   const { t } = useTranslation('history')
   const { isPlus } = usePaywall()
   return (
@@ -34,6 +39,11 @@ export function PeriodSelect({ days, onChange, summary }) {
       onChange={(_, value) => value && onChange(value)}
       renderValue={summary ? () => summary : undefined}
     >
+      {includeToday && (
+        <Option value={1} sx={{ minHeight: 44 }}>
+          {t('common:calendar.today')}
+        </Option>
+      )}
       {PERIODS.map(count => (
         <Option key={count} value={count} sx={{ minHeight: 44 }}>
           {t('points:cards.period.lastDays', { count })}
@@ -111,6 +121,7 @@ MemberSelect.propTypes = {
 }
 PeriodSelect.propTypes = {
   days: PropTypes.number.isRequired,
+  includeToday: PropTypes.bool,
   onChange: PropTypes.func.isRequired,
   summary: PropTypes.string,
 }

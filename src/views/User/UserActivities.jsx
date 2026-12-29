@@ -16,6 +16,7 @@ import {
   Typography,
 } from '@mui/joy'
 import Fuse from 'fuse.js'
+import moment from 'moment'
 import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -27,18 +28,21 @@ import { useSortPanelItems } from '../../components/common/useSortPanelItems'
 import { PageActionsSlot } from '../../components/PageActions'
 import PageHeader from '../../components/PageHeader'
 import { useFilter } from '../../hooks/useFilter'
+import { useMinuteTick } from '../../hooks/useMinuteTick'
 import { useCircleMembers } from '../../queries/UserQueries'
+import { ChoreHistoryStatus } from '../../utils/Chores'
 import { getSafeBottomPadding } from '../../utils/SafeAreaUtils'
 import ActivityBreakdown from '../History/ActivityBreakdown'
 import { MemberSelect, PeriodSelect } from '../History/ActivityControls'
 import ActivityList from '../History/ActivityList'
-import { HISTORY_STATUS } from '../History/historyStatus'
+import { HISTORY_STATUS, isCompletedOnDay } from '../History/historyStatus'
 import { useActivity, useActivityScope } from '../History/useActivity'
 import { useLabels } from '../Labels/LabelQueries'
 
 export default function UserActivities() {
   const { t } = useTranslation('history')
-  const { days, hasPoints, member, setDays, update } = useActivityScope()
+  const { completedOnly, days, hasPoints, member, setDays, today, update } =
+    useActivityScope()
   const { entries, isLoading } = useActivity(days)
   const { data: circle } = useCircleMembers()
   const members = circle?.res || []
@@ -125,23 +129,42 @@ export default function UserActivities() {
     ],
     [userLabels, t],
   )
+  useMinuteTick()
+  const day = today ? moment().startOf('day').valueOf() : null
   const selected = useMemo(
-    () => (member ? entries.filter(e => e.completedBy === member) : entries),
-    [entries, member],
+    () =>
+      entries.filter(
+        entry =>
+          (!member || String(entry.completedBy) === String(member)) &&
+          (!today || moment(entry.at).isSame(day, 'day')),
+      ),
+    [entries, member, today, day],
   )
   const scoped = useMemo(
-    () => (hasPoints ? selected.filter(e => e.points > 0) : selected),
-    [selected, hasPoints],
+    () =>
+      selected.filter(
+        entry =>
+          (!hasPoints || entry.points > 0) &&
+          (!completedOnly ||
+            (today
+              ? isCompletedOnDay(entry, day)
+              : Number(entry.status) === ChoreHistoryStatus.COMPLETED)),
+      ),
+    [selected, hasPoints, completedOnly, today, day],
   )
   const { activeFilters, clearAll, filteredData, setFilter } = useFilter(
     scoped,
     filterDefs,
   )
-  const filters = { ...activeFilters, ...(hasPoints && { hasPoints: true }) }
+  const filters = {
+    ...activeFilters,
+    ...(completedOnly && { status: [ChoreHistoryStatus.COMPLETED] }),
+    ...(hasPoints && { hasPoints: true }),
+  }
   const hasFilters = Object.keys(filters).length > 0
   const clearFilters = () => {
     clearAll()
-    update({ member: null, days: null, hasPoints: null })
+    update({ member: null, days: null, hasPoints: null, status: null })
   }
   const fuse = useMemo(
     () =>
@@ -165,7 +188,7 @@ export default function UserActivities() {
       return direction * (a.timestamp - b.timestamp)
     })
   }, [searchTerm, fuse, filteredData, sortBy, sortDirection])
-  const noMatches = hasFilters || !!searchTerm.trim() || !!member
+  const noMatches = today || hasFilters || !!searchTerm.trim() || !!member
   return (
     <Container
       maxWidth='md'
@@ -222,7 +245,7 @@ export default function UserActivities() {
           value={member}
           onChange={value => update({ member: value })}
         />
-        <PeriodSelect days={days} onChange={setDays} />
+        <PeriodSelect includeToday days={today ? 1 : days} onChange={setDays} />
         <IconButton
           sx={{ marginInlineStart: 'auto' }}
           aria-label={t('common:filterBar.filtersButton')}
@@ -244,11 +267,12 @@ export default function UserActivities() {
           },
         ]}
         activeFilters={filters}
-        onSetFilter={(key, value) =>
-          key === 'hasPoints'
-            ? update({ hasPoints: value ? 1 : null })
-            : setFilter(key, value)
-        }
+        onSetFilter={(key, value) => {
+          if (key === 'hasPoints')
+            return update({ hasPoints: value ? 1 : null })
+          if (key === 'status' && completedOnly) update({ status: null })
+          setFilter(key, value)
+        }}
         onClearAll={clearFilters}
         resultCount={rows.length}
         totalCount={selected.length}
@@ -306,7 +330,7 @@ export default function UserActivities() {
       )}
       {showBreakdown && (
         <ActivityBreakdown
-          days={days}
+          days={today ? 1 : days}
           person={person}
           members={members}
           entries={rows}

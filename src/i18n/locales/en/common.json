@@ -778,6 +778,16 @@
         "body": "Home fills in as you add tasks."
       }
     },
+    "day": {
+      "remaining_one": "{{count}} task left today",
+      "remaining_other": "{{count}} tasks left today",
+      "pending_one": "{{count}} task awaiting approval",
+      "pending_other": "{{count}} tasks awaiting approval",
+      "clear": "All clear for today",
+      "done_one": "{{count}} completed",
+      "done_other": "{{count}} completed",
+      "progress": "Daily progress"
+    },
     "triage": {
       "overdue": "Overdue",
       "dueToday": "Due today",
@@ -816,6 +826,9 @@
     "circle": {
       "title": "Your circle",
       "action": "Manage Circle",
+      "progress": "{{done}} of {{total}}",
+      "allDone": "All done",
+      "nothingDue": "Nothing due",
       "open_one": "{{count}} open",
       "open_other": "{{count}} open",
       "late_one": "{{count}} overdue",

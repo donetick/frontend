@@ -1,18 +1,9 @@
-import { CheckCircleOutline } from '@mui/icons-material'
 import { Box, Sheet, Typography } from '@mui/joy'
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
-/**
- * Three buttons, not three metrics. Each one navigates into the task list with
- * the matching smart-insight filter already applied, so a count is never a
- * dead end. Categories with nothing in them are dropped rather than shown as a
- * zero — a screen of zeros reads as a dashboard, and this is not one.
- *
- * The `filterId` values must stay in step with INSIGHT_FILTER_DEFS in
- * SmartInsightsCard, which is what /chores reads back out of the URL.
- */
+// Each card opens the same scoped filter that supplied its count.
 const TriageRow = ({
   comingUp,
   dueToday,
@@ -28,7 +19,7 @@ const TriageRow = ({
     {
       color: 'danger',
       count: overdue,
-      filterId: `home-overdue-${taskScope}`,
+      filterId: 'overdue',
       key: 'overdue',
     },
     {
@@ -57,28 +48,7 @@ const TriageRow = ({
     },
   ].filter(tile => tile.count > 0)
 
-  if (tiles.length === 0) {
-    return (
-      <Sheet
-        variant='soft'
-        color='success'
-        role='status'
-        sx={{
-          alignItems: 'center',
-          borderRadius: 'lg',
-          display: 'flex',
-          gap: 1.25,
-          px: 1.75,
-          py: 1.5,
-        }}
-      >
-        <CheckCircleOutline sx={{ fontSize: 20 }} />
-        <Typography level='body-sm' fontWeight={600} sx={{ color: 'inherit' }}>
-          {t('home.triage.allClear')}
-        </Typography>
-      </Sheet>
-    )
-  }
+  if (!tiles.length) return null
 
   // One category on its own is a statement, not a comparison, so it spans the
   // row and reads left to right instead of sitting orphaned in the corner.
@@ -93,7 +63,9 @@ const TriageRow = ({
           type='button'
           variant='soft'
           color={tile.color}
-          onClick={() => navigate(`/chores?filterId=${tile.filterId}`)}
+          onClick={() =>
+            navigate(`/chores?filterId=home-${tile.filterId}-${taskScope}`)
+          }
           sx={{
             border: 'none',
             borderRadius: 'lg',

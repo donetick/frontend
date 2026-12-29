@@ -269,7 +269,7 @@ const MyChores = () => {
     tempFilterMeta,
     updateFilter,
   } = useCustomFilters(
-    searchParams.get('filterId')?.startsWith('home-overdue-')
+    searchParams.get('filterId')?.startsWith('home-')
       ? chores
       : nonProjectFilteredChores,
     membersData?.res,
