@@ -1,6 +1,5 @@
 import {
   CalendarMonth,
-  Check,
   DateRange,
   EventNote,
   ExpandMore,
@@ -43,6 +42,7 @@ import {
   MONTH_DAY,
   WEEKDAY_MONTH_DAY,
 } from '../../../utils/IntlFormat'
+import DateShortcuts from '../../components/DateShortcuts'
 import DueCalendar from '../../components/DueCalendar'
 
 function dateRange(days) {
@@ -227,41 +227,12 @@ const CatchUpSheet = ({ onClose, tasks, workload = [] }) => {
   }
 
   const shortcuts = (options, current, select) => (
-    <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', mb: 1.5 }}>
-      {options.map(([key, label, Icon]) => {
-        const active = current === key
-        return (
-          <Button
-            key={key}
-            size='sm'
-            variant='soft'
-            disabled={busy}
-            startDecorator={
-              active ? (
-                <Check sx={{ fontSize: 16 }} />
-              ) : (
-                <Icon sx={{ fontSize: 16 }} />
-              )
-            }
-            color={active ? 'primary' : 'neutral'}
-            aria-pressed={active}
-            sx={{
-              borderRadius: 20,
-              minHeight: 44,
-              px: 1.5,
-              '--Button-gap': '5px',
-              color: 'text.primary',
-              ...(active && {
-                boxShadow: 'inset 0 0 0 1px var(--joy-palette-primary-500)',
-              }),
-            }}
-            onClick={() => select(key)}
-          >
-            {label}
-          </Button>
-        )
-      })}
-    </Box>
+    <DateShortcuts
+      options={options}
+      isSelected={key => key === current}
+      onSelect={select}
+      disabled={busy}
+    />
   )
   const dayShortcuts = (value, onChange) =>
     shortcuts(
