@@ -165,7 +165,7 @@ const ProjectBoardCard = memo(function ProjectBoardCard({
           {chore.nextDueDate && (
             <Typography
               component='time'
-              dateTime={chore.nextDueDate}
+              dateTime={chore.plannedFor ?? chore.nextDueDate}
               sx={{
                 ...metadataSx,
                 color:

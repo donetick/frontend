@@ -1,5 +1,32 @@
 {
   "title": "Tasks",
+  "catchUp": {
+    "start_one": "Plan {{count}} overdue task",
+    "start_other": "Plan {{count}} overdue tasks",
+    "title": "Plan catch-up",
+    "plan": "Plan for another day",
+    "edit": "Change or remove plan",
+    "hint": "Choose when to catch up. Your regular schedule stays the same.",
+    "shared": "Anyone who can see these tasks can see the plan.",
+    "oneDay": "Pick a day",
+    "allOn": "Pick one day for all tasks",
+    "summary_one": "{{range}} · {{count}} task",
+    "summary_other": "{{range}} · {{count}} tasks",
+    "spread_one": "{{count}} day",
+    "spread_other": "{{count}} days",
+    "dateFor": "Planned day for {{name}}",
+    "original": "Originally due {{date}}",
+    "planned": "Planned for {{date}}",
+    "remove": "Remove plan",
+    "removed": "Plan removed",
+    "save": "Save plan",
+    "apply_one": "Plan {{count}} task",
+    "apply_other": "Plan {{count}} tasks",
+    "saved_one": "Planned {{count}} task",
+    "saved_other": "Planned {{count}} tasks",
+    "failed_one": "Couldn’t save the plan for this task. Check its current date and try again.",
+    "failed_other": "Couldn’t save plans for these {{count}} tasks. Check their current dates and try again."
+  },
   "templateLibrary": {
     "title": "Ready-made routines",
     "steps": {

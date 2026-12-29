@@ -106,9 +106,9 @@ const LabelDetailView = () => {
   // to more than the task count.
   const bucketOf = chore => {
     if (isOnHold(chore)) return 'onHold'
-    if (!chore.nextDueDate) return 'undated'
-    if (moment(chore.nextDueDate).isBefore()) return 'overdue'
-    if (moment(chore.nextDueDate).isSame(moment(), 'day')) return 'today'
+    if (!activeDueDate(chore)) return 'undated'
+    if (moment(activeDueDate(chore)).isBefore()) return 'overdue'
+    if (moment(activeDueDate(chore)).isSame(moment(), 'day')) return 'today'
     return 'upcoming'
   }
 

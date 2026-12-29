@@ -108,7 +108,7 @@ export const useChoresByDay = chores =>
     const map = new Map()
     for (const chore of chores) {
       if (!activeDueDate(chore)) continue
-      const key = dayKey(chore.nextDueDate)
+      const key = dayKey(activeDueDate(chore))
       if (!map.has(key)) map.set(key, [])
       map.get(key).push(chore)
     }
@@ -121,7 +121,7 @@ export const useBusyMonths = chores =>
     const months = new Set()
     for (const chore of chores) {
       if (activeDueDate(chore))
-        months.add(moment(chore.nextDueDate).format('YYYY-MM'))
+        months.add(moment(activeDueDate(chore)).format('YYYY-MM'))
     }
     return months
   }, [chores])

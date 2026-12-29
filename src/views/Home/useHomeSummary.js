@@ -50,11 +50,11 @@ export const DEFAULT_PROJECT_ID = 'default'
  * right for a triage list, but Home's queue is a small, date-ordered lookahead.
  */
 const dueDateFirstSorter = (a, b) => {
-  if (!a.nextDueDate && !b.nextDueDate) return 0
-  if (!a.nextDueDate) return 1
-  if (!b.nextDueDate) return -1
+  if (!activeDueDate(a) && !activeDueDate(b)) return 0
+  if (!activeDueDate(a)) return 1
+  if (!activeDueDate(b)) return -1
 
-  const dueDiff = new Date(a.nextDueDate) - new Date(b.nextDueDate)
+  const dueDiff = new Date(activeDueDate(a)) - new Date(activeDueDate(b))
   if (dueDiff !== 0) return dueDiff
 
   return priorityOrder.indexOf(a.priority) - priorityOrder.indexOf(b.priority)
@@ -121,8 +121,8 @@ const useHomeSummary = (
       chore =>
         chore.status !== ChoreStatus.PENDING_APPROVAL &&
         activeDueDate(chore) &&
-        moment(chore.nextDueDate).isAfter(endOfTomorrow) &&
-        moment(chore.nextDueDate).isBefore(
+        moment(activeDueDate(chore)).isAfter(endOfTomorrow) &&
+        moment(activeDueDate(chore)).isBefore(
           moment().startOf('day').add(HORIZON_DAYS, 'days'),
         ),
     )

@@ -581,12 +581,13 @@ export const useChoreActions = ({
               const response = await UpdateDueDate(chore.id, extraData.date)
               if (response.ok) {
                 patchTaskDetail(queryClient, chore.id, {
+                  plannedFor: null,
                   nextDueDate: extraData.date,
                 })
                 const eventType =
                   extraData.date === null ? 'due-date-removed' : 'rescheduled'
                 updateChoreInState(
-                  { ...chore, nextDueDate: extraData.date },
+                  { ...chore, plannedFor: null, nextDueDate: extraData.date },
                   eventType,
                 )
               } else {
@@ -612,7 +613,7 @@ export const useChoreActions = ({
                 const eventType =
                   extraData.date === null ? 'due-date-removed' : 'rescheduled'
                 updateChoreInState(
-                  { ...chore, nextDueDate: extraData.date },
+                  { ...chore, plannedFor: null, nextDueDate: extraData.date },
                   eventType,
                 )
                 queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
@@ -733,9 +734,12 @@ export const useChoreActions = ({
       try {
         const response = await UpdateDueDate(modalChore.id, newDate)
         if (response.ok) {
-          patchTaskDetail(queryClient, modalChore.id, { nextDueDate: newDate })
+          patchTaskDetail(queryClient, modalChore.id, {
+            plannedFor: null,
+            nextDueDate: newDate,
+          })
           updateChoreInState(
-            { ...modalChore, nextDueDate: newDate },
+            { ...modalChore, plannedFor: null, nextDueDate: newDate },
             'rescheduled',
           )
         } else {
@@ -756,7 +760,7 @@ export const useChoreActions = ({
             },
           )
           updateChoreInState(
-            { ...modalChore, nextDueDate: newDate },
+            { ...modalChore, plannedFor: null, nextDueDate: newDate },
             'rescheduled',
           )
           queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
@@ -1250,7 +1254,10 @@ export const useChoreActions = ({
         perChore: async chore => {
           const nextDueDate = dueDateFor(chore)
           await expectOk(UpdateDueDate(chore.id, nextDueDate))
-          patchTaskDetail(queryClient, chore.id, { nextDueDate })
+          patchTaskDetail(queryClient, chore.id, {
+            plannedFor: null,
+            nextDueDate,
+          })
         },
         successTitle: clearing
           ? t('actions.bulk.dueDateRemovedTitle')
@@ -1263,6 +1270,7 @@ export const useChoreActions = ({
           patchLocalChores(
             succeeded.map(c => c.id),
             chore => ({
+              plannedFor: null,
               nextDueDate: dueDateFor(chore),
             }),
           ),

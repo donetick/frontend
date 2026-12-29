@@ -209,7 +209,7 @@ const CalendarCard = ({ chores }) => {
                 const count = chores.filter(chore => {
                   if (!activeDueDate(chore)) return false
                   const choreDate = new Date(
-                    chore.nextDueDate,
+                    chore.plannedFor ?? chore.nextDueDate,
                   ).toLocaleDateString()
                   const selectedLocalDate = selectedDate.toLocaleDateString()
                   return choreDate === selectedLocalDate
@@ -235,12 +235,16 @@ const CalendarCard = ({ chores }) => {
               .filter(chore => {
                 if (!activeDueDate(chore)) return false
                 const choreDate = new Date(
-                  chore.nextDueDate,
+                  chore.plannedFor ?? chore.nextDueDate,
                 ).toLocaleDateString()
                 const selectedLocalDate = selectedDate.toLocaleDateString()
                 return choreDate === selectedLocalDate
               })
-              .sort((a, b) => moment(a.nextDueDate).diff(moment(b.nextDueDate)))
+              .sort((a, b) =>
+                moment(a.plannedFor ?? a.nextDueDate).diff(
+                  moment(b.plannedFor ?? b.nextDueDate),
+                ),
+              )
               .map((chore, idx) => (
                 <Box
                   key={idx}
@@ -298,7 +302,7 @@ const CalendarCard = ({ chores }) => {
                         color: 'neutral.500',
                       }}
                     >
-                      {fmt.time(chore.nextDueDate)}
+                      {fmt.time(chore.plannedFor ?? chore.nextDueDate)}
                     </Typography>
                     {/* <Typography
                       level='body-xs'

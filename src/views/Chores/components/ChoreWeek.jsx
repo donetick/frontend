@@ -75,7 +75,11 @@ const ChoreWeek = ({
         ? chores
         : chores.map(chore =>
             pendingMoves[chore.id]
-              ? { ...chore, nextDueDate: pendingMoves[chore.id] }
+              ? {
+                  ...chore,
+                  plannedFor: null,
+                  nextDueDate: pendingMoves[chore.id],
+                }
               : chore,
           ),
     [chores, pendingMoves],

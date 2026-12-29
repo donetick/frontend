@@ -22,6 +22,8 @@ import { useImpersonateUser } from '../../contexts/ImpersonateUserContext'
 import { TEMPLATE_ENTRY_POINT } from '../../data/taskTemplates'
 import { useChores } from '../../queries/ChoreQueries'
 import { useNotification } from '../../service/NotificationProvider'
+import { canPlan } from '../../utils/CatchUp'
+import { canEditChore } from '../../utils/ChoreAccess'
 import { ChoreSorter } from '../../utils/Chores'
 import {
   DEFAULT_HOME_SECTIONS_CONFIG,
@@ -33,6 +35,7 @@ import {
 } from '../../utils/HomeSectionsConfig'
 import { getSafeBottomPadding } from '../../utils/SafeAreaUtils'
 import AwayLine from '../Away/AwayLine'
+import CatchUpSheet from '../Chores/components/CatchUpSheet'
 import ChoreModals from '../Chores/components/ChoreModals'
 import { useChoreActions } from '../Chores/hooks/useChoreActions'
 import { useChoreModals } from '../Chores/hooks/useChoreModals'
@@ -128,6 +131,7 @@ const HomeView = () => {
   const { showError, showSuccess, showUndo, showWarning } = useNotification()
   const { impersonatedUser } = useImpersonateUser()
 
+  const [planning, setPlanning] = useState(null)
   const [editingLayout, setEditingLayout] = useState(false)
   const [captureOpen, setCaptureOpen] = useState(false)
   const [captureMode, setCaptureMode] = useState(null)
@@ -264,6 +268,15 @@ const HomeView = () => {
   const performers = membersData?.res || []
   const userId = impersonatedUser?.userId || userProfile?.id
   const currentMember = performers.find(member => member.userId === userId)
+  // Rotation members can see future turns. Only plan the current person's work.
+  const mine = task =>
+    userProfile?.id && String(task.assignedTo) === String(userProfile.id)
+  const candidates = overdue.filter(
+    task =>
+      mine(task) &&
+      canPlan(task) &&
+      canEditChore(task, userProfile?.id, performers),
+  )
   const canReviewTasks =
     currentMember?.role === 'admin' || currentMember?.role === 'manager'
   const showClearState =
@@ -340,6 +353,16 @@ const HomeView = () => {
           action={t('home.overdue.action')}
           actionTo={`/chores?filterId=home-overdue-${taskScope}`}
         />
+        {!editingLayout && !impersonatedUser && candidates.length >= 5 && (
+          <Button
+            fullWidth
+            variant='soft'
+            sx={{ minHeight: 44, mb: 1 }}
+            onClick={() => setPlanning(candidates)}
+          >
+            {t('chores:catchUp.start', { count: candidates.length })}
+          </Button>
+        )}
         <HomeChoreList {...listProps} chores={overduePreview} />
       </>
     ),
@@ -536,6 +559,13 @@ const HomeView = () => {
         </>
       )}
 
+      {planning && (
+        <CatchUpSheet
+          tasks={planning}
+          workload={chores.filter(mine)}
+          onClose={() => setPlanning(null)}
+        />
+      )}
       {captureOpen && (
         <TaskInput
           isModalOpen={captureOpen}

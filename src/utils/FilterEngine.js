@@ -175,7 +175,7 @@ const evaluateDueDate = (chore, operator, value) => {
   // A task on hold has a date but isn't due then, so no window matches it.
   if (!activeDueDate(chore)) return false
 
-  const dueDate = new Date(nextDueDate)
+  const dueDate = new Date(activeDueDate(chore))
   const now = new Date()
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const tomorrow = new Date(today)
