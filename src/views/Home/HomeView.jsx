@@ -14,9 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import EmptyState from '../../components/common/EmptyState'
-import SectionHeader, {
-  SectionHeaderButton,
-} from '../../components/common/SectionHeader'
+import SectionHeader from '../../components/common/SectionHeader'
 import PageActions from '../../components/PageActions'
 import PageHeader from '../../components/PageHeader'
 import { viewportMedia } from '../../constants/responsive'
@@ -24,8 +22,6 @@ import { useImpersonateUser } from '../../contexts/ImpersonateUserContext'
 import { TEMPLATE_ENTRY_POINT } from '../../data/taskTemplates'
 import { useChores } from '../../queries/ChoreQueries'
 import { useNotification } from '../../service/NotificationProvider'
-import { canPlan } from '../../utils/CatchUp'
-import { canEditChore } from '../../utils/ChoreAccess'
 import { ChoreSorter } from '../../utils/Chores'
 import {
   DEFAULT_HOME_SECTIONS_CONFIG,
@@ -37,8 +33,8 @@ import {
 } from '../../utils/HomeSectionsConfig'
 import { getSafeBottomPadding } from '../../utils/SafeAreaUtils'
 import AwayLine from '../Away/AwayLine'
-import CatchUpSheet from '../Chores/components/CatchUpSheet'
 import ChoreModals from '../Chores/components/ChoreModals'
+import { useCatchUp } from '../Chores/hooks/useCatchUp'
 import { useChoreActions } from '../Chores/hooks/useChoreActions'
 import { useChoreModals } from '../Chores/hooks/useChoreModals'
 import TaskInput from '../components/AddTaskModal'
@@ -133,7 +129,6 @@ const HomeView = () => {
   const { showError, showSuccess, showUndo, showWarning } = useNotification()
   const { impersonatedUser } = useImpersonateUser()
 
-  const [planning, setPlanning] = useState(null)
   const [editingLayout, setEditingLayout] = useState(false)
   const [captureOpen, setCaptureOpen] = useState(false)
   const [captureMode, setCaptureMode] = useState(null)
@@ -180,6 +175,14 @@ const HomeView = () => {
   } = useHomeSummary(chores, {
     scope: taskScope,
     userId: impersonatedUser?.userId,
+  })
+
+  const catchUp = useCatchUp({
+    chores,
+    disabled: editingLayout,
+    members: membersData?.res,
+    overdue,
+    userId: userProfile?.id,
   })
 
   // Reread on every mount and whenever the settings page saves a change, so
@@ -270,15 +273,6 @@ const HomeView = () => {
   const performers = membersData?.res || []
   const userId = impersonatedUser?.userId || userProfile?.id
   const currentMember = performers.find(member => member.userId === userId)
-  // Rotation members can see future turns. Only plan the current person's work.
-  const mine = task =>
-    userProfile?.id && String(task.assignedTo) === String(userProfile.id)
-  const candidates = overdue.filter(
-    task =>
-      mine(task) &&
-      canPlan(task) &&
-      canEditChore(task, userProfile?.id, performers),
-  )
   const canReviewTasks =
     currentMember?.role === 'admin' || currentMember?.role === 'manager'
   const showClearState =
@@ -358,17 +352,7 @@ const HomeView = () => {
           action={t('home.overdue.action')}
           actionTo={`/chores?filterId=home-overdue-${taskScope}`}
         >
-          {!editingLayout && !impersonatedUser && candidates.length > 0 && (
-            <SectionHeaderButton
-              aria-description={t('chores:catchUp.start', {
-                count: candidates.length,
-              })}
-              aria-haspopup='dialog'
-              onClick={() => setPlanning(candidates)}
-            >
-              {t('chores:catchUp.title')}
-            </SectionHeaderButton>
-          )}
+          {catchUp.action}
         </SectionHeader>
         <HomeChoreList {...listProps} chores={overduePreview} />
       </>
@@ -571,13 +555,7 @@ const HomeView = () => {
         </>
       )}
 
-      {planning && (
-        <CatchUpSheet
-          tasks={planning}
-          workload={chores.filter(mine)}
-          onClose={() => setPlanning(null)}
-        />
-      )}
+      {catchUp.sheet}
       {captureOpen && (
         <TaskInput
           isModalOpen={captureOpen}

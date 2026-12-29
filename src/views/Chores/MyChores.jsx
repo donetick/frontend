@@ -49,7 +49,7 @@ import {
   filterByProject,
 } from '../../utils/Chores'
 import Priorities from '../../utils/Priorities'
-import { activeDueDate, isOnHold } from '../../utils/TaskDates'
+import { activeDueDate, isOnHold, isOverdue } from '../../utils/TaskDates'
 import TaskInput from '../components/AddTaskModal'
 import FeedbackPrompt from '../components/FeedbackPrompt.jsx'
 import LoadingComponent from '../components/Loading'
@@ -70,6 +70,7 @@ import {
   selectionsToConditions,
 } from './components/FilterBuilderContent'
 import MultiSelectToolbar from './components/MultiSelectToolbar'
+import { useCatchUp } from './hooks/useCatchUp'
 import { useChoreActions } from './hooks/useChoreActions'
 import { useChoreFilters } from './hooks/useChoreFilters'
 import { useChoreModals } from './hooks/useChoreModals'
@@ -1119,6 +1120,23 @@ const MyChores = () => {
     return [...new Map(source.map(chore => [String(chore.id), chore])).values()]
   }, [choreSections, getFilteredChores, searchTerm])
 
+  const overdueGroup =
+    isListView &&
+    !searchTerm &&
+    choreSections.find(section => section.isOverdueGroup)
+  // Other groupings can list a task more than once. Use the same unique
+  // results as the board, or the calendar's own filtered tasks in date views.
+  const catchUpSource = isDateView ? getFilteredChores : boardChores
+  const catchUp = useCatchUp({
+    chores,
+    disabled: isMultiSelectMode,
+    members: membersData?.res,
+    overdue: overdueGroup
+      ? overdueGroup.content
+      : catchUpSource.filter(task => isOverdue(task)),
+    userId: userProfile?.id,
+  })
+
   const clearNarrowing = () => {
     clearQuickFilters()
     setSearchTerm('')
@@ -1311,6 +1329,14 @@ const MyChores = () => {
           showKeyboardShortcuts={showKeyboardShortcuts}
         />
 
+        {!overdueGroup && catchUp.action && (
+          <Box
+            sx={{ display: 'flex', justifyContent: 'flex-end', mx: 1, my: 1.5 }}
+          >
+            {catchUp.action}
+          </Box>
+        )}
+        {catchUp.sheet}
         <MultiSelectToolbar
           isVisible={isMultiSelectMode}
           menuAnchor={bulkMenuAnchor}
@@ -1659,6 +1685,17 @@ const MyChores = () => {
                               ? t('common:away.onHold')
                               : section.name}
                           </Chip>
+                          {section.isOverdueGroup && catchUp.action && (
+                            <Box
+                              sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                ml: 2,
+                              }}
+                            >
+                              {catchUp.action}
+                            </Box>
+                          )}
                         </Box>
                       )
                     })()}

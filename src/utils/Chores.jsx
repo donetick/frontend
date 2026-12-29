@@ -245,6 +245,7 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
         groups.push({
           name: i18n.t('chores:group.overdue'),
           content: groupRaw['Overdue'],
+          isOverdueGroup: true,
           color: TASK_COLOR.OVERDUE,
         })
       }

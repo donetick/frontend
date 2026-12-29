@@ -68,7 +68,9 @@ test.beforeEach(async ({ page }) => {
   }
   await page.route('**/api/v1/**', route => {
     const path = new URL(route.request().url()).pathname.split('/api/v1/')[1]
-    if (path === 'chores/1/do') {
+    if (path === 'chores/1/plannedFor') {
+      tasks[0].plannedFor = route.request().postDataJSON().plannedFor
+    } else if (path === 'chores/1/do') {
       tasks[0].nextDueDate = '2026-04-16T16:00:00Z'
       history.push({ ...history[0], id: 5 })
     } else if (path === 'chores/1/undo') {
@@ -116,6 +118,45 @@ test('Plan catch-up opens for all eligible overdue tasks', async ({ page }) => {
   await expect(dialog).toContainText('Water plants')
   await expect(dialog).toContainText('Recycling')
   await expect(dialog).not.toContainText('Feed the cat')
+})
+
+for (const path of ['/chores', '/today', '/upcoming']) {
+  test(`Plan catch-up saves an overdue task from ${path}`, async ({ page }) => {
+    await page.goto(path)
+    const plan = page.getByRole('button', { name: 'Plan catch-up' })
+    await plan.click()
+    const dialog = page.getByRole('dialog')
+    await expect(dialog).toContainText('Water plants')
+    await dialog.getByRole('checkbox', { name: 'Today', exact: true }).click()
+    const saving = page.waitForRequest('**/chores/1/plannedFor')
+    await dialog.getByRole('button', { name: 'Save plan' }).click()
+    expect((await saving).postDataJSON()).toMatchObject({
+      nextDueDate: '2026-04-14T16:00:00Z',
+      plannedFor: '2026-04-15T23:59:59.000Z',
+    })
+    await expect(dialog).toHaveCount(0)
+    await expect(plan).toHaveCount(0)
+    if (path !== '/chores')
+      await expect(
+        page.getByText('Water plants', { exact: true }).first(),
+      ).toBeVisible()
+  })
+}
+
+test('Plan catch-up works with priority grouping and excludes other assignees', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date('2026-04-16T09:00:00Z'))
+  await page.evaluate(() =>
+    localStorage.setItem('selectedChoreSection', 'priority'),
+  )
+  await page.goto('/chores')
+  await page.getByRole('button', { name: 'Plan catch-up' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('Water plants')
+  await expect(dialog).toContainText('Recycling')
+  await expect(dialog).not.toContainText('Feed the cat')
+  await expect(dialog).not.toContainText('Laundry')
 })
 
 test('Coming up combines today and tomorrow and keeps overdue tasks separate', async ({
