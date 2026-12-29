@@ -14,6 +14,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import EmptyState from '../../components/common/EmptyState'
+import SectionHeader from '../../components/common/SectionHeader'
 import PageActions from '../../components/PageActions'
 import PageHeader from '../../components/PageHeader'
 import { viewportMedia } from '../../constants/responsive'
@@ -59,48 +60,6 @@ const REVIEW_LIMIT = 3
 // Enough room under the last section that the fixed capture bar never covers
 // a tappable card.
 const CAPTURE_CLEARANCE = 11
-
-const SectionHeader = ({ action, actionTo, title }) => (
-  <Box
-    sx={{
-      alignItems: 'center',
-      display: 'flex',
-      gap: 2,
-      justifyContent: 'space-between',
-      mt: 1,
-    }}
-  >
-    <Typography level='title-sm' sx={{ letterSpacing: '0.01em' }}>
-      {title}
-    </Typography>
-    {action && (
-      <Typography
-        component={Link}
-        to={actionTo}
-        level='body-sm'
-        sx={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          minHeight: 44,
-          minWidth: 44,
-          justifyContent: 'end',
-          color: 'text.primary',
-          fontWeight: 550,
-          textDecoration: 'underline',
-          textUnderlineOffset: '3px',
-        }}
-      >
-        {action}
-      </Typography>
-    )}
-  </Box>
-)
-
-SectionHeader.propTypes = {
-  action: PropTypes.string,
-  actionTo: PropTypes.string,
-  title: PropTypes.string.isRequired,
-}
 
 const HomeActions = ({ onCustomizeLayout, taskScope }) => {
   const { t } = useTranslation(['common', 'settings'])

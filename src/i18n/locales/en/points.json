@@ -10,6 +10,8 @@
     "pointsToRedeem": "How many?",
     "placeholder": "Points",
     "cannotExceed": "That's more than the points available",
+    "add_one": "Add {{count}} point",
+    "add_other": "Add {{count}} points",
     "quickAdd": "Quick add",
     "aboutToRedeem": "You're using",
     "amount_one": "{{count}} point",
@@ -72,5 +74,21 @@
   },
   "trend": {
     "title": "Points over time"
-  }
+  },
+  "browse": "Browse rewards",
+  "recent": "Recent earnings",
+  "circle": "Your circle",
+  "back": "Back to my points",
+  "balance": "{{earned}} earned · {{used}} used",
+  "requests_one": "{{count}} reward request to review",
+  "requests_other": "{{count}} reward requests to review",
+  "periodEarned_one": "{{count}} point earned",
+  "periodEarned_other": "{{count}} points earned",
+  "empty": "No points earned in this period.",
+  "manual": "Use points manually",
+  "failed": "Couldn’t use points. Try again.",
+  "tasks_one": "{{count}} task",
+  "tasks_other": "{{count}} tasks",
+  "compare": "Compare by",
+  "unavailable": "Your balance is unavailable."
 }

@@ -120,3 +120,162 @@ test('cancel discards the draft and date edits leave the original note intact', 
     notes: entry.notes,
   })
 })
+
+const openPoints = async (page, role = 'member', path = '/points') => {
+  const yesterday = new Date()
+  yesterday.setDate(yesterday.getDate() - 1)
+  const records = [
+    {
+      ...entry,
+      id: 21,
+      performedAt: yesterday.toISOString(),
+      points: 5,
+      notes: 'Fresh soil.',
+    },
+    {
+      ...entry,
+      id: 22,
+      choreId: 43,
+      performedAt: new Date().toISOString(),
+      completedBy: 2,
+      assignedTo: 2,
+      points: 8,
+      notes: '',
+    },
+    {
+      ...entry,
+      id: 23,
+      choreId: 44,
+      performedAt: new Date().toISOString(),
+      completedBy: 2,
+      assignedTo: 2,
+      status: 2,
+      points: 0,
+      notes: '',
+    },
+  ]
+  await page.route('**/api/v1/chores/history?**', route =>
+    route.fulfill({ json: { res: records } }),
+  )
+  await page.route('**/api/v1/rewards**', route =>
+    route.fulfill({
+      json: route.request().url().includes('redemptions')
+        ? [
+            {
+              id: 1,
+              userId: 2,
+              rewardName: 'Movie night',
+              status: 0,
+              pointsCost: 10,
+            },
+          ]
+        : [{ id: 1, name: 'Movie night', isActive: true, pointsCost: 10 }],
+    }),
+  )
+  await page.goto(
+    '/e2e/fixtures/history.html?role=' +
+      role +
+      '&path=' +
+      encodeURIComponent(path),
+  )
+}
+
+test('earnings link keeps the selected member, time period and awarded points', async ({
+  page,
+}) => {
+  await openPoints(page)
+  await expect(page.getByText('42 points available')).toBeVisible()
+  await page.getByRole('button', { name: /Sam.*8 pts/ }).click()
+  await expect(page.getByText('27 points available')).toBeVisible()
+  await expect(page.getByText('Browse rewards')).toHaveCount(0)
+  await page.getByRole('combobox', { name: 'Time Period' }).click()
+  await page.getByRole('option', { name: 'Last 30 days' }).click()
+  const all = page.getByRole('link', { name: 'See all' })
+  await expect(all).toHaveAttribute(
+    'href',
+    '/activities?days=30&member=2&hasPoints=1',
+  )
+  await all.click()
+  await expect(page.getByText('8 points earned')).toBeVisible()
+  await expect(page.getByText('Walk the dog')).toHaveCount(0)
+  await expect(page.getByText('Water the plants')).toHaveCount(0)
+  await page.getByRole('button', { name: /Empty the dishwasher.*Sam/ }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog.getByText('Points earned')).toBeVisible()
+  await expect(dialog.getByRole('button', { name: 'Edit Entry' })).toHaveCount(
+    0,
+  )
+  await page.keyboard.press('Escape')
+  await page.getByRole('button', { name: 'Clear all' }).click()
+  await expect(page.getByText('Walk the dog')).toBeVisible()
+  await expect(page.getByText('Yesterday')).toBeVisible()
+})
+
+test('history breakdown follows search and no matches can be cleared', async ({
+  page,
+}) => {
+  await openPoints(page, 'member', '/activities')
+  await page.getByPlaceholder('Search history').fill('Fresh soil')
+  await page.getByRole('button', { name: 'History breakdown' }).click()
+  const modal = page.getByRole('dialog')
+  await expect(modal.getByText('Completed', { exact: true })).toBeVisible()
+  await expect(modal.getByText('Skipped', { exact: true })).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.getByPlaceholder('Search history').fill('zzzxxx')
+  await expect(page.getByText('No matching history')).toBeVisible()
+  await page.getByRole('button', { name: 'Clear filters' }).click()
+  await expect(page.getByText('Skipped', { exact: true })).toBeVisible()
+})
+
+test('members can browse their own rewards but cannot review requests', async ({
+  page,
+}) => {
+  await openPoints(page)
+  await expect(page.getByText(/request to review/)).toHaveCount(0)
+  await page.getByRole('link', { name: 'Browse rewards' }).click()
+  await expect(page.getByText('Movie night')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Use points' })).toBeVisible()
+  await expect(page.getByTestId('open-add-reward-modal')).toHaveCount(0)
+  await openPoints(page, 'member', '/points?tab=requests')
+  await expect(page.getByRole('button', { name: 'Use points' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Approve' })).toHaveCount(0)
+})
+
+test('managers can review requests and only admins can manually use points', async ({
+  page,
+}) => {
+  await openPoints(page, 'manager')
+  await page.getByRole('button', { name: /Sam.*8 pts/ }).click()
+  await expect(page.getByText('27 points available')).toBeVisible()
+  await expect(page.getByText('Use points manually')).toHaveCount(0)
+  await page.getByRole('link', { name: /request to review/ }).click()
+  await expect(page.getByRole('button', { name: 'Approve' })).toBeVisible()
+  await page.getByRole('link', { name: 'Points' }).click()
+  await expect(page.getByText('27 points available')).toBeVisible()
+  await openPoints(page, 'admin')
+  await page.getByRole('button', { name: /Sam.*8 pts/ }).click()
+  await page.getByRole('button', { name: 'Use points manually' }).click()
+  const modal = page.getByRole('dialog')
+  await modal.getByRole('button', { name: 'Add 5 points' }).click()
+  await expect(modal.getByText('22 points left')).toBeVisible()
+  const path = '**/api/v1/circles/9/members/points/redeem'
+  await page.route(path, r => r.fulfill({ status: 200, json: {} }))
+  const request = page.waitForRequest(path)
+  await modal.getByRole('button', { name: 'Use points' }).click()
+  expect((await request).postDataJSON()).toEqual({ userId: 2, points: 5 })
+  await expect(modal).toHaveCount(0)
+})
+
+test('circle comparison counts completions and the trend uses the selected member', async ({
+  page,
+}) => {
+  await openPoints(page)
+  await page.getByRole('combobox', { name: 'Compare by' }).click()
+  await page.getByRole('option', { name: 'Tasks' }).click()
+  await page.getByRole('button', { name: /Sam.*1 task/ }).click()
+  await page.getByRole('button', { name: 'Actions', exact: true }).click()
+  await page.getByText('Points over time').click()
+  await expect(
+    page.getByRole('dialog').getByText('8 pts', { exact: true }),
+  ).toBeVisible()
+})
