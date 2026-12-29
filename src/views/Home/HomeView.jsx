@@ -14,7 +14,9 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import EmptyState from '../../components/common/EmptyState'
-import SectionHeader from '../../components/common/SectionHeader'
+import SectionHeader, {
+  SectionHeaderButton,
+} from '../../components/common/SectionHeader'
 import PageActions from '../../components/PageActions'
 import PageHeader from '../../components/PageHeader'
 import { viewportMedia } from '../../constants/responsive'
@@ -355,17 +357,19 @@ const HomeView = () => {
           title={t('home.overdue.title')}
           action={t('home.overdue.action')}
           actionTo={`/chores?filterId=home-overdue-${taskScope}`}
-        />
-        {!editingLayout && !impersonatedUser && candidates.length >= 5 && (
-          <Button
-            fullWidth
-            variant='soft'
-            sx={{ minHeight: 44, mb: 1 }}
-            onClick={() => setPlanning(candidates)}
-          >
-            {t('chores:catchUp.start', { count: candidates.length })}
-          </Button>
-        )}
+        >
+          {!editingLayout && !impersonatedUser && candidates.length > 0 && (
+            <SectionHeaderButton
+              aria-description={t('chores:catchUp.start', {
+                count: candidates.length,
+              })}
+              aria-haspopup='dialog'
+              onClick={() => setPlanning(candidates)}
+            >
+              {t('chores:catchUp.title')}
+            </SectionHeaderButton>
+          )}
+        </SectionHeader>
         <HomeChoreList {...listProps} chores={overduePreview} />
       </>
     ),

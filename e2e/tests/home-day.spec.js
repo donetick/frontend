@@ -19,6 +19,7 @@ test.beforeEach(async ({ page }) => {
     createdBy: 1,
     status: index === 3 ? 3 : 0,
     priority: 0,
+    plannedFor: null,
     frequencyType: 'daily',
     assignees: [{ userId: index === 2 ? 2 : 1 }],
     nextDueDate: index ? '2026-04-15T16:00:00Z' : '2026-04-14T16:00:00Z',
@@ -87,6 +88,29 @@ const chooseMine = async page => {
   await page.getByText('Whose tasks', { exact: true }).click()
   await page.getByText('My tasks', { exact: true }).click()
 }
+
+test('Overdue shows Plan catch-up beside View all even for one eligible task', async ({
+  page,
+}) => {
+  const header = page
+    .getByRole('heading', { name: 'Overdue', exact: true })
+    .locator('..')
+  await expect(header.getByRole('link', { name: 'View all' })).toBeVisible()
+  await header.getByRole('button', { name: 'Plan catch-up' }).click()
+  await expect(page.getByRole('dialog')).toContainText('Plan for another day')
+  await expect(page.getByRole('button', { name: 'Save plan' })).toBeVisible()
+})
+
+test('Plan catch-up opens for all eligible overdue tasks', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-04-16T09:00:00Z'))
+  await page.reload()
+  await page.getByRole('button', { name: 'Plan catch-up' }).click()
+  const dialog = page.getByRole('dialog')
+  await expect(dialog).toContainText('Plan catch-up')
+  await expect(dialog).toContainText('Water plants')
+  await expect(dialog).toContainText('Recycling')
+  await expect(dialog).not.toContainText('Feed the cat')
+})
 
 test('Coming up combines today and tomorrow and keeps overdue tasks separate', async ({
   page,
