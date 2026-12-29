@@ -5,7 +5,6 @@ import {
   CalendarMonth,
   Check,
   Checklist,
-  Close,
   EventBusy,
   EventNote,
   FilterList,
@@ -23,17 +22,7 @@ import {
 } from '@mui/icons-material'
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
-import {
-  Box,
-  Button,
-  Card,
-  Chip,
-  Container,
-  IconButton,
-  Input,
-  Sheet,
-  Typography,
-} from '@mui/joy'
+import { Box, Button, Card, Chip, Container, Sheet, Typography } from '@mui/joy'
 import Fuse from 'fuse.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -42,6 +31,7 @@ import { useParams } from 'react-router-dom'
 import EmptyState from '../../components/common/EmptyState'
 import FilterBar from '../../components/common/FilterBar'
 import PermissionDeniedModal from '../../components/common/PermissionDeniedModal'
+import SearchInput from '../../components/common/SearchInput'
 import SwipeActionButton from '../../components/common/SwipeActionButton'
 import { TrailingSwipeActions as TrailingActions } from '../../components/common/SwipeActionTray'
 import SwipeListItem, {
@@ -430,31 +420,14 @@ const ChoreHistory = () => {
 
       <Box sx={{ px: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-          <Input
+          <SearchInput
             slotProps={{ input: { ref: searchInputRef } }}
             placeholder={t('search.placeholder')}
             value={searchTerm}
             fullWidth
-            sx={{
-              borderRadius: 24,
-              height: 24,
-              borderColor: 'text.disabled',
-              padding: 1,
-            }}
+            sx={{ flex: 1 }}
             onChange={handleSearchChange}
-            startDecorator={<Search />}
-            endDecorator={
-              searchTerm && (
-                <IconButton
-                  variant='plain'
-                  size='sm'
-                  onClick={handleSearchClose}
-                  sx={{ borderRadius: '50%' }}
-                >
-                  <Close />
-                </IconButton>
-              )
-            }
+            onClear={handleSearchClose}
           />
           <PageActions
             count={activeFilterCount}

@@ -1259,11 +1259,7 @@ const MyChores = () => {
             )
             updateFilterUrl(null, null)
           }}
-          resultCount={
-            hasQuickFilters || hasFilterApplied
-              ? getFilteredChores.length
-              : undefined
-          }
+          resultCount={getFilteredChores.length}
           totalCount={
             hasQuickFilters || hasFilterApplied
               ? projectFilteredChores.length

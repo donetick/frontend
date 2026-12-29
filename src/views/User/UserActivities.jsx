@@ -1,10 +1,8 @@
 import {
   BarChartRounded,
   Checklist,
-  Close,
   EventBusy,
   EventNote,
-  Search,
   Sort,
   Style,
   Toll,
@@ -15,7 +13,6 @@ import {
   CircularProgress,
   Container,
   IconButton,
-  Input,
   Typography,
 } from '@mui/joy'
 import Fuse from 'fuse.js'
@@ -25,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 import ActionMenu from '../../components/common/ActionMenu'
 import EmptyState from '../../components/common/EmptyState'
 import FilterBar from '../../components/common/FilterBar'
+import SearchInput from '../../components/common/SearchInput'
 import { useSortPanelItems } from '../../components/common/useSortPanelItems'
 import { PageActionsSlot } from '../../components/PageActions'
 import PageHeader from '../../components/PageHeader'
@@ -185,28 +183,12 @@ export default function UserActivities() {
         </IconButton>
       </PageActionsSlot>
       <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', mb: 1.25 }}>
-        <Input
-          sx={{ minHeight: 44, flex: 1, minWidth: 0, borderRadius: 'lg' }}
-          variant='soft'
+        <SearchInput
+          sx={{ flex: 1 }}
           placeholder={t('activities.searchPlaceholder')}
-          slotProps={{
-            input: { 'aria-label': t('activities.searchPlaceholder') },
-          }}
           value={searchTerm}
           onChange={e => setSearchTerm(e.target.value)}
-          startDecorator={<Search />}
-          endDecorator={
-            searchTerm && (
-              <IconButton
-                size='sm'
-                variant='plain'
-                aria-label={t('search.clear')}
-                onClick={() => setSearchTerm('')}
-              >
-                <Close />
-              </IconButton>
-            )
-          }
+          onClear={() => setSearchTerm('')}
         />
         <ActionMenu
           title={t('common:sortAndFilter.sortBy')}

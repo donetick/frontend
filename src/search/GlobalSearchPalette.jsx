@@ -28,7 +28,6 @@ import {
   CircularProgress,
   Divider,
   IconButton,
-  Input,
   Typography,
 } from '@mui/joy'
 import PropTypes from 'prop-types'
@@ -37,6 +36,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import AppModal from '../components/common/AppModal'
+import SearchInput from '../components/common/SearchInput'
 import { TEMPLATE_ENTRY_POINT } from '../data/taskTemplates'
 import { useKeyboardViewport } from '../hooks/useKeyboardViewport'
 import {
@@ -528,7 +528,7 @@ const GlobalSearchPalette = ({
             <ArrowBack className='rtl-flip' />
           </IconButton>
         )}
-        <Input
+        <SearchInput
           autoFocus
           slotProps={{
             input: {
@@ -590,7 +590,7 @@ const GlobalSearchPalette = ({
             </>
           }
           sx={{
-            '--Input-minHeight': '48px',
+            minHeight: 48,
             fontSize: 'md',
             borderRadius: 'lg',
             flex: 1,
