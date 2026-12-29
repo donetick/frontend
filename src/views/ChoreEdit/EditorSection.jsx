@@ -19,6 +19,7 @@ export default function EditorSection({
   error,
   hideHeading = false,
   icon: Icon,
+  keepSummaryVisible = false,
   onOpenChange,
   open: openProp,
   section,
@@ -43,6 +44,7 @@ export default function EditorSection({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [error, isControlled, openProp])
   const expanded = !collapsible || open
+  const compactHeader = expanded && !keepSummaryVisible
   const reduceMotion = useResponsiveQuery(reducedMotionQuery)
   const panelRef = useRef(null)
   const contentId = `editor-${section}`
@@ -84,10 +86,8 @@ export default function EditorSection({
             flex: 1,
             minWidth: 0,
             px: { xs: 2, sm: 3 },
-            // Collapsed, the header is the whole section and carries the tap
-            // target; expanded, the controls below say everything it would.
-            py: expanded ? 1 : 1.5,
-            minHeight: expanded ? 40 : 56,
+            py: compactHeader ? 1 : 1.5,
+            minHeight: compactHeader ? 40 : 56,
             transition: `min-height ${sectionMotion}, padding ${sectionMotion}`,
             ...reducedMotionStyles,
             border: 0,
@@ -118,7 +118,7 @@ export default function EditorSection({
               display: 'flex',
               flexDirection: { xs: 'column', sm: 'row' },
               alignItems: { xs: 'flex-start', sm: 'center' },
-              gap: { xs: expanded ? 0 : 0.25, sm: 2 },
+              gap: { xs: compactHeader ? 0 : 0.25, sm: 2 },
               transition: `row-gap ${sectionMotion}`,
               ...reducedMotionStyles,
             }}
@@ -128,11 +128,11 @@ export default function EditorSection({
             </Typography>
             {collapsible && summary && (
               <Box
-                aria-hidden={expanded}
+                aria-hidden={compactHeader}
                 sx={{
                   display: 'grid',
-                  gridTemplateRows: expanded ? '0fr' : '1fr',
-                  opacity: expanded ? 0 : 1,
+                  gridTemplateRows: compactHeader ? '0fr' : '1fr',
+                  opacity: compactHeader ? 0 : 1,
                   minWidth: 0,
                   maxWidth: '100%',
                   ml: { sm: 'auto' },
