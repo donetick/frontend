@@ -127,12 +127,14 @@ export const useChoreActions = ({
       }
 
       if (undoableActions[event]) {
+        queryClient.invalidateQueries({ queryKey: ['choresHistory'] })
         showSuccess({
           message: undoableActions[event],
           undoAction: async () => {
             try {
               const undoResponse = await UndoChoreAction(updatedChore.id)
               if (undoResponse.ok) {
+                queryClient.invalidateQueries({ queryKey: ['choresHistory'] })
                 queryClient.invalidateQueries({ queryKey: ['chores'] })
                 showUndo({
                   title: t('choreView.undoSuccessful'),
@@ -209,6 +211,7 @@ export const useChoreActions = ({
                 : null,
             )
             if (response.ok) {
+              queryClient.invalidateQueries({ queryKey: ['choresHistory'] })
               // Online: hide the chore and show undo
               setChores(prev => prev.filter(c => c.id !== chore.id))
               queryClient.setQueriesData({ queryKey: ['chores'] }, oldData => {
@@ -224,6 +227,9 @@ export const useChoreActions = ({
                   try {
                     const undoResponse = await UndoChoreAction(chore.id)
                     if (undoResponse.ok) {
+                      queryClient.invalidateQueries({
+                        queryKey: ['choresHistory'],
+                      })
                       queryClient.invalidateQueries({ queryKey: ['chores'] })
                       showUndo({
                         title: t('choreView.undoSuccessful'),

@@ -269,7 +269,7 @@ const MyChores = () => {
     tempFilterMeta,
     updateFilter,
   } = useCustomFilters(
-    searchParams.get('filterId')?.startsWith('home-overdue-')
+    searchParams.get('filterId')?.startsWith('home-')
       ? chores
       : nonProjectFilteredChores,
     membersData?.res,
@@ -1259,11 +1259,7 @@ const MyChores = () => {
             )
             updateFilterUrl(null, null)
           }}
-          resultCount={
-            hasQuickFilters || hasFilterApplied
-              ? getFilteredChores.length
-              : undefined
-          }
+          resultCount={getFilteredChores.length}
           totalCount={
             hasQuickFilters || hasFilterApplied
               ? projectFilteredChores.length

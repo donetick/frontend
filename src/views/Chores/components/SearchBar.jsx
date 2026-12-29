@@ -1,8 +1,9 @@
-import { CancelRounded, SearchRounded } from '@mui/icons-material'
-import { Box, Input } from '@mui/joy'
+import { Close, Search } from '@mui/icons-material'
+import { Box, IconButton } from '@mui/joy'
 import { useTranslation } from 'react-i18next'
 
 import KeyboardShortcutHint from '../../../components/common/KeyboardShortcutHint'
+import SearchInput from '../../../components/common/SearchInput'
 import { useGlobalSearch } from '../../../search/GlobalSearchContext'
 
 const SearchBar = ({
@@ -21,7 +22,7 @@ const SearchBar = ({
   }
 
   return (
-    <Input
+    <SearchInput
       slotProps={{ input: { ref: inputRef, readOnly: true } }}
       placeholder={t('searchBar.placeholder')}
       value={value}
@@ -34,17 +35,13 @@ const SearchBar = ({
       sx={{
         mt: 1,
         mb: 1,
-        borderRadius: 24,
-        height: 24,
-        borderColor: 'text.disabled',
-        padding: 1,
         cursor: 'pointer',
         '& input': { cursor: 'pointer' },
       }}
       onChange={onChange}
       startDecorator={
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
-          <SearchRounded sx={{ fontSize: 18, color: 'text.secondary' }} />
+          <Search />
           <KeyboardShortcutHint
             corner
             shortcut='K'
@@ -63,14 +60,18 @@ const SearchBar = ({
                 shortcut='Esc'
                 show={showKeyboardShortcuts}
               />
-              <CancelRounded
+              <IconButton
+                variant='plain'
+                size='sm'
                 aria-label={t('searchBar.clearAria')}
                 onMouseDown={event => event.stopPropagation()}
                 onClick={event => {
                   event.stopPropagation()
                   onClose()
                 }}
-              />
+              >
+                <Close />
+              </IconButton>
             </>
           )}
         </Box>

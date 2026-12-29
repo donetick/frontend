@@ -43,6 +43,7 @@ import LoadingComponent from '../components/Loading'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import CaptureBar from './components/CaptureBar'
 import CircleStrip from './components/CircleStrip'
+import DayOverview from './components/DayOverview'
 import FilterStrip from './components/FilterStrip'
 import HomeChoreList from './components/HomeChoreList'
 import ProjectStrip from './components/ProjectStrip'
@@ -154,6 +155,7 @@ const HomeView = () => {
 
   const {
     circle,
+    completedToday,
     dueToday,
     filterPulse,
     hasAnyTask,
@@ -169,7 +171,6 @@ const HomeView = () => {
     upcoming,
     userProfile,
     userProfileError,
-    verdict,
   } = useHomeSummary(chores, {
     scope: taskScope,
     userId: impersonatedUser?.userId,
@@ -261,49 +262,33 @@ const HomeView = () => {
   if (isLoading || choresLoading) return <LoadingComponent />
 
   const performers = membersData?.res || []
-  const currentMember = performers.find(
-    member => member.userId === (impersonatedUser?.userId || userProfile?.id),
-  )
+  const userId = impersonatedUser?.userId || userProfile?.id
+  const currentMember = performers.find(member => member.userId === userId)
   const canReviewTasks =
     currentMember?.role === 'admin' || currentMember?.role === 'manager'
   const showClearState =
-    nextUp.length === 0 &&
-    nextUpFallback.length === 0 &&
-    overduePreview.length === 0
-  // `late` and `today` have no body: their headline now states the actual
-  // actionable count directly, and TriageRow right below itemizes the rest,
-  // so a secondary line would either repeat it or (as "Everything else is on
-  // schedule" did) assert something the verdict cascade never checked.
-  // i18next's `returnEmptyString: false` config means a `defaultValue: ''`
-  // fallback would still print the raw key, so the lookup is skipped outright.
-  const verdictBody =
-    verdict.id === 'late' || verdict.id === 'today'
-      ? ''
-      : t(`home.verdict.${verdict.id}.body`, { count: verdict.count })
+    !nextUp.length &&
+    !nextUpFallback.length &&
+    !overdue.length &&
+    !dueToday.length &&
+    !needsReview.length
+  const listProps = { performers, onAction: handleChoreAction, userProfile }
 
   const homeSections = {
-    greeting: (
+    greeting: hasAnyTask ? (
+      <DayOverview
+        completed={completedToday}
+        member={taskScope === 'mine' ? userId : null}
+        dueToday={dueToday.length}
+        overdue={overdue.length}
+        reviews={needsReview.length}
+      />
+    ) : (
       <Box>
-        <Typography
-          level='h2'
-          sx={{
-            fontSize: 'clamp(1.5rem, 6vw, 1.75rem)',
-            letterSpacing: '-0.028em',
-            lineHeight: 1.15,
-            textWrap: 'balance',
-          }}
-        >
-          {t(`home.verdict.${verdict.id}.title`, { count: verdict.count })}
+        <Typography level='h2'>{t('home.verdict.firstRun.title')}</Typography>
+        <Typography level='body-sm'>
+          {t('home.verdict.firstRun.body')}
         </Typography>
-        {verdictBody && (
-          <Typography
-            level='body-sm'
-            textColor='text.secondary'
-            sx={{ mt: 0.5 }}
-          >
-            {verdictBody}
-          </Typography>
-        )}
       </Box>
     ),
     glance: (
@@ -337,16 +322,14 @@ const HomeView = () => {
                 })
           }
           action={t('home.review.action')}
-          actionTo='/chores?filterId=pending-approval'
+          actionTo={`/chores?filterId=home-pending-approval-${taskScope}`}
         />
         {/* The same card again — for a pending-approval task it renders
             approve / reject in the leading slot, so signing off happens
             here rather than one screen away. */}
         <HomeChoreList
+          {...listProps}
           chores={needsReview.slice(0, REVIEW_LIMIT)}
-          performers={performers}
-          onAction={handleChoreAction}
-          userProfile={userProfile}
         />
       </>
     ),
@@ -357,12 +340,7 @@ const HomeView = () => {
           action={t('home.overdue.action')}
           actionTo={`/chores?filterId=home-overdue-${taskScope}`}
         />
-        <HomeChoreList
-          chores={overduePreview}
-          performers={performers}
-          onAction={handleChoreAction}
-          userProfile={userProfile}
-        />
+        <HomeChoreList {...listProps} chores={overduePreview} />
       </>
     ),
     nextUp: (
@@ -372,30 +350,20 @@ const HomeView = () => {
             <SectionHeader
               title={t('home.nextUp.title')}
               action={t('home.nextUp.action')}
-              actionTo='/chores?filterId=due-next-two-days'
+              actionTo={`/chores?filterId=home-due-next-two-days-${taskScope}`}
             />
-            <HomeChoreList
-              chores={nextUp}
-              performers={performers}
-              onAction={handleChoreAction}
-              userProfile={userProfile}
-            />
+            <HomeChoreList {...listProps} chores={nextUp} />
           </>
         )}
 
-        {nextUp.length === 0 && nextUpFallback.length > 0 && (
+        {!nextUp.length && nextUpFallback.length > 0 && (
           <>
             <SectionHeader
               title={t('home.nextUpFallback.title')}
               action={t('home.nextUpFallback.action')}
-              actionTo='/chores?filterId=due-this-week'
+              actionTo={`/chores?filterId=home-due-this-week-${taskScope}`}
             />
-            <HomeChoreList
-              chores={nextUpFallback}
-              performers={performers}
-              onAction={handleChoreAction}
-              userProfile={userProfile}
-            />
+            <HomeChoreList {...listProps} chores={nextUpFallback} />
           </>
         )}
 
@@ -404,7 +372,7 @@ const HomeView = () => {
             <SectionHeader
               title={t('home.triage.unplanned')}
               action={t('home.nextUp.action')}
-              actionTo='/chores?filterId=unplanned'
+              actionTo={`/chores?filterId=home-unplanned-${taskScope}`}
             />
             <HomeChoreList
               chores={unplanned.slice(0, 3)}

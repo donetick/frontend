@@ -7,6 +7,7 @@ import {
   Schedule,
   ThumbDown,
 } from '@mui/icons-material'
+import moment from 'moment'
 
 import { ChoreHistoryStatus } from '../../utils/Chores'
 
@@ -103,3 +104,11 @@ export function timingLabel(t, { hours, status }) {
     count: Math.floor(abs),
   })
 }
+
+// Home and History count the same confirmed completions in local time.
+export const isCompletedOnDay = (entry, day) =>
+  Number(entry.status) === ChoreHistoryStatus.COMPLETED &&
+  !entry.pending &&
+  entry.completedBy &&
+  entry.performedAt &&
+  moment(entry.performedAt).isSame(day, 'day')

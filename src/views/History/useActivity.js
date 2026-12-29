@@ -13,11 +13,14 @@ export function useActivityScope() {
   const [params, setParams] = useSearchParams()
   const { isPlus, showPaywall } = usePaywall()
   const requested = Number(params.get('days'))
+  // Today reuses Home’s seven-day query. History narrows it at local midnight.
   const days =
     PERIODS.includes(requested) && (isPlus || !isPlusHistoryWindow(requested))
       ? requested
       : 7
   const member = Number(params.get('member')) || null
+  const today = requested === 1
+  const completedOnly = params.get('status') === 'completed'
   const hasPoints = params.get('hasPoints') === '1'
   function update(changes) {
     setParams(
@@ -39,7 +42,7 @@ export function useActivityScope() {
     }
     update({ days: next })
   }
-  return { days, member, hasPoints, setDays, update }
+  return { days, member, hasPoints, today, completedOnly, setDays, update }
 }
 
 export function useActivity(days) {

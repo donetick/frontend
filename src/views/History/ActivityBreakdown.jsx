@@ -137,7 +137,9 @@ export default function ActivityBreakdown({
       <Typography level='body-sm' textColor='text.secondary' sx={{ mb: 1.5 }}>
         {[
           person?.displayName,
-          t('points:cards.period.lastDays', { count: days }),
+          days === 1
+            ? t('common:calendar.today')
+            : t('points:cards.period.lastDays', { count: days }),
         ]
           .filter(Boolean)
           .join(' · ')}

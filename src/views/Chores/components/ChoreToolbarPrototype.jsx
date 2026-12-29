@@ -56,14 +56,12 @@ import {
   Button,
   ButtonGroup,
   Chip,
-  Divider,
   Dropdown,
   IconButton,
   Input,
   Menu,
   MenuButton,
   MenuItem,
-  Typography,
 } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -76,8 +74,10 @@ import PageActions from '../../../components/PageActions'
 import { PAYWALL_REASON, usePaywall } from '../../../contexts/PaywallContext'
 import { useUserProfile } from '../../../queries/UserQueries'
 import { FILTER_COLORS } from '../../../utils/Colors'
+import { customDueDateBounds } from '../../../utils/CustomDueDate'
 import { canCreateQuickFilter } from '../../../utils/entitlements'
 import Priorities from '../../../utils/Priorities'
+import Section from '../../ChoreEdit/detail/Section'
 import ProjectModal from '../../Modals/Inputs/ProjectModal'
 import CustomFilterChips from './CustomFilterChips'
 import FilterBuilderContent, {
@@ -142,6 +142,9 @@ import SearchBar from './SearchBar'
  *  searchTerm / onSearchChange / onSearchClose / searchInputRef
  *  showKeyboardShortcuts
  */
+const invalidRange = ({ dueDate }) =>
+  dueDate.operators.includes('custom') && !customDueDateBounds(dueDate.custom)
+
 const ChoreToolbar = ({
   // advanced filter
   activeFilterId,
@@ -205,6 +208,11 @@ const ChoreToolbar = ({
   const [saveMenuOpen, setSaveMenuOpen] = useState(false)
   const [editingSavedFilter, setEditingSavedFilter] = useState(null)
   const activeConditions = selectionsToConditions(localSelections)
+  const invalid = invalidRange(localSelections)
+  const resultLabel =
+    resultCount != null && !invalid
+      ? t('toolbar.showCount', { count: resultCount })
+      : t('toolbar.done')
 
   // ── badge counts ─────────────────────────────────────────────────────────────
 
@@ -426,30 +434,30 @@ const ChoreToolbar = ({
 
   // ── selection changes → apply temp filter immediately ────────────────────────
 
-  const handleSelectionsChange = updater => {
-    setLocalSelections(prev => {
-      const next = typeof updater === 'function' ? updater(prev) : updater
-      const conditions = selectionsToConditions(next)
-      if (conditions.length > 0) {
-        applyTempFilter?.(
-          { conditions, operator: 'AND' },
-          editingSavedFilter
-            ? {
-                name: editingSavedFilter.name,
-                description: editingSavedFilter.description,
-                sourceFilterId: editingSavedFilter.id,
-                sourceFilterName: editingSavedFilter.name,
-                sourceFilterDescription: editingSavedFilter.description,
-                sourceFilterColor: editingSavedFilter.color,
-                isEditingSavedFilter: true,
-              }
-            : null,
-        )
-      } else {
-        clearTempFilter?.()
-      }
-      return next
-    })
+  const handleSelectionsChange = next => {
+    setLocalSelections(next)
+    if (invalidRange(next)) return
+    const conditions = selectionsToConditions(next)
+    if (conditions.length > 0) {
+      applyTempFilter?.(
+        { conditions, operator: 'AND' },
+        editingSavedFilter
+          ? {
+              name: editingSavedFilter.name,
+              description: editingSavedFilter.description,
+              sourceFilterId: editingSavedFilter.id,
+              sourceFilterName: editingSavedFilter.name,
+              sourceFilterDescription: editingSavedFilter.description,
+              sourceFilterColor: editingSavedFilter.color,
+              isEditingSavedFilter: true,
+            }
+          : null,
+      )
+    } else if (savedFilterActive) {
+      onSavedFilterClick?.(activeFilterId)
+    } else {
+      clearTempFilter?.()
+    }
   }
 
   // ── save filter ───────────────────────────────────────────────────────────────
@@ -473,7 +481,7 @@ const ChoreToolbar = ({
 
   const handleSaveFilter = () => {
     const name = saveFilterName.trim()
-    if (!name) return
+    if (!name || invalid) return
     if (!canSaveNewFilter) {
       showPaywall(PAYWALL_REASON.QUICK_FILTER_LIMIT)
       setSavingFilter(false)
@@ -508,6 +516,7 @@ const ChoreToolbar = ({
 
   const handleUpdateFilter = () => {
     if (
+      invalid ||
       !editingSavedFilter?.id ||
       !updateFilter ||
       editingSavedFilter.createdBy !== userProfile?.id
@@ -896,18 +905,27 @@ const ChoreToolbar = ({
       {/* ── Unified Filter bottom sheet ─────────────────────────────────────── */}
       <AppModal
         open={filterSheetOpen}
-        isMobile
+        size='lg'
+        showHandle
         onClose={() => {
           setSaveMenuOpen(false)
           setFilterSheetOpen(false)
         }}
-        maxHeight='92vh'
+        maxHeight='92dvh'
         title={
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <Tune sx={{ fontSize: 20 }} />
+          <Box
+            component='span'
+            sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+          >
             {t('toolbar.filters')}
             {hasAnyActive && (
-              <Chip size='sm' variant='solid' color='primary' sx={{ ml: 0.5 }}>
+              <Chip
+                component='span'
+                size='sm'
+                variant='soft'
+                color='primary'
+                sx={{ ml: 0.5 }}
+              >
                 {totalActiveCount}
               </Chip>
             )}
@@ -936,7 +954,11 @@ const ChoreToolbar = ({
                 <Button
                   size='sm'
                   onClick={handleSaveFilter}
-                  disabled={!saveFilterName.trim()}
+                  disabled={
+                    !saveFilterName.trim() ||
+                    invalid ||
+                    !activeConditions.length
+                  }
                 >
                   {t('common:save')}
                 </Button>
@@ -972,7 +994,6 @@ const ChoreToolbar = ({
                   setLocalSelections(defaultSelections())
                   setSaveMenuOpen(false)
                   onClearAllFilters?.()
-                  setFilterSheetOpen(false)
                 }}
               >
                 {t('toolbar.clearAll')}
@@ -983,7 +1004,11 @@ const ChoreToolbar = ({
                   open={saveMenuOpen}
                   onOpenChange={(_event, isOpen) => setSaveMenuOpen(isOpen)}
                 >
-                  <ButtonGroup variant='solid' color='primary'>
+                  <ButtonGroup
+                    disabled={invalid}
+                    variant='solid'
+                    color='primary'
+                  >
                     <Button
                       onClick={() => {
                         setSaveMenuOpen(false)
@@ -991,9 +1016,7 @@ const ChoreToolbar = ({
                       }}
                       sx={{ minWidth: 140 }}
                     >
-                      {resultCount != null
-                        ? t('toolbar.showCount', { count: resultCount })
-                        : t('toolbar.done')}
+                      {resultLabel}
                     </Button>
                     <MenuButton
                       slots={{ root: IconButton }}
@@ -1030,7 +1053,7 @@ const ChoreToolbar = ({
                   }}
                   sx={{ minWidth: 140 }}
                 >
-                  {t('activity.status.done')}
+                  {resultLabel}
                 </Button>
               )}
             </Box>
@@ -1049,11 +1072,7 @@ const ChoreToolbar = ({
 
           {/* Saved filters section */}
           {savedFilters.length > 0 && (
-            <>
-              <Divider sx={{ my: 2.5 }} />
-              <Typography level='title-sm' fontWeight={600} sx={{ mb: 1.5 }}>
-                {t('toolbar.savedFilters')}
-              </Typography>
+            <Section title={t('toolbar.savedFilters')}>
               <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
                 {savedFilters.map(filter => {
                   const isActive = activeFilterId === filter.id
@@ -1090,7 +1109,7 @@ const ChoreToolbar = ({
                   )
                 })}
               </Box>
-            </>
+            </Section>
           )}
         </Box>
       </AppModal>
