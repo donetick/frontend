@@ -57,7 +57,7 @@ const StarterDeck = ({ household, interests }) => {
     })
   }
   const task = latest
-    ? buildStarterSuggestions({ household, interests: [latest] })[0]
+    ? buildStarterSuggestions({ household, interests: [latest] }, t)[0]
     : null
   const behind = latest
     ? Math.min(interests.length - 1, MAX_BEHIND)

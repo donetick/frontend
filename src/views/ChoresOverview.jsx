@@ -33,10 +33,10 @@ import DateModal from './Modals/Inputs/DateModal'
 
 // enum for chore status:
 const CHORE_STATUS = {
-  NO_DUE_DATE: 'No due date',
-  DUE_SOON: 'Soon',
-  DUE_NOW: 'Due',
-  OVER_DUE: 'Overdue',
+  NO_DUE_DATE: 'group.noDueDate',
+  DUE_SOON: 'overview.soon',
+  DUE_NOW: 'overview.due',
+  OVER_DUE: 'group.overdue',
 }
 
 const ChoresOverview = () => {
@@ -182,7 +182,7 @@ const ChoresOverview = () => {
               {/* cirular icon if the chore is due will be red else yellow: */}
               <td>
                 <Chip color={getChoreStatusColor(chore)}>
-                  {getChoreStatus(chore)}
+                  {t(getChoreStatus(chore))}
                 </Chip>
               </td>
               <td
@@ -312,7 +312,7 @@ const ChoresOverview = () => {
         }}
         onSave={date => {
           if (activeUserId === null) {
-            alert('Please select a performer')
+            alert(t('overview.choosePerformer'))
             return
           }
           MarkChoreComplete(choreId, null, date, activeUserId)

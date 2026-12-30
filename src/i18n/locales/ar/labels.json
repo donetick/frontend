@@ -1,69 +1,83 @@
 {
   "shared": "مشترك",
+  "hidden": "مخفي",
+  "hiddenDescription": "هذا الوسم مخفي في مهامك.",
   "delete": {
-    "title": "حذف التسمية",
-    "message": "هل أنت متأكد من أنك تريد حذف هذه التسمية؟ سيؤدي هذا إلى إزالة التسمية من جميع المهام."
+    "title": "حذف الوسم؟",
+    "message": "سيُزال من جميع المهام."
   },
-  "loadError": "فشل تحميل الملصقات. الرجاء المحاولة مرة أخرى.",
+  "loadError": "تعذّر تحميل الوسوم. حاول مجددًا.",
   "search": {
-    "placeholder": "البحث عن التسميات",
-    "noResultsTitle": "لا توجد تسميات متطابقة",
-    "noResultsDescription": "لا يوجد تسمية مطابقة \"{{searchTerm}}\".",
-    "noFilterResultsDescription": "لا توجد تسمية تطابق الفلتر الحالي.",
+    "placeholder": "البحث في الوسوم",
+    "noResultsTitle": "لا وسوم مطابقة",
+    "noResultsDescription": "لا نتائج لـ «⁨{{searchTerm}}⁩».",
+    "noFilterResultsDescription": "جرّب عرض كل الوسوم.",
     "clear": "مسح البحث",
-    "showAll": "إظهار جميع التسميات"
+    "showAll": "عرض كل الوسوم"
   },
   "detail": {
-    "taskCount_one": "مهمة {{count}}",
-    "taskCount_other": "مهام {{count}}",
-    "labelActions": "إجراءات التسمية",
+    "taskCount_zero": "لا مهام",
+    "taskCount_one": "مهمة واحدة",
+    "taskCount_two": "مهمتان",
+    "taskCount_few": "{{count}} مهام",
+    "taskCount_many": "{{count}} مهمة",
+    "taskCount_other": "{{count}} مهمة",
+    "labelActions": "إجراءات الوسم",
     "filters": {
       "all": "الكل",
       "overdue": "متأخرة",
       "today": "اليوم",
-      "undated": "لا يوجد تاريخ"
+      "undated": "بلا موعد"
     },
-    "noMatchingStatus": "لا توجد مهام بهذه التسمية في هذه الحالة حاليًا.",
-    "clearFilters": "إظهار جميع المهام",
-    "searchPlaceholder": "البحث عن المهام في هذه التسمية",
-    "emptyTitle": "لا توجد مهام بهذا التسمية",
-    "emptyDescription": "لا شيء معلوم \"{{label}}\" حتى الآن. أضف التسمية إلى مهمة وسوف تظهر هنا.",
-    "browseTasks": "استعراض المهام",
-    "noResultsTitle": "لا توجد مهام متطابقة",
-    "noResultsDescription": "لا توجد مهمة في هذه التسمية تتطابق مع \"{{searchTerm}}\".",
-    "notFoundTitle": "لم يتم العثور على التسمية",
-    "notFoundDescription": "ربما تم حذف هذه التسمية أو لم تعد مشاركة معك.",
-    "backToLabels": "العودة إلى التسميات"
+    "noMatchingStatus": "لا مهام بهذه الحالة هنا الآن.",
+    "clearFilters": "عرض كل المهام",
+    "searchPlaceholder": "البحث في مهام هذا الوسم",
+    "emptyTitle": "لا مهام بهذا الوسم",
+    "emptyDescription": "أضف الوسم «⁨{{label}}⁩» إلى مهمة لتظهر هنا.",
+    "browseTasks": "تصفّح المهام",
+    "noResultsTitle": "لا مهام مطابقة",
+    "noResultsDescription": "لا نتائج لـ «⁨{{searchTerm}}⁩».",
+    "notFoundTitle": "الوسم غير موجود",
+    "notFoundDescription": "ربما حُذف الوسم أو توقفت مشاركته معك.",
+    "backToLabels": "العودة إلى الوسوم"
   },
   "modal": {
-    "errorEmptyName": "لا يمكن أن يكون الاسم فارغاً",
-    "errorDuplicate": "التسمية بهذا الاسم موجودة مسبقاً",
-    "errorNoColor": "الرجاء تحديد لون",
-    "saveFailedTitle": "فشل في حفظ التسمية",
-    "saveFailedMessage": "غير قادر على حفظ التسمية. الرجاء المحاولة مرة أخرى.",
+    "errorEmptyName": "أدخل اسمًا",
+    "errorDuplicate": "لديك وسم بهذا الاسم بالفعل",
+    "errorNoColor": "اختر لونًا",
+    "saveFailedTitle": "تعذّر حفظ الوسم",
+    "saveFailedMessage": "حاول مجددًا.",
     "name": "الاسم",
-    "editTitle": "تعديل التسمية",
-    "addTitle": "إضافة تسمية",
+    "systemLabelHelper": "الأسماء التي تبدأ بـ ⁦_⁩ لا تظهر على المهام. يمكنك البحث عنها واستخدامها في الفلاتر.",
+    "editTitle": "تعديل الوسم",
+    "addTitle": "إضافة وسم",
     "color": "اللون",
     "saveChanges": "حفظ التغييرات",
-    "addLabel": "إضافة تسمية",
-    "colorAriaSelect": "حدد {{color}}"
+    "addLabel": "إضافة وسم",
+    "colorAriaSelect": "اختيار {{color}}"
+  },
+  "selector": {
+    "createNew": "وسم جديد"
   },
   "picker": {
-    "label": "التسميات",
-    "createLabel": "إنشاء تسمية",
-    "labelsCount_one": "تسمية {{count}}",
-    "labelsCount_other": "تسميات {{count}}"
+    "label": "الوسوم",
+    "createLabel": "إنشاء وسم",
+    "labelsCount_zero": "لا وسوم",
+    "labelsCount_one": "وسم واحد",
+    "labelsCount_two": "وسمان",
+    "labelsCount_few": "{{count}} وسوم",
+    "labelsCount_many": "{{count}} وسمًا",
+    "labelsCount_other": "{{count}} وسم"
   },
   "view": {
-    "emptyTitle": "لا توجد تسميات بعد",
-    "emptyDescription": "التسميات مجموعة المهام عبر دائرتك، مثل \"المطبخ\" أو \"الفواتير\"، حتى تتمكن من التصفية لأسفل إليها بنقرة واحدة.",
-    "createLabel": "إنشاء تسمية",
-    "filterTitle": "إظهار",
+    "emptyTitle": "لا وسوم بعد",
+    "emptyDescription": "اجمع المهام بوسوم مثل «المطبخ» أو «الفواتير» لتجدها بضغطة واحدة.",
+    "createLabel": "إنشاء وسم",
+    "filterTitle": "عرض",
     "sortName": "الاسم",
     "sortColor": "اللون",
-    "sortRecent": "تم إنشاؤها مؤخرا",
-    "filterAll": "جميع التسميات",
-    "filterMine": "أنشئ من قبلي"
+    "sortRecent": "الأحدث إنشاءً",
+    "filterAll": "كل الوسوم",
+    "filterMine": "أنشأتها بنفسي"
   }
 }

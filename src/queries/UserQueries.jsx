@@ -1,4 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import i18n from 'i18next'
 
 import { memberSummary } from '../utils/CircleMembers'
 import {
@@ -98,9 +99,7 @@ export const useUserProfile = ({ enabled = true } = {}) => {
         // API unreachable — only serve cached profile for authenticated sessions.
         const cached = await offlineDB.getKV('user_profile')
         if (cached) return cached
-        throw new Error(
-          'Unable to load your profile. Connect to the server and retry.',
-        )
+        throw new Error(i18n.t('common:profileUnavailable'))
       }
     },
     staleTime: 30 * 60 * 1000,

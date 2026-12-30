@@ -1,3 +1,4 @@
+import { importMessage } from './importMessage.js'
 // Template inputs are the shareable half of an import: a template declares the
 // values it needs ("which vacuum?") and the importer supplies one set per
 // instance. Substitution is deliberately limited to free text (title,
@@ -11,32 +12,29 @@ const absent = value => value === null || value === undefined
 export function parseInputs(value) {
   if (absent(value)) return []
   if (!Array.isArray(value) || !value.length)
-    throw new Error('Inputs must be a nonempty list of input definitions.')
+    throw new Error(importMessage('inputList'))
   const names = new Set()
   return value.map(input => {
     if (!input || typeof input !== 'object' || Array.isArray(input))
-      throw new Error('Each input must be an object.')
+      throw new Error(importMessage('inputObject'))
     for (const field of Object.keys(input)) {
       if (!INPUT_FIELDS.has(field))
-        throw new Error(`Unknown input field: ${field}.`)
+        throw new Error(importMessage('inputField', { field }))
     }
     if (typeof input.name !== 'string' || !NAME.test(input.name.trim()))
-      throw new Error(
-        'Input names must start with a letter and use only letters, numbers, or underscores.',
-      )
+      throw new Error(importMessage('inputName'))
     const name = input.name.trim()
-    if (names.has(name)) throw new Error(`Duplicate input: ${name}.`)
+    if (names.has(name))
+      throw new Error(importMessage('duplicateInput', { name }))
     names.add(name)
     if (!absent(input.label) && typeof input.label !== 'string')
-      throw new Error(`Input "${name}" label must be text.`)
+      throw new Error(importMessage('inputLabel', { name }))
     if (!absent(input.type) && !INPUT_TYPES.has(input.type))
-      throw new Error(
-        `Input "${name}" uses an unsupported type. Only "text" is supported.`,
-      )
+      throw new Error(importMessage('inputType', { name }))
     if (!absent(input.required) && typeof input.required !== 'boolean')
-      throw new Error(`Input "${name}" required must be true or false.`)
+      throw new Error(importMessage('inputRequired', { name }))
     if (!absent(input.default) && typeof input.default !== 'string')
-      throw new Error(`Input "${name}" default must be text.`)
+      throw new Error(importMessage('inputDefault', { name }))
     return {
       name,
       label: input.label?.trim() || name,
@@ -53,7 +51,8 @@ export function substitute(text, values, names) {
   let interpolated = false
   const resolved = text.replace(PLACEHOLDER, (_, inner) => {
     const name = inner.trim()
-    if (!names.has(name)) throw new Error(`Unknown input: "${name}".`)
+    if (!names.has(name))
+      throw new Error(importMessage('unknownInput', { name }))
     interpolated = true
     return values[name] ?? ''
   })

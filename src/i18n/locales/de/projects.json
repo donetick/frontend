@@ -1,4 +1,13 @@
 {
+  "listOptions": {
+    "name": "Name",
+    "tasks": "Anzahl der Aufgaben",
+    "created": "Zuletzt erstellt",
+    "all": "Alle Projekte",
+    "mine": "Von mir erstellt",
+    "shared": "Mit mir geteilt",
+    "show": "Anzeigen"
+  },
   "iconPicker": {
     "chooseIcon": "Projektsymbol auswählen",
     "availableIcons": "Verfügbare Symbole"

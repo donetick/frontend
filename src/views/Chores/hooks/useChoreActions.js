@@ -636,8 +636,8 @@ export const useChoreActions = ({
                 showError({
                   title:
                     extraData.date === null
-                      ? 'Failed to remove due date'
-                      : 'Failed to reschedule',
+                      ? t('actions.failRemoveDueDateTitle')
+                      : t('actions.failRescheduleTitle'),
                   message: error.message || t('actions.failRescheduleMessage'),
                 })
               }

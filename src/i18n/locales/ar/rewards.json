@@ -1,0 +1,62 @@
+{
+  "redeem": "استخدام النقاط",
+  "notEnoughPoints": "النقاط غير كافية",
+  "approve": "موافقة",
+  "reject": "رفض",
+  "actions": {
+    "menu": "إجراءات ⁨{{name}}⁩"
+  },
+  "pointsCost_zero": "بلا نقاط",
+  "pointsCost_one": "نقطة واحدة",
+  "pointsCost_two": "نقطتان",
+  "pointsCost_few": "{{count}} نقاط",
+  "pointsCost_many": "{{count}} نقطة",
+  "pointsCost_other": "{{count}} نقطة",
+  "tabs": {
+    "store": "المكافآت",
+    "requests": "الطلبات"
+  },
+  "status": {
+    "pending": "بانتظار الموافقة",
+    "approved": "تمت الموافقة",
+    "rejected": "مرفوض"
+  },
+  "delete": {
+    "title": "حذف المكافأة؟",
+    "message": "لن يتمكّن أحد من طلبها بعد حذفها."
+  },
+  "redeemConfirm": {
+    "title": "الحصول على هذه المكافأة؟",
+    "message": "استخدام النقاط للحصول على «⁨{{name}}⁩»؟ النقاط المطلوبة: {{cost}}. يلزم موافقة أحد المسؤولين.",
+    "autoApproveMessage": "استخدام النقاط للحصول على «⁨{{name}}⁩»؟ النقاط المطلوبة: {{cost}}."
+  },
+  "requests": {
+    "emptyTitle": "لا طلبات بعد",
+    "emptyDescription": "عندما يطلب أحد مكافأة، يظهر طلبه هنا."
+  },
+  "modal": {
+    "errorEmptyName": "أدخل اسمًا",
+    "errorInvalidCost": "أدخل رقمًا أكبر من صفر",
+    "saveFailedTitle": "تعذّر حفظ المكافأة",
+    "saveFailedMessage": "حاول مجددًا.",
+    "name": "الاسم",
+    "description": "الوصف",
+    "pointsCost": "التكلفة بالنقاط",
+    "active": "متاحة",
+    "autoApprove": "بلا موافقة",
+    "autoApproveDescription": "تُخصم النقاط فورًا.",
+    "editTitle": "تعديل المكافأة",
+    "addTitle": "إضافة مكافأة",
+    "saveChanges": "حفظ التغييرات",
+    "addReward": "إضافة مكافأة"
+  },
+  "view": {
+    "subtitle": "استخدم نقاطك للحصول على مكافأة.",
+    "availableBalance": "نقاطك",
+    "pointsLabel": "النقاط",
+    "rewardFallbackDescription": "مكافأة يمكنك جمع النقاط من أجلها.",
+    "emptyTitle": "لا مكافآت بعد",
+    "emptyDescription": "أضف شيئًا تجمع له النقاط، مثل أمسية لمشاهدة فيلم أو حلوى تحبها.",
+    "createReward": "إنشاء مكافأة"
+  }
+}

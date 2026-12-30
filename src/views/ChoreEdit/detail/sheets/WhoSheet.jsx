@@ -100,9 +100,15 @@ const SharedTask = ({ onBack, onClose, onSave, people, task }) => {
               }))}
               onChange={setStrategy}
             />
-            <Typography level='body-sm' sx={{ color: 'text.secondary', mt: 1 }}>
-              {t(`assignmentRotation.strategyHint.${strategy}`)}
-            </Typography>
+            {(STRATEGIES.includes(strategy) ||
+              LEGACY_STRATEGIES.includes(strategy)) && (
+              <Typography
+                level='body-sm'
+                sx={{ color: 'text.secondary', mt: 1 }}
+              >
+                {t(`assignmentRotation.strategyHint.${strategy}`)}
+              </Typography>
+            )}
           </Box>
         )}
         {canConfigureHandOff(strategy, task.frequencyType, assignees) && (

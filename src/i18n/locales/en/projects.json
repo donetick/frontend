@@ -1,4 +1,13 @@
 {
+  "listOptions": {
+    "name": "Name",
+    "tasks": "Task count",
+    "created": "Recently created",
+    "all": "All projects",
+    "mine": "Created by me",
+    "shared": "Shared with me",
+    "show": "Show"
+  },
   "iconPicker": {
     "chooseIcon": "Choose an icon",
     "availableIcons": "Icons"

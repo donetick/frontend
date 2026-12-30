@@ -61,25 +61,70 @@ const toWords = text =>
     .split(/[^\p{L}\p{N}]+/u)
     .filter(Boolean)
 
-const searchIndex = new Map(
-  taskTemplates.map(template => [
-    template,
-    {
-      name: toWords(template.name),
-      keywords: toWords(template.keywords.join(' ')),
-      body: toWords(
-        [
-          template.description,
-          ...templateCapabilities(template).map(group => group.label),
-          ...template.document.tasks.flatMap(task => [
-            templateTaskTitle(task),
-            ...(task.subtasks ?? []),
-          ]),
-        ].join(' '),
-      ),
+// Localize the copy before search, preview and import. Keep the importer's
+// item token, recurrence expressions, IDs and capability flags intact.
+export function localizeTemplate(template, t) {
+  const text = key => t(`routines:${template.id}.${key}`)
+  const name = text('name')
+  return {
+    ...template,
+    name,
+    description: text('description'),
+    ...(template.week && {
+      week: { ...template.week, label: text('weekLabel') },
+    }),
+    ...(template.capabilities && {
+      capabilities: template.capabilities.map(option => ({
+        ...option,
+        label: text(`options.${option.id}.label`),
+        description: text(`options.${option.id}.description`),
+      })),
+    }),
+    document: {
+      ...template.document,
+      title: name,
+      inputs: template.document.inputs.map(input => ({
+        ...input,
+        label: text('inputLabel'),
+        default: text('defaultName'),
+      })),
+      tasks: template.document.tasks.map((task, index) => {
+        const key = `tasks.${index}`
+        return {
+          ...task,
+          title: `${text(`${key}.title`)} — {{ item }}`,
+          ...(task.description && { description: text(`${key}.description`) }),
+          ...(task.subtasks && {
+            subtasks: task.subtasks.map((_, step) =>
+              text(`${key}.steps.${step}`),
+            ),
+          }),
+        }
+      }),
     },
-  ]),
-)
+  }
+}
+
+const buildIndex = templates =>
+  new Map(
+    templates.map(template => [
+      template,
+      {
+        name: toWords(template.name),
+        keywords: toWords(template.keywords.join(' ')),
+        body: toWords(
+          [
+            template.description,
+            ...templateCapabilities(template).map(group => group.label),
+            ...template.document.tasks.flatMap(task => [
+              templateTaskTitle(task),
+              ...(task.subtasks ?? []),
+            ]),
+          ].join(' '),
+        ),
+      },
+    ]),
+  )
 
 // Short prefixes match far too much prose ("cat" starts "catch"), so in task
 // and description text they only count as whole words.
@@ -103,26 +148,30 @@ function scoreTerm({ body, keywords, name }, term) {
 // Every term has to match the start of a word somewhere. Results are ranked by
 // where: the name first, then keywords, then task and description text. Ties
 // keep catalog order, as does an empty query.
-export function filterTaskTemplates(query, category = 'all') {
-  const terms = toWords(query)
-  // Punctuation alone is a query that matches nothing, not an empty one.
-  if (!terms.length && query.trim()) return []
-  return taskTemplates
-    .filter(template => category === 'all' || template.category === category)
-    .map(template => {
-      const scores = terms.map(term =>
-        scoreTerm(searchIndex.get(template), term),
-      )
-      return {
-        template,
-        matches: scores.every(Boolean),
-        score: scores.reduce((total, score) => total + score, 0),
-      }
-    })
-    .filter(({ matches }) => matches)
-    .sort((a, b) => b.score - a.score)
-    .map(({ template }) => template)
+export function createTemplateFilter(templates) {
+  const searchIndex = buildIndex(templates)
+  return (query, category = 'all') => {
+    const terms = toWords(query)
+    // Punctuation alone is a query that matches nothing, not an empty one.
+    if (!terms.length && query.trim()) return []
+    return templates
+      .filter(template => category === 'all' || template.category === category)
+      .map(template => {
+        const scores = terms.map(term =>
+          scoreTerm(searchIndex.get(template), term),
+        )
+        return {
+          template,
+          matches: scores.every(Boolean),
+          score: scores.reduce((total, score) => total + score, 0),
+        }
+      })
+      .filter(({ matches }) => matches)
+      .sort((a, b) => b.score - a.score)
+      .map(({ template }) => template)
+  }
 }
+export const filterTaskTemplates = createTemplateFilter(taskTemplates)
 
 // A capability is a named group of optional tasks ("this vacuum has a mop").
 // The tag is authoring metadata only: it is stripped before the document

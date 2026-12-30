@@ -101,11 +101,11 @@ function PasswordDeletionModal({ isOpen, onClose, userProfile }) {
           setStep(3)
         }
       } else {
-        setError(data.error || 'Failed to check deletion requirements')
+        setError(data.error || t('deletion.checkFailed'))
       }
     } catch (err) {
       console.error('Failed to check deletion requirements:', err)
-      setError('Failed to check deletion requirements')
+      setError(t('deletion.checkFailed'))
     } finally {
       setLoading(false)
     }
@@ -151,7 +151,7 @@ function PasswordDeletionModal({ isOpen, onClose, userProfile }) {
         handleClose(true)
         // Redirect to login or home page after successful deletion
       } else {
-        setError(data.message || 'Failed to delete account')
+        setError(data.message || t('deletion.failed'))
       }
     } catch (err) {
       console.error('Failed to delete account:', err)

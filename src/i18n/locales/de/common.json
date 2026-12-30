@@ -23,6 +23,16 @@
     "sharedHint": "Alle in deinem Kreis können diesen Eintrag sehen. Nur du kannst ihn bearbeiten.",
     "labelHint": "Die Sichtbarkeit eines Labels ändert nicht, wer seine Aufgaben sehen kann."
   },
+  "shortcutTips": {
+    "title": "Tastenkürzel",
+    "hide": "Vorerst ausblenden",
+    "search": "Suchen",
+    "goTo": "Zur Seite wechseln",
+    "addTask": "Aufgabe hinzufügen",
+    "addTaskFull": "Aufgabe mit allen Optionen hinzufügen",
+    "closeTask": "Aufgabe schließen",
+    "show": "Diese Liste anzeigen"
+  },
   "save": "Speichern",
   "cancel": "Abbrechen",
   "delete": "Löschen",
@@ -30,6 +40,14 @@
   "close": "Schließen",
   "confirm": "Bestätigen",
   "loading": "Laden...",
+  "taskDetails": "Aufgabendetails",
+  "resizeTaskPane": "Größe der Aufgabenansicht ändern",
+  "resizeTaskPaneHint": "Ziehe oder nutze die Pfeiltasten, um die Größe zu ändern. Mit Doppelklick oder Enter setzt du sie zurück.",
+  "startupLabel": "Donetick wird geladen",
+  "startupCaption": "Wird vorbereitet",
+  "actionFailed": "Das hat nicht geklappt. Versuch’s noch mal.",
+  "profileUnavailable": "Stell eine Verbindung zum Server her und lade dein Profil erneut.",
+  "tasksUnavailable": "Der Server ist nicht erreichbar. Auf diesem Gerät sind keine Aufgaben gespeichert.",
   "error": "Fehler",
   "success": "Erfolg",
   "warning": "Warnung",
@@ -74,7 +92,7 @@
   "navigation": {
     "search": "Suche",
     "allTasks": "Aufgaben",
-    "home": "Übersicht",
+    "home": "Start",
     "tasks": "Aufgaben",
     "more": "Mehr",
     "mobileNavigation": "Hauptnavigation",
@@ -83,7 +101,7 @@
     "labels": "Beschriftungen",
     "projects": "Projekte",
     "filters": "Filter",
-    "activities": "Aktivitäten",
+    "activities": "Verlauf",
     "points": "Punkte",
     "rewards": "Belohnungen",
     "settings": "Einstellungen",
@@ -91,21 +109,39 @@
     "collapseMenu": "Menü einklappen",
     "expandMenu": "Menü ausklappen",
     "primaryNavigation": "Hauptnavigation",
-    "profile": "Profil"
+    "profile": "Profil",
+    "today": "Heute",
+    "upcoming": "Nächste 7 Tage",
+    "templates": "Routinen"
   },
   "search": {
     "title": "Suche",
     "placeholder": "Donetick durchsuchen",
     "inputAriaLabel": "Aufgaben, Verlauf, Projekte, Labels und Einstellungen durchsuchen",
     "deviceNote": "Es wird in Inhalten gesucht, die auf diesem Gerät verfügbar sind",
+    "clearQuery": "Suche leeren",
+    "clearRecent": "Leeren",
+    "clearRecentLabel": "Letzte Einträge löschen",
+    "assignedTasks": "Aufgaben von {{name}} ansehen",
+    "showAll": "Alle {{count}} anzeigen",
+    "showLess": "Weniger anzeigen",
+    "archived": "Archiviert",
+    "archivesOn": "Mit Archiv",
+    "exitMode": "Schnellnavigation verlassen",
+    "createNamed": "Aufgabe „{{query}}“ erstellen",
     "escape": "Esc",
     "recent": "Zuletzt verwendet",
     "empty": {
       "title": "Keine direkten Treffer",
+      "searchArchived": "Archivierte Aufgaben einbeziehen",
+      "noAction": "Keine passenden Ansichten oder Aktionen",
       "actionsSubtitle": "Keine Ansicht oder Aktion passt. Drücke die Rücktaste, um wieder alles zu durchsuchen."
     },
     "groups": {
+      "top": "Bester Treffer",
+      "shortcuts": "Tastenkürzel",
       "tasks": "Aufgaben",
+      "archivedTasks": "Archivierte Aufgaben",
       "history": "Notizen",
       "projects": "Projekte",
       "labels": "Beschriftungen",
@@ -130,11 +166,16 @@
       "viewPoints": "Punkte anzeigen",
       "openSettings": "Einstellungen öffnen",
       "filterTasks": "Aufgaben anzeigen, die zu „{{query}}“ passen",
-      "filterTasksSubtitle": "Aufgabenliste filtern"
+      "filterTasksSubtitle": "Aufgabenliste filtern",
+      "viewToday": "Heutige Aufgaben ansehen",
+      "viewUpcoming": "Nächste 7 Tage ansehen",
+      "viewTemplates": "Routinen ansehen"
     },
     "footer": {
       "navigate": "Navigieren",
       "open": "Öffnen",
+      "deviceResults_one": "{{count}} Treffer auf diesem Gerät",
+      "deviceResults_other": "{{count}} Treffer auf diesem Gerät",
       "results_one": "{{count}} Ergebnis",
       "results_other": "{{count}} Ergebnisse",
       "typeToSearch": "Zum Suchen tippen",
@@ -145,6 +186,14 @@
         "label": "Gehe zu",
         "placeholder": "Zu einer Ansicht oder Aktion springen"
       }
+    },
+    "untitled": "Ohne Titel",
+    "types": {
+      "task": "Aufgabe",
+      "note": "Aufgabennotiz",
+      "project": "Projekt",
+      "label": "Label",
+      "person": "Kreismitglied"
     }
   },
   "policyUpdate": {
@@ -217,7 +266,7 @@
     "failedMessage": "Bild konnte nicht hochgeladen werden.",
     "processingMessage": "Beim Verarbeiten des Bildes ist ein Fehler aufgetreten."
   },
-  "getStarted": "Los geht's!",
+  "getStarted": "Los geht’s",
   "imageLoadFailed": "Bild konnte nicht geladen werden.",
   "typeHere": "Hier eingeben…",
   "loadingOffline": "Du bist offline",
@@ -242,27 +291,30 @@
     "collectingDetails": "Fehlerdetails werden gesammelt…"
   },
   "userMenu": {
-    "actAsAnother": "Als anderer Benutzer agieren",
-    "stopImpersonating": "Benutzerübernahme beenden",
-    "returnToAccount": "Zu deinem Konto zurückkehren",
+    "actAsAnother": "Aufgaben einer anderen Person ansehen",
+    "stopImpersonating": "Zurück zu meinen Aufgaben",
+    "returnToAccount": "Ansicht der anderen Person verlassen",
     "accountPrefs": "Konto & Einstellungen",
-    "invitePeople": "Personen einladen",
-    "addMembers": "Mitglieder zu deinem Kreis hinzufügen",
-    "sidePanelSettings": "Seitenleisteneinstellungen",
-    "sidePanelSettingsDescription": "Layout & Karten anpassen",
+    "invitePeople": "Jemanden einladen",
+    "addMembers": "Aufgaben teilen und abwechseln",
+    "sidePanelSettings": "Seitenleiste",
+    "sidePanelSettingsDescription": "Lege fest, was du dort siehst",
     "planFree": "Kostenlos",
-    "planPlus": "Plus",
-    "planPlusExpiring": "Plus (läuft bald ab)",
-    "switchUser": "Benutzer wechseln",
-    "impersonateUser": "Benutzeridentität übernehmen",
+    "planPlus": "Donetick Plus",
+    "planPlusExpiring": "Donetick Plus (läuft bald ab)",
+    "switchUser": "Person wechseln",
+    "impersonateUser": "Anzeigen als …",
     "switchToLight": "Zum hellen Design wechseln",
     "switchToDark": "Zum dunklen Design wechseln",
-    "unlockPremium": "Premium-Funktionen freischalten",
-    "impersonating": "Benutzerübernahme aktiv",
+    "unlockPremium": "Mehr mit Donetick",
+    "impersonating": "Ansicht für",
     "toggleThemeAppearance": "Darstellung wechseln",
-    "upgradeToPlus": "Auf Plus upgraden"
+    "upgradeToPlus": "Zu Donetick Plus wechseln"
   },
   "realtime": {
+    "updateFailed": "Die neuesten Änderungen konnten nicht geladen werden. Lade die Seite neu.",
+    "disabledMessage": "Die Verbindung konnte nicht wiederhergestellt werden. Versuch’s später noch mal.",
+    "failedMessage": "Die Verbindung konnte nicht wiederhergestellt werden. Live-Updates pausieren für 10 Minuten.",
     "newTaskTitle": "Neue Aufgabe erstellt",
     "connected": "Du erhältst Aktualisierungen jetzt in Echtzeit.",
     "errorTitle": "Echtzeitfehler",
@@ -279,7 +331,15 @@
     "stateAuthError": "Authentifizierungsfehler – bitte melde dich erneut an",
     "stateTimeout": "Zeitüberschreitung der Verbindung – Verbindung wird wiederhergestellt...",
     "connectErrorTitle": "Verbindungsfehler",
-    "connectErrorMessage": "Echtzeitverbindung konnte nicht hergestellt werden. Bitte versuche es erneut."
+    "connectErrorMessage": "Echtzeitverbindung konnte nicht hergestellt werden. Bitte versuche es erneut.",
+    "taskChangedTitle": "Aufgabe aktualisiert",
+    "tasks": {
+      "created": "{{name}} hat „{{task}}“ hinzugefügt",
+      "updated": "{{name}} hat „{{task}}“ geändert",
+      "completed": "{{name}} hat „{{task}}“ erledigt",
+      "skipped": "{{name}} hat „{{task}}“ übersprungen",
+      "status": "{{name}} hat „{{task}}“ aktualisiert"
+    }
   },
   "removeAll": "Alle entfernen",
   "apply": "Übernehmen",
@@ -300,6 +360,7 @@
     "deletePending": "Löschung ausstehend",
     "editHistoryPending": "Verlaufsänderung ausstehend",
     "deleteHistoryPending": "Verlaufslöschung ausstehend",
+    "planPending": "Plan wird noch synchronisiert",
     "reschedulePending": "Verschiebung ausstehend",
     "archivePending": "Archivierung ausstehend",
     "restorePending": "Wiederherstellung ausstehend",
@@ -314,9 +375,10 @@
     "descending": "Absteigend",
     "filter": "Filter"
   },
+  "versionInfo": "V{{version}} (API: {{apiVersion}})",
   "apiVersionUnavailable": "nicht verfügbar",
   "sync": {
-    "aria": "Synchronisierungs- und Netzwerkstatus öffnen",
+    "aria": "Verbindungsstatus öffnen",
     "allSynced": "Alle Änderungen synchronisiert",
     "willSync": "Wird synchronisiert, sobald du wieder online bist",
     "cancelAll": "Alle abbrechen",
@@ -324,12 +386,13 @@
       "createChore": "Aufgabe erstellen",
       "updateChore": "Aufgabe aktualisieren",
       "updateChoreHistory": "Verlauf bearbeiten",
-      "completeChore": "Aufgabe abschließen",
+      "completeChore": "Aufgabe erledigen",
       "skipChore": "Aufgabe überspringen",
       "startChore": "Aufgabe starten",
       "pauseChore": "Aufgabe pausieren",
       "deleteChore": "Aufgabe löschen",
       "deleteChoreHistory": "Verlauf löschen",
+      "planChore": "Aufgabe einplanen",
       "rescheduleChore": "Aufgabe verschieben",
       "archiveChore": "Aufgabe archivieren",
       "unarchiveChore": "Aufgabe wiederherstellen",
@@ -341,16 +404,16 @@
     "minutesAgo": "vor {{count}} Min.",
     "hoursAgo": "vor {{count}} Std.",
     "offline": "Offline",
-    "serverUnreachable": "Server nicht erreichbar",
-    "serverDegraded": "Server hat Probleme",
+    "serverUnreachable": "Donetick ist nicht erreichbar",
+    "serverDegraded": "Donetick hat gerade Probleme",
     "lastSyncFailed": "Letzte Synchronisierung nicht abgeschlossen",
     "changesWaiting_one": "{{count}} Änderung wartet",
     "changesWaiting_other": "{{count}} Änderungen warten",
     "changesFailed_one": "{{count}} Änderung nicht synchronisiert",
     "changesFailed_other": "{{count}} Änderungen nicht synchronisiert",
-    "serverUnreachableHint": "Der Server antwortet nicht. Möglicherweise ist er ausgefallen, startet gerade neu oder wird von diesem Netzwerk blockiert.",
-    "serverDegradedHint": "Der Server antwortet mit Fehlern. Einige Aktionen können fehlschlagen.",
-    "syncing": "Wird synchronisiert...",
+    "serverUnreachableHint": "Der Server ist möglicherweise ausgefallen oder wird vom Netzwerk blockiert.",
+    "serverDegradedHint": "Manche Änderungen werden möglicherweise nicht gespeichert.",
+    "syncing": "Wird synchronisiert …",
     "metaSynced": "Synchronisiert {{time}}",
     "metaNeverSynced": "Nie synchronisiert",
     "metaOfflineFor": "Offline seit {{duration}}",
@@ -362,11 +425,11 @@
     "failed": "Fehlgeschlagen ({{count}})",
     "dismiss": "Verwerfen",
     "syncNow": "Jetzt synchronisieren",
-    "pendingSyncLabel_one": "{{count}} Aktion wartet auf die Synchronisierung",
-    "pendingSyncLabel_other": "{{count}} Aktionen warten auf die Synchronisierung",
+    "pendingSyncLabel_one": "{{count}} Änderung offen",
+    "pendingSyncLabel_other": "{{count}} Änderungen offen",
     "pendingActionsTitle": "Ausstehende Aktionen",
-    "actionsWaitingToSync_one": "{{count}} Aktion wartet auf Synchronisierung.",
-    "actionsWaitingToSync_other": "{{count}} Aktionen warten auf Synchronisierung.",
+    "actionsWaitingToSync_one": "{{count}} Änderung wird bald synchronisiert.",
+    "actionsWaitingToSync_other": "{{count}} Änderungen werden bald synchronisiert.",
     "cancelActionAria": "{{label}} abbrechen",
     "noQueueHint": "Änderungen, die du jetzt vornimmst, werden möglicherweise erst gespeichert, wenn die Verbindung wieder steht.",
     "checkConnection": "Verbindung prüfen",
@@ -396,34 +459,43 @@
       "type": "Tippen"
     },
     "voiceWave": {
-      "listening": "Hört zu…"
+      "listening": "Hört zu …"
     },
     "capture": {
-      "deviceCaption": "Auf deinem Gerät auslesen",
+      "deviceCaption": "Auf deinem Gerät gelesen",
       "homeLabel": "Zuhause",
+      "trashSaid": "Müll rausbringen",
+      "trashSaidRepeat": "jeden Montag",
+      "trashSaidTime": "um 20 Uhr",
       "trashRepeat": "Jeden Montag",
+      "trashTime": "20 Uhr",
+      "letterTitle": "Fahrzeugzulassung",
+      "letterDate": "Läuft am 3. August ab",
+      "renewTitle": "Fahrzeugzulassung verlängern",
       "vehicleDue": "Fällig am 3. Aug.",
+      "filterTyped": "Klimafilter wechseln",
+      "filterTypedRepeat": "alle 3 Monate",
       "acRepeat": "Alle 3 Monate"
     },
     "schedule": {
-      "fromDueDate": "Vom Fälligkeitsdatum aus neu planen",
-      "fromCompletionDate": "Vom Abschlussdatum aus neu planen",
+      "fromDueDate": "Ab dem Termin rechnen",
+      "fromCompletionDate": "Ab Erledigung rechnen",
       "due": "Fällig",
       "done": "Erledigt",
-      "next": "Nächste"
+      "next": "Nächster Termin"
     },
     "nfc": {
-      "tagOnWasher": "Tag an der Waschmaschine",
+      "tagOnWasher": "NFC-Tag an der Waschmaschine",
       "tapToOpen": "Antippen zum Öffnen",
       "swapFilter": "Waschmaschinenfilter wechseln",
       "done": "Erledigt",
       "skip": "Überspringen",
       "startTimer": "Timer starten",
-      "waitingApproval": "{{name}} hat die Aufgabe als erledigt markiert · wartet auf deine Genehmigung",
-      "approve": "Genehmigen",
+      "waitingApproval": "{{name}} hat’s erledigt · wartet auf deine Freigabe",
+      "approve": "Freigeben",
       "reject": "Ablehnen",
-      "completed": "Abgeschlossen",
-      "note": "Schonwaschgang verwendet — der Filter muss beim nächsten Mal gereinigt werden.",
+      "completed": "Erledigt",
+      "note": "Schonwaschgang benutzt. Beim nächsten Mal den Filter reinigen.",
       "metaJustNow": "Gerade eben · ★ 5 Punkte",
       "metaLastWeek": "Letzte Woche · ★ 5 Punkte"
     },
@@ -431,10 +503,18 @@
       "kitchenTitle": "Küche gründlich reinigen",
       "kitchenDue": "Samstag fällig",
       "kitchenRepeat": "Jede Woche",
-      "takesTurns": "Wechselt euch ab"
+      "takesTurns": "Reihum"
     },
     "turns": {
-      "completed": "Abgeschlossen"
+      "task": "Mülltonnen an die Straße stellen",
+      "everyMonday": "Jeden Montag",
+      "doneBy": "Erledigt von {{name}}",
+      "now": "Jetzt",
+      "next": "Danach",
+      "ways": "Reihum, per Zufall oder wer es am seltensten gemacht hat",
+      "yourTurn": "Du bist dran, {{name}}",
+      "yourTurnBody": "Mülltonnen rausstellen · fällig am Montag",
+      "completed": "Erledigt"
     },
     "widget": {
       "schoolForms": "Schulformulare",
@@ -445,16 +525,16 @@
     },
     "reminders": {
       "trashTitle": "Müll rausbringen",
-      "trashBody": "In 30 Minuten fällig · Mülltonnenabend",
-      "finishedTitle": "Amalie hat „Küche gründlich reinigen“ abgeschlossen",
-      "finishedBody": "Du bist nächsten Samstag an der Reihe"
+      "trashBody": "Jetzt fällig · morgen ist Müllabfuhr",
+      "finishedTitle": "Amalie hat die Küche gründlich gereinigt",
+      "finishedBody": "Du bist nächsten Samstag dran"
     },
     "things": {
       "waterBill": "Wasserrechnung",
       "acFilter": "Klimaanlagenfilter",
-      "trashDay": "Müllabfuhrtag",
+      "trashDay": "Müllabfuhr",
       "dogMedicine": "Medikament für den Hund",
-      "whoseTurn": "Wer mit Kochen dran ist",
+      "whoseTurn": "Wer kocht als Nächstes?",
       "monthly": "Monatlich",
       "everyThreeMonths": "Alle 3 Monate",
       "everyMonday": "Jeden Montag",
@@ -465,54 +545,74 @@
       "tagPets": "Haustiere",
       "tagCooking": "Kochen"
     },
+    "views": {
+      "list": "Liste",
+      "timeline": "Zeitachse",
+      "week": "Woche",
+      "calendar": "Kalender",
+      "board": "Pinnwand",
+      "toDo": "Offen",
+      "project": "Schlafzimmer neu gestalten",
+      "measureWalls": "Wände ausmessen",
+      "pickPaint": "Wandfarbe aussuchen",
+      "orderRug": "Teppich bestellen",
+      "hangShelves": "Regale aufhängen"
+    },
     "slides": {
-      "problemTitle": "Vergiss die kleinen Dinge nicht mehr",
-      "problemBody": "Donetick merkt sich, wann etwas zuletzt erledigt wurde und wann es wieder fällig ist. So muss es sich niemand sonst merken.",
-      "captureTitle": "Trag es ein, bevor du es vergisst",
-      "captureBody": "Tippe es ein, sprich es aus oder mach ein Foto. Donetick ergänzt Fälligkeitsdatum, Priorität, Labels und Zuständigkeit.",
-      "scheduleTitle": "Es kommt genau dann wieder, wenn es soll",
-      "scheduleBody": "Jede Woche, alle 3 Monate oder einen Monat nachdem du es tatsächlich erledigt hast. Ein verspäteter Abschluss verschiebt nicht gleich den Rest des Jahres.",
-      "circleTitle": "Jeder kommt dran – Schluss mit Diskussionen",
-      "circleBody": "Wechselt euch in der von dir gewählten Reihenfolge oder zufällig ab. Donetick merkt sich, wer zuletzt dran war, damit es fair bleibt.",
-      "remindersTitle": "Eine Erinnerung genau dann, wenn sie zählt – plus Widgets!",
-      "remindersBody": "Erhalte eine Erinnerung, bevor etwas fällig ist, oder schicke einen Hinweis, wenn jemand seine Aufgabe vergisst. Die heutige Liste kann außerdem auf deinem Startbildschirm angezeigt werden."
+      "problemTitle": "Die kleinen Dinge im Blick",
+      "problemBody": "Donetick merkt sich, wann du etwas erledigt hast und wann es wieder fällig ist.",
+      "captureTitle": "Trag’s ein, bevor du’s vergisst",
+      "captureBody": "Schreib es auf, sprich es ein oder mach ein Foto. Donetick ergänzt den Rest.",
+      "scheduleTitle": "Aufgaben kommen passend wieder",
+      "scheduleBody": "Jede Woche, alle 3 Monate oder einen Monat nach dem Erledigen. Auch wenn du mal später dran bist, gilt dein Rhythmus.",
+      "viewsTitle": "Deine Aufgaben, deine Ansicht",
+      "viewsBody": "Liste, Zeitachse, Woche, Kalender oder Pinnwand. Wechsle die Ansicht, wann du willst.",
+      "circleTitle": "Ihr wechselt euch ab",
+      "circleBody": "Donetick gibt die Aufgabe weiter und sagt der nächsten Person Bescheid.",
+      "remindersTitle": "Eine Erinnerung zur richtigen Zeit",
+      "remindersBody": "Donetick erinnert dich, wenn etwas fällig ist. Die Aufgaben für heute siehst du auch auf dem Startbildschirm deines Handys."
     },
     "carousel": {
       "skip": "Überspringen",
-      "ariaLabel": "Was du mit Donetick machen kannst",
+      "ariaLabel": "Was Donetick für dich tun kann",
+      "role": "Karussell",
+      "slideRole": "Folie",
       "goToStep": "Zu Schritt {{number}}",
       "slidePosition": "{{index}} von {{total}}",
       "next": "Weiter"
     },
     "getStarted": {
-      "subtitleSignupEnabled": "Erstelle ein Konto, um überall zu synchronisieren, oder melde dich an und mach dort weiter, wo du aufgehört hast.",
-      "subtitleSignupDisabled": "Melde dich bei deinem Konto an, um dort weiterzumachen, wo du aufgehört hast.",
+      "subtitleSignupEnabled": "Erstelle ein Konto oder melde dich an und mach weiter, wo du aufgehört hast.",
+      "subtitleSignupDisabled": "Melde dich an und mach weiter, wo du aufgehört hast.",
       "createAccount": "Konto erstellen",
-      "alreadyHaveAccount": "Ich habe bereits ein Konto",
+      "signUpWithEmail": "Mit E-Mail registrieren",
+      "alreadyHaveAccount": "Ich habe schon ein Konto",
       "signIn": "Anmelden",
-      "connectSelfHosted": "Mit selbst gehostetem Server verbinden"
+      "connectSelfHosted": "Mit eigenem Server verbinden"
     },
     "heardAbout": {
       "title": "Wie hast du von Donetick erfahren?",
-      "subtitle": "Hilft uns zu verstehen, was funktioniert. Völlig optional.",
-      "detailPlaceholder": "Sag uns, wo",
+      "subtitle": "Die Antwort ist freiwillig.",
+      "detailPlaceholder": "Wo hast du davon gehört?",
       "continue": "Weiter",
       "skip": "Überspringen",
       "sources": {
+        "appStore": "App Store oder Google Play",
         "reddit": "Reddit oder ein Forum",
         "friend": "Freunde oder Familie",
         "video": "YouTube oder TikTok",
         "search": "Suchmaschine",
+        "aiAssistant": "ChatGPT, Gemini oder andere KI",
         "other": "Etwas anderes"
       }
     },
     "privacy": {
       "title": "Hilf uns, Donetick zu verbessern",
-      "subtitle": "Dein Server, deine Daten. Beide Optionen bleiben ab jetzt deaktiviert, sofern du sie nicht selbst einschaltest.",
+      "subtitle": "Beide Optionen sind erst aktiv, wenn du sie einschaltest.",
       "crashReportsLabel": "Absturzberichte teilen",
-      "crashReportsDescription": "Wenn Donetick abstürzt, kannst du uns den Fehler und den Ablauf davor senden (Gerät, App-Version, geöffneter Bildschirm) – ohne Aufgabeninhalte. So finden wir Fehler, die in unseren eigenen Tests nicht auftreten, und können sie schneller beheben.",
-      "analyticsLabel": "Anonyme Nutzungsstatistiken teilen",
-      "analyticsDescription": "Sende anonyme Nutzungsereignisse darüber, welche Funktionen verwendet oder ignoriert werden. So wissen wir, was wir als Nächstes entwickeln sollten, statt zu raten. Keine Aufgabeninhalte, keine personenbezogenen Daten und nichts, das dir zugeordnet werden kann."
+      "crashReportsDescription": "Zeigt uns, was bei einem Absturz schiefging. Deine Aufgaben werden dabei nie mitgesendet.",
+      "analyticsLabel": "Anonyme Nutzungsdaten teilen",
+      "analyticsDescription": "Zeigt uns, welche Funktionen genutzt werden. Aufgaben und persönliche Daten werden nie mitgesendet."
     }
   },
   "errorReport": {
@@ -548,38 +648,76 @@
     "close": "Schließen"
   },
   "circleSetup": {
-    "inviteTitle": "Hol dein Team dazu",
-    "inviteSubtitle": "Lade andere ein, Aufgaben zu teilen. Bestätige ihre Anfragen auf der Startseite.",
+    "chooseTitle": "Dein Kreis",
+    "chooseSubtitle": "In einem Kreis teilt ihr euch Aufgaben. Du kannst auch allein anfangen.",
+    "startOwn": "Eigenen Kreis starten",
+    "startOwnBody": "Richte deine Aufgaben ein und lade andere ein, wann du möchtest.",
+    "joinExisting": "Einem Kreis beitreten",
+    "joinExistingBody": "Du hast einen Code von jemandem bekommen, der Donetick schon nutzt.",
+    "inviteTitle": "Mit wem teilst du Aufgaben?",
+    "inviteSubtitle": "Lade andere ein und bestätige ihre Anfragen auf der Startseite. Danach kannst du ihnen Aufgaben zuweisen.",
     "joinTitle": "Einem Kreis beitreten",
-    "joinSubtitle": "Gib den erhaltenen Code ein. Wir senden eine Beitrittsanfrage, die nur noch vom Besitzer des Kreises genehmigt werden muss.",
+    "joinSubtitle": "Gib den Einladungscode ein oder füge den Link ein.",
+    "shareInvite": "Einladungslink teilen",
+    "shareTitle": "Mach mit bei Donetick",
+    "shareText": "Ich habe einen Kreis für uns in Donetick eingerichtet. Dort können wir Aufgaben teilen und uns abwechseln. Öffne den Link und frag an. Ich bestätige dann deinen Beitritt.",
+    "shareTextNamed": "Ich habe „{{name}}“ in Donetick eingerichtet. Dort können wir Aufgaben teilen und uns abwechseln. Öffne den Link und frag an. Ich bestätige dann deinen Beitritt.",
+    "shareDialogTitle": "Einladung teilen",
     "continue": "Weiter",
-    "codePlaceholder": "Code eingeben",
-    "joinButton": "Kreis beitreten",
+    "codePlaceholder": "Code oder Einladungslink",
+    "joinButton": "Beitreten",
     "back": "Zurück",
-    "codeCopied": "Code in die Zwischenablage kopiert",
+    "codeCopied": "Code kopiert",
     "linkCopied": "Einladung und Link kopiert",
-    "alreadyMember": "Du bist bereits Mitglied dieses Kreises",
-    "joinFailed": "Beitritt zum Kreis fehlgeschlagen"
+    "alreadyMember": "Du bist schon in diesem Kreis",
+    "joinFailed": "Du konntest dem Kreis nicht beitreten. Prüfe deine Verbindung und versuch’s noch mal.",
+    "codeNotFound": "Der Code hat nicht funktioniert. Prüfe ihn und versuch’s noch mal.",
+    "codeUnavailable": "Dein Code konnte nicht geladen werden. Du findest ihn in den Einstellungen.",
+    "previewLabel": "Vorschau der Einladung",
+    "previewLink": "Dein Einladungslink",
+    "copyCodeInstead": "Nur Code kopieren"
+  },
+  "circleWaiting": {
+    "title": "Deine Anfrage ist offen",
+    "body": "Deine Anfrage ist raus. Sobald sie im Kreis bestätigt wird, kannst du beitreten.",
+    "bodyNamed": "Deine Anfrage für „{{name}}“ ist raus. Sobald sie im Kreis bestätigt wird, kannst du beitreten.",
+    "remind": "Admin anschreiben",
+    "check": "Bestätigung prüfen",
+    "autoCheck": "Nach der Bestätigung geht’s hier automatisch weiter.",
+    "notYet": "Die Anfrage ist noch offen. Ein Admin kann sie unter „Dein Kreis“ in den Einstellungen bestätigen.",
+    "checkFailed": "Die Anfrage konnte nicht geprüft werden. Prüfe deine Verbindung und versuch’s noch mal.",
+    "differentCode": "Anderen Code nutzen",
+    "lookAround": "In der Zwischenzeit umsehen",
+    "lookAroundHint": "Aufgaben, die du jetzt hinzufügst, bleiben auf deiner eigenen Liste.",
+    "shareTitle": "Meine Anfrage bestätigen",
+    "shareText": "Ich habe in Donetick angefragt, ob ich deinem Kreis beitreten kann. Kannst du meine Anfrage hier bestätigen?",
+    "shareTextNamed": "Ich habe in Donetick angefragt, ob ich „{{name}}“ beitreten kann. Kannst du meine Anfrage hier bestätigen?",
+    "linkCopied": "Nachricht und Link kopiert. Schick beides an einen Admin des Kreises.",
+    "declinedTitle": "Deine Anfrage wurde abgelehnt",
+    "declinedBody": "Du kannst einen eigenen Kreis starten oder einen anderen Code ausprobieren."
   },
   "joinCircle": {
-    "title": "Du wurdest zu einem Kreis eingeladen",
+    "title": "Einladung in einen Kreis",
     "incompleteTitle": "Einladungslink ist unvollständig",
-    "incompleteSubtitle": "In diesem Einladungslink fehlt ein Code. Bitte die einladende Person um einen neuen Link.",
+    "incompleteSubtitle": "Bitte die Person, die dich eingeladen hat, um einen neuen Link.",
     "goToDonetick": "Zu Donetick",
-    "signedOutSubtitle": "Melde dich an oder erstelle ein Konto, um die Einladung zu prüfen. Ein Kreisadmin muss deine Anfrage bestätigen.",
+    "capacity": "Im kostenlosen Kreis ist Platz für {{free}} Personen, mit Donetick Plus für {{plus}}. Ist der Kreis voll, bleibt deine Anfrage offen, bis ein Platz frei wird.",
+    "signedOutSubtitle": "Melde dich an oder erstelle ein Konto, um die Einladung anzusehen. Ein Admin des Kreises muss deine Anfrage bestätigen.",
     "signIn": "Anmelden",
     "createAccount": "Konto erstellen",
     "sendingTitle": "Anfrage wird gesendet",
-    "sendingSubtitle": "Deine Anfrage wird gesendet…",
-    "greetingSubtitle": "Hallo {{name}}. Sende eine Anfrage, um die Aufgaben dieses Kreises mit seinen Mitgliedern zu teilen.",
-    "adminReviewNote": "Ein Administrator des Kreises prüft deine Anfrage, bevor du Zugriff erhältst.",
-    "sendRequest": "Beitrittsanfrage senden",
+    "sendingSubtitle": "Einen Moment …",
+    "destination": "„{{name}}“ beitreten?",
+    "previewUnavailable": "Der Name des Kreises ist gerade nicht verfügbar. Frag nach, ob der Code stimmt, bevor du die Anfrage sendest.",
+    "greetingSubtitle": "Hallo {{name}}. Tritt dem Kreis bei, um Aufgaben zu teilen.",
+    "adminReviewNote": "Ein Admin des Kreises muss deinen Beitritt bestätigen.",
+    "sendRequest": "Beitritt anfragen",
     "requestSentTitle": "Anfrage gesendet",
-    "requestSentBody": "Deine Anfrage wurde gesendet. Ein Administrator des Kreises muss sie genehmigen, bevor du auf den Kreis und seine Aufgaben zugreifen kannst. Wir benachrichtigen dich, sobald sie genehmigt wurde.",
-    "gotIt": "Verstanden",
-    "alreadyMember": "Du bist bereits Mitglied dieses Kreises",
-    "joinFailed": "Beitritt zum Kreis fehlgeschlagen",
-    "requestError": "Deine Beitrittsanfrage konnte nicht gesendet werden. Bitte versuche es erneut."
+    "requestSentBody": "Wir sagen dir Bescheid, sobald ein Admin des Kreises deine Anfrage bestätigt.",
+    "gotIt": "Alles klar",
+    "alreadyMember": "Du bist schon in diesem Kreis",
+    "joinFailed": "Du konntest dem Kreis nicht beitreten",
+    "requestError": "Anfrage konnte nicht gesendet werden. Versuch’s noch mal."
   },
   "selectUser": "Benutzer auswählen",
   "closeDialog": "Dialog schließen",
@@ -608,7 +746,20 @@
   },
   "workspaceReady": {
     "allSet": "Alles bereit",
-    "continue": "Weiter"
+    "continue": "Weiter",
+    "startFromTemplate": "Mit fertiger Routine starten",
+    "joinedTitle": "Du bist jetzt im Kreis",
+    "joinedTitleNamed": "Du bist jetzt in „{{name}}“",
+    "joinedSubtitle": "Du kannst jetzt die gemeinsamen Aufgaben sehen.",
+    "seeTasks": "Aufgaben des Kreises ansehen",
+    "emptyTitle": "Deine Liste ist bereit",
+    "emptySubtitle": "Noch ist sie leer. Starte mit einer fertigen Routine oder füge deine erste Aufgabe hinzu.",
+    "weekTitle": "Deine Aufgaben für die Woche",
+    "weekSubtitle": "Schon etwas erledigt? Hak es ab.",
+    "later": "Später",
+    "anytime": "Jederzeit",
+    "done": "Erledigt",
+    "updateFailed": "Aufgabe konnte nicht aktualisiert werden. Prüfe deine Verbindung und versuch’s noch mal."
   },
   "home": {
     "customize": {
@@ -616,41 +767,56 @@
     },
     "verdict": {
       "late": {
-        "title_one": "{{count}} Aufgabe benötigt Aufmerksamkeit.",
-        "title_other": "{{count}} Aufgaben benötigen Aufmerksamkeit."
+        "title_one": "{{count}} Aufgabe ist überfällig.",
+        "title_other": "{{count}} Aufgaben sind überfällig."
       },
       "review": {
-        "title": "Etwas muss überprüft werden.",
-        "body_one": "{{count}} beendete Aufgabe warten auf Freigabe.",
-        "body_other": "{{count}} beendete Aufgaben warten auf Freigabe."
+        "title": "Eine Freigabe steht aus.",
+        "body_one": "{{count}} erledigte Aufgabe wartet auf Freigabe.",
+        "body_other": "{{count}} erledigte Aufgaben warten auf Freigabe."
       },
       "today": {
-        "title_one": "{{count}} Aufgabe heute fällig.",
-        "title_other": "{{count}} Aufgaben heute fällig."
+        "title_one": "Heute ist {{count}} Aufgabe fällig.",
+        "title_other": "Heute sind {{count}} Aufgaben fällig."
       },
       "clear": {
-        "title": "Alles erledigt!",
-        "body": "Heute ist nichts geplant, nichts verspätet."
+        "title": "Alles auf dem Laufenden",
+        "body": "Heute steht nichts an und nichts ist überfällig."
+      },
+      "unplanned": {
+        "title_one": "{{count}} Aufgabe ohne Termin",
+        "title_other": "{{count}} Aufgaben ohne Termin",
+        "body": "Heute steht nichts an und nichts ist überfällig."
       },
       "firstRun": {
-        "title": "Lass uns den ersten erledigen",
-        "body": "Dein Startbildschirm füllt sich mit jeder Aufgabe, die du hinzufügst."
+        "title": "Füge deine erste Aufgabe hinzu",
+        "body": "Deine Aufgaben erscheinen hier, sobald du sie hinzufügst."
       }
+    },
+    "day": {
+      "remaining_one": "Heute noch {{count}} Aufgabe",
+      "remaining_other": "Heute noch {{count}} Aufgaben",
+      "pending_one": "{{count}} Aufgabe wartet auf Freigabe",
+      "pending_other": "{{count}} Aufgaben warten auf Freigabe",
+      "clear": "Heute ist alles erledigt",
+      "done_one": "{{count}} erledigt",
+      "done_other": "{{count}} erledigt",
+      "progress": "Fortschritt heute"
     },
     "triage": {
       "overdue": "Überfällig",
       "dueToday": "Heute fällig",
-      "needsReview": "Prüfung erforderlich",
+      "needsReview": "Freigabe offen",
       "comingUp": "Demnächst",
-      "unplanned": "Nicht geplant",
-      "allClear": "Nichts ist überfällig, nichts wartet"
+      "unplanned": "Ohne Termin",
+      "allClear": "Nichts überfällig, keine Freigabe offen"
     },
     "nextUp": {
       "title": "Demnächst",
       "action": "Alle anzeigen"
     },
     "nextUpFallback": {
-      "title": "Als nächstes",
+      "title": "Als Nächstes",
       "action": "Alle anzeigen"
     },
     "overdue": {
@@ -658,33 +824,36 @@
       "action": "Alle anzeigen"
     },
     "clear": {
-      "title": "Im Voraus planen",
-      "body": "Anstehende Aufgaben durchsuchen, Pläne neu planen oder das nächste Ding hinzufügen.",
-      "action": "Alle Aufgaben durchsuchen"
+      "title": "Vorausplanen",
+      "body": "Schau, was ansteht, oder füge eine Aufgabe hinzu.",
+      "action": "Alle Aufgaben ansehen"
     },
     "firstTask": {
       "title": "Füge deine erste Aufgabe hinzu",
-      "description": "Tippe es, sage es, oder scanne es. Alles was Du hinzufügst, wird hier angezeigt, wenn Du es brauchst.",
+      "description": "Schreib sie auf, sprich sie ein oder mach ein Foto.",
       "action": "Aufgabe hinzufügen"
     },
     "review": {
-      "title": "Erfordert Überprüfung von dir",
-      "pendingTitle": "Überprüfung ausstehend",
-      "action": "Alle überprüfen"
+      "title": "Wartet auf deine Freigabe",
+      "pendingTitle": "Freigabe offen",
+      "action": "Alle prüfen"
     },
     "circle": {
       "title": "Dein Kreis",
       "action": "Kreis verwalten",
+      "progress": "{{done}} von {{total}}",
+      "allDone": "Alles erledigt",
+      "nothingDue": "Nichts fällig",
       "open_one": "{{count}} offen",
       "open_other": "{{count}} offen",
       "late_one": "{{count}} überfällig",
       "late_other": "{{count}} überfällig",
       "done_one": "{{count}} erledigt",
       "done_other": "{{count}} erledigt",
-      "caughtUp": "Alles abgearbeitet",
-      "emptyTitle": "Hier ist sonst noch niemand",
-      "emptyBody": "Lade die Leute ein, mit denen du deine Arbeit teilst, und dieser Bildschirm zeigt wem was zugeteilt ist.",
-      "emptyAction": "In deinen Kreis einladen"
+      "caughtUp": "Alles auf dem Laufenden",
+      "emptyTitle": "Du bist noch allein im Kreis",
+      "emptyBody": "Lade andere zum Aufgabenteilen ein. Hier siehst du dann, wer was übernimmt.",
+      "emptyAction": "Personen einladen"
     },
     "projects": {
       "title": "Projekte",
@@ -693,9 +862,9 @@
       "tasks_other": "{{count}} Aufgaben",
       "tasksOverdue_one": "{{count}} Aufgabe, {{overdue}} überfällig",
       "tasksOverdue_other": "{{count}} Aufgaben, {{overdue}} überfällig",
-      "tasksUnplanned_one": "{{count}} Aufgabe, {{unplanned}} ungeplant",
-      "tasksUnplanned_other": "{{count}} Aufgaben, {{unplanned}} ungeplant",
-      "clear": "Alles erledigt"
+      "tasksUnplanned_one": "{{count}} Aufgabe, davon {{unplanned}} ohne Termin",
+      "tasksUnplanned_other": "{{count}} Aufgaben, davon {{unplanned}} ohne Termin",
+      "clear": "Nichts offen"
     },
     "filters": {
       "title": "Filter",
@@ -707,8 +876,124 @@
     "capture": {
       "placeholder": "Aufgabe hinzufügen…",
       "add": "Aufgabe hinzufügen",
-      "voice": "Erfassen per Stimme",
-      "scan": "An Aufgabe scannen"
+      "voice": "Aufgabe einsprechen",
+      "scan": "Aufgabe aus Foto erstellen"
+    }
+  },
+  "starterTasks": {
+    "title": "Was soll sich Donetick merken?",
+    "subtitle": "Wähle, was du im Blick behalten möchtest. Wir schlagen dir ein paar Aufgaben für den Anfang vor.",
+    "householdLabel": "Für wen?",
+    "household": {
+      "solo": "Nur ich",
+      "partner": "Zu zweit",
+      "roommates": "WG",
+      "family": "Familie"
+    },
+    "interestsLabel": "Im Blick behalten",
+    "interests": {
+      "cleaning": "Putzen",
+      "kitchen": "Küche",
+      "pets": "Haustiere",
+      "money": "Rechnungen und Geld",
+      "car": "Auto",
+      "homeMaintenance": "Haus und Wohnung",
+      "appliances": "Haushaltsgeräte",
+      "tech": "Technik und Backups",
+      "documents": "Dokumente und Fristen",
+      "todos": "Nur eigene Aufgaben"
+    },
+    "showSuggestions": "Vorschläge ansehen",
+    "typeOwn": "Eigene Aufgaben eingeben",
+    "continue": "Weiter",
+    "skip": "Jetzt überspringen",
+    "reviewTitle": "Aufgaben für den Anfang",
+    "reviewSubtitle": "Die Aufgaben wiederholen sich von selbst. Entferne den Haken bei allem, was nicht passt.",
+    "dueToday": "zum ersten Mal heute",
+    "dueTomorrow": "zum ersten Mal morgen",
+    "dueInDays_one": "zum ersten Mal in {{count}} Tag",
+    "dueInDays_other": "zum ersten Mal in {{count}} Tagen",
+    "addTasks_one": "{{count}} Aufgabe hinzufügen",
+    "addTasks_other": "{{count}} Aufgaben hinzufügen",
+    "back": "Zurück",
+    "failedTitle": "Aufgaben konnten nicht hinzugefügt werden",
+    "failedBody": "Prüfe deine Verbindung und versuch’s noch mal. Du kannst die Aufgaben auch später hinzufügen.",
+    "remove": "{{name}} entfernen",
+    "dayAtTime": "{{day}} um {{time}}",
+    "typed": {
+      "title": "Was möchtest du dir merken?",
+      "subtitle": "Schreib eine Aufgabe auf, die du nicht vergessen möchtest. Wenn du magst, ergänze einen Tag oder eine Uhrzeit.",
+      "subtitlePlain": "Schreib eine Aufgabe auf, die du nicht vergessen möchtest.",
+      "label": "Deine Aufgabe",
+      "another": "Noch eine Aufgabe",
+      "add": "Hinzufügen",
+      "example": "Zum Beispiel",
+      "useExample": "Beispiel verwenden",
+      "noDate": "Ohne Termin",
+      "plainExamples": {
+        "dentist": "Beim Zahnarzt anrufen",
+        "rent": "Miete überweisen",
+        "plants": "Pflanzen gießen"
+      }
+    },
+    "reminders": {
+      "title": "Wann möchtest du erinnert werden?",
+      "subtitle": "Pro Aufgabe gibt es eine Erinnerung zum Termin. Die Uhrzeit kannst du später ändern.",
+      "subtitleTyped": "Für Aufgaben mit einem Tag, aber ohne Uhrzeit. Die Uhrzeit kannst du später ändern.",
+      "titleOwnTimes": "Möchtest du Erinnerungen?",
+      "subtitleOwnTimes": "Du bekommst eine Erinnerung, wenn eine Aufgabe fällig ist.",
+      "dueNow": "Jetzt fällig",
+      "times": {
+        "morning": "Morgens",
+        "afterWork": "Nach Feierabend",
+        "evening": "Abends"
+      },
+      "first": "Erste Erinnerung: {{when}}",
+      "turnOn": "Erinnerungen einschalten",
+      "notNow": "Jetzt nicht",
+      "continue": "Weiter"
+    }
+  },
+  "bridgeIntro": {
+    "title": "Erinnerungen auf deinem Handy",
+    "subtitle": "Donetick Bridge sendet sie von deinem Server an die offizielle App.",
+    "benefits": {
+      "easy": {
+        "title": "Für deinen ganzen Kreis",
+        "body": "Du brauchst kein eigenes Firebase-Projekt."
+      },
+      "private": {
+        "title": "Deine Daten bleiben privat",
+        "body": "Benachrichtigungen werden weitergeleitet, aber nie gespeichert."
+      },
+      "support": {
+        "title": "Unterstützt Donetick",
+        "body": "Der Einstieg ist kostenlos. Donetick Plus hilft, unsere Arbeit zu finanzieren."
+      }
+    },
+    "setUp": "Kostenlos einrichten",
+    "skip": "Jetzt nicht",
+    "finishTitle": "Noch ein paar Schritte",
+    "finishSubtitle": "Mach weiter, wann es dir passt. Deine Aufgaben kannst du schon nutzen.",
+    "steps": {
+      "account": {
+        "title": "Konto für Donetick Bridge erstellen",
+        "body": "Füge dort diesen Server hinzu, um die Instanz-ID und das Token zu erhalten."
+      },
+      "enable": {
+        "title": "Donetick Bridge auf deinem Server einschalten",
+        "body": "Setze bridge.enabled in selfhosted.yaml auf true und starte Donetick neu."
+      },
+      "connect": {
+        "title": "Server und Dienst verbinden",
+        "body": "Füge ID und Token in den Einstellungen unter „Donetick Bridge“ ein."
+      }
+    },
+    "continue": "Weiter",
+    "openAgain": "Donetick Bridge erneut öffnen",
+    "vignette": {
+      "server": "Dein Server",
+      "serverBody": "Hier liegen deine Aufgaben"
     }
   },
   "calendar": {
@@ -716,5 +1001,114 @@
     "tomorrow": "Morgen",
     "yesterday": "Gestern",
     "lastWeekday": "Letzten {{day}}"
+  },
+  "agenda": {
+    "tomorrow": "Morgen",
+    "overdue": "Überfällig",
+    "overdueEarlier_one": "{{count}} ältere Aufgabe überfällig",
+    "overdueEarlier_other": "{{count}} ältere Aufgaben überfällig",
+    "today": "Heute",
+    "emptyToday": {
+      "title": "Heute ist nichts mehr offen",
+      "description": "Hier erscheinen heute fällige Aufgaben, die dir oder niemandem zugewiesen sind."
+    },
+    "emptyUpcoming": {
+      "title": "In den nächsten 7 Tagen ist nichts fällig",
+      "description": "Hier erscheinen Aufgaben, die dir oder niemandem zugewiesen sind, in der Woche vor dem Termin."
+    },
+    "viewUpcoming": "Nächste 7 Tage ansehen",
+    "viewTasks": "Alle Aufgaben ansehen"
+  },
+  "away": {
+    "title": "Abwesend",
+    "goingAway": "Bist du demnächst weg?",
+    "goingAwayHint": "Aufgaben bis zur Rückkehr pausieren",
+    "you": "Du",
+    "onHold": "Pausiert",
+    "onHoldUntil": "Pausiert bis {{date}}",
+    "onHoldBody": "Erinnerungen sind vorerst aus. Du kannst die Aufgabe weiterhin als erledigt markieren.",
+    "awayUntil": "Abwesend bis {{date}}",
+    "awayFrom": "Abwesend ab {{date}}",
+    "awayFromUntil": "Abwesend von {{from}} bis {{until}}",
+    "line": {
+      "youUntil": "Du bist bis {{date}} abwesend",
+      "youOpen": "Du bist abwesend",
+      "nameUntil": "{{name}} ist bis {{date}} abwesend",
+      "nameOpen": "{{name}} ist abwesend",
+      "nameFrom": "{{name}}: abwesend ab {{date}}"
+    },
+    "imBack": "Ich bin zurück",
+    "nameIsBack": "{{name}} ist zurück",
+    "back": {
+      "title": "Bist du zurück?",
+      "nameTitle": "Ist {{name}} zurück?",
+      "body": "Deine pausierten Aufgaben und Erinnerungen laufen ab jetzt wieder.",
+      "nameBody": "Pausierte Aufgaben und Erinnerungen laufen ab jetzt wieder.",
+      "notYet": "Noch nicht"
+    },
+    "cancel": {
+      "title": "Deine Abwesenheit löschen?",
+      "nameTitle": "Abwesenheit von {{name}} löschen?",
+      "body": "Deine Aufgaben bleiben wie geplant.",
+      "nameBody": "Die Aufgaben bleiben wie geplant.",
+      "confirm": "Abwesenheit löschen",
+      "keep": "Behalten"
+    },
+    "effect": {
+      "you": "Gemeinsame Aufgaben, bei denen ihr euch abwechselt, gehen an die nächste Person. Deine übrigen Aufgaben warten, bis du zurück bist.",
+      "others": "Gemeinsame Aufgaben, bei denen ihr euch abwechselt, gehen an die nächste Person. Die übrigen Aufgaben warten bis zur Rückkehr.",
+      "alone": "Deine Aufgaben warten, bis du zurück bist. Du bekommst keine Erinnerungen und nichts wird überfällig."
+    },
+    "settings": {
+      "add": "Abwesenheit eintragen",
+      "addOther": "Für jemand anderen eintragen",
+      "loadFailed": "Abwesenheiten konnten nicht geladen werden.",
+      "retry": "Noch mal versuchen"
+    },
+    "setUp": {
+      "title": "Bist du demnächst weg?",
+      "addTitle": "Abwesenheit eintragen",
+      "editTitle": "Deine Abwesenheit",
+      "nameEditTitle": "Abwesenheit von {{name}}",
+      "who": "Wer ist abwesend?",
+      "whoAway": "{{name}} (schon eingetragen)",
+      "leaving": "Erster Tag weg",
+      "firstDayBack": "Erster Tag zurück",
+      "pickDay": "Tag wählen",
+      "notSure": "Noch offen",
+      "notSureHint": "Tippe auf „Ich bin zurück“, wenn du wieder da bist.",
+      "nameNotSureHint": "Gib an, wenn die Person wieder da ist.",
+      "needsWho": "Wähle, wer abwesend ist.",
+      "needsBack": "Wähle den ersten Tag nach deiner Rückkehr oder „Noch offen“.",
+      "nameNeedsBack": "Wähle den ersten Tag nach der Rückkehr oder „Noch offen“.",
+      "days_one": "{{count}} Tag abwesend",
+      "days_other": "{{count}} Tage abwesend"
+    },
+    "errors": {
+      "offline": "Du bist offline. Geh online, um die Abwesenheit zu ändern.",
+      "dates": "Prüfe die Daten und versuch’s noch mal.",
+      "permission": "Du kannst für diese Person keine Abwesenheit eintragen.",
+      "gone": "Diese Abwesenheit ist schon vorbei.",
+      "exists": "Für diese Person ist schon eine Abwesenheit eingetragen.",
+      "unknown": "Das hat nicht geklappt. Versuch’s noch mal."
+    },
+    "saved": "Abwesenheit eingetragen"
+  },
+  "attachmentViewer": {
+    "title": "Anhang",
+    "download": "Herunterladen"
+  },
+  "reminder": {
+    "now": "Jetzt fällig",
+    "due": {
+      "today": "Heute um {{time}} Uhr fällig",
+      "tomorrow": "Morgen um {{time}} Uhr fällig",
+      "date": "Fällig: {{date}}, {{time}} Uhr"
+    },
+    "overdue": {
+      "today": "Überfällig. Der Termin war heute um {{time}} Uhr.",
+      "yesterday": "Überfällig. Der Termin war gestern um {{time}} Uhr.",
+      "date": "Überfällig. Der Termin war {{date}} um {{time}} Uhr."
+    }
   }
 }

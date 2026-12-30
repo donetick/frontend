@@ -1,13 +1,14 @@
 import { ArrowForward, ChevronRight, Tune } from '@mui/icons-material'
 import { Box, Button, Option, Select, Stack, Typography } from '@mui/joy'
 import PropTypes from 'prop-types'
-import { useEffect, useId, useRef } from 'react'
+import { useEffect, useId, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { track } from '../../analytics'
 import SearchInput from '../../components/common/SearchInput'
 import {
-  filterTaskTemplates,
+  createTemplateFilter,
+  localizeTemplate,
   starterTemplates,
   taskTemplates,
   templateCategories,
@@ -19,11 +20,7 @@ import { templateIcon } from './templateIcons'
 
 // Long enough that a pause mid-word is not reported as a failed search.
 const EMPTY_SEARCH_DELAY = 1000
-const [featuredTemplate, ...otherStarters] = starterTemplates
-const FeaturedIcon = templateIcon(featuredTemplate.id)
-const remainingTemplates = taskTemplates.filter(
-  template => !starterTemplates.includes(template),
-)
+const FeaturedIcon = templateIcon(starterTemplates[0].id)
 
 // Scrolls the modal body only. scrollIntoView would also scroll the modal's
 // clipped outer layers and push its header off screen.
@@ -48,7 +45,7 @@ function centerInScroller(element) {
   scroller.scrollTop += row.top + row.height / 2 - (view.top + view.height / 2)
 }
 
-function FeaturedTemplate({ onSelect }) {
+function FeaturedTemplate({ featuredTemplate, onSelect }) {
   const { t } = useTranslation('chores')
   const titleId = useId()
   const previewId = useId()
@@ -128,7 +125,10 @@ function FeaturedTemplate({ onSelect }) {
   )
 }
 
-FeaturedTemplate.propTypes = { onSelect: PropTypes.func.isRequired }
+FeaturedTemplate.propTypes = {
+  featuredTemplate: PropTypes.object.isRequired,
+  onSelect: PropTypes.func.isRequired,
+}
 
 function TemplateRows({ onSelect, section, templates }) {
   const { t } = useTranslation('chores')
@@ -278,6 +278,22 @@ export default function TemplateBrowser({
   returnTo,
 }) {
   const { t } = useTranslation('chores')
+  const { filterTaskTemplates, remainingTemplates, starters } = useMemo(() => {
+    const templates = taskTemplates.map(template =>
+      localizeTemplate(template, t),
+    )
+    const starters = starterTemplates.map(starter =>
+      templates.find(template => template.id === starter.id),
+    )
+    return {
+      starters,
+      remainingTemplates: templates.filter(
+        template => !starters.includes(template),
+      ),
+      filterTaskTemplates: createTemplateFilter(templates),
+    }
+  }, [t])
+  const [featuredTemplate, ...otherStarters] = starters
   const rootRef = useRef(null)
   const searchRef = useRef(null)
   const showTop = () => findScroller(rootRef.current)?.scrollTo({ top: 0 })
@@ -425,7 +441,10 @@ export default function TemplateBrowser({
       )}
       {!filtering && (
         <>
-          <FeaturedTemplate onSelect={onSelect} />
+          <FeaturedTemplate
+            featuredTemplate={featuredTemplate}
+            onSelect={onSelect}
+          />
           <TemplateSection
             section='starters'
             title={t('templateLibrary.starters')}
