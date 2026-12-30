@@ -1,5 +1,6 @@
 import * as chrono from 'chrono-node'
 
+import { endWords, findLimits } from './limits.js'
 import { findRepeat } from './repeat.js'
 
 /**
@@ -7,6 +8,9 @@ import { findRepeat } from './repeat.js'
  * file like this and its repeat rules; the rest of the parser stays the same.
  */
 export default {
+  // Words that lead into the end of a repeat.
+  endWords,
+  findLimits,
   findRepeat,
   parseDates: (text, now) => chrono.parse(text, now, { forwardDate: true }),
   pointsWord: 'points?',
@@ -18,5 +22,5 @@ export default {
   },
   // Words that lead into a date and leave the title along with it.
   startWords:
-    '(?:starting|beginning|begin|commencing|commence)(?:\\s+(?:from|on))?|from',
+    '(?:starting|beginning|begin|commencing|commence)(?:\\s+(?:from|on|in))?|from',
 }
