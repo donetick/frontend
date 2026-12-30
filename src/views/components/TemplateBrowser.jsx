@@ -1,25 +1,11 @@
-import {
-  ArrowForward,
-  ChevronRight,
-  Clear,
-  Search,
-  Tune,
-} from '@mui/icons-material'
-import {
-  Box,
-  Button,
-  IconButton,
-  Input,
-  Option,
-  Select,
-  Stack,
-  Typography,
-} from '@mui/joy'
+import { ArrowForward, ChevronRight, Tune } from '@mui/icons-material'
+import { Box, Button, Option, Select, Stack, Typography } from '@mui/joy'
 import PropTypes from 'prop-types'
 import { useEffect, useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { track } from '../../analytics'
+import SearchInput from '../../components/common/SearchInput'
 import {
   filterTaskTemplates,
   starterTemplates,
@@ -335,37 +321,25 @@ export default function TemplateBrowser({
           gap: 1,
         }}
       >
-        <Input
+        <SearchInput
           value={query}
           onChange={event => {
             showTop()
             onQueryChange(event.target.value)
           }}
           placeholder={t('templateLibrary.search')}
-          startDecorator={<Search />}
-          size='lg'
           slotProps={{
             input: {
               ref: searchRef,
               'aria-label': t('templateLibrary.search'),
             },
           }}
-          endDecorator={
-            query ? (
-              <IconButton
-                size='sm'
-                variant='plain'
-                aria-label={t('templateLibrary.clearSearch')}
-                onClick={() => {
-                  showTop()
-                  onQueryChange('')
-                  searchRef.current?.focus()
-                }}
-              >
-                <Clear />
-              </IconButton>
-            ) : null
-          }
+          clearLabel={t('templateLibrary.clearSearch')}
+          onClear={() => {
+            showTop()
+            onQueryChange('')
+            searchRef.current?.focus()
+          }}
         />
         <Select
           slotProps={{

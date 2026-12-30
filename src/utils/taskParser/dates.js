@@ -48,12 +48,22 @@ const toDate = start => {
   return start.isCertain('hour') ? date : endOfDay(date)
 }
 
+// The day of one date at the time of another, if there is one.
+const withClock = (start, time) => {
+  const date = toDate(start)
+  if (time) {
+    const at = clockOf(time).date()
+    date.setHours(at.getHours(), at.getMinutes(), 0, 0)
+  }
+  return date
+}
+
 const findDates = (text, { language, now }) =>
   language
     .parseDates(text, now)
     .map(({ end, index, start, text: matched }) => ({
       end,
-      span: { end: index + matched.length, start: index },
+      span: { end: index + matched.trimEnd().length, start: index },
       start,
     }))
     .filter(({ span }) => isWholeWord(text, span))
@@ -100,9 +110,10 @@ const nextOccurrence = (due, repeat, now, day = due.getDate()) => {
 /**
  * The due date in the text as `{ spans, value }`, or null. A repeat usually
  * holds a date of its own ("every monday"), and its time can be elsewhere:
- * "every monday yoga at 5pm".
+ * "every monday yoga at 5pm". `start` is the first date of a range that was
+ * already read. `isDay` says that the text names the day to start on.
  */
-export const findDueDate = (text, { language, now, repeat }) => {
+export const findDueDate = (text, { language, now, repeat, start }) => {
   const dates = findDates(text, { language, now })
   const only = date =>
     date ? { spans: [date.span], value: toDate(date.start) } : null
@@ -110,20 +121,31 @@ export const findDueDate = (text, { language, now, repeat }) => {
 
   const inside = dates.filter(({ span }) => overlaps(span, repeat.span))
   const outside = dates.filter(date => !inside.includes(date))
-  const starting = outside.find(({ isStart }) => isStart)
-  if (starting) return only(starting)
+  const timeOnly = outside.find(date => clockOf(date) && !hasDay(date))
+  // Its time can be elsewhere: "starting friday for 10 days at 9am".
+  const onDay = date => {
+    const time = clockOf(date) ? date : timeOnly
+    return {
+      isDay: true,
+      spans: [date, time !== date && time]
+        .filter(part => part?.span)
+        .map(({ span }) => span),
+      value: withClock(date.start, time),
+    }
+  }
+  const starting = start || outside.find(({ isStart }) => isStart)
+  if (starting) return onDay(starting)
 
   const own = inside[0]
   // The "2 weeks" of "every 2 weeks" is a length, so a real day beats it.
   if (!repeat.dueDate && !own?.start.isCertain('weekday')) {
     const day = outside.find(hasDay)
     if (day && repeat.value.frequencyType !== 'day_of_the_month') {
-      return only(day)
+      return onDay(day)
     }
   }
 
-  const time =
-    inside.find(clockOf) || outside.find(date => clockOf(date) && !hasDay(date))
+  const time = inside.find(clockOf) || timeOnly
   const first = repeat.dueDate || (own && toDate(own.start))
   if (!first) return only(time || outside[0])
   const due = new Date(first)
@@ -132,6 +154,7 @@ export const findDueDate = (text, { language, now, repeat }) => {
     due.setHours(at.getHours(), at.getMinutes(), 0, 0)
   }
   return {
+    isDay: Boolean(own?.start.isCertain('weekday')),
     spans: [own, time].filter(Boolean).map(({ span }) => span),
     value: nextOccurrence(due, repeat.value, now, repeat.dayOfMonth),
   }

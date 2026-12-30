@@ -1,19 +1,18 @@
 import {
-  Close,
   Feedback,
   Logout,
   ReportProblem,
-  SearchRounded,
   Star,
   SystemUpdateAlt,
 } from '@mui/icons-material'
-import { Box, IconButton, Input, Typography } from '@mui/joy'
+import { Box, Typography } from '@mui/joy'
 import PropTypes from 'prop-types'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 
 import { version } from '../../../package.json'
+import SearchInput from '../../components/common/SearchInput'
 import { SETTINGS_GROUPS } from '../../constants/settingsSections'
 import { useAppUpdate } from '../../contexts/AppUpdateContext'
 import { useResource } from '../../queries/ResourceQueries'
@@ -68,33 +67,21 @@ const SettingsNav = ({ sidebar = false }) => {
       >
         {t('overview.title')}
       </Typography>
-      <Input
+      <SearchInput
         value={query}
         onChange={event => setQuery(event.target.value)}
         onKeyDown={event => {
           if (event.key === 'Escape') setQuery('')
         }}
         placeholder={t('overview.search')}
-        startDecorator={<SearchRounded />}
-        endDecorator={
-          searching && (
-            <IconButton
-              size='sm'
-              variant='plain'
-              aria-label={t('overview.clearSearch')}
-              onClick={() => setQuery('')}
-            >
-              <Close />
-            </IconButton>
-          )
-        }
+        onClear={() => setQuery('')}
+        clearLabel={t('overview.clearSearch')}
         slotProps={{
           input: {
             'aria-label': t('overview.search'),
             enterKeyHint: 'search',
           },
         }}
-        sx={{ minHeight: sidebar ? 36 : 44 }}
       />
 
       {searching ? (

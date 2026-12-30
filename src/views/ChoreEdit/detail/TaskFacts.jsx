@@ -2,6 +2,7 @@ import {
   AllInclusive,
   CalendarMonth,
   CheckCircleOutline,
+  EventAvailable,
   EventBusy,
   FolderOpen,
   Group,
@@ -15,10 +16,12 @@ import {
 } from '@mui/icons-material'
 import { Avatar, Box } from '@mui/joy'
 import moment from 'moment'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { LinkTypeIcon } from '../../../components/common/ExternalLinkChip'
 import { useLocalization } from '../../../contexts/LocalizationContext'
+import { canPlan } from '../../../utils/CatchUp'
 import { formatDueDate } from '../../../utils/ChoreCardHelpers'
 import { openExternalLink } from '../../../utils/ExternalLinks'
 import { resolvePhotoURL } from '../../../utils/Helpers'
@@ -32,6 +35,7 @@ import {
   getUsualPaceDays,
   TASK_KIND,
 } from '../../../utils/TaskDetail'
+import CatchUpSheet from '../../Chores/components/CatchUpSheet'
 import { describeAdaptive } from './describeAdaptive'
 import { describeBounds } from './describeBounds'
 import { describeCompletion } from './describeCompletion'
@@ -63,6 +67,7 @@ const TaskFacts = ({
   performers,
   showProject = false,
 }) => {
+  const [planning, setPlanning] = useState(null)
   const { t } = useTranslation('chores')
   const { fmt, language, timeFormat } = useLocalization()
   const triggerText = useTriggerText(chore)
@@ -116,7 +121,7 @@ const TaskFacts = ({
 
   const renderWhen = () => {
     const overdue = chore.isActive !== false && isOverdue(chore)
-    const due = formatDueDate(chore.nextDueDate, timeFormat)
+    const due = formatDueDate(chore.plannedFor ?? chore.nextDueDate, timeFormat)
     // Neither kind is scheduled by hand, so their repeat row says it all.
     if (kind === TASK_KIND.ALWAYS || (kind === TASK_KIND.TRIGGER && !due)) {
       return null
@@ -133,9 +138,15 @@ const TaskFacts = ({
             ? t('choreView.noDueDate')
             : overdue
               ? t('choreView.overdueSince', { date: due })
-              : due
+              : chore.plannedFor
+                ? t('catchUp.planned', { date: due })
+                : due
         }
         secondary={[
+          chore.plannedFor &&
+            t('catchUp.original', {
+              date: formatDueDate(chore.nextDueDate, timeFormat),
+            }),
           !canEdit &&
             chore.isActive !== false &&
             t('taskPage.who.askToReschedule'),
@@ -286,6 +297,16 @@ const TaskFacts = ({
       {kind === TASK_KIND.ALWAYS
         ? [renderLastDone(), renderRepeat(), renderWho()]
         : [renderWhen(), renderRepeat(), renderWho(), renderLastDone()]}
+      {canEdit && chore.id && canPlan(chore) && (
+        <DetailRow
+          icon={<EventAvailable />}
+          primary={chore.plannedFor ? t('catchUp.edit') : t('catchUp.plan')}
+          onClick={() => setPlanning(chore)}
+        />
+      )}
+      {planning && (
+        <CatchUpSheet tasks={[planning]} onClose={() => setPlanning(null)} />
+      )}
       {reminderText && (
         <DetailRow
           icon={<NotificationsNone />}

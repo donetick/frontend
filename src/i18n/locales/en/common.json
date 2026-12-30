@@ -349,6 +349,7 @@
     "deletePending": "Delete pending",
     "editHistoryPending": "Edit history pending",
     "deleteHistoryPending": "Delete history pending",
+    "planPending": "Plan pending",
     "reschedulePending": "Reschedule pending",
     "archivePending": "Archive pending",
     "restorePending": "Restore pending",
@@ -380,6 +381,7 @@
       "pauseChore": "Pause task",
       "deleteChore": "Delete task",
       "deleteChoreHistory": "Delete history",
+      "planChore": "Plan task",
       "rescheduleChore": "Reschedule task",
       "archiveChore": "Archive task",
       "unarchiveChore": "Restore task",
@@ -778,16 +780,26 @@
         "body": "Home fills in as you add tasks."
       }
     },
+    "day": {
+      "remaining_one": "{{count}} task left today",
+      "remaining_other": "{{count}} tasks left today",
+      "pending_one": "{{count}} task awaiting approval",
+      "pending_other": "{{count}} tasks awaiting approval",
+      "clear": "All clear for today",
+      "done_one": "{{count}} completed",
+      "done_other": "{{count}} completed",
+      "progress": "Daily progress"
+    },
     "triage": {
       "overdue": "Overdue",
       "dueToday": "Due today",
       "needsReview": "Needs approval",
-      "comingUp": "Tomorrow",
+      "comingUp": "Coming up",
       "unplanned": "No date",
       "allClear": "Nothing overdue, nothing waiting"
     },
     "nextUp": {
-      "title": "Today and tomorrow",
+      "title": "Coming up",
       "action": "View all"
     },
     "nextUpFallback": {
@@ -816,6 +828,9 @@
     "circle": {
       "title": "Your circle",
       "action": "Manage Circle",
+      "progress": "{{done}} of {{total}}",
+      "allDone": "All done",
+      "nothingDue": "Nothing due",
       "open_one": "{{count}} open",
       "open_other": "{{count}} open",
       "late_one": "{{count}} overdue",

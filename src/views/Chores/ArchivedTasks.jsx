@@ -20,8 +20,6 @@ import {
   Chip,
   Container,
   Divider,
-  IconButton,
-  Input,
   List,
   Typography,
 } from '@mui/joy'
@@ -34,6 +32,7 @@ import { useNavigate } from 'react-router-dom'
 import EmptyState from '../../components/common/EmptyState'
 import FilterBar from '../../components/common/FilterBar'
 import KeyboardShortcutHint from '../../components/common/KeyboardShortcutHint'
+import SearchInput from '../../components/common/SearchInput'
 import { useSortPanelItems } from '../../components/common/useSortPanelItems'
 import PageActions from '../../components/PageActions'
 import PageHeader from '../../components/PageHeader'
@@ -828,17 +827,12 @@ const ArchivedTasks = () => {
           mb: 2,
         }}
       >
-        <Input
+        <SearchInput
           slotProps={{ input: { ref: searchInputRef } }}
           placeholder={t('archived.searchPlaceholder')}
           value={searchTerm}
           fullWidth
-          sx={{
-            borderRadius: 24,
-            height: 24,
-            borderColor: 'text.disabled',
-            padding: 1,
-          }}
+          sx={{ flex: 1 }}
           onChange={handleSearchChange}
           onKeyDown={event => {
             if (event.key !== 'Escape' || !searchTerm) return
@@ -847,20 +841,7 @@ const ArchivedTasks = () => {
             event.stopPropagation()
             handleSearchClose()
           }}
-          endDecorator={
-            searchTerm && (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                <IconButton
-                  variant='plain'
-                  size='sm'
-                  onClick={handleSearchClose}
-                  sx={{ borderRadius: '50%' }}
-                >
-                  <Close />
-                </IconButton>
-              </Box>
-            )
-          }
+          onClear={handleSearchClose}
         />
 
         <PageActions

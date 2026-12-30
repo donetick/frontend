@@ -30,6 +30,7 @@ export const parseVoiceTask = (
     isAnyone: parsed.isAnyone,
     frequency: parsed.repeat?.value ?? null,
     frequencyName: parsed.repeat?.name ?? null,
+    repeatLength: parsed.repeat?.length ?? null,
     dueDate: parsed.dueDate
       ? moment(parsed.dueDate).format('YYYY-MM-DDTHH:mm:ss')
       : null,

@@ -641,12 +641,12 @@
       "overdue": "Überfällig",
       "dueToday": "Heute fällig",
       "needsReview": "Prüfung erforderlich",
-      "comingUp": "Morgen",
+      "comingUp": "Demnächst",
       "unplanned": "Nicht geplant",
       "allClear": "Nichts ist überfällig, nichts wartet"
     },
     "nextUp": {
-      "title": "Heute und morgen",
+      "title": "Demnächst",
       "action": "Alle anzeigen"
     },
     "nextUpFallback": {

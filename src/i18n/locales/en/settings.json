@@ -944,8 +944,8 @@
     "resetToDefaults": "Reset to Defaults",
     "sections": {
       "greeting": {
-        "name": "Greeting",
-        "description": "Your day in one line"
+        "name": "Daily progress",
+        "description": "Completed and remaining tasks for today"
       },
       "glance": {
         "name": "At a glance",
@@ -953,7 +953,7 @@
       },
       "circle": {
         "name": "Your circle",
-        "description": "Who has what this week"
+        "description": "Daily progress and overdue tasks for each person"
       },
       "review": {
         "name": "Needs approval",

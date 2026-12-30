@@ -113,7 +113,7 @@ export const reminderBlocks = (periods, userId) =>
  */
 export const shouldRemind = (chore, remindAt, blocks) => {
   if (chore.onHold) return false
-  const due = new Date(chore.nextDueDate)
+  const due = new Date(chore.plannedFor ?? chore.nextDueDate)
   return !blocks.some(
     block => contains(block, remindAt) || contains(block, due),
   )

@@ -62,6 +62,7 @@ const COMMAND_LABEL_KEYS = {
   pause_chore: 'pauseChore',
   delete_chore: 'deleteChore',
   delete_chore_history: 'deleteChoreHistory',
+  plan_chore: 'planChore',
   reschedule_chore: 'rescheduleChore',
   archive_chore: 'archiveChore',
   unarchive_chore: 'unarchiveChore',

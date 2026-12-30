@@ -175,7 +175,7 @@ const evaluateDueDate = (chore, operator, value) => {
   // A task on hold has a date but isn't due then, so no window matches it.
   if (!activeDueDate(chore)) return false
 
-  const dueDate = new Date(nextDueDate)
+  const dueDate = new Date(activeDueDate(chore))
   const now = new Date()
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate())
   const tomorrow = new Date(today)
@@ -189,6 +189,9 @@ const evaluateDueDate = (chore, operator, value) => {
 
     case 'isOverdue':
       return isOverdue(chore, now)
+
+    case 'isDueLaterToday':
+      return dueDate >= now && dueDate < tomorrow
 
     case 'isDueToday':
       return dueDate.toDateString() === today.toDateString()
@@ -377,7 +380,13 @@ export const validateFilter = (filter, context = {}) => {
     // Check assignee references
     if (
       type === 'assignee' &&
-      !['me', 'others', 'anyone', 'available_for_me'].includes(value)
+      ![
+        'me',
+        'others',
+        'anyone',
+        'available_for_me',
+        'assigned_to_me',
+      ].includes(value)
     ) {
       const userIds = Array.isArray(value) ? value : [value]
       const invalidUsers = userIds.filter(

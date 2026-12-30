@@ -22,17 +22,17 @@ const startOfDay = (date, offset = 0) =>
 export const buildAgenda = (chores, { days, now = new Date(), userId }) => {
   const due = applyFilter(chores, ACTIONABLE, { userId })
     .filter(chore => activeDueDate(chore))
-    .sort((a, b) => new Date(a.nextDueDate) - new Date(b.nextDueDate))
+    .sort((a, b) => new Date(activeDueDate(a)) - new Date(activeDueDate(b)))
 
   const today = startOfDay(now)
   return {
-    overdue: due.filter(chore => new Date(chore.nextDueDate) < today),
+    overdue: due.filter(chore => new Date(activeDueDate(chore)) < today),
     days: Array.from({ length: days }, (_, offset) => {
       const date = startOfDay(now, offset)
       const end = startOfDay(now, offset + 1)
       return {
         chores: due.filter(chore => {
-          const dueDate = new Date(chore.nextDueDate)
+          const dueDate = new Date(activeDueDate(chore))
           return dueDate >= date && dueDate < end
         }),
         date,

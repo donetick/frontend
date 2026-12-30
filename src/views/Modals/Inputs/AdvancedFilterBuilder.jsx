@@ -130,10 +130,13 @@ const AdvancedFilterBuilder = ({
       size='lg'
       maxHeight='92vh'
       title={
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+        <Box
+          component='span'
+          sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+        >
           {editingFilter ? t('builder.editTitle') : t('builder.newTitle')}
           {activeConditionCount > 0 && (
-            <Chip size='sm' variant='solid' color='primary'>
+            <Chip component='span' size='sm' variant='solid' color='primary'>
               {t('condition', { count: activeConditionCount })}
             </Chip>
           )}
@@ -210,6 +213,7 @@ const AdvancedFilterBuilder = ({
             icon={PaletteOutlined}
             section='filter-color'
             collapsible
+            keepSummaryVisible
             summary={t(
               `common:colors.${FILTER_COLORS.find(c => c.value === filterColor)?.name ?? FILTER_COLORS[0].name}`,
             )}
@@ -225,8 +229,8 @@ const AdvancedFilterBuilder = ({
                   title={t(`common:colors.${c.name}`)}
                   onClick={() => setFilterColor(c.value)}
                   sx={{
-                    width: 36,
-                    height: 36,
+                    width: 44,
+                    height: 44,
                     border: 0,
                     display: 'inline-flex',
                     alignItems: 'center',
@@ -243,9 +247,8 @@ const AdvancedFilterBuilder = ({
                         ? '3px solid var(--joy-palette-primary-500)'
                         : '2px solid transparent',
                     outlineOffset: '2px',
-                    transition: 'all 0.15s ease',
                     flexShrink: 0,
-                    '&:hover': { transform: 'scale(1.2)' },
+                    '&:hover': { outlineColor: 'text.primary' },
                   }}
                 >
                   {filterColor === c.value && (

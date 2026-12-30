@@ -48,7 +48,9 @@
     "points_other": "{{count}} pts",
     "note": "Note",
     "reason": "Reason",
-    "notes": "Notes"
+    "notes": "Notes",
+    "previousDue": "Previous due date",
+    "when": "When"
   },
   "charts": {
     "noData": "Nothing to show yet",
@@ -83,7 +85,12 @@
     "assigneeBreakdown": {
       "title": "People",
       "description": "By person"
-    }
+    },
+    "title": "History breakdown",
+    "timing": {
+      "title": "Completion timing"
+    },
+    "early": "Early"
   },
   "filter": {
     "status": "Status",
@@ -187,5 +194,7 @@
     "allLockedTitle": "This history is older than {{days}} days",
     "lockedDescription": "Entries older than {{days}} days may be deleted for good. Upgrade to Plus to keep them.",
     "unlock": "Upgrade to Plus"
-  }
+  },
+  "earned_one": "+{{count}} pt",
+  "earned_other": "+{{count}} pts"
 }

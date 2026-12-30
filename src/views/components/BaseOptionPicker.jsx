@@ -1,7 +1,9 @@
-import { Close, Search } from '@mui/icons-material'
-import { Box, Button, IconButton, Input, Sheet, Typography } from '@mui/joy'
+import { Close } from '@mui/icons-material'
+import { Box, Button, IconButton, Sheet, Typography } from '@mui/joy'
 import { ClickAwayListener, Popper } from '@mui/material'
 import { useEffect, useMemo, useRef, useState } from 'react'
+
+import SearchInput from '../../components/common/SearchInput'
 
 const BaseOptionPicker = ({
   emptyDisplay = 'icon',
@@ -256,13 +258,11 @@ const BaseOptionPicker = ({
               }}
             >
               {filterItems && (
-                <Input
-                  size='sm'
+                <SearchInput
+                  onClear={() => setQuery('')}
                   placeholder={searchPlaceholder}
-                  startDecorator={<Search sx={{ fontSize: 18 }} />}
                   value={query}
                   onChange={event => setQuery(event.target.value)}
-                  slotProps={{ input: { 'aria-label': searchPlaceholder } }}
                   sx={{ mb: 0.75, flexShrink: 0 }}
                 />
               )}

@@ -594,12 +594,12 @@
       "overdue": "Po termínu",
       "dueToday": "Termín dnes",
       "needsReview": "Ke kontrole",
-      "comingUp": "Zítra",
+      "comingUp": "Brzy",
       "unplanned": "Nenaplánované",
       "allClear": "Nic po termínu, nic nečeká"
     },
     "nextUp": {
-      "title": "Dnes a zítra",
+      "title": "Brzy",
       "action": "Zobrazit vše"
     },
     "nextUpFallback": {

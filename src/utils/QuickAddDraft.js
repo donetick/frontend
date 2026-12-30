@@ -2,6 +2,12 @@ import moment from 'moment'
 
 import { withDefaultReminders } from './ReminderDefaults.js'
 import { reminderFields } from './Reminders.js'
+import {
+  boundsOf,
+  keepStopAhead,
+  lastDayOfLength,
+  withBounds,
+} from './RepeatBounds.js'
 import { getTaskKind, TASK_KIND } from './TaskDetail.js'
 import {
   applyTaskRules,
@@ -36,7 +42,11 @@ export const normalizeRepeat = repeat => {
     Number(repeat.frequency) === 1 &&
     SIMPLE_REPEATS[metadata.unit]
   return simple
-    ? { frequency: 1, frequencyMetadata: {}, frequencyType: simple }
+    ? {
+        frequency: 1,
+        frequencyMetadata: withBounds({}, boundsOf(repeat)),
+        frequencyType: simple,
+      }
     : { ...repeat, frequencyMetadata: metadata }
 }
 
@@ -45,7 +55,7 @@ export const isUsableRepeat = repeat =>
   Boolean(repeat) && !getRepeatError(repeat)
 
 /** The due date and repeat of parsed text, agreeing on the time of day. */
-export const parsedSchedule = (task, { dueDate, frequency }) => {
+export const parsedSchedule = (task, { dueDate, frequency, repeatLength }) => {
   const normalized = normalizeRepeat(frequency)
   const repeat = isUsableRepeat(normalized) ? normalized : null
   let due = dueDate ? moment(dueDate) : null
@@ -53,9 +63,30 @@ export const parsedSchedule = (task, { dueDate, frequency }) => {
     due = firstMatchingDay(repeat).endOf('day').milliseconds(0)
   }
   const fields = due ? dueDateFields(task, due.toDate()) : {}
-  return repeat
-    ? { ...fields, ...repeatFields({ ...task, ...fields }, repeat) }
-    : fields
+  if (!repeat) return fields
+  const next = { ...task, ...fields }
+  const typed = boundsOf(repeat)
+  if (!typed.season && !typed.stop) {
+    return { ...fields, ...repeatFields(next, repeat) }
+  }
+  // A length read without a date counts from the one the task already has.
+  if (typed.stop?.date && repeatLength && !due) {
+    const first = firstMatchingDay(repeat, task.nextDueDate)
+    typed.stop = {
+      date: lastDayOfLength(first, repeatLength).format('YYYY-MM-DD'),
+    }
+  }
+  // Limits in the text win over ones the task already had.
+  const current = boundsOf({
+    ...repeat,
+    frequencyMetadata: task.frequencyMetadata,
+  })
+  next.frequencyMetadata = withBounds(next.frequencyMetadata, {
+    season: typed.season || current.season,
+    stop: typed.stop || current.stop,
+  })
+  // A date picked on a voice card can be past the end that was said.
+  return keepStopAhead({ ...fields, ...repeatFields(next, repeat) })
 }
 
 const scheduleFields = (task, parsed, { isPlus }) =>

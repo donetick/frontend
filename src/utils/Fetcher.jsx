@@ -687,6 +687,13 @@ const VerifyMFA = (sessionToken, code) => {
   })
 }
 
+export const UpdatePlannedFor = ({ id, nextDueDate, plannedFor, updatedAt }) =>
+  ActionFetch(`/chores/${id}/plannedFor`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ plannedFor, nextDueDate, updatedAt }),
+  })
+
 const UpdateDueDate = (id, dueDate) => {
   return Fetch(`/chores/${id}/dueDate`, {
     method: 'PUT',

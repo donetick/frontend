@@ -34,7 +34,7 @@ const useAppBadgeSync = () => {
         chore.status !== ChoreStatus.PENDING_APPROVAL &&
         activeDueDate(chore) &&
         (!chore.assignedTo || chore.assignedTo === userId) &&
-        moment(chore.nextDueDate).isSameOrBefore(endOfToday),
+        moment(activeDueDate(chore)).isSameOrBefore(endOfToday),
     ).length
   }, [data?.res, userProfile?.id])
 

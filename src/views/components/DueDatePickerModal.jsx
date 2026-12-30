@@ -9,21 +9,14 @@ import {
   WbTwilight,
   Weekend,
 } from '@mui/icons-material'
-import {
-  Box,
-  Button,
-  Checkbox,
-  Input,
-  List,
-  ListItem,
-  Typography,
-} from '@mui/joy'
+import { Box, Button, Input, Typography } from '@mui/joy'
 import moment from 'moment'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import ModalActions from '../../components/common/ModalActions'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
+import DateShortcuts from './DateShortcuts'
 import DueCalendar from './DueCalendar'
 
 // 23:59(:59) is the app-wide "no specific time" stamp — the same one
@@ -127,11 +120,6 @@ const DueDatePickerModal = ({
     }
   }, [open, dueDateOnly, dueTime, useCustomTime])
 
-  const pillListSx = {
-    '--List-gap': '8px',
-    '--ListItem-radius': '20px',
-  }
-
   const handleQuickSchedule = option => {
     setLocalDueDateOnly(toDateKey(getQuickScheduleDate(option)))
   }
@@ -201,60 +189,19 @@ const DueDatePickerModal = ({
         >
           {t('duePicker.quickDate')}
         </Typography>
-        <List orientation='horizontal' wrap sx={{ ...pillListSx, mb: 1.5 }}>
-          {[
-            {
-              key: 'today',
-              label: t('duePicker.today'),
-              icon: <Today sx={{ fontSize: 14 }} />,
-            },
-            {
-              key: 'tomorrow',
-              label: t('duePicker.tomorrow'),
-              icon: <WbSunny sx={{ fontSize: 14 }} />,
-            },
-            {
-              key: 'weekend',
-              label: t('duePicker.weekend'),
-              icon: <Weekend sx={{ fontSize: 14 }} />,
-            },
-            {
-              key: 'next-week',
-              label: t('duePicker.nextWeek'),
-              icon: <NextWeek sx={{ fontSize: 14 }} />,
-            },
-            {
-              key: 'next-month',
-              label: t('duePicker.nextMonth'),
-              icon: <EventNote sx={{ fontSize: 14 }} />,
-            },
-          ].map(opt => {
-            const dateStr = toDateKey(getQuickScheduleDate(opt.key))
-            return (
-              <ListItem key={opt.key}>
-                <Checkbox
-                  checked={localDueDateOnly === dateStr}
-                  onClick={() => handleQuickSchedule(opt.key)}
-                  overlay
-                  disableIcon
-                  variant='soft'
-                  label={
-                    <Box
-                      sx={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 0.5,
-                      }}
-                    >
-                      {opt.icon}
-                      {opt.label}
-                    </Box>
-                  }
-                />
-              </ListItem>
-            )
-          })}
-        </List>
+        <DateShortcuts
+          isSelected={key =>
+            localDueDateOnly === toDateKey(getQuickScheduleDate(key))
+          }
+          onSelect={handleQuickSchedule}
+          options={[
+            ['today', t('duePicker.today'), Today],
+            ['tomorrow', t('duePicker.tomorrow'), WbSunny],
+            ['weekend', t('duePicker.weekend'), Weekend],
+            ['next-week', t('duePicker.nextWeek'), NextWeek],
+            ['next-month', t('duePicker.nextMonth'), EventNote],
+          ]}
+        />
 
         {/* Time shortcuts */}
         <Typography
@@ -268,51 +215,17 @@ const DueDatePickerModal = ({
         >
           {t('duePicker.quickTime')}
         </Typography>
-        <List orientation='horizontal' wrap sx={{ ...pillListSx, mb: 1.5 }}>
-          {[
-            {
-              time: '09:00',
-              label: t('duePicker.morning'),
-              icon: <LightMode sx={{ fontSize: 14 }} />,
-            },
-            {
-              time: '12:00',
-              label: t('duePicker.noon'),
-              icon: <WbSunny sx={{ fontSize: 14 }} />,
-            },
-            {
-              time: '15:00',
-              label: t('duePicker.afternoon'),
-              icon: <WbTwilight sx={{ fontSize: 14 }} />,
-            },
-            {
-              time: '18:00',
-              label: t('duePicker.evening'),
-              icon: <NightsStay sx={{ fontSize: 14 }} />,
-            },
-            {
-              time: '22:00',
-              label: t('duePicker.night'),
-              icon: <Bedtime sx={{ fontSize: 14 }} />,
-            },
-          ].map(opt => (
-            <ListItem key={opt.time}>
-              <Checkbox
-                checked={localUseCustomTime && localDueTime === opt.time}
-                onClick={() => handleQuickTime(opt.time)}
-                overlay
-                disableIcon
-                variant='soft'
-                label={
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
-                    {opt.icon}
-                    {opt.label}
-                  </Box>
-                }
-              />
-            </ListItem>
-          ))}
-        </List>
+        <DateShortcuts
+          isSelected={time => localUseCustomTime && localDueTime === time}
+          onSelect={handleQuickTime}
+          options={[
+            ['09:00', t('duePicker.morning'), LightMode],
+            ['12:00', t('duePicker.noon'), WbSunny],
+            ['15:00', t('duePicker.afternoon'), WbTwilight],
+            ['18:00', t('duePicker.evening'), NightsStay],
+            ['22:00', t('duePicker.night'), Bedtime],
+          ]}
+        />
 
         <Box sx={{ mb: 1.5 }}>
           <DueCalendar

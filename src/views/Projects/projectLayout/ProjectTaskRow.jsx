@@ -308,7 +308,7 @@ const ProjectTaskRow = memo(function ProjectTaskRow({
       {chore.nextDueDate && (
         <Typography
           component='time'
-          dateTime={chore.nextDueDate}
+          dateTime={chore.plannedFor ?? chore.nextDueDate}
           level='body-xs'
           noWrap
           title={due.text}
