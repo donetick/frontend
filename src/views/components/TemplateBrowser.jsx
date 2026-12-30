@@ -79,10 +79,13 @@ function FeaturedTemplate({ featuredTemplate, onSelect }) {
         </Stack>
         <Typography level='body-sm'>{featuredTemplate.description}</Typography>
       </Stack>
-      <Stack
+      <Box
         component='ul'
-        spacing={0.5}
         sx={{
+          display: 'grid',
+          gridTemplateColumns: 'max-content minmax(0, 1fr)',
+          columnGap: 1,
+          rowGap: 0.5,
           p: 0,
           m: 0,
           listStyle: 'none',
@@ -94,7 +97,13 @@ function FeaturedTemplate({ featuredTemplate, onSelect }) {
           <Box
             key={task.title}
             component='li'
-            sx={{ display: 'flex', gap: 1, alignItems: 'baseline' }}
+            sx={{
+              display: 'grid',
+              gridColumn: '1 / -1',
+              gridTemplateColumns: 'subgrid',
+              gridAutoFlow: 'column',
+              alignItems: 'baseline',
+            }}
           >
             <Typography
               level='body-xs'
@@ -108,7 +117,7 @@ function FeaturedTemplate({ featuredTemplate, onSelect }) {
             </Typography>
           </Box>
         ))}
-      </Stack>
+      </Box>
       <Button
         id={previewId}
         data-template-row={rowKey}

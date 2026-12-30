@@ -1386,13 +1386,13 @@
     "title": "التكرار",
     "repeatOn": "التكرار في",
     "daysShort": {
-      "monday": "اثن",
-      "tuesday": "ثلا",
-      "wednesday": "أرب",
-      "thursday": "خمي",
-      "friday": "جمع",
-      "saturday": "سبت",
-      "sunday": "أحد"
+      "monday": "الاثنين",
+      "tuesday": "الثلاثاء",
+      "wednesday": "الأربعاء",
+      "thursday": "الخميس",
+      "friday": "الجمعة",
+      "saturday": "السبت",
+      "sunday": "الأحد"
     },
     "monthsShort": {
       "january": "يناير",
