@@ -1,57 +1,148 @@
 {
-  "save": "שמור",
+  "permissionDenied": {
+    "title": "אין לך הרשאה לשנות את הפריט הזה",
+    "itemDescription": "רק מי שיצר את הפריט יכול לערוך או למחוק אותו.",
+    "labelDescription": "רק מי שיצר את התגית יכול לערוך או למחוק אותה. עדיין אפשר להשתמש בה.",
+    "projectDescription": "רק מי שיצר את הפרויקט יכול לשנות או למחוק אותו. עדיין אפשר לפתוח אותו.",
+    "historyManageTitle": "אין לך הרשאה לשנות את הרשומה",
+    "historyManageDescription": "אם משהו לא תקין, אפשר לפנות להנהלת המעגל.",
+    "historyDeleteTitle": "אין לך הרשאה למחוק את הרשומה",
+    "historyDeleteDescription": "אפשר לפנות למי שיצר את המשימה או להנהלת המעגל.",
+    "historyTitle": "אין לך הרשאה לערוך את הרשומה",
+    "historyDescription": "רק מי שביצע את המשימה, מי שהמשימה הייתה בתור שלו, או הנהלת המעגל יכולים לערוך את הרשומה.",
+    "taskTitle": "אין לך הרשאה לערוך את המשימה",
+    "taskDescription": "רק מי שיצר את המשימה או הנהלת המעגל יכולים לערוך אותה.",
+    "dismiss": "הבנתי",
+    "moreActions": "פעולות נוספות עבור ⁨{{name}}⁩"
+  },
+  "itemPrivacy": {
+    "share": "שיתוף עם המעגל",
+    "private": "פרטי",
+    "shared": "משותף עם המעגל",
+    "privateHint": "רק לך יש גישה לצפייה.",
+    "sharedHint": "לכל המעגל יש גישה לצפייה. רק לך יש גישה לעריכה.",
+    "labelHint": "רק התגית תוסתר. המשימות שלה יישארו גלויות."
+  },
+  "shortcutTips": {
+    "title": "קיצורי מקלדת",
+    "hide": "הסתרה בינתיים",
+    "search": "חיפוש",
+    "goTo": "מעבר לדף",
+    "addTask": "הוספת משימה",
+    "addTaskFull": "הוספת משימה עם כל האפשרויות",
+    "closeTask": "סגירת משימה",
+    "show": "הצגת הקיצורים"
+  },
+  "save": "שמירה",
   "cancel": "ביטול",
   "delete": "מחיקה",
   "edit": "עריכה",
   "close": "סגירה",
   "confirm": "אישור",
-  "loading": "טוען...",
+  "loading": "טוען…",
+  "taskDetails": "פרטי המשימה",
+  "resizeTaskPane": "שינוי רוחב חלונית המשימה",
+  "resizeTaskPaneHint": "אפשר לגרור או להשתמש במקשי החצים. לחיצה כפולה או Enter מחזירים את הרוחב המקורי.",
+  "startupLabel": "Donetick בטעינה",
+  "startupCaption": "מכינים הכול",
+  "actionFailed": "לא הצלחנו להשלים את הפעולה. כדאי לנסות שוב.",
+  "profileUnavailable": "כדי לטעון את הפרופיל שוב, יש להתחבר לשרת.",
+  "tasksUnavailable": "אין חיבור לשרת. לא נשמרו משימות במכשיר הזה.",
   "error": "שגיאה",
-  "success": "הצלחה",
+  "success": "הפעולה הצליחה",
   "warning": "אזהרה",
+  "colors": {
+    "Default": "ברירת מחדל",
+    "Salmon": "סלמון",
+    "Teal": "כחול־ירקרק",
+    "Sky Blue": "תכלת",
+    "Grape": "סגול ענבים",
+    "Sunshine": "צהוב שמש",
+    "Coral": "אלמוג",
+    "Lavender": "לבנדר",
+    "Rose": "ורוד ורד",
+    "Charcoal": "אפור פחם",
+    "Sienna": "חום אדמדם",
+    "Mint": "מנטה",
+    "Amber": "ענבר",
+    "Cobalt": "כחול קובלט",
+    "Emerald": "ירוק אזמרגד",
+    "Peach": "אפרסק",
+    "Ocean": "כחול ים",
+    "Mustard": "חרדל",
+    "Ruby": "אדום אודם",
+    "Periwinkle": "סגול כחלחל",
+    "Turquoise": "טורקיז",
+    "Lime": "ירוק ליים",
+    "Blush": "ורוד בהיר",
+    "Ash": "אפור אפר",
+    "Sand": "חול"
+  },
   "refresh": "רענון",
   "copy": "העתקה",
-  "copied": "הועתק!",
+  "copied": "הועתק",
   "settings": "הגדרות",
   "yes": "כן",
   "no": "לא",
   "back": "חזרה",
+  "actions": "פעולות",
   "backToCalendar": "חזרה ללוח השנה",
-  "logout": "התנתקות",
+  "logout": "יציאה מהחשבון",
   "version": "גרסה",
   "navigation": {
     "search": "חיפוש",
     "allTasks": "משימות",
-    "home": "סקירה",
+    "home": "בית",
     "tasks": "משימות",
+    "more": "עוד",
     "mobileNavigation": "ניווט ראשי",
-    "archived": "בארכיון",
+    "archived": "ארכיון",
     "things": "דברים",
     "labels": "תגיות",
     "projects": "פרויקטים",
     "filters": "מסננים",
-    "activities": "פעילויות",
+    "activities": "היסטוריה",
     "points": "נקודות",
+    "rewards": "פרסים",
     "settings": "הגדרות",
-    "openMenu": "פתח תפריט",
-    "collapseMenu": "כווץ תפריט",
-    "expandMenu": "הרחב תפריט",
+    "openMenu": "פתיחת תפריט",
+    "collapseMenu": "צמצום תפריט",
+    "expandMenu": "הרחבת תפריט",
     "primaryNavigation": "ניווט ראשי",
-    "profile": "פרופיל"
+    "profile": "פרופיל",
+    "today": "היום",
+    "upcoming": "7 הימים הקרובים",
+    "templates": "שגרות"
   },
   "search": {
     "title": "חיפוש",
     "placeholder": "חיפוש ב-Donetick",
-    "inputAriaLabel": "חיפוש במשימות, בהיסטוריה, בפרויקטים, בתגיות ובהגדרות",
-    "deviceNote": "חיפוש בתוכן הזמין במכשיר הזה",
+    "inputAriaLabel": "חיפוש במשימות, בהערות, בפרויקטים, בתגיות, באנשים ובהגדרות",
+    "deviceNote": "במכשיר הזה",
+    "clearQuery": "ניקוי החיפוש",
+    "clearRecent": "ניקוי",
+    "clearRecentLabel": "ניקוי פריטים אחרונים",
+    "assignedTasks": "הצגת המשימות של ⁨{{name}}⁩",
+    "showAll": "הצגת כל ⁨{{count}}⁩ התוצאות",
+    "showLess": "הצגת פחות",
+    "archived": "בארכיון",
+    "archivesOn": "כולל הארכיון",
+    "exitMode": "יציאה מ״מעבר אל״",
+    "createNamed": "יצירת המשימה ״⁨{{query}}⁩״",
     "escape": "Esc",
-    "recent": "חיפושים אחרונים",
+    "recent": "אחרונים",
     "empty": {
-      "title": "אין התאמות ישירות"
+      "title": "אין התאמות במכשיר הזה",
+      "searchArchived": "חיפוש גם בארכיון",
+      "noAction": "אין תצוגות או פעולות מתאימות",
+      "actionsSubtitle": "לחיפוש בכל הפריטים, אפשר להסיר את ״מעבר אל״."
     },
     "groups": {
+      "top": "ההתאמה הטובה ביותר",
+      "shortcuts": "קיצורים",
       "tasks": "משימות",
-      "history": "היסטוריה",
+      "archivedTasks": "משימות בארכיון",
+      "history": "הערות",
       "projects": "פרויקטים",
       "labels": "תגיות",
       "people": "אנשים",
@@ -62,110 +153,987 @@
       "quickAction": "פעולה מהירה",
       "navigation": "ניווט",
       "createTask": "יצירת משימה",
-      "viewAllTasks": "הצגת כל המשימות",
-      "viewArchivedTasks": "הצגת משימות שבארכיון",
+      "createLabel": "יצירת תגית",
+      "createProject": "יצירת פרויקט",
+      "createFilter": "יצירת מסנן",
+      "viewAllTasks": "כל המשימות",
+      "viewArchivedTasks": "משימות בארכיון",
+      "viewThings": "הצגת דברים",
+      "viewLabels": "הצגת תגיות",
+      "viewProjects": "הצגת פרויקטים",
+      "viewFilters": "הצגת מסננים",
+      "viewActivities": "הצגת ההיסטוריה",
+      "viewPoints": "הצגת נקודות",
       "openSettings": "פתיחת הגדרות",
-      "filterTasks": "הצגת משימות התואמות ל־„{{query}}“",
-      "filterTasksSubtitle": "סינון רשימת המשימות"
+      "filterTasks": "הצגת משימות שמתאימות ל-״⁨{{query}}⁩״",
+      "filterTasksSubtitle": "סינון רשימת המשימות",
+      "viewToday": "הצגת משימות להיום",
+      "viewUpcoming": "הצגת 7 הימים הקרובים",
+      "viewTemplates": "הצגת שגרות"
     },
     "footer": {
       "navigate": "ניווט",
       "open": "פתיחה",
-      "results_one": "{{count}} תוצאה",
-      "results_other": "{{count}} תוצאות",
-      "typeToSearch": "הקלידו כדי לחפש"
+      "deviceResults_one": "תוצאה אחת במכשיר הזה",
+      "deviceResults_two": "שתי תוצאות במכשיר הזה",
+      "deviceResults_other": "⁨{{count}}⁩ תוצאות במכשיר הזה",
+      "results_one": "תוצאה אחת",
+      "results_two": "שתי תוצאות",
+      "results_other": "⁨{{count}}⁩ תוצאות",
+      "typeToSearch": "הקלדה לחיפוש",
+      "slashHint": "⁦/⁩ למעבר לתצוגה"
+    },
+    "modes": {
+      "actions": {
+        "label": "מעבר אל",
+        "placeholder": "מעבר לתצוגה או לפעולה"
+      }
+    },
+    "untitled": "ללא שם",
+    "types": {
+      "task": "משימה",
+      "note": "הערת משימה",
+      "project": "פרויקט",
+      "label": "תגית",
+      "person": "אדם במעגל"
     }
   },
+  "policyUpdate": {
+    "title": "מדיניות הפרטיות והתנאים השתנו",
+    "subtitle": "המשך השימוש ב-Donetick מהווה הסכמה לגרסאות המעודכנות.",
+    "readPrivacy": "מדיניות הפרטיות",
+    "readTerms": "תנאים",
+    "acknowledge": "הבנתי"
+  },
   "feedback": {
-    "later": "אולי מאוחר יותר",
+    "later": "אולי בהמשך",
     "sentiment": {
-      "title": "איך Donetick עובד עבורכם?",
-      "subtitle": "התשובה שלכם עוזרת לנו להחליט מה לפתח בהמשך.",
+      "title": "איך השימוש ב-Donetick?",
+      "subtitle": "התשובה שלך תעזור לנו להחליט מה לפתח בהמשך.",
       "options": {
-        "love": "אני אוהב/ת את זה",
+        "love": "ממש טוב",
         "okay": "בסדר",
         "issues": "נתקלתי בבעיות"
       }
     },
     "categories": {
-      "bugs": "באגים",
+      "bugs": "תקלות",
       "missingFeature": "תכונה חסרה",
       "tooComplicated": "מסובך מדי",
       "slow": "איטי",
       "notifications": "התראות",
-      "ai": "AI",
+      "ai": "בינה מלאכותית",
       "other": "אחר"
     },
     "details": {
-      "title": "מה נוכל לשפר?",
-      "messageLabel": "ספרו לנו עוד",
-      "messagePlaceholder": "מה קרה, או מה היה הופך את השימוש לטוב יותר?",
-      "contextNote": "נצרף את גרסת האפליקציה, המכשיר והפלטפורמה כדי שנוכל לשחזר בעיות.",
+      "title": "מה אפשר לשפר?",
+      "messageLabel": "עוד פרטים",
+      "messagePlaceholder": "מה קרה, או מה אפשר לשפר?",
+      "contextNote": "נצרף את גרסת האפליקציה ואת סוג המכשיר.",
       "submit": "שליחת משוב",
-      "contextNoteSelfHosted": "אתם משתמשים בשרת עצמאי, לכן שום דבר לא נשלח מהשרת שלכם — נפתח עבורכם דיווח GitHub מלא מראש, שתוכלו לבדוק ולערוך לפני השליחה.",
+      "contextNoteSelfHosted": "שום דבר לא נשלח מהשרת שלך. נפתח טיוטת דיווח ב-GitHub שאפשר לבדוק ולערוך.",
       "submitSelfHosted": "המשך ל-GitHub"
     },
     "review": {
-      "title": "שמחים שאתם נהנים מ-Donetick!",
-      "subtitle": "דירוג או כוכב עוזרים לאנשים אחרים למצוא את Donetick.",
+      "title": "כיף לשמוע שטוב לך עם Donetick",
+      "subtitle": "דירוג עוזר לאחרים למצוא את Donetick.",
       "github": "מתן כוכב ב-GitHub",
       "appStore": "דירוג ב-App Store",
       "playStore": "דירוג ב-Google Play"
     },
     "thanks": {
-      "title": "תודה על המשוב",
-      "subtitle": "אנחנו קוראים כל תגובה והיא עוזרת לנו להחליט על מה לעבוד בהמשך."
+      "title": "תודה",
+      "subtitle": "אנחנו קוראים כל תגובה."
     },
     "github": {
       "title": "דיווח ב-GitHub",
-      "subtitle": "מילאנו עבורכם דיווח עם ההערות ופרטי הגרסה. שום דבר עדיין לא נשלח — תוכלו לבדוק את הדיווח ולפרסם אותו כשתהיו מוכנים.",
+      "subtitle": "הכנו טיוטה בשבילך. שום דבר לא נשלח עד פרסום הדיווח.",
       "open": "פתיחת הדיווח"
     }
   },
-  "profile": "פרופיל",
-  "userMenu": {
-    "sidePanelSettingsDescription": "התאמה אישית של פריסה וכרטיסים"
+  "done": "סיום",
+  "clearAll": "ניקוי הכול",
+  "upload": {
+    "quotaTitle": "האחסון מלא",
+    "quotaMessage": "אפשר למחוק כמה קבצים כדי לפנות מקום.",
+    "tooLargeTitle": "הקובץ גדול מדי",
+    "tooLargeMessage": "כדאי לנסות קובץ קטן יותר.",
+    "deniedTitle": "אין לך הרשאה להעלות קבצים כאן",
+    "deniedMessage": "אפשר לפנות להנהלת המעגל.",
+    "plusFeatureTitle": "תמונות זמינות עם Plus",
+    "plusFeatureMessage": "אפשר לשדרג כדי להוסיף תמונות למשימות.",
+    "upgradeTitle": "תמונות זמינות עם Plus",
+    "upgradeMessage": "אפשר לשדרג כדי להוסיף תמונות למשימות.",
+    "failedTitle": "ההעלאה נכשלה",
+    "failedMessage": "כדאי לנסות שוב.",
+    "processingMessage": "לא הצלחנו לקרוא את התמונה."
   },
+  "getStarted": "התחלה",
+  "imageLoadFailed": "לא הצלחנו לטעון את התמונה.",
+  "typeHere": "אפשר להקליד כאן…",
+  "loadingOffline": "אין חיבור",
+  "loadingOfflineSub": "כדי להמשיך צריך חיבור. כדאי לבדוק את האינטרנט ולנסות שוב.",
+  "loadingSlow": "זה לוקח יותר זמן מהרגיל.",
+  "navigateBack": "חזרה למסך הקודם",
+  "bottomNav": "ניווט תחתון",
+  "profile": "פרופיל",
+  "autocompletePlaceholder": "אפשר להקליד כאן…",
+  "errorScreen": {
+    "title": "משהו השתבש",
+    "fallback": "רענון הדף בדרך כלל עוזר.",
+    "tryAgain": "ניסיון חוזר",
+    "home": "בית",
+    "login": "כניסה",
+    "hideDetails": "הסתרת פרטים",
+    "showDetails": "הצגת פרטים",
+    "copyToClipboard": "העתקה ללוח",
+    "copied": "הפרטים הועתקו",
+    "reportProblem": "דיווח על התקלה",
+    "reportHint": "זה ממשיך לקרות? נשמח לשמוע.",
+    "collectingDetails": "אוספים פרטים…"
+  },
+  "userMenu": {
+    "actAsAnother": "מעבר לתצוגה של מישהו אחר",
+    "stopImpersonating": "חזרה לתצוגה שלי",
+    "returnToAccount": "יציאה מהתצוגה של מישהו אחר",
+    "accountPrefs": "חשבון והעדפות",
+    "invitePeople": "שליחת הזמנה",
+    "addMembers": "חלוקת משימות ותורות",
+    "sidePanelSettings": "חלונית צד",
+    "sidePanelSettingsDescription": "בחירה של מה שיופיע בחלונית",
+    "planFree": "חינם",
+    "planPlus": "Plus",
+    "planPlusExpiring": "Plus (מסתיים בקרוב)",
+    "switchUser": "החלפת אדם",
+    "impersonateUser": "הצגה בתור…",
+    "switchToLight": "מעבר למצב בהיר",
+    "switchToDark": "מעבר למצב כהה",
+    "unlockPremium": "עוד אפשרויות ב-Donetick",
+    "impersonating": "תצוגה בתור",
+    "toggleThemeAppearance": "מעבר בין מצב בהיר לכהה",
+    "upgradeToPlus": "שדרוג ל-Plus"
+  },
+  "realtime": {
+    "updateFailed": "לא הצלחנו לקבל את העדכונים האחרונים. אפשר לרענן ולנסות שוב.",
+    "disabledMessage": "לא הצלחנו להתחבר מחדש. כדאי לנסות שוב בהמשך.",
+    "failedMessage": "לא הצלחנו להתחבר מחדש. העדכונים החיים הושהו ל-10 דקות.",
+    "newTaskTitle": "משימה חדשה",
+    "connected": "עדכונים חיים פעילים",
+    "errorTitle": "העדכונים החיים נעצרו",
+    "parseTitle": "עדכונים חיים",
+    "parseMessage": "עדכון אחד לא הגיע. אפשר לרענן כדי לראות מה השתנה.",
+    "disabledTitle": "עדכונים חיים בהשהיה",
+    "failedTitle": "העדכונים החיים נעצרו",
+    "stateConnectionError": "בעיית חיבור",
+    "stateAuthExpired": "מתחברים מחדש…",
+    "stateTokenRefreshed": "מתחברים מחדש…",
+    "stateRefreshInProgress": "מתחברים מחדש…",
+    "stateSessionExpired": "יש להיכנס שוב",
+    "stateAuthFailed": "יש להיכנס שוב",
+    "stateAuthError": "יש להיכנס שוב",
+    "stateTimeout": "מתחברים מחדש…",
+    "connectErrorTitle": "העדכונים החיים נעצרו",
+    "connectErrorMessage": "לא הצלחנו להתחבר. כדאי לנסות שוב.",
+    "taskChangedTitle": "המשימה עודכנה",
+    "tasks": {
+      "created": "משימה חדשה מאת ⁨{{name}}⁩: ״⁨{{task}}⁩״",
+      "updated": "המשימה ״⁨{{task}}⁩״ שונתה על ידי ⁨{{name}}⁩",
+      "completed": "המשימה ״⁨{{task}}⁩״ בוצעה על ידי ⁨{{name}}⁩",
+      "skipped": "המשימה ״⁨{{task}}⁩״ דולגה על ידי ⁨{{name}}⁩",
+      "status": "המשימה ״⁨{{task}}⁩״ עודכנה על ידי ⁨{{name}}⁩"
+    }
+  },
+  "removeAll": "הסרת הכול",
+  "apply": "החלה",
+  "cancelAll": "ביטול הכול",
+  "backFromSearch": "יציאה מהחיפוש",
+  "newVersionAvailable": "הגרסה החדשה מוכנה. אפשר לרענן כדי לעדכן.",
+  "notFound": {
+    "title": "הדף לא נמצא",
+    "description": "ייתכן שהדף עבר או שיש טעות בקישור.",
+    "goToMyTasks": "למשימות שלי",
+    "logIn": "כניסה"
+  },
+  "pendingBadge": {
+    "completePending": "הביצוע מחכה לסנכרון",
+    "skipPending": "הדילוג מחכה לסנכרון",
+    "updatePending": "העדכון מחכה לסנכרון",
+    "createPending": "היצירה מחכה לסנכרון",
+    "deletePending": "המחיקה מחכה לסנכרון",
+    "editHistoryPending": "עריכת ההיסטוריה מחכה לסנכרון",
+    "deleteHistoryPending": "מחיקה מההיסטוריה מחכה לסנכרון",
+    "planPending": "התכנון מחכה לסנכרון",
+    "reschedulePending": "שינוי המועד מחכה לסנכרון",
+    "archivePending": "ההעברה לארכיון מחכה לסנכרון",
+    "restorePending": "השחזור מחכה לסנכרון",
+    "startPending": "ההתחלה מחכה לסנכרון",
+    "pausePending": "ההשהיה מחכה לסנכרון"
+  },
+  "sortAndFilter": {
+    "sortBy": "מיון לפי",
+    "ariaLabel": "אפשרויות מיון וסינון",
+    "title": "מיון וסינון",
+    "ascending": "סדר עולה",
+    "descending": "סדר יורד",
+    "filter": "סינון"
+  },
+  "versionInfo": "גרסה ⁨{{version}}⁩ (API: ⁨{{apiVersion}}⁩)",
+  "apiVersionUnavailable": "לא זמין",
+  "sync": {
+    "aria": "פתיחת מצב הסנכרון והחיבור",
+    "allSynced": "הכול נשמר",
+    "willSync": "יסתנכרן כשהחיבור יחזור",
+    "cancelAll": "ביטול הכול",
+    "commandLabels": {
+      "createChore": "יצירת משימה",
+      "updateChore": "עדכון משימה",
+      "updateChoreHistory": "עריכת היסטוריה",
+      "completeChore": "סימון כבוצע",
+      "skipChore": "דילוג על משימה",
+      "startChore": "התחלת משימה",
+      "pauseChore": "השהיית משימה",
+      "deleteChore": "מחיקת משימה",
+      "deleteChoreHistory": "מחיקה מההיסטוריה",
+      "planChore": "תכנון משימה",
+      "rescheduleChore": "שינוי מועד משימה",
+      "archiveChore": "העברה לארכיון",
+      "unarchiveChore": "שחזור משימה",
+      "pendingAction": "שינוי"
+    },
+    "never": "אף פעם",
+    "justNow": "עכשיו",
+    "secondsAgo": "לפני ⁨{{count}}⁩ שנ׳",
+    "minutesAgo": "לפני ⁨{{count}}⁩ דק׳",
+    "hoursAgo": "לפני ⁨{{count}}⁩ שע׳",
+    "offline": "אין חיבור",
+    "serverUnreachable": "אין גישה ל-Donetick",
+    "serverDegraded": "יש בעיה ב-Donetick",
+    "lastSyncFailed": "הסנכרון האחרון לא הושלם",
+    "changesWaiting_one": "שינוי אחד ממתין",
+    "changesWaiting_two": "שני שינויים ממתינים",
+    "changesWaiting_other": "⁨{{count}}⁩ שינויים ממתינים",
+    "changesFailed_one": "שינוי אחד לא הסתנכרן",
+    "changesFailed_two": "שני שינויים לא הסתנכרנו",
+    "changesFailed_other": "⁨{{count}}⁩ שינויים לא הסתנכרנו",
+    "serverUnreachableHint": "ייתכן שהשרת לא זמין או שהרשת חוסמת את החיבור.",
+    "serverDegradedHint": "ייתכן שחלק מהשינויים לא יישמרו.",
+    "syncing": "מסנכרנים…",
+    "metaSynced": "סנכרון: ⁨{{time}}⁩",
+    "metaNeverSynced": "טרם סונכרן",
+    "metaOfflineFor": "החיבור אבד ⁨{{duration}}⁩",
+    "metaChecking": "בודקים עכשיו",
+    "metaRetrying": "ניסיון חוזר בעוד ⁨{{seconds}}⁩ שנ׳",
+    "metaNextTry": "הניסיון הבא בעוד ⁨{{seconds}}⁩ שנ׳",
+    "errorPrefix": "שגיאה: ⁨{{message}}⁩",
+    "pending": "ממתינים (⁨{{count}}⁩)",
+    "failed": "נכשלו (⁨{{count}}⁩)",
+    "dismiss": "סגירה",
+    "syncNow": "סנכרון עכשיו",
+    "pendingSyncLabel_one": "שינוי אחד לסנכרון",
+    "pendingSyncLabel_two": "שני שינויים לסנכרון",
+    "pendingSyncLabel_other": "⁨{{count}}⁩ שינויים לסנכרון",
+    "pendingActionsTitle": "ממתין לסנכרון",
+    "actionsWaitingToSync_one": "שינוי אחד יסתנכרן בקרוב.",
+    "actionsWaitingToSync_two": "שני שינויים יסתנכרנו בקרוב.",
+    "actionsWaitingToSync_other": "⁨{{count}}⁩ שינויים יסתנכרנו בקרוב.",
+    "cancelActionAria": "ביטול הפעולה: ⁨{{label}}⁩",
+    "noQueueHint": "ייתכן ששינויים לא יישמרו עד שהחיבור יחזור.",
+    "checkConnection": "בדיקת חיבור",
+    "connectionDetails": "פרטי החיבור",
+    "troubleshoot": "פתרון בעיות חיבור",
+    "donetickStatus": "מצב Donetick"
+  },
+  "attachments": "קבצים מצורפים",
+  "fileNumbered": "קובץ ⁨{{index}}⁩",
+  "kbSize": "⁦{{size}} KB⁩",
   "logoAlt": "לוגו",
   "notification": {
     "error": "שגיאה",
-    "success": "הצלחה",
-    "undoneSuccessfully": "בוטל בהצלחה",
+    "success": "הפעולה הצליחה",
+    "undoneSuccessfully": "הפעולה בוטלה",
     "warning": "אזהרה",
     "information": "מידע",
     "title": "התראה",
-    "unknown": "התראה לא ידועה",
-    "undo": "בטל",
-    "dismiss": "סגור"
+    "unknown": "התראה לא מוכרת",
+    "undo": "ביטול הפעולה",
+    "dismiss": "סגירה"
   },
   "onboarding": {
+    "sources": {
+      "speak": "הקלטה",
+      "snap": "צילום",
+      "type": "הקלדה"
+    },
     "voiceWave": {
-      "listening": "מאזין…"
+      "listening": "מקשיבים…"
+    },
+    "capture": {
+      "deviceCaption": "הזיהוי מתבצע במכשיר שלך",
+      "homeLabel": "בית",
+      "trashSaid": "להוציא את הזבל",
+      "trashSaidRepeat": "כל יום שני",
+      "trashSaidTime": "בשמונה בערב",
+      "trashRepeat": "כל יום שני",
+      "trashTime": "20:00",
+      "letterTitle": "רישיון רכב",
+      "letterDate": "בתוקף עד 3 באוגוסט",
+      "renewTitle": "לחדש את רישיון הרכב",
+      "vehicleDue": "עד 3 באוגוסט",
+      "filterTyped": "להחליף את המסנן במזגן",
+      "filterTypedRepeat": "כל 3 חודשים",
+      "acRepeat": "כל 3 חודשים"
+    },
+    "schedule": {
+      "fromDueDate": "תזמון מחדש לפי המועד",
+      "fromCompletionDate": "תזמון מחדש לפי מועד הביצוע",
+      "due": "מועד",
+      "done": "בוצע",
+      "next": "המועד הבא"
+    },
+    "nfc": {
+      "tagOnWasher": "תג על מכונת הכביסה",
+      "tapToOpen": "נגיעה לפתיחה",
+      "swapFilter": "להחליף את המסנן במכונת הכביסה",
+      "done": "בוצע",
+      "skip": "דילוג",
+      "startTimer": "הפעלת טיימר",
+      "waitingApproval": "⁨{{name}}⁩ — סומן כבוצע ומחכה לאישור שלך",
+      "approve": "אישור",
+      "reject": "דחייה",
+      "completed": "בוצע",
+      "note": "הפעלתי תוכנית לכביסה עדינה. בפעם הבאה כדאי לנקות את המסנן.",
+      "metaJustNow": "ממש עכשיו · ★ 5 נק׳",
+      "metaLastWeek": "בשבוע שעבר · ★ 5 נק׳"
+    },
+    "circle": {
+      "kitchenTitle": "ניקיון יסודי במטבח",
+      "kitchenDue": "עד שבת",
+      "kitchenRepeat": "כל שבוע",
+      "takesTurns": "לפי תור"
+    },
+    "turns": {
+      "task": "להוציא את הפחים לרחוב",
+      "everyMonday": "כל יום שני",
+      "doneBy": "ביצוע: ⁨{{name}}⁩",
+      "now": "עכשיו",
+      "next": "בהמשך",
+      "ways": "לפי הסדר, באקראי או לפי מי שביצע הכי מעט",
+      "yourTurn": "⁨{{name}}⁩, עכשיו תורך",
+      "yourTurnBody": "להוציא את הפחים לרחוב · עד יום שני",
+      "completed": "בוצע"
+    },
+    "widget": {
+      "schoolForms": "טפסים לבית הספר",
+      "takeOutTrash": "להוציא את הזבל",
+      "waterPlants": "להשקות את העציצים",
+      "today": "היום",
+      "left": "נשארו ⁨{{count}}⁩"
+    },
+    "reminders": {
+      "trashTitle": "להוציא את הזבל",
+      "trashBody": "הגיע הזמן · ערב פינוי הפחים",
+      "finishedTitle": "Amalie סיימה לנקות את המטבח",
+      "finishedBody": "התור שלך בשבת הבאה"
+    },
+    "things": {
+      "waterBill": "חשבון מים",
+      "acFilter": "מסנן מזגן",
+      "trashDay": "יום פינוי הזבל",
+      "dogMedicine": "התרופה של הכלב",
+      "whoseTurn": "התור לבשל",
+      "monthly": "כל חודש",
+      "everyThreeMonths": "כל 3 חודשים",
+      "everyMonday": "כל יום שני",
+      "daily": "כל יום",
+      "weekly": "כל שבוע",
+      "tagBills": "חשבונות",
+      "tagHome": "בית",
+      "tagPets": "חיות מחמד",
+      "tagCooking": "בישול"
+    },
+    "views": {
+      "list": "רשימה",
+      "timeline": "ציר זמן",
+      "week": "שבוע",
+      "calendar": "לוח שנה",
+      "board": "לוח",
+      "toDo": "לביצוע",
+      "project": "חידוש חדר השינה",
+      "measureWalls": "למדוד את הקירות",
+      "pickPaint": "לבחור צבע לקירות",
+      "orderRug": "להזמין שטיח",
+      "hangShelves": "לתלות מדפים"
+    },
+    "slides": {
+      "problemTitle": "אפשר לזכור גם את הדברים הקטנים",
+      "problemBody": "Donetick זוכר מתי כל דבר בוצע ומתי צריך לעשות אותו שוב.",
+      "captureTitle": "להוסיף משימה לפני ששוכחים",
+      "captureBody": "אפשר להקליד, לדבר באנגלית או לצלם. Donetick עוזר למלא את הפרטים.",
+      "scheduleTitle": "כל משימה חוזרת בזמן שלה",
+      "scheduleBody": "כל שבוע, כל 3 חודשים, או חודש אחרי הביצוע האחרון. גם אם מסיימים באיחור, המשימה תחזור לפי הכלל שקבעת.",
+      "viewsTitle": "המשימות בתצוגה שמתאימה לך",
+      "viewsBody": "רשימה, ציר זמן, שבוע, לוח שנה או לוח. אפשר להחליף תצוגה בכל רגע.",
+      "circleTitle": "לכל אחד ואחת יש תור",
+      "circleBody": "Donetick מעביר את המשימה לתור הבא ושולח הודעה.",
+      "remindersTitle": "תזכורת ברגע הנכון",
+      "remindersBody": "אפשר לקבל תזכורת כשהגיע הזמן, ולראות מה יש היום לעשות במסך הבית."
+    },
+    "carousel": {
+      "skip": "דילוג",
+      "ariaLabel": "מה אפשר לעשות עם Donetick",
+      "role": "קרוסלה",
+      "slideRole": "שקופית",
+      "goToStep": "מעבר לשלב ⁨{{number}}⁩",
+      "slidePosition": "⁨{{index}}⁩ מתוך ⁨{{total}}⁩",
+      "next": "הבא"
+    },
+    "getStarted": {
+      "subtitleSignupEnabled": "אפשר לפתוח חשבון או להיכנס ולהמשיך מאיפה שעצרת.",
+      "subtitleSignupDisabled": "אפשר להיכנס ולהמשיך מאיפה שעצרת.",
+      "createAccount": "פתיחת חשבון",
+      "signUpWithEmail": "פתיחת חשבון עם אימייל",
+      "alreadyHaveAccount": "כבר יש לי חשבון",
+      "signIn": "כניסה",
+      "connectSelfHosted": "חיבור לשרת באירוח עצמי"
+    },
+    "heardAbout": {
+      "title": "איך שמעת על Donetick?",
+      "subtitle": "התשובה לא חובה.",
+      "detailPlaceholder": "איפה שמעת עלינו?",
+      "continue": "המשך",
+      "skip": "דילוג",
+      "sources": {
+        "appStore": "App Store / Google Play",
+        "reddit": "Reddit או פורום",
+        "friend": "חברים או משפחה",
+        "video": "YouTube או TikTok",
+        "search": "מנוע חיפוש",
+        "aiAssistant": "ChatGPT, ‏Gemini או כלי בינה מלאכותית אחר",
+        "other": "משהו אחר"
+      }
+    },
+    "privacy": {
+      "title": "אפשר לעזור לנו לשפר את Donetick",
+      "subtitle": "שתי האפשרויות כבויות עד שבוחרים להפעיל אותן.",
+      "crashReportsLabel": "שיתוף דוחות קריסה",
+      "crashReportsDescription": "כשהאפליקציה קורסת, הדוח עוזר לנו להבין מה השתבש. המשימות שלך לא נכללות בו.",
+      "analyticsLabel": "שיתוף נתוני שימוש אנונימיים",
+      "analyticsDescription": "עוזר לנו להבין באילו תכונות משתמשים. הנתונים לא כוללים משימות או פרטים אישיים."
     }
   },
   "errorReport": {
+    "titleBug": "דיווח על תקלה",
+    "titleCrash": "דיווח על התקלה הזו",
+    "subtitleBug": "אפשר לתאר מה השתבש. נצרף את הפרטים הטכניים.",
+    "subtitleCrash": "משפט אחד יעזור לנו לטפל בתקלה.",
+    "labelBug": "מה השתבש?",
+    "labelCrash": "מה קרה לפני התקלה?",
+    "placeholderBug": "למשל, סימון משימה כבוצעה לא מעדכן את המועד שלה",
+    "placeholderCrash": "למשל, לחצתי על משימה והמסך התרוקן",
+    "email": "אימייל",
+    "emailOptional": "(לא חובה, לקבלת תשובה)",
+    "emailPlaceholder": "you@example.com",
+    "showWhatGetsSent": "הצגת מה שיישלח",
+    "hideWhatGetsSent": "הסתרת מה שיישלח",
+    "copyDiagnostics": "העתקת פרטים",
+    "collecting": "אוספים פרטים…",
+    "privacyNote": "שמות המשימות, ההערות והקבצים שלך לא יישלחו.",
+    "send": "שליחת דיווח",
     "cancel": "ביטול",
+    "notNow": "לא עכשיו",
+    "sentTitle": "הדיווח נשלח",
+    "sentBody": "תודה. נבדוק מה קרה.",
+    "reference": "מספר דיווח",
+    "copyReference": "העתקת מספר הדיווח",
+    "done": "סיום",
+    "githubTitle": "סיום ב-GitHub",
+    "githubBody": "הכנו טיוטת דיווח בשבילך. שום דבר לא נשלח עד הפרסום שלך.",
+    "openIssue": "פתיחת הדיווח",
     "copied": "הועתק",
+    "copyInstead": "העתקת הפרטים",
     "close": "סגירה"
   },
   "circleSetup": {
-    "back": "חזרה"
+    "chooseTitle": "המעגל שלך",
+    "chooseSubtitle": "המעגל הוא האנשים שחולקים איתך משימות. אפשר גם ליצור מעגל רק לעצמך.",
+    "startOwn": "פתיחת מעגל משלי",
+    "startOwnBody": "אפשר להגדיר משימות עכשיו ולהזמין אנשים מתי שנוח.",
+    "joinExisting": "הצטרפות למעגל",
+    "joinExistingBody": "מישהו כבר משתמש ב-Donetick ושלח לך קוד.",
+    "inviteTitle": "עם מי לשתף משימות?",
+    "inviteSubtitle": "אפשר להזמין אנשים. לפני שמשייכים להם משימות, מאשרים את בקשת ההצטרפות שלהם במסך הבית.",
+    "joinTitle": "הצטרפות למעגל",
+    "joinSubtitle": "כאן אפשר להזין את הקוד או להדביק את הקישור שקיבלת.",
+    "shareInvite": "שיתוף קישור להזמנה",
+    "shareTitle": "מזמינים אותך ל-Donetick",
+    "shareText": "פתחתי מעגל ב-Donetick כדי שנוכל לשתף משימות ולעשות אותן בתורות. אפשר לפתוח את הקישור, לבקש להצטרף ואאשר את הבקשה.",
+    "shareTextNamed": "פתחתי את ⁨{{name}}⁩ ב-Donetick כדי שנוכל לשתף משימות ולעשות אותן בתורות. אפשר לפתוח את הקישור, לבקש להצטרף ואאשר את הבקשה.",
+    "shareDialogTitle": "שיתוף הזמנה",
+    "continue": "המשך",
+    "codePlaceholder": "קוד או קישור להזמנה",
+    "joinButton": "הצטרפות למעגל",
+    "back": "חזרה",
+    "codeCopied": "הקוד הועתק",
+    "linkCopied": "ההזמנה והקישור הועתקו",
+    "alreadyMember": "כבר הצטרפת למעגל הזה",
+    "joinFailed": "לא הצלחנו לצרף אותך למעגל. כדאי לבדוק את החיבור ולנסות שוב.",
+    "codeNotFound": "הקוד לא התקבל. כדאי לבדוק אותו ולנסות שוב.",
+    "codeUnavailable": "לא הצלחנו לטעון את הקוד שלך. אפשר למצוא אותו בהגדרות.",
+    "previewLabel": "מה יופיע בהזמנה",
+    "previewLink": "הקישור להזמנה שלך",
+    "copyCodeInstead": "העתקת הקוד"
+  },
+  "circleWaiting": {
+    "title": "הבקשה מחכה לאישור",
+    "body": "שלחנו את הבקשה. כדי להצטרף צריך אישור מהנהלת המעגל.",
+    "bodyNamed": "שלחנו את הבקשה להצטרף ל-⁨{{name}}⁩. כדי להצטרף צריך אישור מהנהלת המעגל.",
+    "remind": "שליחת הודעה להנהלת המעגל",
+    "check": "קיבלתי אישור",
+    "autoCheck": "המסך יתקדם אוטומטית ברגע שיתקבל אישור.",
+    "notYet": "עוד אין אישור. אפשר לאשר בהגדרות, תחת ״המעגל שלך״.",
+    "checkFailed": "לא הצלחנו לבדוק. כדאי לבדוק את החיבור ולנסות שוב.",
+    "differentCode": "שימוש בקוד אחר",
+    "lookAround": "להכיר את האפליקציה בינתיים",
+    "lookAroundHint": "משימות שיתווספו עכשיו יישארו מחוץ למעגל.",
+    "shareTitle": "בקשה לאישור הצטרפות",
+    "shareText": "ביקשתי להצטרף למעגל שלך ב-Donetick. אפשר לאשר אותי כאן?",
+    "shareTextNamed": "ביקשתי להצטרף ל-⁨{{name}}⁩ ב-Donetick. אפשר לאשר אותי כאן?",
+    "linkCopied": "ההודעה והקישור הועתקו. אפשר לשלוח אותם להנהלת המעגל.",
+    "declinedTitle": "בקשת ההצטרפות לא אושרה",
+    "declinedBody": "אפשר לפתוח מעגל משלך או לנסות קוד אחר."
+  },
+  "joinCircle": {
+    "title": "יש לך הזמנה למעגל",
+    "incompleteTitle": "הקישור לא שלם",
+    "incompleteSubtitle": "אפשר לבקש קישור חדש ממי ששלח את ההזמנה.",
+    "goToDonetick": "מעבר ל-Donetick",
+    "capacity": "במעגל חינמי יש מקום ל-⁨{{free}}⁩ אנשים ובמעגל Plus ל-⁨{{plus}}⁩. אם המעגל מלא, הבקשה שלך תחכה עד שיתפנה מקום.",
+    "signedOutSubtitle": "כדי לראות את ההזמנה אפשר להיכנס או לפתוח חשבון. בקשת ההצטרפות דורשת אישור מהנהלת המעגל.",
+    "signIn": "כניסה",
+    "createAccount": "פתיחת חשבון",
+    "sendingTitle": "שולחים את הבקשה",
+    "sendingSubtitle": "רק רגע…",
+    "destination": "להצטרף ל-⁨{{name}}⁩?",
+    "previewUnavailable": "שם המעגל לא זמין. כדאי לבדוק את הקוד עם מי ששלח אותו לפני שליחת הבקשה.",
+    "greetingSubtitle": "שלום ⁨{{name}}⁩. אפשר להצטרף כדי לשתף משימות במעגל הזה.",
+    "adminReviewNote": "צריך אישור מהנהלת המעגל כדי להצטרף.",
+    "sendRequest": "בקשת הצטרפות",
+    "requestSentTitle": "הבקשה נשלחה",
+    "requestSentBody": "נודיע לך כשהבקשה תאושר.",
+    "gotIt": "הבנתי",
+    "alreadyMember": "כבר הצטרפת למעגל הזה",
+    "joinFailed": "לא הצלחנו לצרף אותך למעגל",
+    "requestError": "לא הצלחנו לשלוח את הבקשה. כדאי לנסות שוב."
+  },
+  "selectUser": "בחירת אדם",
+  "closeDialog": "סגירת חלון",
+  "activeFilterChips": {
+    "removeFilterAria": "הסרת המסנן ⁨{{label}}⁩",
+    "addFilterCondition": "הוספת תנאי לסינון",
+    "moreCount": "ועוד ⁨{{count}}⁩"
   },
   "filterBar": {
-    "filtersButton": "מסננים"
+    "filtersButton": "מסננים",
+    "clearAllButton": "ניקוי הכול",
+    "doneButton": "סיום",
+    "showResults_one": "הצגת תוצאה אחת",
+    "showResults_two": "הצגת שתי תוצאות",
+    "showResults_other": "הצגת ⁨{{count}}⁩ תוצאות",
+    "selectedCount": "נבחרו ⁨{{count}}⁩",
+    "dateRangeFallback": "טווח תאריכים",
+    "fromDate": "מ-⁨{{date}}⁩",
+    "untilDate": "עד ⁨{{date}}⁩",
+    "presetToday": "היום",
+    "presetYesterday": "אתמול",
+    "presetThisWeek": "השבוע",
+    "presetLast7Days": "7 הימים האחרונים",
+    "presetThisMonth": "החודש",
+    "presetLast30Days": "30 הימים האחרונים",
+    "presetLast3Months": "3 החודשים האחרונים"
+  },
+  "workspaceReady": {
+    "allSet": "הכול מוכן",
+    "continue": "המשך",
+    "startFromTemplate": "התחלה עם שגרה מוכנה",
+    "joinedTitle": "הצטרפת למעגל",
+    "joinedTitleNamed": "הצטרפת ל-⁨{{name}}⁩",
+    "joinedSubtitle": "כל מה שהמעגל משתף כבר מחכה לך.",
+    "seeTasks": "למשימות של המעגל",
+    "emptyTitle": "הרשימה שלך מוכנה",
+    "emptySubtitle": "הרשימה עדיין ריקה. אפשר להתחיל עם שגרה מוכנה או להוסיף משימה משלך.",
+    "weekTitle": "השבוע שלך",
+    "weekSubtitle": "משימה שכבר הסתיימה? אפשר לסמן כבוצע.",
+    "later": "בהמשך",
+    "anytime": "בכל זמן",
+    "done": "בוצע",
+    "updateFailed": "לא הצלחנו לעדכן את המשימה. כדאי לבדוק את החיבור ולנסות שוב."
   },
   "home": {
+    "customize": {
+      "action": "התאמת מסך הבית"
+    },
+    "verdict": {
+      "late": {
+        "title_one": "משימה אחת דורשת תשומת לב.",
+        "title_two": "שתי משימות דורשות תשומת לב.",
+        "title_other": "⁨{{count}}⁩ משימות דורשות תשומת לב."
+      },
+      "review": {
+        "title": "יש מה לאשר.",
+        "body_one": "משימה אחת שבוצעה מחכה לאישור.",
+        "body_two": "שתי משימות שבוצעו מחכות לאישור.",
+        "body_other": "⁨{{count}}⁩ משימות שבוצעו מחכות לאישור."
+      },
+      "today": {
+        "title_one": "משימה אחת להיום.",
+        "title_two": "שתי משימות להיום.",
+        "title_other": "⁨{{count}}⁩ משימות להיום."
+      },
+      "clear": {
+        "title": "הכול מסודר להיום.",
+        "body": "אין משימות להיום או משימות באיחור."
+      },
+      "unplanned": {
+        "title_one": "משימה אחת בלי תאריך.",
+        "title_two": "שתי משימות בלי תאריך.",
+        "title_other": "⁨{{count}}⁩ משימות בלי תאריך.",
+        "body": "אין משימות להיום או משימות באיחור."
+      },
+      "firstRun": {
+        "title": "אפשר להוסיף משימה ראשונה.",
+        "body": "המשימות שיתווספו יופיעו כאן."
+      }
+    },
+    "day": {
+      "remaining_one": "נשארה משימה אחת להיום",
+      "remaining_two": "נשארו שתי משימות להיום",
+      "remaining_other": "נשארו ⁨{{count}}⁩ משימות להיום",
+      "pending_one": "משימה אחת מחכה לאישור",
+      "pending_two": "שתי משימות מחכות לאישור",
+      "pending_other": "⁨{{count}}⁩ משימות מחכות לאישור",
+      "clear": "אין יותר משימות להיום",
+      "done_one": "משימה אחת בוצעה",
+      "done_two": "שתי משימות בוצעו",
+      "done_other": "⁨{{count}}⁩ משימות בוצעו",
+      "progress": "התקדמות היום"
+    },
+    "triage": {
+      "overdue": "באיחור",
+      "dueToday": "להיום",
+      "needsReview": "מחכה לאישור",
+      "comingUp": "בקרוב",
+      "unplanned": "בלי תאריך",
+      "allClear": "אין משימות באיחור או בהמתנה"
+    },
+    "nextUp": {
+      "title": "בקרוב",
+      "action": "הצגת הכול"
+    },
+    "nextUpFallback": {
+      "title": "בהמשך",
+      "action": "הצגת הכול"
+    },
+    "overdue": {
+      "title": "באיחור",
+      "action": "הצגת הכול"
+    },
+    "clear": {
+      "title": "תכנון מראש",
+      "body": "אפשר לראות מה מתקרב או להוסיף משהו חדש.",
+      "action": "לכל המשימות"
+    },
+    "firstTask": {
+      "title": "המשימה הראשונה שלך",
+      "description": "אפשר להקליד, לדבר או לסרוק.",
+      "action": "הוספת משימה"
+    },
+    "review": {
+      "title": "מחכה לאישור שלך",
+      "pendingTitle": "מחכה לאישור",
+      "action": "לכל המשימות לאישור"
+    },
+    "circle": {
+      "title": "המעגל שלך",
+      "action": "ניהול המעגל",
+      "progress": "⁨{{done}}⁩ מתוך ⁨{{total}}⁩",
+      "allDone": "הכול בוצע",
+      "nothingDue": "אין משימות קרובות",
+      "open_one": "משימה אחת פתוחה",
+      "open_two": "שתיים פתוחות",
+      "open_other": "⁨{{count}}⁩ פתוחות",
+      "late_one": "משימה אחת באיחור",
+      "late_two": "שתיים באיחור",
+      "late_other": "⁨{{count}}⁩ באיחור",
+      "done_one": "משימה אחת בוצעה",
+      "done_two": "שתיים בוצעו",
+      "done_other": "⁨{{count}}⁩ בוצעו",
+      "caughtUp": "הכול מסודר",
+      "emptyTitle": "אין כאן עוד אנשים בינתיים",
+      "emptyBody": "אפשר להזמין את מי שחולק איתך משימות ולראות של מי התור.",
+      "emptyAction": "שליחת הזמנה"
+    },
     "projects": {
-      "title": "פרויקטים"
+      "title": "פרויקטים",
+      "action": "כל הפרויקטים",
+      "tasks_one": "משימה אחת",
+      "tasks_two": "שתי משימות",
+      "tasks_other": "⁨{{count}}⁩ משימות",
+      "tasksOverdue_one": "משימה אחת, ⁨{{overdue}}⁩ באיחור",
+      "tasksOverdue_two": "שתי משימות, ⁨{{overdue}}⁩ באיחור",
+      "tasksOverdue_other": "⁨{{count}}⁩ משימות, ⁨{{overdue}}⁩ באיחור",
+      "tasksUnplanned_one": "משימה אחת, ⁨{{unplanned}}⁩ בלי תאריך",
+      "tasksUnplanned_two": "שתי משימות, ⁨{{unplanned}}⁩ בלי תאריך",
+      "tasksUnplanned_other": "⁨{{count}}⁩ משימות, ⁨{{unplanned}}⁩ בלי תאריך",
+      "clear": "הכול מסודר"
     },
     "filters": {
-      "title": "מסננים"
+      "title": "מסננים",
+      "action": "כל המסננים",
+      "tasks_one": "התאמה אחת",
+      "tasks_two": "שתי התאמות",
+      "tasks_other": "⁨{{count}}⁩ התאמות",
+      "clear": "אין התאמות"
+    },
+    "capture": {
+      "placeholder": "הוספת משימה…",
+      "add": "הוספת משימה",
+      "voice": "הוספת משימה בקול",
+      "scan": "סריקה למשימה"
+    }
+  },
+  "starterTasks": {
+    "title": "מה כדאי ל-Donetick לזכור?",
+    "subtitle": "אפשר לבחור מה חשוב לך, ונציע כמה משימות להתחלה.",
+    "householdLabel": "למי זה מיועד?",
+    "household": {
+      "solo": "רק לי",
+      "partner": "לנו כזוג",
+      "roommates": "לשותפים לדירה",
+      "family": "למשפחה"
+    },
+    "interestsLabel": "נושאים למעקב",
+    "interests": {
+      "cleaning": "ניקיון",
+      "kitchen": "מטבח",
+      "pets": "חיות מחמד",
+      "money": "חשבונות וכסף",
+      "car": "רכב",
+      "homeMaintenance": "תחזוקת הבית",
+      "appliances": "מכשירי חשמל",
+      "tech": "מחשבים וגיבויים",
+      "documents": "מסמכים וחידושים",
+      "todos": "רק המשימות שלי"
+    },
+    "showSuggestions": "הצגת הצעות",
+    "typeOwn": "הקלדת משימות משלי",
+    "continue": "המשך",
+    "skip": "דילוג בינתיים",
+    "reviewTitle": "אפשר להתחיל מכאן",
+    "reviewSubtitle": "המשימות יחזרו מעצמן. אפשר להסיר את הסימון ממה שלא מתאים לך.",
+    "dueToday": "מועד ראשון היום",
+    "dueTomorrow": "מועד ראשון מחר",
+    "dueInDays_one": "מועד ראשון בעוד יום",
+    "dueInDays_two": "מועד ראשון בעוד יומיים",
+    "dueInDays_other": "מועד ראשון בעוד ⁨{{count}}⁩ ימים",
+    "addTasks_one": "הוספת משימה אחת",
+    "addTasks_two": "הוספת שתי משימות",
+    "addTasks_other": "הוספת ⁨{{count}}⁩ משימות",
+    "back": "חזרה",
+    "failedTitle": "לא הצלחנו להוסיף את המשימות שלך",
+    "failedBody": "כדאי לבדוק את החיבור ולנסות שוב. אפשר גם לדלג ולהוסיף אותן בהמשך.",
+    "remove": "הסרת ⁨{{name}}⁩",
+    "dayAtTime": "⁨{{day}}⁩ בשעה ⁨{{time}}⁩",
+    "typed": {
+      "title": "מה יש לך לעשות?",
+      "subtitle": "אפשר להקליד דבר אחד שחשוב לך לזכור, עם יום או שעה אם יש.",
+      "subtitlePlain": "אפשר להקליד דבר אחד שחשוב לך לזכור.",
+      "label": "המשימה שלך",
+      "another": "הוספת משימה נוספת",
+      "add": "הוספה",
+      "example": "למשל",
+      "useExample": "שימוש בדוגמה",
+      "noDate": "בלי תאריך",
+      "plainExamples": {
+        "dentist": "להתקשר למרפאת השיניים",
+        "rent": "לשלם שכר דירה",
+        "plants": "להשקות את העציצים"
+      }
+    },
+    "reminders": {
+      "title": "מתי לשלוח לך תזכורת?",
+      "subtitle": "תזכורת אחת בכל פעם שמגיע הזמן למשימה. אפשר לשנות את השעה בכל משימה בנפרד.",
+      "subtitleTyped": "למשימות שנקבע להן יום בלי שעה. אפשר לשנות את השעה בכל משימה בנפרד.",
+      "titleOwnTimes": "לקבל תזכורות?",
+      "subtitleOwnTimes": "תזכורת אחת בכל פעם שמגיע הזמן למשימה.",
+      "dueNow": "הגיע הזמן",
+      "times": {
+        "morning": "בבוקר",
+        "afterWork": "אחרי העבודה",
+        "evening": "בערב"
+      },
+      "first": "התזכורת הראשונה שלך: ⁨{{when}}⁩",
+      "turnOn": "הפעלת תזכורות",
+      "notNow": "לא עכשיו",
+      "continue": "המשך"
+    }
+  },
+  "bridgeIntro": {
+    "title": "תזכורות בטלפון",
+    "subtitle": "Donetick Bridge מעביר תזכורות מהשרת שלך לאפליקציה הרשמית בטלפון.",
+    "benefits": {
+      "easy": {
+        "title": "לכל המעגל שלך",
+        "body": "בלי להגדיר ולתחזק פרויקט Firebase."
+      },
+      "private": {
+        "title": "הפרטיות נשמרת",
+        "body": "ההתראות מועברות ישירות, בלי לשמור אותן."
+      },
+      "support": {
+        "title": "עוזר ל-Donetick להמשיך לפעול",
+        "body": "אפשר להתחיל בחינם. Plus עוזר לממן את העבודה שלנו."
+      }
+    },
+    "setUp": "הגדרה בחינם",
+    "skip": "לא עכשיו",
+    "finishTitle": "עוד רגע",
+    "finishSubtitle": "אפשר לסיים מתי שנוח לך. המשימות שלך כבר עובדות.",
+    "steps": {
+      "account": {
+        "title": "פתיחת חשבון Bridge",
+        "body": "כדי לקבל מזהה ואסימון, יש להוסיף שם את השרת הזה."
+      },
+      "enable": {
+        "title": "הפעלת Bridge בשרת שלך",
+        "body": "יש להגדיר את ⁦bridge.enabled⁩ לערך ⁦true⁩ בקובץ ⁦selfhosted.yaml⁩ ואז להפעיל מחדש את Donetick."
+      },
+      "connect": {
+        "title": "חיבור השרת לחשבון",
+        "body": "יש להדביק את המזהה והאסימון בהגדרות תחת Donetick Bridge."
+      }
+    },
+    "continue": "המשך",
+    "openAgain": "פתיחה מחדש של Bridge",
+    "vignette": {
+      "server": "השרת שלך",
+      "serverBody": "המשימות שלך נשמרות כאן"
     }
   },
   "calendar": {
     "today": "היום",
     "tomorrow": "מחר",
     "yesterday": "אתמול",
-    "lastWeekday": "{{day}} בשבוע שעבר"
+    "lastWeekday": "יום ⁨{{day}}⁩ האחרון"
+  },
+  "agenda": {
+    "tomorrow": "מחר",
+    "overdue": "באיחור",
+    "overdueEarlier_one": "משימה אחת באיחור מימים קודמים",
+    "overdueEarlier_two": "שתי משימות באיחור מימים קודמים",
+    "overdueEarlier_other": "⁨{{count}}⁩ משימות באיחור מימים קודמים",
+    "today": "היום",
+    "emptyToday": {
+      "title": "אין עוד משימות להיום",
+      "description": "כאן יופיעו המשימות להיום שהן בתור שלך או בלי שיוך."
+    },
+    "emptyUpcoming": {
+      "title": "אין משימות ב-7 הימים הקרובים",
+      "description": "כאן יופיעו משימות שהן בתור שלך או בלי שיוך, בשבוע שלפני המועד שלהן."
+    },
+    "viewUpcoming": "ל-7 הימים הקרובים",
+    "viewTasks": "לכל המשימות"
+  },
+  "away": {
+    "title": "בהיעדרות",
+    "goingAway": "לא תהיה לך אפשרות לטפל במשימות?",
+    "goingAwayHint": "השהיית המשימות שלך עד החזרה",
+    "you": "אני",
+    "onHold": "בהשהיה",
+    "onHoldUntil": "בהשהיה עד ⁨{{date}}⁩",
+    "onHoldBody": "התזכורות מושהות. עדיין אפשר לסמן כבוצע.",
+    "awayUntil": "בהיעדרות עד ⁨{{date}}⁩",
+    "awayFrom": "בהיעדרות מ-⁨{{date}}⁩",
+    "awayFromUntil": "בהיעדרות מ-⁨{{from}}⁩ עד ⁨{{until}}⁩",
+    "line": {
+      "youUntil": "ההיעדרות שלך עד ⁨{{date}}⁩",
+      "youOpen": "בהיעדרות",
+      "nameUntil": "⁨{{name}}⁩ בהיעדרות עד ⁨{{date}}⁩",
+      "nameOpen": "⁨{{name}}⁩ בהיעדרות",
+      "nameFrom": "⁨{{name}}⁩ בהיעדרות מ-⁨{{date}}⁩"
+    },
+    "imBack": "חזרתי",
+    "nameIsBack": "חזרה של ⁨{{name}}⁩",
+    "back": {
+      "title": "כבר חזרת?",
+      "nameTitle": "⁨{{name}}⁩ כבר כאן?",
+      "body": "המשימות והתזכורות שלך יחזרו לפעול עכשיו.",
+      "nameBody": "המשימות והתזכורות יחזרו לפעול עכשיו.",
+      "notYet": "עוד לא"
+    },
+    "cancel": {
+      "title": "לבטל את ההיעדרות שלך?",
+      "nameTitle": "לבטל את ההיעדרות של ⁨{{name}}⁩?",
+      "body": "המשימות שלך יישארו כמו שהן.",
+      "nameBody": "המשימות יישארו כמו שהן.",
+      "confirm": "ביטול ההיעדרות",
+      "keep": "השארת ההיעדרות"
+    },
+    "effect": {
+      "you": "משימות משותפות שמתבצעות בתורות יעברו לתור הבא. שאר המשימות שלך יחכו עד החזרה.",
+      "others": "משימות משותפות שמתבצעות בתורות יעברו לתור הבא. שאר המשימות יחכו עד תום ההיעדרות.",
+      "alone": "המשימות שלך יחכו עד החזרה. לא יישלחו תזכורות ושום משימה לא תיכנס לאיחור."
+    },
+    "settings": {
+      "add": "הגדרת היעדרות",
+      "addOther": "הגדרת היעדרות בשביל מישהו אחר",
+      "loadFailed": "לא הצלחנו לטעון את פרטי ההיעדרות.",
+      "retry": "ניסיון חוזר"
+    },
+    "setUp": {
+      "title": "להשהות משימות לתקופה?",
+      "addTitle": "הגדרת היעדרות",
+      "editTitle": "ההיעדרות שלך",
+      "nameEditTitle": "ההיעדרות של ⁨{{name}}⁩",
+      "who": "למי להגדיר היעדרות?",
+      "whoAway": "⁨{{name}}⁩ (כבר הוגדרה היעדרות)",
+      "leaving": "יום תחילת ההיעדרות",
+      "firstDayBack": "יום החזרה",
+      "pickDay": "בחירת יום",
+      "notSure": "עוד אין תאריך",
+      "notSureHint": "בזמן החזרה אפשר ללחוץ על ״חזרתי״.",
+      "nameNotSureHint": "אפשר לסמן את החזרה כשההיעדרות תסתיים.",
+      "needsWho": "יש לבחור למי להגדיר היעדרות.",
+      "needsBack": "יש לבחור יום חזרה או ״עוד אין תאריך״.",
+      "nameNeedsBack": "יש לבחור יום חזרה או ״עוד אין תאריך״.",
+      "days_one": "יום אחד של היעדרות",
+      "days_two": "יומיים של היעדרות",
+      "days_other": "⁨{{count}}⁩ ימי היעדרות"
+    },
+    "errors": {
+      "offline": "אין חיבור. צריך להתחבר כדי לשנות את ההיעדרות.",
+      "dates": "התאריכים לא תקינים. כדאי לבדוק אותם ולנסות שוב.",
+      "permission": "אין לך הרשאה להגדיר את ההיעדרות הזו.",
+      "gone": "ההיעדרות הזו כבר הסתיימה.",
+      "exists": "כבר יש היעדרות מוגדרת לאדם הזה.",
+      "unknown": "הפעולה לא הצליחה. כדאי לנסות שוב."
+    },
+    "saved": "ההיעדרות נשמרה"
+  },
+  "attachmentViewer": {
+    "title": "קובץ מצורף",
+    "download": "הורדה"
+  },
+  "reminder": {
+    "now": "הגיע הזמן",
+    "due": {
+      "today": "היום בשעה ⁨{{time}}⁩",
+      "tomorrow": "מחר בשעה ⁨{{time}}⁩",
+      "date": "מועד: ⁨{{date}}⁩ בשעה ⁨{{time}}⁩"
+    },
+    "overdue": {
+      "today": "באיחור. המועד היה היום בשעה ⁨{{time}}⁩.",
+      "yesterday": "באיחור. המועד היה אתמול בשעה ⁨{{time}}⁩.",
+      "date": "באיחור. המועד היה ⁨{{date}}⁩ בשעה ⁨{{time}}⁩."
+    }
   }
 }
