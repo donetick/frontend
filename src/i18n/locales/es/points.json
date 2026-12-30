@@ -1,21 +1,32 @@
 {
   "redeem": "Canjear Puntos",
+  "sections": {
+    "overview": "Resumen"
+  },
   "redeemModal": {
     "redeemButton": "Canjear",
     "pointsAvailable": "{{count}} puntos disponibles",
+    "pointsAvailable_one": "{{count}} punto disponible",
+    "pointsAvailable_other": "{{count}} puntos disponibles",
     "pointsToRedeem": "Puntos a Canjear",
     "placeholder": "Introduce puntos...",
     "cannotExceed": "No puede exceder los puntos disponibles",
-    "quickAdd": "Añadir rápido:",
+    "add_one": "Agregar {{count}} punto",
+    "add_other": "Agregar {{count}} puntos",
+    "quickAdd": "Agregar rápido",
     "aboutToRedeem": "Estás a punto de canjear",
     "amount": "{{count}} puntos",
-    "remaining": "Restantes: {{count}} puntos"
+    "amount_one": "{{count}} punto",
+    "amount_other": "{{count}} puntos",
+    "remaining": "Restantes: {{count}} puntos",
+    "remaining_one": "Queda {{count}} punto",
+    "remaining_other": "Quedan {{count}} puntos"
   },
   "leaderboard": {
     "titlePoints": "Clasificación de Puntos",
     "titleTasks": "Clasificación de Tareas",
     "subtitlePoints": "Clasificación basada en puntos ganados durante el período seleccionado",
-    "subtitleTasks": "Clasificación basada en tareas completadas durante el período seleccionado",
+    "subtitleTasks": "Tareas hechas en este período",
     "modePoints": "Puntos",
     "modeTasks": "Tareas",
     "you": "Tú",
@@ -25,11 +36,11 @@
     "points_other": "{{count}} puntos"
   },
   "tabs": {
-    "short7d": "7D",
-    "short6m": "6M",
+    "short7d": "7 d",
+    "short6m": "6 meses",
     "shortAll": "Todo",
     "allTime": "Todo el tiempo",
-    "short30d": "30D"
+    "short30d": "30 d"
   },
   "filter": {
     "title": "Filtrar Puntos",
@@ -45,6 +56,7 @@
       "subtext": "Usados anteriormente"
     },
     "total": {
+      "title": "Total",
       "subtext": "Ganados en total"
     },
     "period": {
@@ -56,6 +68,7 @@
     }
   },
   "summary": {
+    "selectUser": "Elige de quién quieres ver los puntos",
     "unknownUser": "Usuario Desconocido",
     "allTime": "Todo el Tiempo",
     "last6Months": "Últimos 6 Meses",
@@ -64,5 +77,21 @@
   },
   "trend": {
     "title": "Tendencia de Puntos"
-  }
+  },
+  "browse": "Ver recompensas",
+  "recent": "Puntos ganados hace poco",
+  "circle": "Tu círculo",
+  "back": "Volver a mis puntos",
+  "balance": "{{earned}} ganados · {{used}} usados",
+  "requests_one": "{{count}} solicitud de recompensa por revisar",
+  "requests_other": "{{count}} solicitudes de recompensas por revisar",
+  "periodEarned_one": "{{count}} punto ganado",
+  "periodEarned_other": "{{count}} puntos ganados",
+  "empty": "No ganaste puntos en este período.",
+  "manual": "Usar puntos manualmente",
+  "failed": "No pudimos usar los puntos. Inténtalo de nuevo.",
+  "tasks_one": "{{count}} tarea",
+  "tasks_other": "{{count}} tareas",
+  "compare": "Comparar por",
+  "unavailable": "No podemos mostrar tu saldo ahora."
 }

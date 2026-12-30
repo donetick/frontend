@@ -7,13 +7,13 @@
     "addConditions": "Choisis une condition pour voir les tâches correspondantes",
     "save": "Enregistrer le filtre",
     "name": "Nom du filtre",
-    "namePlaceholder": "p. ex. Tâches en retard assignées à Alice",
+    "namePlaceholder": "Par ex. Tâches d’Alice en retard",
     "color": "Couleur",
     "sharing": "Partage",
     "shared": "Partagé avec ton cercle",
     "private": "Toi uniquement",
     "conditions": "Afficher les tâches avec",
-    "conditionsHint": "Les tâches doivent correspondre à chaque section que tu définis. Dans une même section, un seul des choix suffit.",
+    "conditionsHint": "Dans chaque section, la tâche doit correspondre à au moins un des choix.",
     "anyValue": "Indifférent"
   },
   "nameExists": "Tu as déjà un filtre portant ce nom",
@@ -30,7 +30,7 @@
   },
   "empty": {
     "title": "Aucun filtre enregistré pour le moment",
-    "description": "Enregistre une vue que tu utilises souvent, comme « en retard et à moi », et ouvre-la en un geste.",
+    "description": "Enregistre un filtre comme « Mes tâches en retard » pour le rouvrir en un geste.",
     "createFilter": "Créer un filtre",
     "noResultsTitle": "Aucun filtre correspondant",
     "noResultsWithSearch": "Aucun résultat pour « {{search}} ».",
@@ -40,7 +40,7 @@
   },
   "header": {
     "title": "Filtres",
-    "subtitle": "Enregistre tes combinaisons de filtres favorites pour y accéder rapidement. Crée des vues personnalisées afin d'organiser et de trouver tes tâches plus vite."
+    "subtitle": "Garde les filtres que tu utilises souvent sous la main."
   },
   "searchPlaceholder": "Rechercher des filtres",
   "sort": {

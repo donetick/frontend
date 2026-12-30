@@ -13,13 +13,14 @@ const moment = require('moment')
 const i18next = require('i18next')
 require('moment/locale/de')
 require('moment/locale/ar')
+require('moment/locale/es')
 moment.updateLocale('ar', { postformat: string => string })
 moment.locale('en')
 
 const localesDir = new URL('../src/i18n/locales/', import.meta.url)
 const readLocale = (lang, ns) =>
   JSON.parse(readFileSync(new URL(`${lang}/${ns}.json`, localesDir), 'utf8'))
-const languages = ['en', 'de', 'ar']
+const languages = ['en', 'de', 'ar', 'es', 'es-ES']
 await i18next.init({
   defaultNS: 'common',
   fallbackLng: 'en',
@@ -150,6 +151,14 @@ test('monthly chips name only the skipped months', async () => {
     await inLocale('en', () => helpers.getRecurrentChipText(chore(all))),
     'Monthly 1st',
   )
+  for (const locale of ['es', 'es-ES']) {
+    assert.equal(
+      await inLocale(locale, () =>
+        helpers.getRecurrentChipText({ ...chore(all), frequency: 30 }),
+      ),
+      'Mensualmente el 30',
+    )
+  }
   assert.equal(
     await inLocale('en', () =>
       helpers.getRecurrentChipText(chore(all.filter(m => m !== 'july'))),

@@ -1,70 +1,134 @@
 {
+  "listOptions": {
+    "name": "Nombre",
+    "tasks": "Cantidad de tareas",
+    "created": "Creados recientemente",
+    "all": "Todos los proyectos",
+    "mine": "Creados por mí",
+    "shared": "Compartidos conmigo",
+    "show": "Mostrar"
+  },
   "iconPicker": {
-    "chooseIcon": "Elegir icono del proyecto",
-    "availableIcons": "Iconos disponibles"
+    "chooseIcon": "Elegir Icono de Proyecto",
+    "availableIcons": "Iconos Disponibles"
   },
   "icons": {
     "FolderOpen": "Carpeta",
     "Work": "Trabajo",
     "Home": "Hogar",
-    "School": "Colegio",
+    "School": "Estudios",
     "BusinessCenter": "Negocios",
-    "Code": "Programación",
-    "Build": "Bricolaje",
+    "Code": "Código",
+    "Build": "Construcción",
     "Palette": "Diseño",
     "SportsSoccer": "Deportes",
-    "FitnessCenter": "Fitness",
+    "FitnessCenter": "Ejercicio",
     "ShoppingCart": "Compras",
-    "Restaurant": "Cocina",
+    "Restaurant": "Comida",
     "Flight": "Viajes",
-    "Book": "Estudios",
+    "Book": "Estudio",
     "MusicNote": "Música",
-    "PhotoCamera": "Fotografía",
+    "PhotoCamera": "Foto",
     "Games": "Juegos",
     "Science": "Ciencia",
     "AccountBalance": "Finanzas",
     "LocalHospital": "Salud",
     "DirectionsCar": "Vehículo",
     "Pets": "Mascotas",
-    "Garden": "Jardinería",
+    "Garden": "Jardín",
     "Computer": "Tecnología"
   },
-  "defaultChip": "Por defecto",
+  "defaultChip": "Predeterminado",
   "tasks_one": "{{count}} tarea",
   "tasks_other": "{{count}} tareas",
   "delete": {
-    "title": "Eliminar proyecto",
-    "message": "¿Seguro que quieres eliminar «{{name}}»? El proyecto se eliminará, pero sus tareas se conservarán (se moverán al Proyecto por defecto)."
+    "title": "Eliminar Proyecto",
+    "message": "¿Estás seguro de que quieres eliminar \"{{name}}\"? Esto eliminará el proyecto pero conservará las tareas (se moverán al Proyecto Predeterminado)."
   },
-  "loadError": "Error al cargar los proyectos. Por favor, inténtalo de nuevo.",
+  "loadError": "No se han podido cargar los proyectos. Inténtalo de nuevo.",
   "search": {
     "placeholder": "Buscar proyectos",
     "noResultsTitle": "Ningún proyecto coincide",
-    "noResultsDescription": "Ningún proyecto coincide con «{{searchTerm}}».",
+    "noResultsDescription": "Ningún proyecto coincide con \"{{searchTerm}}\".",
     "noFilterResultsDescription": "Ningún proyecto coincide con el filtro actual.",
-    "clear": "Borrar búsqueda",
+    "clear": "Limpiar búsqueda",
     "showAll": "Mostrar todos los proyectos"
   },
-  "defaultDescription": "Tareas que no pertenecen a ningún proyecto concreto",
+  "defaultDescription": "Todas las tareas sin un proyecto específico",
   "selector": {
     "title": "Proyectos",
-    "createNew": "Crear nuevo proyecto",
-    "createNewDescription": "Añade un espacio de trabajo personalizado",
-    "manage": "Gestionar proyectos",
-    "manageDescription": "Ver, editar y organizar todos tus proyectos",
+    "createNew": "Crear Nuevo Proyecto",
+    "createNewDescription": "Agrupa tareas relacionadas",
+    "manage": "Gestionar Proyectos",
+    "manageDescription": "Ver, editar y organizar todos los proyectos",
     "currentProjectTitle": "Proyecto actual: {{project}} (Ctrl+E)",
     "builtInWorkspace": "Espacio de trabajo integrado"
   },
   "modal": {
     "errorNameRequired": "El nombre del proyecto es obligatorio",
-    "errorUpdate": "Error al actualizar el proyecto",
-    "errorCreate": "Error al crear el proyecto",
+    "errorUpdate": "No se ha podido actualizar el proyecto",
+    "errorCreate": "No se ha podido crear el proyecto",
     "namePlaceholder": "Introduce el nombre del proyecto...",
     "descriptionPlaceholder": "Descripción opcional del proyecto...",
-    "nameLabel": "Nombre del proyecto",
+    "nameLabel": "Nombre del Proyecto",
     "descriptionLabel": "Descripción",
-    "iconLabel": "Icono del proyecto",
-    "selectIcon": "Elegir icono",
-    "colorLabel": "Color del proyecto"
+    "iconLabel": "Icono del Proyecto",
+    "selectIcon": "Seleccionar Icono",
+    "colorLabel": "Color del Proyecto",
+    "displayLabel": "Vista inicial",
+    "displayHint": "Así se abre el proyecto. Puedes cambiar de vista cuando quieras.",
+    "editTitle": "Editar proyecto",
+    "createTitle": "Crear proyecto",
+    "update": "Actualizar",
+    "create": "Crear"
+  },
+  "visibility": {
+    "label": "¿Quién puede ver este proyecto?",
+    "ownerOnly": "Solo quien tiene el proyecto a su nombre puede cambiar esto.",
+    "changeHint": "También cambia quién puede ver sus tareas. Puedes revisar los cambios antes de guardar.",
+    "private": {
+      "title": "Solo yo",
+      "description": "El resto del círculo no puede verlo, aunque tenga permisos de administración."
+    },
+    "members": {
+      "title": "Algunas personas",
+      "description": "Solo tú y las personas que elijas.",
+      "pickerTitle": "Compartir con",
+      "noCandidates": "Aún no hay nadie más en tu círculo. Invita a alguien primero.",
+      "emptyHint": "Solo tú puedes verlo hasta que añadas a alguien.",
+      "hint_one": "Compartido con {{count}} persona.",
+      "hint_other": "Compartido con {{count}} personas."
+    },
+    "circle": {
+      "title": "Todo el círculo",
+      "description": "{{names}}"
+    },
+    "chip": {
+      "private": "Solo tú",
+      "members_one": "{{count}} miembro",
+      "members_other": "{{count}} miembros",
+      "everyone": "Todo el círculo"
+    },
+    "review": {
+      "title": "Revisa antes de guardar",
+      "back": "Volver",
+      "confirm": "Guardar cambio",
+      "you": "tú",
+      "audienceMembers": "Compartido con {{names}}",
+      "audienceMembersNone": "Aún no se comparte con nadie",
+      "loseAccess": "Perderán el acceso",
+      "loseAccessHint_one": "Ya no verán este proyecto ni su {{count}} tarea.",
+      "loseAccessHint_other": "Ya no verán este proyecto ni sus {{count}} tareas.",
+      "gainAccess": "Tendrán acceso",
+      "opensToCircle": "Todo el círculo verá el proyecto y sus tareas, incluso quienes se unan más adelante.",
+      "assignmentChanges_one": "{{count}} tarea cambia de manos",
+      "assignmentChanges_other": "{{count}} tareas cambian de manos",
+      "removedAssignees": "Ya no les toca: {{names}}.",
+      "addedAssignees": "Personas añadidas: {{names}}.",
+      "nowAssigned": "Ahora le toca a {{name}}.",
+      "nowUnassigned": "Ahora nadie tiene el turno.",
+      "keepsHistory": "Se conservan las tareas, el historial y los puntos. Si vuelves a compartir el proyecto, tendrás que volver a asignar las tareas.",
+      "previewFailed": "No hemos podido comprobar qué cambia. Inténtalo de nuevo."
+    }
   }
 }
