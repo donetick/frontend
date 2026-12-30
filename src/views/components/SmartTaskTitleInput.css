@@ -93,3 +93,19 @@
   line-height: 1.35;
   overflow: hidden;
 }
+
+@keyframes match-action-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.match-action {
+  animation: match-action-in 120ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .match-action {
+    animation: none;
+  }
+}

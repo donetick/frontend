@@ -3,6 +3,7 @@ import { test } from 'node:test'
 
 import moment from 'moment'
 
+import { moveSpans, restoreSpan } from '../src/utils/taskParser/ignored.js'
 import { parseTaskText } from '../src/utils/taskParser/index.js'
 
 // Monday morning, local time.
@@ -374,4 +375,119 @@ test('a monthly day stays inside short months and ahead of now', () => {
     due('rent 31st of every month at 9am', new Date(2027, 1, 28, 10)),
     '03-31 09:00',
   )
+})
+
+const spanOf = (text, word, type = 'dueDate') => {
+  const start = text.indexOf(word)
+  return { end: start + word.length, start, type }
+}
+const wordsOf = (text, spans) =>
+  spans.map(({ end, start }) => text.slice(start, end))
+
+test('an ignored word stays in the title and lets the next match through', () => {
+  const read = (text, ...words) => {
+    const { dueDate, highlights, title } = parseTaskText(text, {
+      ignored: words.map(word => spanOf(text, word)),
+      now,
+    })
+    return {
+      due: dueDate && moment(dueDate).format('MM-DD'),
+      found: wordsOf(text, highlights),
+      title,
+    }
+  }
+  assert.equal(read('Call April on Monday').title, 'Call on Monday')
+  assert.deepEqual(read('Call April on Monday', 'April'), {
+    due: '12-21',
+    found: ['on Monday'],
+    title: 'Call April',
+  })
+  assert.deepEqual(read('Call April', 'April'), {
+    due: null,
+    found: [],
+    title: 'Call April',
+  })
+})
+
+test('every kind of match can be ignored', () => {
+  const text = '!p2 Yoga every Monday #New @Bo *3'
+  const all = parseTaskText(text, { labels, members, now })
+  assert.equal(all.highlights.length, 5)
+  const none = parseTaskText(text, {
+    ignored: all.highlights,
+    labels,
+    members,
+    now,
+  })
+  assert.deepEqual(none, {
+    assignees: [],
+    dueDate: null,
+    highlights: [],
+    isAnyone: false,
+    labels: [],
+    points: null,
+    priority: 0,
+    repeat: null,
+    title: text,
+  })
+})
+
+test('ignoring one occurrence leaves the same word elsewhere alone', () => {
+  const text = 'urgent call about urgent'
+  const { highlights, priority, title } = parseTaskText(text, {
+    ignored: [spanOf(text, 'urgent')],
+    now,
+  })
+  assert.equal(priority > 0, true)
+  assert.deepEqual(
+    highlights.map(({ start }) => start),
+    [18],
+  )
+  assert.equal(title, 'urgent call about')
+})
+
+test('ignored ranges follow their word until an edit touches it', () => {
+  // "|" is the caret after the edit.
+  const move = (before, edited) => {
+    const caret = edited.indexOf('|')
+    const after = edited.replace('|', '')
+    const moved = moveSpans([spanOf(before, 'April')], before, after, caret)
+    return moved.map(({ start }) => start)
+  }
+  assert.deepEqual(move('Call April', 'Please| Call April'), [12])
+  assert.deepEqual(move('Call April', '|April'), [0])
+  assert.deepEqual(move('Call April', 'Call April |'), [5])
+  assert.deepEqual(move('Call April', 'Call April, now|'), [5])
+  assert.deepEqual(move('Call April', 'Call Apri|'), [])
+  assert.deepEqual(move('Call April', 'Call Apr|l'), [])
+  assert.deepEqual(move('Call April', 'Call Aprils|'), [])
+  assert.deepEqual(move('Call April', 'Call xA|pril'), [])
+  assert.deepEqual(move('Call April', 'Call|April'), [])
+  assert.deepEqual(move('Call April', '|'), [])
+  // The caret tells which of two equal words is the new one.
+  assert.deepEqual(move('April', 'April |April'), [6])
+  assert.deepEqual(move('April', 'April April|'), [0])
+})
+
+test('asking for a word back makes a match that beats it just a word', () => {
+  const restore = (text, ...words) => {
+    const ignored = words.map(word => spanOf(text, word))
+    const find = spans =>
+      parseTaskText(text, { ignored: spans, now }).highlights
+    const next = restoreSpan(ignored, ignored[0], find)
+    return { found: wordsOf(text, find(next)), ignored: wordsOf(text, next) }
+  }
+  assert.deepEqual(restore('Call April on Monday', 'April'), {
+    found: ['April'],
+    ignored: [],
+  })
+  assert.deepEqual(restore('Today call April', 'April'), {
+    found: ['April'],
+    ignored: ['Today'],
+  })
+  // Nothing to find there anymore: it is only no longer ignored.
+  assert.deepEqual(restore('Today call Bob', 'Bob'), {
+    found: ['Today'],
+    ignored: [],
+  })
 })

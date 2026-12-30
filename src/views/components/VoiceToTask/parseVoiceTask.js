@@ -10,9 +10,13 @@ import { generateUUID } from '../../../utils/UUID'
 // input both go through here, so they stay consistent.
 export const parseVoiceTask = (
   sentence,
-  { currentUserId = null, members = [], userLabels = [] } = {},
+  { currentUserId = null, ignored = [], members = [], userLabels = [] } = {},
 ) => {
-  const parsed = parseTaskText(sentence, { labels: userLabels, members })
+  const parsed = parseTaskText(sentence, {
+    ignored,
+    labels: userLabels,
+    members,
+  })
 
   let assignees = parsed.assignees.map(({ userId }) => ({ userId }))
   if (!parsed.isAnyone && assignees.length === 0 && currentUserId) {

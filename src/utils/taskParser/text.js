@@ -1,7 +1,7 @@
 // Text helpers shared by every language. Nothing here knows any words.
 
 const WORD = '[\\p{L}\\p{N}_]'
-const isWordChar = char => /[\p{L}\p{N}_]/u.test(char || '')
+export const isWordChar = char => /[\p{L}\p{N}_]/u.test(char || '')
 
 // "sun" is not a word of its own in "sunny", "sun-dried" or "sun's".
 const WORD_END = `(?!['’-]?${WORD})`
