@@ -1,5 +1,77 @@
 {
+  "shared": "משותפת",
+  "hidden": "מוסתרת",
+  "hiddenDescription": "התגית הזו מוסתרת במשימות שלך.",
+  "delete": {
+    "title": "למחוק את התגית?",
+    "message": "התגית תוסר מכל המשימות."
+  },
+  "loadError": "לא הצלחנו לטעון תגיות. כדאי לנסות שוב.",
+  "search": {
+    "placeholder": "חיפוש תגיות",
+    "noResultsTitle": "אין תגיות מתאימות",
+    "noResultsDescription": "אין התאמה ל-״⁨{{searchTerm}}⁩״.",
+    "noFilterResultsDescription": "אפשר לנסות להציג את כל התגיות.",
+    "clear": "ניקוי החיפוש",
+    "showAll": "הצגת כל התגיות"
+  },
+  "detail": {
+    "taskCount_one": "משימה אחת",
+    "taskCount_two": "שתי משימות",
+    "taskCount_other": "⁨{{count}}⁩ משימות",
+    "labelActions": "פעולות על התגית",
+    "filters": {
+      "all": "הכול",
+      "overdue": "באיחור",
+      "today": "היום",
+      "undated": "בלי תאריך"
+    },
+    "noMatchingStatus": "אין כאן משימות מהסוג הזה כרגע.",
+    "clearFilters": "הצגת כל המשימות",
+    "searchPlaceholder": "חיפוש במשימות עם התגית",
+    "emptyTitle": "אין משימות עם התגית הזו",
+    "emptyDescription": "משימה שתתווסף לה התגית ״⁨{{label}}⁩״ תופיע כאן.",
+    "browseTasks": "למשימות",
+    "noResultsTitle": "אין משימות מתאימות",
+    "noResultsDescription": "אין התאמה ל-״⁨{{searchTerm}}⁩״.",
+    "notFoundTitle": "התגית לא נמצאה",
+    "notFoundDescription": "ייתכן שהתגית נמחקה או שאינה משותפת איתך עוד.",
+    "backToLabels": "חזרה לתגיות"
+  },
+  "modal": {
+    "errorEmptyName": "יש להזין שם",
+    "errorDuplicate": "כבר יש לך תגית בשם הזה",
+    "errorNoColor": "יש לבחור צבע",
+    "saveFailedTitle": "לא הצלחנו לשמור את התגית",
+    "saveFailedMessage": "כדאי לנסות שוב.",
+    "name": "שם",
+    "systemLabelHelper": "תגיות ששמן מתחיל ב-⁦_⁩ מוסתרות במשימות שלך. עדיין אפשר לחפש ולסנן לפיהן.",
+    "editTitle": "עריכת תגית",
+    "addTitle": "הוספת תגית",
+    "color": "צבע",
+    "saveChanges": "שמירת שינויים",
+    "addLabel": "הוספת תגית",
+    "colorAriaSelect": "בחירת הצבע ⁨{{color}}⁩"
+  },
+  "selector": {
+    "createNew": "תגית חדשה"
+  },
   "picker": {
-    "label": "תגיות"
+    "label": "תגיות",
+    "createLabel": "יצירת תגית",
+    "labelsCount_one": "תגית אחת",
+    "labelsCount_two": "שתי תגיות",
+    "labelsCount_other": "⁨{{count}}⁩ תגיות"
+  },
+  "view": {
+    "emptyTitle": "עוד אין תגיות",
+    "emptyDescription": "אפשר לקבץ משימות עם תגיות כמו ״מטבח״ או ״חשבונות״ ולמצוא אותן בלחיצה אחת.",
+    "createLabel": "יצירת תגית",
+    "filterTitle": "הצגה",
+    "sortName": "שם",
+    "sortColor": "צבע",
+    "sortRecent": "נוצרו לאחרונה",
+    "filterAll": "כל התגיות",
+    "filterMine": "נוצרו על ידי"
   }
 }

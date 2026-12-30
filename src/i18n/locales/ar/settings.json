@@ -1198,6 +1198,7 @@
     "featureApiTokens": "رمز API للتكامل",
     "featureCircle": "حتى {{plus}} أشخاص في دائرتك",
     "featureAutomation": "التشغيل الآلي المتقدم للمهام",
+    "yearlyPrice": "{{price}} سنويًا",
     "planYearly": "سنوي",
     "reasonAdvancedReminders": "يمكنك جدولة تذكير عند الاستحقاق مجانًا. تتطلب التذكيرات قبله أو بعده اشتراك Plus.",
     "reasonTaskSummaries": "يمكنك جدولة ملخصات يومية وأسبوعية لمهامك مع Donetick Plus.",

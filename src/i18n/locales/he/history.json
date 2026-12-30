@@ -1,29 +1,215 @@
 {
+  "edit": {
+    "title": "עריכת רשומה",
+    "completedDate": "תאריך הביצוע",
+    "note": "הערה",
+    "additionalNotes": "הערות",
+    "deleteTitle": "למחוק את הרשומה?",
+    "deleteMessage": "אי אפשר לבטל את הפעולה הזו."
+  },
+  "status": {
+    "inProgress": "בטיפול",
+    "completed": "בוצעה",
+    "skipped": "דולגה",
+    "pendingApproval": "מחכה לאישור",
+    "rejected": "נדחתה",
+    "missed": "המועד עבר",
+    "rescheduled": "המועד השתנה",
+    "scheduled": "מתוכננת"
+  },
+  "badge": {
+    "onTime": "בזמן",
+    "onTimeLabel": "בזמן"
+  },
+  "card": {
+    "wasDue": "המועד היה ⁨{{date}}⁩",
+    "daysBeforeDue_one": "יום לפני המועד",
+    "daysBeforeDue_two": "יומיים לפני המועד",
+    "daysBeforeDue_other": "⁨{{count}}⁩ ימים לפני המועד",
+    "daysAfterDue_one": "יום אחרי המועד",
+    "daysAfterDue_two": "יומיים אחרי המועד",
+    "daysAfterDue_other": "⁨{{count}}⁩ ימים אחרי המועד",
+    "hoursBeforeDue_one": "שעה לפני המועד",
+    "hoursBeforeDue_two": "שעתיים לפני המועד",
+    "hoursBeforeDue_other": "⁨{{count}}⁩ שעות לפני המועד",
+    "hoursAfterDue_one": "שעה אחרי המועד",
+    "hoursAfterDue_two": "שעתיים אחרי המועד",
+    "hoursAfterDue_other": "⁨{{count}}⁩ שעות אחרי המועד",
+    "assignedTo": "בתור של ⁨{{name}}⁩",
+    "points_one": "★ נקודה אחת",
+    "points_two": "★ שתי נקודות",
+    "points_other": "★ ⁨{{count}}⁩ נק׳"
+  },
   "detail": {
+    "title": "פרטים",
+    "openTask": "פתיחת משימה",
+    "editEntry": "עריכת רשומה",
+    "performedBy": "ביצוע",
+    "assignedTo": "שיוך",
+    "lastUpdated": "עדכון אחרון",
+    "duration": "משך",
+    "pointsEarned": "נקודות שנצברו",
+    "points_one": "נקודה אחת",
+    "points_two": "שתי נקודות",
+    "points_other": "⁨{{count}}⁩ נק׳",
+    "note": "הערה",
     "reason": "סיבה",
-    "notes": "הערות"
+    "notes": "הערות",
+    "previousDue": "המועד הקודם",
+    "when": "מתי"
   },
   "charts": {
+    "noData": "עוד אין מה להציג",
+    "noLabels": "בלי תגיות",
+    "unassigned": "בלי שיוך",
+    "unknownTask": "משימה לא מוכרת",
+    "late": "באיחור",
+    "status": {
+      "title": "מצב",
+      "description": "לפי מצב"
+    },
+    "due": {
+      "title": "מועד",
+      "description": "לפי מועד"
+    },
+    "priority": {
+      "title": "עדיפות",
+      "description": "לפי עדיפות"
+    },
     "labels": {
-      "title": "תגיות"
-    }
+      "title": "תגיות",
+      "description": "לפי תגית"
+    },
+    "labelsDuration": {
+      "title": "תגיות (זמן)",
+      "description": "שעות לפי תגית"
+    },
+    "tasksTime": {
+      "title": "משימות (זמן)",
+      "description": "שעות לפי משימה"
+    },
+    "assigneeBreakdown": {
+      "title": "אנשים",
+      "description": "לפי אדם"
+    },
+    "title": "פילוח ההיסטוריה",
+    "timing": {
+      "title": "זמן ביצוע ביחס למועד"
+    },
+    "early": "מוקדם"
   },
   "filter": {
-    "labels": "תגיות"
+    "status": "מצב",
+    "pending": "בהמתנה",
+    "labels": "תגיות",
+    "hasNotes": "עם הערות",
+    "hasPoints": "עם נקודות",
+    "timePeriod": "תקופה",
+    "user": "אדם",
+    "completedBy": "ביצוע",
+    "completedAt": "מועד הביצוע"
+  },
+  "period": {
+    "days_one": "יום אחד",
+    "days_two": "יומיים",
+    "days_other": "⁨{{count}}⁩ ימים",
+    "allTime": "כל התקופה"
+  },
+  "search": {
+    "placeholder": "חיפוש בהיסטוריה…",
+    "clear": "ניקוי החיפוש"
   },
   "sort": {
+    "date": "תאריך ביצוע",
+    "updatedDate": "תאריך עדכון",
+    "performer": "ביצוע",
+    "status": "מצב",
     "points": "נקודות"
   },
   "activities": {
-    "title": "פעילויות",
+    "title": "היסטוריה",
+    "subtitle": "מה בוצע, על מה דילגו ומה עבר זמנו",
+    "emptyTitle": "עוד אין כאן פעילות",
+    "emptyDescriptionEveryone": "לא בוצעו משימות ⁨{{period}}⁩. אפשר לנסות תקופה ארוכה יותר.",
+    "emptyDescriptionMember": "אין משימות שבוצעו על ידי ⁨{{name}}⁩ ⁨{{period}}⁩. אפשר לנסות תקופה ארוכה יותר.",
+    "periodSoFar": "עד עכשיו",
+    "periodLastDays": "ב-⁨{{count}}⁩ הימים האחרונים",
+    "unknownMember": "האדם שנבחר",
+    "searchPlaceholder": "חיפוש בהיסטוריה",
     "sort": {
+      "date": "תאריך",
+      "name": "שם המשימה",
+      "status": "מצב",
       "points": "נקודות"
     }
   },
+  "title": {
+    "activity": "היסטוריה"
+  },
+  "noResults": {
+    "clear": "ניקוי מסננים"
+  },
+  "toast": {
+    "updateQueued": {
+      "title": "נשמר בלי חיבור",
+      "message": "השינוי יסתנכרן בהמשך."
+    },
+    "updated": {
+      "title": "הרשומה עודכנה"
+    },
+    "deleteQueued": {
+      "title": "נמחק בלי חיבור",
+      "message": "השינוי יסתנכרן בהמשך."
+    },
+    "deleted": {
+      "title": "הרשומה נמחקה"
+    }
+  },
+  "delete": {
+    "title": "למחוק את הרשומה?",
+    "message": "אי אפשר לבטל את הפעולה הזו."
+  },
+  "empty": {
+    "title": "עוד אין היסטוריה",
+    "description": "כל פעם שהמשימה בוצעה או דולגה תופיע כאן.",
+    "backToTasks": "חזרה למשימות",
+    "noResultsTitle": "אין רשומות מתאימות",
+    "noResultsDescription": "אפשר לנסות להסיר מסנן."
+  },
+  "summary": {
+    "done_one": "בוצעה פעם אחת",
+    "done_two": "בוצעה פעמיים",
+    "done_other": "בוצעה ⁨{{count}}⁩ פעמים",
+    "doneRecently_one": "בוצעה פעם אחת ב-⁨{{days}}⁩ הימים האחרונים",
+    "doneRecently_two": "בוצעה פעמיים ב-⁨{{days}}⁩ הימים האחרונים",
+    "doneRecently_other": "בוצעה ⁨{{count}}⁩ פעמים ב-⁨{{days}}⁩ הימים האחרונים",
+    "notDoneRecently_one": "לא בוצעה ביממה האחרונה",
+    "notDoneRecently_two": "לא בוצעה ביומיים האחרונים",
+    "notDoneRecently_other": "לא בוצעה ב-⁨{{count}}⁩ הימים האחרונים",
+    "pace_one": "בערך כל יום",
+    "pace_two": "בערך כל יומיים",
+    "pace_other": "בערך כל ⁨{{count}}⁩ ימים",
+    "onTime": "בדרך כלל בזמן",
+    "late_one": "בדרך כלל באיחור של יום",
+    "late_two": "בדרך כלל באיחור של יומיים",
+    "late_other": "בדרך כלל באיחור של ⁨{{count}}⁩ ימים",
+    "early_one": "בדרך כלל יום לפני המועד",
+    "early_two": "בדרך כלל יומיים לפני המועד",
+    "early_other": "בדרך כלל ⁨{{count}}⁩ ימים לפני המועד",
+    "recent_one": "הפעם האחרונה",
+    "recent_two": "שתי הפעמים האחרונות",
+    "recent_other": "⁨{{count}}⁩ הפעמים האחרונות"
+  },
+  "noteViewer": {
+    "updatedAt": "עדכון: ⁨{{date}}⁩"
+  },
   "plan": {
-    "lockedTitle": "היסטוריה ישנה נשמרת למשך {{days}} ימים בחשבון החינמי",
-    "allLockedTitle": "ההיסטוריה של המשימה הזו בת יותר מ-{{days}} ימים",
-    "lockedDescription": "פריטים בני יותר מ-{{days}} ימים עלולים להימחק לצמיתות. שדרג/י ל‑Plus כדי לשמור את כל ההיסטוריה.",
-    "unlock": "שדרג/י ל‑Plus"
-  }
+    "lockedTitle": "המסלול החינמי שומר ⁨{{days}}⁩ ימי היסטוריה",
+    "allLockedTitle": "הרשומות האלה מלפני יותר מ-⁨{{days}}⁩ ימים",
+    "lockedDescription": "רשומות מלפני יותר מ-⁨{{days}}⁩ ימים עלולות להימחק לצמיתות. אפשר לשדרג ל-Plus כדי לשמור אותן.",
+    "unlock": "שדרוג ל-Plus"
+  },
+  "earned_one": "⁦+{{count}}⁩ נק׳",
+  "earned_two": "⁦+{{count}}⁩ נק׳",
+  "earned_other": "⁦+{{count}}⁩ נק׳"
 }

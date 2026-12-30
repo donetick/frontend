@@ -59,6 +59,9 @@ const helpers = run(load('../src/utils/ChoreCardHelpers.jsx'), {
   i18next: { __esModule: true, default: i18next },
   moment: { __esModule: true, default: moment },
   './WeekdayUtils': weekdayUtils,
+  './IntlFormat': run(load('../src/utils/IntlFormat.js'), {
+    i18next: { __esModule: true, default: i18next },
+  }),
 })
 
 const inLocale = async (locale, fn) => {
@@ -236,4 +239,18 @@ test('every locale with the chip strings has all of its plural forms', () => {
       }
     }
   }
+})
+
+test('task detail dates follow local order and keep the selected time format', async () => {
+  const due = new Date(2034, 2, 24, 15, 45)
+  const date = new Intl.DateTimeFormat('ru', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(due)
+  assert.equal(
+    await inLocale('ru', () => helpers.formatDueDate(due, 'HH:mm')),
+    date + ', 15:45',
+  )
 })

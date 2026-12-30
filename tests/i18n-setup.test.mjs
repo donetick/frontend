@@ -43,3 +43,25 @@ test('placeholders have to survive translation', () => {
   assert.equal(formatProblem('a_one', '{{count}} task', 'Eine Aufgabe'), null)
   assert.match(formatProblem('a_other', '{{count}} tasks', 'x'), /missing/)
 })
+
+test('a singular translation can show a count supplied by the plural family', () => {
+  const other = 'Done {{count}} times'
+  assert.equal(
+    formatProblem('done_one', 'Done once', 'Выполнено {{count}} раз', other),
+    null,
+  )
+  assert.match(
+    formatProblem('done_one', 'Done once', '{{count}}', 'Done often'),
+    /unknown/,
+  )
+  assert.match(
+    formatProblem('done_one', 'Done once', '{{name}}', other),
+    /unknown/,
+  )
+  const ru = JSON.parse(read('src/i18n/locales/ru/history.json'))
+  const category = new Intl.PluralRules('ru').select(21)
+  assert.equal(
+    ru.summary['done_' + category].replace('{{count}}', '21'),
+    'Выполнено 21 раз',
+  )
+})

@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { formatDueDate } from '../../utils/ChoreCardHelpers'
+import { formatIntl, MONTH_DAY } from '../../utils/IntlFormat'
 import { describeTemplateRepeat } from '../../utils/taskImport/templateRepeat'
 import TemplateScheduleInput from './TemplateScheduleInput'
 
@@ -14,10 +15,13 @@ function formatFirstDue(date, timeFormat) {
   const due = moment(date)
   if (due.isSame(moment(), 'day') || due.isSame(moment().add(1, 'day'), 'day'))
     return formatDueDate(date, timeFormat)
-  const day = due.isSame(moment(), 'year') ? 'MMM D' : 'MMM D, YYYY'
-  return due.format(
-    due.format('HH:mm:ss') === '23:59:59' ? day : `${day} · ${timeFormat}`,
-  )
+  const day = formatIntl(due.toDate(), {
+    ...MONTH_DAY,
+    year: due.isSame(moment(), 'year') ? undefined : 'numeric',
+  })
+  return due.format('HH:mm:ss') === '23:59:59'
+    ? day
+    : `${day} · ${due.format(timeFormat)}`
 }
 
 // The schedule is edited where it is read, one row at a time.
