@@ -1,0 +1,2308 @@
+{
+  "starter": {
+    "trash": "Take out the trash and recycling",
+    "laundry": "Do the laundry: wash, dry, fold, put away",
+    "vacuum": "Vacuum the floors",
+    "toilet": "Clean the toilet",
+    "tidy": "Ten-minute tidy-up",
+    "mop": "Mop the floors",
+    "kitchen": "Reset the kitchen",
+    "fridge": "Clear out old food from the fridge",
+    "dishwasher": "Clean the dishwasher filter",
+    "microwave": "Clean the inside of the microwave",
+    "pet": "Feed the pet and refresh the water",
+    "airFilter": "Replace the HVAC air filter",
+    "washer": "Run a washing machine cleaning cycle",
+    "vacuumFilter": "Clean the vacuum cleaner filter",
+    "fridgeSeals": "Check the fridge door seals",
+    "backup": "Check the backup ran",
+    "documentTitle": "Starter tasks"
+  },
+  "kitchen-close": {
+    "name": "Kitchen cleanup",
+    "description": "Put dinner away, do the dishes and leave a clean sink for morning.",
+    "inputLabel": "Which home",
+    "defaultName": "Home",
+    "options": {
+      "dishes": {
+        "label": "Dishwasher",
+        "description": "Run at night and unload in the morning."
+      },
+      "compost": {
+        "label": "Compost",
+        "description": "Take out kitchen scraps."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Clear the table and put away leftovers"
+      },
+      "1": {
+        "title": "Wash dishes and wipe the kitchen",
+        "steps": {
+          "0": "Wash up or load the dishwasher",
+          "1": "Wipe the stove and counters",
+          "2": "Rinse the sink",
+          "3": "Sweep up crumbs"
+        }
+      },
+      "2": {
+        "title": "Run the dishwasher if full"
+      },
+      "3": {
+        "title": "Unload the dishwasher"
+      },
+      "4": {
+        "title": "Empty the food scrap bin"
+      }
+    }
+  },
+  "fridge-reset": {
+    "name": "Grocery day cleanout",
+    "description": "Make space before grocery day and plan around what’s left.",
+    "inputLabel": "Which fridge",
+    "defaultName": "Kitchen",
+    "options": {
+      "freezer": {
+        "label": "Freezer inventory",
+        "description": "Keep track of frozen meals."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Clear out the fridge before shopping",
+        "steps": {
+          "0": "Discard spoiled food",
+          "1": "Group items to use first",
+          "2": "Add missing staples to the list",
+          "3": "Wipe spills and sticky jars"
+        }
+      },
+      "1": {
+        "title": "Wash fridge drawers and shelves"
+      },
+      "2": {
+        "title": "Take stock of the freezer",
+        "steps": {
+          "0": "Label unmarked containers",
+          "1": "List meals in the freezer",
+          "2": "Choose one for this week"
+        }
+      }
+    }
+  },
+  "home-maintenance": {
+    "name": "Home maintenance",
+    "description": "A monthly walk-through to spot leaks, worn filters and small repairs.",
+    "inputLabel": "Which home",
+    "defaultName": "Home",
+    "tasks": {
+      "0": {
+        "title": "Check for leaks around the house",
+        "steps": {
+          "0": "Look under sinks",
+          "1": "Check around toilets and tubs",
+          "2": "Look behind the washing machine"
+        }
+      },
+      "1": {
+        "title": "Check filters and order replacements",
+        "steps": {
+          "0": "Check heating and cooling filters",
+          "1": "Check the water filter indicator",
+          "2": "Note sizes before ordering"
+        }
+      },
+      "2": {
+        "title": "Review the home repair list",
+        "steps": {
+          "0": "Photograph new issues",
+          "1": "Report or book repairs",
+          "2": "Follow up on unfinished work"
+        }
+      },
+      "3": {
+        "title": "Check doors, windows and seals",
+        "steps": {
+          "0": "Look for drafts or moisture",
+          "1": "Check hinges and locks",
+          "2": "Inspect screens for tears"
+        }
+      }
+    }
+  },
+  "quick-tidy": {
+    "name": "10-minute tidy",
+    "description": "A short timer and one pass through the busiest room.",
+    "inputLabel": "Which room",
+    "defaultName": "Living room",
+    "options": {
+      "basket": {
+        "label": "Catch-all basket",
+        "description": "Empty the basket once a week."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Tidy for 10 minutes",
+        "steps": {
+          "0": "Set a 10-minute timer",
+          "1": "Collect trash and dishes",
+          "2": "Put laundry in the hamper",
+          "3": "Clear one surface",
+          "4": "Stop when the timer rings"
+        }
+      },
+      "1": {
+        "title": "Put away the things collected this week"
+      }
+    }
+  },
+  "deep-clean": {
+    "name": "Seasonal deep clean",
+    "description": "Catch the spots a weekly clean misses, from baseboards to the back of the pantry.",
+    "inputLabel": "Which home",
+    "defaultName": "Home",
+    "tasks": {
+      "0": {
+        "title": "Dust high and low",
+        "steps": {
+          "0": "Clear cobwebs in corners",
+          "1": "Dust lamps and vents",
+          "2": "Wipe door frames and baseboards"
+        }
+      },
+      "1": {
+        "title": "Clean under and behind furniture",
+        "steps": {
+          "0": "Lift loose rugs",
+          "1": "Vacuum under beds and sofas",
+          "2": "Clean between cushions"
+        }
+      },
+      "2": {
+        "title": "Deep clean the kitchen cupboards",
+        "steps": {
+          "0": "Check pantry dates",
+          "1": "Wipe shelves and cabinet fronts",
+          "2": "Donate unused kitchenware"
+        }
+      },
+      "3": {
+        "title": "Sort seasonal clothes and linens",
+        "steps": {
+          "0": "Pack away out-of-season items",
+          "1": "Set aside donations",
+          "2": "Drop off the donation bag"
+        }
+      }
+    }
+  },
+  "kids-chores": {
+    "name": "Kids’ chores",
+    "description": "Small jobs before school, after dinner and at the weekend.",
+    "inputLabel": "Which child",
+    "defaultName": "Kids",
+    "options": {
+      "laundry": {
+        "label": "Laundry",
+        "description": "Put clothes in drawers."
+      },
+      "table": {
+        "label": "Table setting",
+        "description": "Help before dinner too."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Make the bed and put pajamas away"
+      },
+      "1": {
+        "title": "Clear your place after dinner",
+        "steps": {
+          "0": "Take dishes to the kitchen",
+          "1": "Wipe your spot at the table"
+        }
+      },
+      "2": {
+        "title": "Put toys and books away"
+      },
+      "3": {
+        "title": "Put clean clothes away"
+      },
+      "4": {
+        "title": "Set the table for dinner"
+      }
+    }
+  },
+  "daycare": {
+    "weekLabel": "Daycare days",
+    "name": "Daycare bags",
+    "description": "Pack the night before daycare and unpack when you get home.",
+    "inputLabel": "Which child",
+    "defaultName": "Kids",
+    "options": {
+      "diapers": {
+        "label": "Diapers and wipes",
+        "description": "Pack supplies the night before."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Unpack the daycare bag",
+        "steps": {
+          "0": "Empty food containers",
+          "1": "Put used clothes in the wash",
+          "2": "Read notes from daycare"
+        }
+      },
+      "1": {
+        "title": "Pack the daycare bag",
+        "steps": {
+          "0": "Pack a change of clothes",
+          "1": "Check labels and comfort items",
+          "2": "Put the bag by the door"
+        }
+      },
+      "2": {
+        "title": "Check daycare supplies",
+        "steps": {
+          "0": "Ask what’s running low",
+          "1": "Add supplies to the shopping list"
+        }
+      },
+      "3": {
+        "title": "Pack diapers and wipes"
+      }
+    }
+  },
+  "morning-routine": {
+    "weekLabel": "Mornings",
+    "name": "Morning routine",
+    "description": "Get dressed, eat breakfast and leave with everything you need.",
+    "inputLabel": "Who is it for",
+    "defaultName": "Me",
+    "options": {
+      "commute": {
+        "label": "Commute",
+        "description": "A last check at the door."
+      },
+      "meds": {
+        "label": "Medication",
+        "description": "A daily check that it was taken."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Make the bed"
+      },
+      "1": {
+        "title": "Wash up and get dressed",
+        "steps": {
+          "0": "Wash face",
+          "1": "Brush teeth",
+          "2": "Get dressed"
+        }
+      },
+      "2": {
+        "title": "Make breakfast"
+      },
+      "3": {
+        "title": "Check the calendar before leaving",
+        "steps": {
+          "0": "Check the first appointment",
+          "1": "Allow time for the trip"
+        }
+      },
+      "4": {
+        "title": "Pack a bag for the day",
+        "steps": {
+          "0": "Keys and wallet",
+          "1": "Phone and charger",
+          "2": "Lunch and water bottle"
+        }
+      },
+      "5": {
+        "title": "Take morning medication"
+      }
+    }
+  },
+  "bedtime-routine": {
+    "weekLabel": "Nights",
+    "name": "Bedtime routine",
+    "description": "Set out clothes, pack a bag and wind down for bed.",
+    "inputLabel": "Who is it for",
+    "defaultName": "Me",
+    "options": {
+      "meds": {
+        "label": "Medication",
+        "description": "A nightly check that it was taken."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Put things away for 10 minutes",
+        "description": "Set a timer and stop when it rings."
+      },
+      "1": {
+        "title": "Get things ready for tomorrow",
+        "steps": {
+          "0": "Lay out clothes",
+          "1": "Pack a bag",
+          "2": "Put keys where you can see them"
+        }
+      },
+      "2": {
+        "title": "Set the alarm and charge your phone"
+      },
+      "3": {
+        "title": "Brush teeth and wash up"
+      },
+      "4": {
+        "title": "Take evening medication"
+      }
+    }
+  },
+  "school-days": {
+    "weekLabel": "School days",
+    "name": "School days",
+    "description": "Pack the night before, get out the door and empty bags after school.",
+    "inputLabel": "Which child",
+    "defaultName": "Kids",
+    "options": {
+      "sports": {
+        "label": "Sports or clubs",
+        "description": "Kit that needs to be ready each week."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Pack the school bag",
+        "steps": {
+          "0": "Put homework in the folder",
+          "1": "Return signed forms",
+          "2": "Pack books and supplies",
+          "3": "Leave the bag by the door"
+        }
+      },
+      "1": {
+        "title": "Pack lunch and a water bottle"
+      },
+      "2": {
+        "title": "Empty the school bag",
+        "steps": {
+          "0": "Unpack the lunch box",
+          "1": "Take out notes and forms",
+          "2": "Put gym clothes in the wash"
+        }
+      },
+      "3": {
+        "title": "Check homework and school messages"
+      },
+      "4": {
+        "title": "Wash school clothes"
+      },
+      "5": {
+        "title": "Get the sports kit ready",
+        "steps": {
+          "0": "Pack the uniform and shoes",
+          "1": "Check the practice time and ride"
+        }
+      }
+    }
+  },
+  "laundry": {
+    "weekLabel": "Laundry days",
+    "name": "Laundry",
+    "description": "Wash, dry and put clothes away at separate times on laundry days.",
+    "inputLabel": "Whose laundry",
+    "defaultName": "Home",
+    "options": {
+      "towels": {
+        "label": "Towels",
+        "description": "A weekend load for towels and mats."
+      },
+      "sheets": {
+        "label": "Bedding",
+        "description": "A separate wash day for bedding."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Wash a load of clothes",
+        "steps": {
+          "0": "Empty pockets",
+          "1": "Sort the load",
+          "2": "Start the wash"
+        }
+      },
+      "1": {
+        "title": "Move clothes to the dryer or rack"
+      },
+      "2": {
+        "title": "Fold and put away the clean clothes"
+      },
+      "3": {
+        "title": "Wash towels and bath mats"
+      },
+      "4": {
+        "title": "Wash sheets and remake the beds"
+      }
+    }
+  },
+  "meals": {
+    "weekLabel": "Shopping days",
+    "name": "Meals and groceries",
+    "description": "Plan dinners before shopping and use up leftovers midweek.",
+    "inputLabel": "Which home",
+    "defaultName": "Home",
+    "options": {
+      "prep": {
+        "label": "Meal prep",
+        "description": "Prepare ingredients and portions in advance."
+      },
+      "stock": {
+        "label": "Pantry check",
+        "description": "Check staples before writing the list."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Plan dinners and write the grocery list",
+        "steps": {
+          "0": "Check the fridge and freezer",
+          "1": "Pick meals around busy nights",
+          "2": "List missing ingredients and staples"
+        }
+      },
+      "1": {
+        "title": "Shop for groceries"
+      },
+      "2": {
+        "title": "Prep ingredients for busy nights",
+        "steps": {
+          "0": "Wash and chop produce",
+          "1": "Portion snacks",
+          "2": "Set aside lunch portions"
+        }
+      },
+      "3": {
+        "title": "Plan dinner around leftovers"
+      },
+      "4": {
+        "title": "Check the pantry for low supplies"
+      }
+    }
+  },
+  "weekly-planning": {
+    "name": "Weekly check-in",
+    "description": "A Sunday check-in for pickups, dinners and who’s doing what.",
+    "inputLabel": "Who is it for",
+    "defaultName": "Home",
+    "options": {
+      "couple": {
+        "label": "Time together",
+        "description": "Adds a regular date or family night."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Look at next week's calendar",
+        "steps": {
+          "0": "Appointments",
+          "1": "Rides and pickups",
+          "2": "Who is cooking"
+        }
+      },
+      "1": {
+        "title": "Agree on who’s handling shared tasks",
+        "steps": {
+          "0": "Choose who handles each pickup",
+          "1": "Split errands and chores",
+          "2": "Add any reminders to the calendar"
+        }
+      },
+      "2": {
+        "title": "Check what changed for the rest of the week"
+      },
+      "3": {
+        "title": "Plan a night together"
+      }
+    }
+  },
+  "home-reset": {
+    "name": "Weekly home reset",
+    "description": "One cleaning job each weekday, from Monday’s laundry to fresh sheets on Friday.",
+    "inputLabel": "Which home",
+    "defaultName": "Home",
+    "options": {
+      "kitchen": {
+        "label": "Kitchen reset",
+        "description": "Dishes, leftovers and surfaces."
+      },
+      "catchUp": {
+        "label": "Catch-up",
+        "description": "Leave time for one extra job."
+      },
+      "zones": {
+        "label": "Deep clean",
+        "description": "Choose a different room each month."
+      },
+      "paperwork": {
+        "label": "Paperwork",
+        "description": "Sort and file once a week."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Reset the kitchen after dinner",
+        "steps": {
+          "0": "Put away leftovers",
+          "1": "Wash dishes or load the dishwasher",
+          "2": "Wipe counters and sink"
+        }
+      },
+      "1": {
+        "title": "Do a load of laundry",
+        "steps": {
+          "0": "Wash clothes",
+          "1": "Dry or hang up",
+          "2": "Fold and put away"
+        }
+      },
+      "2": {
+        "title": "Clean the bathroom",
+        "steps": {
+          "0": "Wipe the mirror and sink",
+          "1": "Clean the toilet",
+          "2": "Scrub the shower or tub",
+          "3": "Swap hand towels"
+        }
+      },
+      "3": {
+        "title": "Dust and tidy living spaces",
+        "steps": {
+          "0": "Put stray items away",
+          "1": "Dust shelves and tables",
+          "2": "Wipe handles and switches"
+        }
+      },
+      "4": {
+        "title": "Vacuum and mop the floors",
+        "steps": {
+          "0": "Vacuum rugs and floors",
+          "1": "Mop hard floors"
+        }
+      },
+      "5": {
+        "title": "Tackle one unfinished chore"
+      },
+      "6": {
+        "title": "Change the bed linens",
+        "steps": {
+          "0": "Strip the beds",
+          "1": "Put on clean sheets and pillowcases",
+          "2": "Wash the used linens"
+        }
+      },
+      "7": {
+        "title": "Deep clean one room",
+        "steps": {
+          "0": "Choose a different room this month",
+          "1": "Clean behind furniture",
+          "2": "Wipe baseboards and door frames"
+        }
+      },
+      "8": {
+        "title": "Sort the mail and file important papers",
+        "steps": {
+          "0": "Set aside anything that needs a reply",
+          "1": "File documents",
+          "2": "Recycle junk mail"
+        }
+      }
+    }
+  },
+  "room-cleaning": {
+    "name": "Room cleaning",
+    "description": "A daily tidy and a weekly clean, with extras for floors, rugs and sofas.",
+    "inputLabel": "Which room",
+    "defaultName": "Living room",
+    "options": {
+      "hardFloors": {
+        "label": "Hard floors",
+        "description": "Mopping and sealing for tile, wood, vinyl, or laminate."
+      },
+      "carpet": {
+        "label": "Carpet or rugs",
+        "description": "Deeper cycles that only soft floors need."
+      },
+      "upholstery": {
+        "label": "Upholstered furniture",
+        "description": "Sofas, armchairs, and cushion covers."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Clear the surfaces and put things away"
+      },
+      "1": {
+        "title": "Dust from the top down",
+        "description": "Shelves and frames before furniture, furniture before the floor."
+      },
+      "2": {
+        "title": "Wipe the high-touch spots",
+        "description": "Switches, handles, remotes, door edges."
+      },
+      "3": {
+        "title": "Vacuum the floor and the edges"
+      },
+      "4": {
+        "title": "Empty and wipe out the bin"
+      },
+      "5": {
+        "title": "Wipe the skirting boards and door frames"
+      },
+      "6": {
+        "title": "Clean the light fixtures and ceiling corners"
+      },
+      "7": {
+        "title": "Move the furniture and clean underneath"
+      },
+      "8": {
+        "title": "Mop the floor"
+      },
+      "9": {
+        "title": "Refresh the floor polish or sealer"
+      },
+      "10": {
+        "title": "Lift the rugs and vacuum underneath"
+      },
+      "11": {
+        "title": "Deep clean the carpet or rugs"
+      },
+      "12": {
+        "title": "Vacuum the upholstery and under the cushions"
+      },
+      "13": {
+        "title": "Wash the cushion covers and throws"
+      }
+    }
+  },
+  "bedroom": {
+    "name": "Bedroom",
+    "description": "Fresh sheets, dusting and the occasional deep clean under the bed.",
+    "inputLabel": "Which bedroom",
+    "defaultName": "Bedroom",
+    "options": {
+      "wardrobe": {
+        "label": "Wardrobe or closet",
+        "description": "Seasonal sorting and shelf cleaning."
+      },
+      "curtains": {
+        "label": "Curtains or blinds",
+        "description": "Window dressing that collects more dust than it looks like."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Make the bed and air out the room"
+      },
+      "1": {
+        "title": "Change the bed sheets and pillowcases"
+      },
+      "2": {
+        "title": "Vacuum the floor, including under the bed"
+      },
+      "3": {
+        "title": "Dust the surfaces and the headboard"
+      },
+      "4": {
+        "title": "Wash the mattress protector"
+      },
+      "5": {
+        "title": "Vacuum the mattress"
+      },
+      "6": {
+        "title": "Rotate the mattress"
+      },
+      "7": {
+        "title": "Wash the duvet and the pillows",
+        "steps": {
+          "0": "Wash the duvet or comforter",
+          "1": "Wash the pillows",
+          "2": "Dry both fully before making the bed"
+        }
+      },
+      "8": {
+        "title": "Sort the wardrobe and set aside what you never wear"
+      },
+      "9": {
+        "title": "Wipe the wardrobe shelves and rails"
+      },
+      "10": {
+        "title": "Dust the curtains or blinds"
+      },
+      "11": {
+        "title": "Wash the curtains"
+      }
+    }
+  },
+  "bathroom": {
+    "name": "Bathroom",
+    "description": "Keep up with towels and surfaces, with less frequent drain and grout checks.",
+    "inputLabel": "Which bathroom",
+    "defaultName": "Bathroom",
+    "options": {
+      "showerCurtain": {
+        "label": "Shower curtain",
+        "description": "Curtain and liner washing instead of a glass screen."
+      },
+      "extractorFan": {
+        "label": "Extractor fan",
+        "description": "The vent that quietly stops pulling moisture out."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Wipe the sink, counter, and taps"
+      },
+      "1": {
+        "title": "Clean the toilet, inside and out"
+      },
+      "2": {
+        "title": "Scrub the shower and the tub"
+      },
+      "3": {
+        "title": "Clean the mirror and the glass"
+      },
+      "4": {
+        "title": "Swap the towels and wash the bath mat"
+      },
+      "5": {
+        "title": "Mop the floor and behind the toilet"
+      },
+      "6": {
+        "title": "Clear the sink and shower drains"
+      },
+      "7": {
+        "title": "Descale the shower head and the taps"
+      },
+      "8": {
+        "title": "Restock the paper, soap, and cleaning supplies"
+      },
+      "9": {
+        "title": "Scrub the grout and reseal what has cracked"
+      },
+      "10": {
+        "title": "Wash the shower curtain and liner"
+      },
+      "11": {
+        "title": "Clean the extractor fan cover and grille"
+      }
+    }
+  },
+  "windows": {
+    "name": "Windows & glass",
+    "description": "Clean glass and tracks, with options for screens and blinds.",
+    "inputLabel": "Which windows",
+    "defaultName": "Windows",
+    "options": {
+      "exterior": {
+        "label": "Reachable outside glass",
+        "description": "Outside faces you can wash without climbing."
+      },
+      "screens": {
+        "label": "Insect screens",
+        "description": "Screens that need rinsing and checking for tears."
+      },
+      "blinds": {
+        "label": "Blinds or shades",
+        "description": "Slats and fabric shades at the window."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Wipe the sills and the frames"
+      },
+      "1": {
+        "title": "Wash the inside of the glass",
+        "description": "An overcast day helps prevent streaks."
+      },
+      "2": {
+        "title": "Clean the tracks and clear the drainage holes"
+      },
+      "3": {
+        "title": "Check the seals and the condensation"
+      },
+      "4": {
+        "title": "Wash the outside of the glass"
+      },
+      "5": {
+        "title": "Rinse and wipe the screens"
+      },
+      "6": {
+        "title": "Check the screens for tears and loose frames"
+      },
+      "7": {
+        "title": "Dust the blinds or shades"
+      },
+      "8": {
+        "title": "Deep clean the blinds or shades"
+      }
+    }
+  },
+  "refrigerator": {
+    "name": "Refrigerator",
+    "description": "Check fridge seals and coils, with optional filter and defrost reminders.",
+    "inputLabel": "Name or location",
+    "defaultName": "Refrigerator",
+    "options": {
+      "waterDispenser": {
+        "label": "Water or ice dispenser",
+        "description": "Water filter replacement."
+      },
+      "manualDefrost": {
+        "label": "Manual-defrost freezer",
+        "description": "Skip this if your freezer is frost-free."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Check whether the fridge coils need cleaning"
+      },
+      "1": {
+        "title": "Check the fridge door seals"
+      },
+      "2": {
+        "title": "Check the fridge water filter"
+      },
+      "3": {
+        "title": "Defrost the freezer"
+      }
+    }
+  },
+  "dishwasher": {
+    "name": "Dishwasher",
+    "description": "Keep filters, spray arms, and the wash system clean.",
+    "inputLabel": "Name or location",
+    "defaultName": "Dishwasher",
+    "tasks": {
+      "0": {
+        "title": "Clean the dishwasher filter"
+      },
+      "1": {
+        "title": "Check the dishwasher spray arms"
+      },
+      "2": {
+        "title": "Check the dishwasher for limescale"
+      }
+    }
+  },
+  "oven": {
+    "name": "Oven",
+    "description": "Interior cleaning and routine seal and burner checks.",
+    "inputLabel": "Name or location",
+    "defaultName": "Oven",
+    "options": {
+      "rangeHood": {
+        "label": "Range hood or extractor",
+        "description": "Grease filter cleaning and charcoal filter replacement."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Clean the oven interior"
+      },
+      "1": {
+        "title": "Check the oven door seal"
+      },
+      "2": {
+        "title": "Clean the stovetop burners"
+      },
+      "3": {
+        "title": "Degrease the range hood filter"
+      },
+      "4": {
+        "title": "Replace the range hood charcoal filter"
+      }
+    }
+  },
+  "microwave": {
+    "name": "Microwave",
+    "description": "A simple routine for a clean interior and turntable.",
+    "inputLabel": "Name or location",
+    "defaultName": "Microwave",
+    "options": {
+      "turntable": {
+        "label": "Turntable",
+        "description": "Wash the removable plate."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Wipe out the microwave"
+      },
+      "1": {
+        "title": "Check the microwave door seal"
+      },
+      "2": {
+        "title": "Wash the microwave turntable"
+      }
+    }
+  },
+  "coffee-maker": {
+    "name": "Coffee maker",
+    "description": "Cleaning, descaling, and water filter reminders.",
+    "inputLabel": "Name or location",
+    "defaultName": "Coffee maker",
+    "options": {
+      "grinder": {
+        "label": "Built-in grinder",
+        "description": "Grinder cleaning to keep oils from going stale."
+      },
+      "waterFilter": {
+        "label": "Water filter",
+        "description": "Check the cartridge in the reservoir."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Clean the coffee maker"
+      },
+      "1": {
+        "title": "Descale the coffee maker"
+      },
+      "2": {
+        "title": "Check the coffee maker water filter"
+      },
+      "3": {
+        "title": "Clean the coffee grinder"
+      }
+    }
+  },
+  "washing-machine": {
+    "name": "Washing machine",
+    "description": "Routine cleaning cycles and filter care.",
+    "inputLabel": "Name or location",
+    "defaultName": "Washing machine",
+    "tasks": {
+      "0": {
+        "title": "Run the washer cleaning cycle"
+      },
+      "1": {
+        "title": "Check the washer filter"
+      },
+      "2": {
+        "title": "Wipe the washer door seal and detergent drawer"
+      }
+    }
+  },
+  "dryer": {
+    "name": "Dryer",
+    "description": "Lint trap and vent maintenance. Clean the lint filter after every load as well.",
+    "inputLabel": "Name or location",
+    "defaultName": "Dryer",
+    "tasks": {
+      "0": {
+        "title": "Check the dryer lint screen"
+      },
+      "1": {
+        "title": "Deep clean the dryer lint trap"
+      },
+      "2": {
+        "title": "Clean the dryer vent"
+      }
+    }
+  },
+  "robot-vacuum": {
+    "name": "Robot vacuum",
+    "description": "Clear tangled hair, wipe the sensors and check the filter, mop or dock.",
+    "inputLabel": "Name or location",
+    "defaultName": "Robot vacuum",
+    "options": {
+      "baseStation": {
+        "label": "Self-emptying base",
+        "description": "Dust bag replacement. Adjust the interval to your model."
+      },
+      "mop": {
+        "label": "Mopping pad and tank",
+        "description": "Clean the mop pad and tank and check the pad for wear."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Empty the robot vacuum bin and check the filter"
+      },
+      "1": {
+        "title": "Clear hair from the robot vacuum brushes",
+        "steps": {
+          "0": "Check the main roller",
+          "1": "Clear the side brushes",
+          "2": "Check the wheels"
+        }
+      },
+      "2": {
+        "title": "Wipe the robot vacuum sensors and charging contacts"
+      },
+      "3": {
+        "title": "Check the robot vacuum filter and brushes for wear"
+      },
+      "4": {
+        "title": "Check the dock dust bag"
+      },
+      "5": {
+        "title": "Clean the robot mop pad and water tank"
+      },
+      "6": {
+        "title": "Check the robot mop pad for wear"
+      }
+    }
+  },
+  "vacuum-cleaner": {
+    "name": "Vacuum cleaner",
+    "description": "Filters, hoses and brush rolls for bagged or bagless vacuums.",
+    "inputLabel": "Name or location",
+    "defaultName": "Vacuum cleaner",
+    "options": {
+      "bin": {
+        "label": "Bagless model",
+        "description": "Empty the dust bin."
+      },
+      "bagged": {
+        "label": "Bagged model",
+        "description": "Dust bag replacement instead of emptying a bin."
+      },
+      "beaterBar": {
+        "label": "Motorized brush roll",
+        "description": "Hair and thread removal from the brush."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Empty the vacuum bin"
+      },
+      "1": {
+        "title": "Check and clean the vacuum filter"
+      },
+      "2": {
+        "title": "Check whether the vacuum filter needs replacing"
+      },
+      "3": {
+        "title": "Check the vacuum hose and seals for blockages"
+      },
+      "4": {
+        "title": "Check the vacuum bag"
+      },
+      "5": {
+        "title": "Clear hair from the vacuum brush roll"
+      }
+    }
+  },
+  "air-purifier": {
+    "name": "Air purifier",
+    "description": "Filter checks and intake cleaning, with an option for the sensor.",
+    "inputLabel": "Name or location",
+    "defaultName": "Air purifier",
+    "options": {
+      "airQualitySensor": {
+        "label": "Air quality sensor",
+        "description": "Sensor cleaning so readings stay accurate."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Check the air purifier filter indicator"
+      },
+      "1": {
+        "title": "Clean the air purifier pre-filter"
+      },
+      "2": {
+        "title": "Check the purifier carbon filter"
+      },
+      "3": {
+        "title": "Check the purifier HEPA filter"
+      },
+      "4": {
+        "title": "Wipe the air purifier intake grille"
+      },
+      "5": {
+        "title": "Clean the air quality sensor"
+      }
+    }
+  },
+  "hvac": {
+    "name": "HVAC system",
+    "description": "Filter checks and service reminders for heating and cooling.",
+    "inputLabel": "Name or location",
+    "defaultName": "HVAC system",
+    "tasks": {
+      "0": {
+        "title": "Check the HVAC air filter"
+      },
+      "1": {
+        "title": "Schedule an HVAC inspection"
+      },
+      "2": {
+        "title": "Ask about HVAC coil cleaning"
+      },
+      "3": {
+        "title": "Review the HVAC service record"
+      }
+    }
+  },
+  "water-heater": {
+    "name": "Water heater",
+    "description": "An annual reminder to arrange service and save the date for next time.",
+    "inputLabel": "Name or location",
+    "defaultName": "Water heater",
+    "tasks": {
+      "0": {
+        "title": "Schedule a water heater inspection",
+        "steps": {
+          "0": "Check the manual for service requirements",
+          "1": "Book a technician",
+          "2": "Save the service date"
+        }
+      }
+    }
+  },
+  "home-safety-devices": {
+    "name": "Home safety devices",
+    "description": "Alarm tests, batteries, and expiry checks. Add the devices your home has.",
+    "inputLabel": "Name or location",
+    "defaultName": "Home",
+    "options": {
+      "coAlarm": {
+        "label": "Carbon monoxide alarm",
+        "description": "Monthly test for a separate or combined CO alarm."
+      },
+      "fireExtinguisher": {
+        "label": "Fire extinguisher",
+        "description": "Gauge, seal, and service-date checks."
+      },
+      "leakSensors": {
+        "label": "Water leak sensors",
+        "description": "Sensor tests and battery replacement."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Test the smoke alarms"
+      },
+      "1": {
+        "title": "Vacuum dust from the alarms"
+      },
+      "2": {
+        "title": "Check for smoke alarm batteries that need replacing"
+      },
+      "3": {
+        "title": "Check the alarm expiry dates"
+      },
+      "4": {
+        "title": "Test the carbon monoxide alarm"
+      },
+      "5": {
+        "title": "Check the fire extinguisher gauge and seal"
+      },
+      "6": {
+        "title": "Test the water leak sensors",
+        "steps": {
+          "0": "Trigger each sensor",
+          "1": "Replace low batteries"
+        }
+      }
+    }
+  },
+  "water-filtration": {
+    "name": "Water filtration",
+    "description": "Cartridge changes and leak checks for a whole-home or under-sink system.",
+    "inputLabel": "Name or location",
+    "defaultName": "Water filtration",
+    "options": {
+      "softener": {
+        "label": "Water softener",
+        "description": "Salt refills and brine tank checks."
+      },
+      "reverseOsmosis": {
+        "label": "Reverse osmosis",
+        "description": "Membrane replacement and tank sanitizing."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Check the sediment filter"
+      },
+      "1": {
+        "title": "Check the carbon water filter"
+      },
+      "2": {
+        "title": "Check water filter fittings for leaks"
+      },
+      "3": {
+        "title": "Test the water quality"
+      },
+      "4": {
+        "title": "Refill the softener salt"
+      },
+      "5": {
+        "title": "Check the brine tank for salt bridges"
+      },
+      "6": {
+        "title": "Sanitize the storage tank"
+      },
+      "7": {
+        "title": "Replace the RO membrane"
+      }
+    }
+  },
+  "car": {
+    "name": "Car",
+    "description": "Tires, wipers and paperwork, with options for fuel, electric or hybrid cars.",
+    "inputLabel": "Name or plate",
+    "defaultName": "Car",
+    "options": {
+      "combustion": {
+        "label": "Petrol or diesel engine",
+        "description": "Oil, engine air filter, and fluid level checks."
+      },
+      "ev": {
+        "label": "Electric or hybrid",
+        "description": "Battery health and charging equipment checks."
+      },
+      "winterTires": {
+        "label": "Seasonal tire swap",
+        "description": "Two reminders a year for changing tire sets."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Check car tire pressure and tread"
+      },
+      "1": {
+        "title": "Check whether the car tires need rotating"
+      },
+      "2": {
+        "title": "Top up the windshield washer fluid"
+      },
+      "3": {
+        "title": "Check the 12V battery terminals"
+      },
+      "4": {
+        "title": "Have the brakes inspected"
+      },
+      "5": {
+        "title": "Replace the cabin air filter"
+      },
+      "6": {
+        "title": "Check the wiper blades"
+      },
+      "7": {
+        "title": "Check car registration and insurance dates"
+      },
+      "8": {
+        "title": "Check the coolant and brake fluid levels"
+      },
+      "9": {
+        "title": "Check whether the car is due for an oil change"
+      },
+      "10": {
+        "title": "Replace the engine air filter"
+      },
+      "11": {
+        "title": "Inspect the charging cable and port"
+      },
+      "12": {
+        "title": "Check the high-voltage battery health"
+      },
+      "13": {
+        "title": "Swap the tire set for the season",
+        "steps": {
+          "0": "Store the other set clean and dry"
+        }
+      }
+    }
+  },
+  "bicycle": {
+    "name": "Bicycle",
+    "description": "Bike upkeep with options for electric assist and hydraulic brakes.",
+    "inputLabel": "Name or location",
+    "defaultName": "Bicycle",
+    "options": {
+      "ebike": {
+        "label": "Electric assist",
+        "description": "Battery care and motor firmware checks."
+      },
+      "hydraulicBrakes": {
+        "label": "Hydraulic disc brakes",
+        "description": "Annual bleed and rotor checks."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Check bike tire pressure"
+      },
+      "1": {
+        "title": "Clean and lubricate the bike chain"
+      },
+      "2": {
+        "title": "Check the bike brake pads"
+      },
+      "3": {
+        "title": "Check bike fasteners"
+      },
+      "4": {
+        "title": "Check bike chain wear"
+      },
+      "5": {
+        "title": "Deep clean the bike drivetrain"
+      },
+      "6": {
+        "title": "Book a bike service"
+      },
+      "7": {
+        "title": "Charge the battery to its storage level"
+      },
+      "8": {
+        "title": "Check the motor firmware and connections"
+      },
+      "9": {
+        "title": "Bleed the hydraulic brakes"
+      }
+    }
+  },
+  "motorcycle": {
+    "name": "Motorcycle",
+    "description": "Tires, fluids and renewal dates, plus optional chain and storage checks.",
+    "inputLabel": "Name or plate",
+    "defaultName": "Motorcycle",
+    "options": {
+      "chainDrive": {
+        "label": "Chain drive",
+        "description": "Skip this if yours is belt or shaft driven."
+      },
+      "winterStorage": {
+        "label": "Seasonal storage",
+        "description": "End-of-season storage prep and battery tending."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Check motorcycle tire pressure and tread"
+      },
+      "1": {
+        "title": "Check motorcycle brakes"
+      },
+      "2": {
+        "title": "Check motorcycle coolant"
+      },
+      "3": {
+        "title": "Check the motorcycle oil service date"
+      },
+      "4": {
+        "title": "Check the motorcycle air filter"
+      },
+      "5": {
+        "title": "Check motorcycle registration and insurance dates"
+      },
+      "6": {
+        "title": "Check the motorcycle chain"
+      },
+      "7": {
+        "title": "Prepare the motorcycle for storage"
+      }
+    }
+  },
+  "backup-system": {
+    "name": "Backup system",
+    "description": "Backups fail quietly. These checks confirm yours still restores.",
+    "inputLabel": "Name",
+    "defaultName": "Home backup",
+    "options": {
+      "offsite": {
+        "label": "Offsite drive rotation",
+        "description": "Swapping a drive kept outside the house."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Verify the local backup completed"
+      },
+      "1": {
+        "title": "Verify the cloud backup completed"
+      },
+      "2": {
+        "title": "Test restoring a file from backup"
+      },
+      "3": {
+        "title": "Check the backup drive health"
+      },
+      "4": {
+        "title": "Review the backup storage capacity"
+      },
+      "5": {
+        "title": "Review what the backup includes"
+      },
+      "6": {
+        "title": "Rotate the offsite drive"
+      }
+    }
+  },
+  "computer": {
+    "name": "Computer",
+    "description": "Updates, storage, and dust. Add whether yours is a laptop or a tower.",
+    "inputLabel": "Name or location",
+    "defaultName": "Computer",
+    "options": {
+      "laptop": {
+        "label": "Laptop",
+        "description": "Battery health and charging port care."
+      },
+      "desktopTower": {
+        "label": "Desktop tower",
+        "description": "Dust filter and case fan cleaning."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Check for computer updates"
+      },
+      "1": {
+        "title": "Clean the keyboard and screen"
+      },
+      "2": {
+        "title": "Review computer storage and large files"
+      },
+      "3": {
+        "title": "Check that computer backups are running"
+      },
+      "4": {
+        "title": "Check computer vents for dust"
+      },
+      "5": {
+        "title": "Check laptop battery health"
+      },
+      "6": {
+        "title": "Clean the charging port"
+      },
+      "7": {
+        "title": "Clean the dust filters"
+      },
+      "8": {
+        "title": "Check the case and CPU fans"
+      }
+    }
+  },
+  "home-network": {
+    "name": "Home network",
+    "description": "Router upkeep and device reviews. Add a NAS or mesh nodes if you run them.",
+    "inputLabel": "Name or location",
+    "defaultName": "Home network",
+    "options": {
+      "nas": {
+        "label": "NAS or home server",
+        "description": "Drive health, scrubs, and updates."
+      },
+      "meshNodes": {
+        "label": "Mesh nodes",
+        "description": "Placement and signal checks for extra nodes."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Check for router firmware updates"
+      },
+      "1": {
+        "title": "Review devices connected to Wi-Fi"
+      },
+      "2": {
+        "title": "Check Wi-Fi coverage in each room"
+      },
+      "3": {
+        "title": "Dust the router and switch vents"
+      },
+      "4": {
+        "title": "Rotate the guest Wi-Fi password"
+      },
+      "5": {
+        "title": "Check the drive health and SMART status"
+      },
+      "6": {
+        "title": "Run a scrub or parity check"
+      },
+      "7": {
+        "title": "Install NAS and container updates"
+      },
+      "8": {
+        "title": "Check each mesh node's placement and signal"
+      }
+    }
+  },
+  "pet-care": {
+    "name": "Pet care",
+    "description": "Meals, fresh water and supplies, with walks for dogs or litter care for cats.",
+    "inputLabel": "Pet name",
+    "defaultName": "Pet",
+    "options": {
+      "walks": {
+        "label": "Dog walks",
+        "description": "Morning and evening walks."
+      },
+      "litterBox": {
+        "label": "Litter box",
+        "description": "Daily scooping and full litter changes."
+      },
+      "grooming": {
+        "label": "Grooming",
+        "description": "Brushing, nails and grooming appointments."
+      },
+      "crate": {
+        "label": "Crate or carrier",
+        "description": "Cleaning the crate, carrier, or travel bag."
+      },
+      "id": {
+        "label": "ID tag and chip",
+        "description": "Review contact details."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Give the morning feed and refresh water"
+      },
+      "1": {
+        "title": "Give the evening feed and wash bowls"
+      },
+      "2": {
+        "title": "Check pet food and supplies",
+        "steps": {
+          "0": "Check how much food is left",
+          "1": "Add supplies to the shopping list"
+        }
+      },
+      "3": {
+        "title": "Wash pet bedding"
+      },
+      "4": {
+        "title": "Take the dog for a morning walk"
+      },
+      "5": {
+        "title": "Take the dog for an evening walk"
+      },
+      "6": {
+        "title": "Scoop the litter box"
+      },
+      "7": {
+        "title": "Replace all the litter and wash the tray"
+      },
+      "8": {
+        "title": "Brush the coat"
+      },
+      "9": {
+        "title": "Check whether nails need trimming"
+      },
+      "10": {
+        "title": "Book a grooming appointment"
+      },
+      "11": {
+        "title": "Clean the crate or carrier"
+      },
+      "12": {
+        "title": "Check the ID tag and microchip details"
+      }
+    }
+  },
+  "aquarium": {
+    "name": "Aquarium",
+    "description": "Water testing, changes, and filter care on a steady cycle.",
+    "inputLabel": "Name or location",
+    "defaultName": "Aquarium",
+    "options": {
+      "saltwater": {
+        "label": "Saltwater or reef",
+        "description": "Salinity top-offs and test kit calibration."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Test the aquarium water"
+      },
+      "1": {
+        "title": "Clean the aquarium glass"
+      },
+      "2": {
+        "title": "Change part of the aquarium water",
+        "steps": {
+          "0": "Siphon the substrate",
+          "1": "Refill with treated water"
+        }
+      },
+      "3": {
+        "title": "Rinse the filter media in tank water"
+      },
+      "4": {
+        "title": "Replace the filter cartridge or floss"
+      },
+      "5": {
+        "title": "Check the heater and thermometer"
+      },
+      "6": {
+        "title": "Trim the plants and clean the decor"
+      },
+      "7": {
+        "title": "Check the salinity and top off"
+      },
+      "8": {
+        "title": "Calibrate the test equipment"
+      }
+    }
+  },
+  "lawn-care": {
+    "name": "Lawn care",
+    "description": "Mow weekly, check watering twice a week and trim edges every other week. Set a growing season to include mower setup and storage.",
+    "inputLabel": "Name or location",
+    "defaultName": "Lawn care",
+    "tasks": {
+      "0": {
+        "title": "Mow the lawn",
+        "steps": {
+          "0": "Clear branches and toys",
+          "1": "Mow the grass",
+          "2": "Sweep clippings off paths"
+        }
+      },
+      "1": {
+        "title": "Check whether the lawn needs water",
+        "steps": {
+          "0": "Check recent rainfall",
+          "1": "Check the soil",
+          "2": "Adjust the watering schedule"
+        }
+      },
+      "2": {
+        "title": "Trim lawn edges"
+      },
+      "3": {
+        "title": "Pull weeds and check for bare patches"
+      },
+      "4": {
+        "title": "Get the mower ready",
+        "steps": {
+          "0": "Check the mower manual",
+          "1": "Arrange blade service if needed",
+          "2": "Check supplies for the first cut"
+        }
+      },
+      "5": {
+        "title": "Clean and store the mower"
+      }
+    }
+  },
+  "pool-care": {
+    "name": "Pool maintenance",
+    "description": "Skim, test the water and check the filter. Set a swimming season to add opening and closing day.",
+    "inputLabel": "Name or location",
+    "defaultName": "Pool maintenance",
+    "options": {
+      "cover": {
+        "label": "Pool cover",
+        "description": "Include a year-round check of the cover."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Arrange pool opening"
+      },
+      "1": {
+        "title": "Skim the pool and empty the baskets"
+      },
+      "2": {
+        "title": "Check pool water and record readings",
+        "description": "Use the maintenance schedule for your pool."
+      },
+      "3": {
+        "title": "Brush the pool walls and vacuum"
+      },
+      "4": {
+        "title": "Check the pool filter and pump"
+      },
+      "5": {
+        "title": "Arrange pool closing"
+      },
+      "6": {
+        "title": "Check the pool cover for damage"
+      }
+    }
+  },
+  "winter-upkeep": {
+    "name": "Snow and winter upkeep",
+    "description": "Watch the forecast and restock snow supplies. Set the snowy months to include getting gear out and putting it away.",
+    "inputLabel": "Name or location",
+    "defaultName": "Snow and winter upkeep",
+    "tasks": {
+      "0": {
+        "title": "Set out winter supplies",
+        "steps": {
+          "0": "Check shovels and ice scrapers",
+          "1": "Set out a boot tray",
+          "2": "Check the ice melt supply"
+        }
+      },
+      "1": {
+        "title": "Check the snow forecast and plan who clears the paths"
+      },
+      "2": {
+        "title": "Check snow supplies and restock as needed"
+      },
+      "3": {
+        "title": "Clean the boot tray and entry mats"
+      },
+      "4": {
+        "title": "Dry and put away winter gear"
+      }
+    }
+  },
+  "grill": {
+    "name": "Grill",
+    "description": "Grate, grease, and burner care. Add your fuel type for the right checks.",
+    "inputLabel": "Name or location",
+    "defaultName": "Grill",
+    "options": {
+      "gas": {
+        "label": "Gas or propane",
+        "description": "Gas line leak checks and tank level reminders."
+      },
+      "charcoal": {
+        "label": "Charcoal",
+        "description": "Ash catcher emptying."
+      },
+      "pellet": {
+        "label": "Pellet",
+        "description": "Firepot cleaning and pellet rotation."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Clean the grill grates"
+      },
+      "1": {
+        "title": "Empty the grill grease tray"
+      },
+      "2": {
+        "title": "Wipe the grill and check the cover"
+      },
+      "3": {
+        "title": "Check the grill burners"
+      },
+      "4": {
+        "title": "Deep clean the grill"
+      },
+      "5": {
+        "title": "Check the propane level"
+      },
+      "6": {
+        "title": "Check the gas hose and connections for leaks"
+      },
+      "7": {
+        "title": "Empty the ash catcher"
+      },
+      "8": {
+        "title": "Vacuum the firepot and clear old pellets"
+      }
+    }
+  },
+  "lawn-mower": {
+    "name": "Lawn mower",
+    "description": "Deck, blade, and engine care. Add whether yours is petrol or battery.",
+    "inputLabel": "Name or location",
+    "defaultName": "Lawn mower",
+    "options": {
+      "gasEngine": {
+        "label": "Petrol engine",
+        "description": "Oil, air filter, spark plug, and fuel storage."
+      },
+      "batteryMower": {
+        "label": "Battery powered",
+        "description": "Battery charging and off-season storage."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Clear clippings from the mower deck"
+      },
+      "1": {
+        "title": "Arrange a mower blade and hardware check"
+      },
+      "2": {
+        "title": "Check the mower wheels and cutting height"
+      },
+      "3": {
+        "title": "Schedule mower blade service"
+      },
+      "4": {
+        "title": "Change the engine oil"
+      },
+      "5": {
+        "title": "Replace the air filter and spark plug"
+      },
+      "6": {
+        "title": "Add fuel stabilizer before storage"
+      },
+      "7": {
+        "title": "Charge the battery for storage"
+      }
+    }
+  },
+  "camping-gear": {
+    "name": "Camping gear",
+    "description": "Check the tent, sleeping bags and supplies between trips.",
+    "inputLabel": "Name or location",
+    "defaultName": "Camping gear",
+    "options": {
+      "waterFilter": {
+        "label": "Water filter",
+        "description": "Backflushing and sanitizing."
+      },
+      "inflatables": {
+        "label": "Inflatable pads",
+        "description": "Leak checks for sleeping pads."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Check the camping gear inventory"
+      },
+      "1": {
+        "title": "Air out and inspect the tent"
+      },
+      "2": {
+        "title": "Loft the sleeping bags and store them unstuffed"
+      },
+      "3": {
+        "title": "Test the stove and check the fuel"
+      },
+      "4": {
+        "title": "Restock the first aid and repair kit"
+      },
+      "5": {
+        "title": "Replace the headlamp batteries"
+      },
+      "6": {
+        "title": "Reproof the tent fly and seams"
+      },
+      "7": {
+        "title": "Backflush and sanitize the water filter"
+      },
+      "8": {
+        "title": "Check the sleeping pads for leaks"
+      }
+    }
+  },
+  "documents-renewals": {
+    "name": "Documents & renewals",
+    "description": "Review passports, licenses and policies before renewal dates slip by.",
+    "inputLabel": "Who or what",
+    "defaultName": "Household",
+    "options": {
+      "vehicleDocuments": {
+        "label": "Vehicle documents",
+        "description": "Registration and roadworthiness renewals."
+      },
+      "property": {
+        "label": "Home or property",
+        "description": "Policy reviews and utility contract checks."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Shred documents you no longer need"
+      },
+      "1": {
+        "title": "Check the passport expiry dates"
+      },
+      "2": {
+        "title": "Check the driver's license expiry"
+      },
+      "3": {
+        "title": "Review the insurance coverage and renewal dates"
+      },
+      "4": {
+        "title": "Back up copies of the important documents"
+      },
+      "5": {
+        "title": "Review the beneficiaries and emergency contacts"
+      },
+      "6": {
+        "title": "Renew the vehicle registration"
+      },
+      "7": {
+        "title": "Review the home or renters policy"
+      },
+      "8": {
+        "title": "Review the utility and internet contracts"
+      }
+    }
+  },
+  "money-review": {
+    "name": "Bills and budget",
+    "description": "Check upcoming bills weekly, then review spending and subscriptions monthly.",
+    "inputLabel": "Who or what",
+    "defaultName": "Household",
+    "options": {
+      "investments": {
+        "label": "Investments",
+        "description": "Allocation and contribution reviews."
+      },
+      "taxes": {
+        "label": "Tax records",
+        "description": "Receipt organizing through to the annual filing."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Check the bills due this week",
+        "steps": {
+          "0": "Check due dates and amounts",
+          "1": "Confirm scheduled payments",
+          "2": "Set reminders for anything left to pay"
+        }
+      },
+      "1": {
+        "title": "Review this month’s spending",
+        "steps": {
+          "0": "Compare statements with receipts",
+          "1": "Flag unfamiliar charges",
+          "2": "Compare totals with the budget"
+        }
+      },
+      "2": {
+        "title": "Check subscriptions and free trials",
+        "steps": {
+          "0": "Review recurring charges",
+          "1": "Check trial end dates",
+          "2": "Cancel services you no longer use"
+        }
+      },
+      "3": {
+        "title": "Review the portfolio allocation"
+      },
+      "4": {
+        "title": "Review the retirement contributions"
+      },
+      "5": {
+        "title": "Organize the receipts and tax documents"
+      },
+      "6": {
+        "title": "Prepare the annual tax records"
+      }
+    }
+  },
+  "digital-security": {
+    "name": "Digital security",
+    "description": "Review account access, sign-in alerts and recovery details.",
+    "inputLabel": "Who or what",
+    "defaultName": "Household",
+    "options": {
+      "domains": {
+        "label": "Domains and certificates",
+        "description": "Expiry checks if you run your own domains."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Check the accounts for breach exposure"
+      },
+      "1": {
+        "title": "Review the password manager for weak or reused passwords"
+      },
+      "2": {
+        "title": "Review the third-party app access"
+      },
+      "3": {
+        "title": "Review alerts about unusual sign-ins"
+      },
+      "4": {
+        "title": "Verify the two-factor recovery codes"
+      },
+      "5": {
+        "title": "Review the account recovery email and phone"
+      },
+      "6": {
+        "title": "Check the domain and certificate expiry"
+      }
+    }
+  },
+  "bin-night": {
+    "weekLabel": "Pickup days",
+    "name": "Trash and recycling",
+    "description": "Put bins out the night before pickup and bring them back in the next day.",
+    "inputLabel": "Which home",
+    "defaultName": "Home",
+    "options": {
+      "compost": {
+        "label": "Compost",
+        "description": "Set out food or yard waste."
+      },
+      "wash": {
+        "label": "Monthly wash",
+        "description": "Rinse and dry empty bins."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Put the trash bin out",
+        "steps": {
+          "0": "Empty small bins",
+          "1": "Replace liners",
+          "2": "Roll the bin to the curb"
+        }
+      },
+      "1": {
+        "title": "Put the recycling out",
+        "steps": {
+          "0": "Flatten cardboard",
+          "1": "Gather bottles and cans"
+        }
+      },
+      "2": {
+        "title": "Bring the bins back in"
+      },
+      "3": {
+        "title": "Put the compost bin out"
+      },
+      "4": {
+        "title": "Wash out the bins"
+      }
+    }
+  },
+  "shared-home": {
+    "name": "Roommate chores",
+    "description": "Split shared spaces, restock essentials and settle household expenses.",
+    "inputLabel": "Which household",
+    "defaultName": "Home",
+    "options": {
+      "expenses": {
+        "label": "Shared bills",
+        "description": "Settle purchases and utilities together."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Leave the shared kitchen ready for breakfast",
+        "steps": {
+          "0": "Clear the sink",
+          "1": "Wipe the counters",
+          "2": "Take out full bins"
+        }
+      },
+      "1": {
+        "title": "Clean the shared bathroom",
+        "steps": {
+          "0": "Clean sink and toilet",
+          "1": "Scrub the shower",
+          "2": "Refill soap and toilet paper"
+        }
+      },
+      "2": {
+        "title": "Tidy and vacuum the common areas"
+      },
+      "3": {
+        "title": "Restock shared supplies",
+        "steps": {
+          "0": "Check soap and paper goods",
+          "1": "Check trash bags and cleaning supplies",
+          "2": "Add missing items to the shared list"
+        }
+      },
+      "4": {
+        "title": "Settle shared expenses",
+        "steps": {
+          "0": "Collect receipts and utility bills",
+          "1": "Split costs",
+          "2": "Confirm payments"
+        }
+      }
+    }
+  },
+  "workday": {
+    "weekLabel": "Workdays",
+    "name": "End of the workday",
+    "description": "Save loose ends and leave a clear first step for tomorrow.",
+    "inputLabel": "Who is it for",
+    "defaultName": "Me",
+    "options": {
+      "desk": {
+        "label": "Desk reset",
+        "description": "Clear the workspace for the next day."
+      },
+      "review": {
+        "label": "Friday review",
+        "description": "Check upcoming commitments."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Wrap up today’s work",
+        "steps": {
+          "0": "Send promised replies",
+          "1": "Write down open questions",
+          "2": "Save and close work files"
+        }
+      },
+      "1": {
+        "title": "Choose tomorrow’s first task",
+        "steps": {
+          "0": "Check the next meeting",
+          "1": "Write down the first action"
+        }
+      },
+      "2": {
+        "title": "Clear the desk and plug in devices"
+      },
+      "3": {
+        "title": "Review deadlines for next week"
+      }
+    }
+  },
+  "houseplants": {
+    "name": "Houseplants",
+    "description": "Check the soil before watering and catch changes in leaves early.",
+    "inputLabel": "Plant or room",
+    "defaultName": "Plants",
+    "options": {
+      "repot": {
+        "label": "Repotting",
+        "description": "Check which plants need more space."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Check the soil and water as needed",
+        "steps": {
+          "0": "Check each pot separately",
+          "1": "Water the plants that need it",
+          "2": "Empty standing water from saucers"
+        }
+      },
+      "1": {
+        "title": "Check leaves and stems for pests"
+      },
+      "2": {
+        "title": "Wipe dusty leaves and turn pots"
+      },
+      "3": {
+        "title": "Check roots and pot size"
+      }
+    }
+  },
+  "garden-care": {
+    "name": "Vegetable garden",
+    "description": "Check beds, weed a little at a time and pick what’s ready.",
+    "inputLabel": "Which garden bed",
+    "defaultName": "Garden",
+    "options": {
+      "supports": {
+        "label": "Climbing plants",
+        "description": "Check ties, stakes and trellises."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Check soil moisture and water as needed"
+      },
+      "1": {
+        "title": "Pick ripe vegetables"
+      },
+      "2": {
+        "title": "Weed the beds and check for pests"
+      },
+      "3": {
+        "title": "Tie up new growth and check supports"
+      }
+    }
+  },
+  "inbox": {
+    "name": "Life admin",
+    "description": "One weekly slot for mail, appointments, errands and returns.",
+    "inputLabel": "Who is it for",
+    "defaultName": "Me",
+    "options": {
+      "returns": {
+        "label": "Shopping returns",
+        "description": "Group packages into one trip."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Sort mail and answer outstanding messages",
+        "steps": {
+          "0": "Open letters and scan the inbox",
+          "1": "Reply or add a task with a deadline",
+          "2": "File documents to keep"
+        }
+      },
+      "1": {
+        "title": "Book appointments and plan errands",
+        "steps": {
+          "0": "Check opening hours",
+          "1": "Schedule pickups and drop-offs",
+          "2": "Put errands on the calendar"
+        }
+      },
+      "2": {
+        "title": "Check return deadlines and pack returns",
+        "steps": {
+          "0": "Find receipts",
+          "1": "Pack items with return labels",
+          "2": "Put packages by the door"
+        }
+      }
+    }
+  },
+  "guest-room": {
+    "name": "Guest room turnover",
+    "description": "A weekend checklist for fresh linens, bathroom supplies and the final walkthrough.",
+    "inputLabel": "Which room",
+    "defaultName": "Guest room",
+    "options": {
+      "kitchen": {
+        "label": "Guest kitchen",
+        "description": "For a separate suite or rental."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Reset the guest bed",
+        "steps": {
+          "0": "Strip and wash used linens",
+          "1": "Make the bed",
+          "2": "Leave a clean towel set"
+        }
+      },
+      "1": {
+        "title": "Refresh the guest bathroom",
+        "steps": {
+          "0": "Clean the sink, shower and toilet",
+          "1": "Refill soap and toilet paper",
+          "2": "Empty the bin"
+        }
+      },
+      "2": {
+        "title": "Check the room before arrival",
+        "steps": {
+          "0": "Check drawers for items left behind",
+          "1": "Dust and vacuum",
+          "2": "Check lamps and charging outlets",
+          "3": "Leave Wi-Fi details"
+        }
+      },
+      "3": {
+        "title": "Restock the guest kitchen",
+        "steps": {
+          "0": "Check dishes and glasses",
+          "1": "Refill coffee and tea",
+          "2": "Empty the fridge"
+        }
+      }
+    }
+  }
+}

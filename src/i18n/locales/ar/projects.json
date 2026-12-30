@@ -1,7 +1,16 @@
 {
+  "listOptions": {
+    "name": "الاسم",
+    "tasks": "عدد المهام",
+    "created": "الأحدث إنشاءً",
+    "all": "كل المشاريع",
+    "mine": "أنشأتها بنفسي",
+    "shared": "مشتركة معي",
+    "show": "عرض"
+  },
   "iconPicker": {
-    "chooseIcon": "اختر أيقونة المشروع",
-    "availableIcons": "الأيقونات المتاحة"
+    "chooseIcon": "اختيار أيقونة",
+    "availableIcons": "الأيقونات"
   },
   "icons": {
     "FolderOpen": "مجلد",
@@ -9,7 +18,7 @@
     "Home": "المنزل",
     "School": "المدرسة",
     "BusinessCenter": "الأعمال",
-    "Code": "الكود",
+    "Code": "البرمجة",
     "Build": "بناء",
     "Palette": "تصميم",
     "SportsSoccer": "الرياضة",
@@ -17,54 +26,129 @@
     "ShoppingCart": "التسوق",
     "Restaurant": "الطعام",
     "Flight": "السفر",
-    "Book": "دراسة",
+    "Book": "الدراسة",
     "MusicNote": "الموسيقى",
-    "PhotoCamera": "صورة",
+    "PhotoCamera": "التصوير",
     "Games": "ألعاب",
     "Science": "العلوم",
-    "AccountBalance": "المالية",
+    "AccountBalance": "المال",
     "LocalHospital": "الصحة",
-    "DirectionsCar": "سيارة",
+    "DirectionsCar": "السيارة",
     "Pets": "الحيوانات الأليفة",
     "Garden": "حديقة",
-    "Computer": "التكنولوجيا"
+    "Computer": "التقنية"
   },
-  "defaultChip": "الافتراضي",
-  "tasks_one": "مهمة {{count}}",
-  "tasks_other": "مهام {{count}}",
+  "defaultChip": "افتراضي",
+  "tasks_zero": "لا مهام",
+  "tasks_one": "مهمة واحدة",
+  "tasks_two": "مهمتان",
+  "tasks_few": "{{count}} مهام",
+  "tasks_many": "{{count}} مهمة",
+  "tasks_other": "{{count}} مهمة",
   "delete": {
-    "title": "حذف المشروع",
-    "message": "هل أنت متأكد من أنك تريد حذف \"{{name}}\"؟ سيؤدي هذا إلى إزالة المشروع ولكن الاحتفاظ بجميع المهام (سوف ينتقلون إلى المشروع الافتراضي)."
+    "title": "حذف المشروع؟",
+    "message": "سيُحذف «⁨{{name}}⁩» وتنتقل مهامه إلى المشروع الافتراضي."
   },
-  "loadError": "فشل تحميل المشاريع. الرجاء المحاولة مرة أخرى.",
+  "loadError": "تعذّر تحميل المشاريع. حاول مجددًا.",
   "search": {
-    "placeholder": "البحث عن المشاريع",
-    "noResultsTitle": "لا توجد مشاريع مطابقة",
-    "noResultsDescription": "لا يوجد مشروع يطابق \"{{searchTerm}}\".",
-    "noFilterResultsDescription": "لا يوجد مشروع يطابق الفلتر الحالي.",
+    "placeholder": "البحث في المشاريع",
+    "noResultsTitle": "لا مشاريع مطابقة",
+    "noResultsDescription": "لا نتائج لـ «⁨{{searchTerm}}⁩».",
+    "noFilterResultsDescription": "جرّب عرض كل المشاريع.",
     "clear": "مسح البحث",
-    "showAll": "إظهار جميع المشاريع"
+    "showAll": "عرض كل المشاريع"
   },
-  "defaultDescription": "جميع المهام بدون مشروع محدد",
+  "defaultDescription": "مهام بلا مشروع",
   "selector": {
     "title": "المشاريع",
-    "createNew": "إنشاء مشروع جديد",
-    "createNewDescription": "إضافة مساحة عمل مخصصة لمشروع",
+    "createNew": "مشروع جديد",
+    "createNewDescription": "اجمع المهام المرتبطة",
     "manage": "إدارة المشاريع",
-    "manageDescription": "عرض وتحرير وتنظيم جميع المشاريع",
-    "currentProjectTitle": "المشروع الحالي: {{project}} (Ctrl+E)",
-    "builtInWorkspace": "مساحة عمل المشروع المدمجة"
+    "manageDescription": "تعديل المشاريع أو إزالتها",
+    "currentProjectTitle": "المشروع الحالي: ⁨{{project}}⁩ (Ctrl+E)",
+    "builtInWorkspace": "مهام بلا مشروع"
   },
   "modal": {
-    "errorNameRequired": "اسم المشروع مطلوب",
-    "errorUpdate": "فشل تحديث المشروع",
-    "errorCreate": "فشل إنشاء المشروع",
-    "namePlaceholder": "أدخل اسم المشروع...",
-    "descriptionPlaceholder": "وصف المشروع الاختياري...",
+    "errorNameRequired": "أدخل اسم المشروع",
+    "errorUpdate": "تعذّر حفظ المشروع",
+    "errorCreate": "تعذّر إنشاء المشروع",
+    "namePlaceholder": "مثلًا: الحديقة",
+    "descriptionPlaceholder": "اختياري",
     "nameLabel": "اسم المشروع",
     "descriptionLabel": "الوصف",
     "iconLabel": "أيقونة المشروع",
-    "selectIcon": "اختر أيقونة",
-    "colorLabel": "لون المشروع"
+    "selectIcon": "اختيار أيقونة",
+    "colorLabel": "لون المشروع",
+    "displayLabel": "العرض الافتراضي",
+    "displayHint": "طريقة عرض المشروع عند فتحه. يمكنك تغييرها في أي وقت.",
+    "editTitle": "تعديل المشروع",
+    "createTitle": "إنشاء مشروع",
+    "update": "حفظ",
+    "create": "إنشاء"
+  },
+  "visibility": {
+    "label": "من يمكنه رؤية المشروع؟",
+    "ownerOnly": "يمكن لمالك المشروع وحده تغيير هذا الإعداد.",
+    "changeHint": "يغيّر هذا أيضًا من يمكنه رؤية مهام المشروع. يمكنك مراجعة التغييرات قبل الحفظ.",
+    "private": {
+      "title": "أنا فقط",
+      "description": "مخفي عن الجميع، حتى المسؤولين."
+    },
+    "members": {
+      "title": "أشخاص محددون",
+      "description": "لك ولمن تختارهم فقط.",
+      "pickerTitle": "المشاركة مع",
+      "noCandidates": "أنت وحدك في الدائرة. ادعُ الآخرين أولًا.",
+      "emptyHint": "يمكنك وحدك رؤيته إلى أن تضيف شخصًا آخر.",
+      "hint_zero": "غير مشترك مع أحد.",
+      "hint_one": "مشترك مع شخص واحد.",
+      "hint_two": "مشترك مع شخصين.",
+      "hint_few": "مشترك مع {{count}} أشخاص.",
+      "hint_many": "مشترك مع {{count}} شخصًا.",
+      "hint_other": "مشترك مع {{count}} شخص."
+    },
+    "circle": {
+      "title": "الدائرة كلها",
+      "description": "⁨{{names}}⁩"
+    },
+    "chip": {
+      "private": "أنت فقط",
+      "members_zero": "بلا أعضاء",
+      "members_one": "عضو واحد",
+      "members_two": "عضوان",
+      "members_few": "{{count}} أعضاء",
+      "members_many": "{{count}} عضوًا",
+      "members_other": "{{count}} عضو",
+      "everyone": "الجميع"
+    },
+    "review": {
+      "title": "مراجعة قبل الحفظ",
+      "back": "رجوع",
+      "confirm": "حفظ التغيير",
+      "you": "أنت",
+      "audienceMembers": "مشترك مع ⁨{{names}}⁩",
+      "audienceMembersNone": "غير مشترك مع أحد بعد",
+      "loseAccess": "سيفقدون الوصول",
+      "loseAccessHint_zero": "لن يروا هذا المشروع.",
+      "loseAccessHint_one": "لن يروا هذا المشروع أو مهمته.",
+      "loseAccessHint_two": "لن يروا هذا المشروع أو مهمتيه.",
+      "loseAccessHint_few": "لن يروا هذا المشروع أو مهامه الـ {{count}}.",
+      "loseAccessHint_many": "لن يروا هذا المشروع أو مهامه الـ {{count}}.",
+      "loseAccessHint_other": "لن يروا هذا المشروع أو مهامه الـ {{count}}.",
+      "gainAccess": "سيحصلون على الوصول",
+      "opensToCircle": "سيرى المشروع ومهامه كل أفراد الدائرة، بمن فيهم من ينضم لاحقًا.",
+      "assignmentChanges_zero": "لا تغيير في إسناد المهام",
+      "assignmentChanges_one": "يتغيّر إسناد مهمة",
+      "assignmentChanges_two": "يتغيّر إسناد مهمتين",
+      "assignmentChanges_few": "يتغيّر إسناد {{count}} مهام",
+      "assignmentChanges_many": "يتغيّر إسناد {{count}} مهمة",
+      "assignmentChanges_other": "يتغيّر إسناد {{count}} مهمة",
+      "removedAssignees": "أُزيل من الإسناد: ⁨{{names}}⁩.",
+      "addedAssignees": "أُضيف إلى الإسناد: ⁨{{names}}⁩.",
+      "nowAssigned": "المهمة الآن لـ ⁨{{name}}⁩.",
+      "nowUnassigned": "أصبحت المهمة بلا إسناد.",
+      "keepsHistory": "تبقى المهام والسجل والنقاط. إذا شاركت المشروع مجددًا، ستحتاج إلى إسناد المهام من جديد.",
+      "previewFailed": "تعذّرت معاينة التغييرات. حاول مجددًا."
+    }
   }
 }

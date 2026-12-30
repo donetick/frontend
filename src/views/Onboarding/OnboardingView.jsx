@@ -1,5 +1,5 @@
-import { ArrowForwardRounded } from '@mui/icons-material'
-import { Box, Button, Typography } from '@mui/joy'
+import { ArrowBackRounded, ArrowForwardRounded } from '@mui/icons-material'
+import { Box, Button, Typography, useTheme } from '@mui/joy'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -74,6 +74,7 @@ const Dots = ({ activeIndex, count, onSelect }) => {
 
 const OnboardingView = () => {
   const { t } = useTranslation()
+  const { direction } = useTheme()
   const navigate = useNavigate()
   const moveTo = useScreenNavigate()
   // Swiped back to from the screen after the slides.
@@ -153,7 +154,7 @@ const OnboardingView = () => {
   }
 
   // In right-to-left languages the next slide waits on the left.
-  const forward = document.documentElement.dir === 'rtl' ? -1 : 1
+  const forward = direction === 'rtl' ? -1 : 1
 
   // Arrow keys for keyboard/desktop parity with swiping.
   useEffect(() => {
@@ -263,7 +264,7 @@ const OnboardingView = () => {
         ref={viewportRef}
         data-screen-part='content'
         role='group'
-        aria-roledescription='carousel'
+        aria-roledescription={t('onboarding.carousel.role')}
         aria-label={t('onboarding.carousel.ariaLabel')}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
@@ -298,7 +299,7 @@ const OnboardingView = () => {
               <Box
                 key={slide.key}
                 role='group'
-                aria-roledescription='slide'
+                aria-roledescription={t('onboarding.carousel.slideRole')}
                 aria-label={t('onboarding.carousel.slidePosition', {
                   index: index + 1,
                   total: SLIDES.length,
@@ -388,7 +389,13 @@ const OnboardingView = () => {
           size='lg'
           fullWidth
           onClick={handleNext}
-          endDecorator={isFirst || isLast ? null : <ArrowForwardRounded />}
+          endDecorator={
+            isFirst || isLast ? null : forward === -1 ? (
+              <ArrowBackRounded />
+            ) : (
+              <ArrowForwardRounded />
+            )
+          }
           sx={{ ...authButtonSx, mt: 2.5 }}
         >
           {isFirst

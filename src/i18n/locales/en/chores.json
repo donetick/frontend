@@ -164,9 +164,21 @@
     "format": "Format",
     "template": "Donetick file (JSON)",
     "lines": "One task per line",
+    "linesExample": "Clean kitchen\nTake out recycling",
     "input": "Tasks",
     "upload": "Upload file",
     "example": "Use example",
+    "exampleText": {
+      "title": "Robot vacuum maintenance",
+      "input": "Which vacuum?",
+      "label": "Maintenance",
+      "cleanFilter": "Clean the air filter of {{item}}",
+      "cleanDescription": "Rinse the filter and let it dry fully.",
+      "rinse": "Rinse the filter",
+      "dry": "Dry for 24 hours",
+      "changeFilter": "Change the air filter of {{item}}",
+      "removeBag": "Remove the dust bag of {{item}}"
+    },
     "preview": "Review tasks",
     "continue": "Continue",
     "set": "Set {{number}}",
@@ -799,6 +811,9 @@
     "expandedSelected_other": "Selected {{count}} tasks from expanded sections."
   },
   "overview": {
+    "soon": "Due soon",
+    "due": "Due now",
+    "choosePerformer": "Choose who did the task.",
     "title": "Tasks",
     "search": "Search",
     "newChore": "New task",
@@ -821,6 +836,9 @@
     "selfHostedFollowUp": "We'll update this if we come up with an easier way for self-hosters to configure it."
   },
   "nfc": {
+    "scanPrompt": "Hold your device near the NFC tag.",
+    "writePrompt": "Hold your device near the NFC tag to save the link.",
+    "startFailed": "Couldn’t start NFC. Try again.",
     "errWrite": "Couldn't write to the tag. Try again.",
     "errUnsupported": "This browser can't write NFC tags. Copy the link and write it with another device.",
     "titleSuccess": "Tag ready",

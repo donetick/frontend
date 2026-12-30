@@ -40,6 +40,14 @@
   "close": "Close",
   "confirm": "Confirm",
   "loading": "Loading...",
+  "taskDetails": "Task details",
+  "resizeTaskPane": "Resize task pane",
+  "resizeTaskPaneHint": "Drag or use the arrow keys to resize. Double-click or press Enter to reset.",
+  "startupLabel": "Loading Donetick",
+  "startupCaption": "Getting things ready",
+  "actionFailed": "Couldn’t finish that. Try again.",
+  "profileUnavailable": "Connect to the server and try loading your profile again.",
+  "tasksUnavailable": "Can’t reach the server. No tasks are saved on this device.",
   "error": "Error",
   "success": "Success",
   "warning": "Warning",
@@ -304,6 +312,9 @@
     "upgradeToPlus": "Upgrade to Plus"
   },
   "realtime": {
+    "updateFailed": "Couldn’t get the latest updates. Refresh to try again.",
+    "disabledMessage": "We couldn’t reconnect. Try again later.",
+    "failedMessage": "We couldn’t reconnect. Live updates are paused for 10 minutes.",
     "newTaskTitle": "New task",
     "connected": "Live updates are on",
     "errorTitle": "Live updates stopped",
@@ -564,6 +575,8 @@
     "carousel": {
       "skip": "Skip",
       "ariaLabel": "What you can do with Donetick",
+      "role": "carousel",
+      "slideRole": "slide",
       "goToStep": "Go to step {{number}}",
       "slidePosition": "{{index}} of {{total}}",
       "next": "Next"
