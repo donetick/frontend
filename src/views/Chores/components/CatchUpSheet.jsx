@@ -425,9 +425,6 @@ const CatchUpSheet = ({ onClose, tasks, workload = [] }) => {
                 }}
               />
             )}
-            <Typography level='body-xs' sx={{ mt: 1.5 }}>
-              {t('catchUp.shared')}
-            </Typography>
           </>
         )}
       </AppModal>
