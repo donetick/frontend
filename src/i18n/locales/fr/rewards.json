@@ -1,8 +1,8 @@
 {
-  "redeem": "Échanger",
+  "redeem": "Obtenir",
   "notEnoughPoints": "Points insuffisants",
   "approve": "Approuver",
-  "reject": "Rejeter",
+  "reject": "Refuser",
   "actions": {
     "menu": "Actions pour {{name}}"
   },
@@ -15,7 +15,7 @@
   "status": {
     "pending": "En attente",
     "approved": "Approuvée",
-    "rejected": "Rejetée"
+    "rejected": "Refusée"
   },
   "delete": {
     "title": "Supprimer la récompense ?",
@@ -47,12 +47,12 @@
     "addReward": "Ajouter une récompense"
   },
   "view": {
-    "subtitle": "Échange tes points contre quelque chose de spécial.",
+    "subtitle": "Utilise tes points pour obtenir une récompense.",
     "availableBalance": "Tes points",
     "pointsLabel": "points",
     "rewardFallbackDescription": "Un petit plaisir en perspective.",
     "emptyTitle": "Aucune récompense pour l'instant",
-    "emptyDescription": "Ajoute de quoi motiver le cercle à économiser des points, comme une soirée cinéma ou une gourmandise.",
+    "emptyDescription": "Ajoute une récompense à partager, comme une soirée cinéma.",
     "createReward": "Créer une récompense"
   }
 }

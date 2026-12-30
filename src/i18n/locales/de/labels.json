@@ -52,6 +52,9 @@
     "addLabel": "Label hinzufügen",
     "colorAriaSelect": "{{color}} auswählen"
   },
+  "selector": {
+    "createNew": "Neues Label"
+  },
   "picker": {
     "label": "Labels",
     "createLabel": "Label erstellen",

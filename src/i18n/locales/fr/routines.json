@@ -1,0 +1,2308 @@
+{
+  "starter": {
+    "trash": "Sortir les poubelles et les bacs de tri",
+    "laundry": "Laver, sécher, plier et ranger le linge",
+    "vacuum": "Passer l’aspirateur",
+    "toilet": "Nettoyer les toilettes",
+    "tidy": "Ranger pendant 10 minutes",
+    "mop": "Passer la serpillière",
+    "kitchen": "Ranger et nettoyer la cuisine",
+    "fridge": "Trier les aliments dans le frigo",
+    "dishwasher": "Nettoyer le filtre du lave-vaisselle",
+    "microwave": "Nettoyer l’intérieur du micro-ondes",
+    "pet": "Nourrir l’animal et changer son eau",
+    "airFilter": "Changer le filtre de la ventilation",
+    "washer": "Lancer un cycle de nettoyage du lave-linge",
+    "vacuumFilter": "Nettoyer le filtre de l’aspirateur",
+    "fridgeSeals": "Vérifier les joints de la porte du frigo",
+    "backup": "Vérifier que la sauvegarde a été faite",
+    "documentTitle": "Premières tâches"
+  },
+  "kitchen-close": {
+    "name": "Cuisine après le dîner",
+    "description": "Range les restes, fais la vaisselle et laisse l’évier propre pour demain.",
+    "inputLabel": "Quel logement ?",
+    "defaultName": "Maison",
+    "options": {
+      "dishes": {
+        "label": "Lave-vaisselle",
+        "description": "Lance-le le soir et vide-le le matin."
+      },
+      "compost": {
+        "label": "Compost",
+        "description": "Sors les déchets alimentaires."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Débarrasser la table et ranger les restes"
+      },
+      "1": {
+        "title": "Faire la vaisselle et nettoyer la cuisine",
+        "steps": {
+          "0": "Faire la vaisselle ou remplir le lave-vaisselle",
+          "1": "Essuyer la plaque et le plan de travail",
+          "2": "Rincer l’évier",
+          "3": "Balayer les miettes"
+        }
+      },
+      "2": {
+        "title": "Lancer le lave-vaisselle s’il est plein"
+      },
+      "3": {
+        "title": "Vider le lave-vaisselle"
+      },
+      "4": {
+        "title": "Vider le bac à déchets alimentaires"
+      }
+    }
+  },
+  "fridge-reset": {
+    "name": "Frigo avant les courses",
+    "description": "Fais de la place avant les courses et prévois des repas avec ce qu’il reste.",
+    "inputLabel": "Quel frigo ?",
+    "defaultName": "Cuisine",
+    "options": {
+      "freezer": {
+        "label": "Inventaire du congélateur",
+        "description": "Garde la liste des repas au congélateur."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Trier le frigo avant les courses",
+        "steps": {
+          "0": "Jeter les aliments avariés",
+          "1": "Regrouper ce qu’il faut utiliser en premier",
+          "2": "Ajouter les produits de base manquants à la liste",
+          "3": "Essuyer les taches et les pots collants"
+        }
+      },
+      "1": {
+        "title": "Laver les bacs et les clayettes du frigo"
+      },
+      "2": {
+        "title": "Faire l’inventaire du congélateur",
+        "steps": {
+          "0": "Étiqueter les boîtes sans nom",
+          "1": "Lister les repas au congélateur",
+          "2": "En choisir un pour cette semaine"
+        }
+      }
+    }
+  },
+  "home-maintenance": {
+    "name": "Entretien du logement",
+    "description": "Fais le tour du logement une fois par mois pour repérer les fuites, les filtres à changer et les petites réparations.",
+    "inputLabel": "Quel logement ?",
+    "defaultName": "Maison",
+    "tasks": {
+      "0": {
+        "title": "Vérifier qu’il n’y a pas de fuites",
+        "steps": {
+          "0": "Regarder sous les éviers et les lavabos",
+          "1": "Vérifier autour des toilettes et des baignoires",
+          "2": "Regarder derrière le lave-linge"
+        }
+      },
+      "1": {
+        "title": "Vérifier les filtres et commander les pièces",
+        "steps": {
+          "0": "Vérifier les filtres du chauffage et de la clim",
+          "1": "Vérifier le voyant du filtre à eau",
+          "2": "Noter les tailles avant de commander"
+        }
+      },
+      "2": {
+        "title": "Reprendre la liste des réparations",
+        "steps": {
+          "0": "Photographier les nouveaux problèmes",
+          "1": "Signaler ou planifier les réparations",
+          "2": "Faire le point sur les travaux en cours"
+        }
+      },
+      "3": {
+        "title": "Vérifier les portes, les fenêtres et les joints",
+        "steps": {
+          "0": "Chercher les courants d’air ou les traces d’humidité",
+          "1": "Vérifier les charnières et les serrures",
+          "2": "Repérer les déchirures dans les moustiquaires"
+        }
+      }
+    }
+  },
+  "quick-tidy": {
+    "name": "Rangement en 10 minutes",
+    "description": "Lance un minuteur et fais un tour de la pièce la plus utilisée.",
+    "inputLabel": "Quelle pièce ?",
+    "defaultName": "Salon",
+    "options": {
+      "basket": {
+        "label": "Panier fourre-tout",
+        "description": "Vide le panier une fois par semaine."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Ranger pendant 10 minutes",
+        "steps": {
+          "0": "Régler un minuteur sur 10 minutes",
+          "1": "Ramasser les déchets et la vaisselle",
+          "2": "Mettre le linge sale dans le panier",
+          "3": "Dégager une surface",
+          "4": "S’arrêter quand le minuteur sonne"
+        }
+      },
+      "1": {
+        "title": "Ranger les objets ramassés cette semaine"
+      }
+    }
+  },
+  "deep-clean": {
+    "name": "Grand ménage de saison",
+    "description": "Nettoie les endroits qu’on oublie chaque semaine, des plinthes au fond des placards.",
+    "inputLabel": "Quel logement ?",
+    "defaultName": "Maison",
+    "tasks": {
+      "0": {
+        "title": "Dépoussiérer du plafond aux plinthes",
+        "steps": {
+          "0": "Enlever les toiles d’araignée dans les coins",
+          "1": "Dépoussiérer les lampes et les grilles d’aération",
+          "2": "Essuyer les encadrements de porte et les plinthes"
+        }
+      },
+      "1": {
+        "title": "Nettoyer sous les meubles et derrière",
+        "steps": {
+          "0": "Soulever les tapis",
+          "1": "Passer l’aspirateur sous les lits et les canapés",
+          "2": "Nettoyer entre les coussins"
+        }
+      },
+      "2": {
+        "title": "Nettoyer les placards de cuisine à fond",
+        "steps": {
+          "0": "Vérifier les dates de péremption",
+          "1": "Essuyer les étagères et les portes des placards",
+          "2": "Donner les ustensiles inutilisés"
+        }
+      },
+      "3": {
+        "title": "Trier les vêtements et le linge de saison",
+        "steps": {
+          "0": "Ranger les affaires hors saison",
+          "1": "Mettre de côté ce qui peut être donné",
+          "2": "Déposer le sac de dons"
+        }
+      }
+    }
+  },
+  "kids-chores": {
+    "name": "Tâches des enfants",
+    "description": "De petites tâches avant l’école, après le dîner et le week-end.",
+    "inputLabel": "Pour quel enfant ?",
+    "defaultName": "Enfants",
+    "options": {
+      "laundry": {
+        "label": "Linge",
+        "description": "Range les vêtements dans les tiroirs."
+      },
+      "table": {
+        "label": "Table",
+        "description": "Donne aussi un coup de main avant le dîner."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Faire le lit et ranger le pyjama"
+      },
+      "1": {
+        "title": "Débarrasser sa place après le dîner",
+        "steps": {
+          "0": "Apporter la vaisselle à la cuisine",
+          "1": "Essuyer sa place à table"
+        }
+      },
+      "2": {
+        "title": "Ranger les jouets et les livres"
+      },
+      "3": {
+        "title": "Ranger le linge propre"
+      },
+      "4": {
+        "title": "Mettre la table pour le dîner"
+      }
+    }
+  },
+  "daycare": {
+    "weekLabel": "Jours de crèche",
+    "name": "Sac pour la crèche",
+    "description": "Prépare le sac la veille et vide-le en rentrant.",
+    "inputLabel": "Pour quel enfant ?",
+    "defaultName": "Enfants",
+    "options": {
+      "diapers": {
+        "label": "Couches et lingettes",
+        "description": "Prépare le nécessaire la veille."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Vider le sac de crèche",
+        "steps": {
+          "0": "Vider les boîtes du repas",
+          "1": "Mettre les vêtements sales à laver",
+          "2": "Lire les messages de la crèche"
+        }
+      },
+      "1": {
+        "title": "Préparer le sac de crèche",
+        "steps": {
+          "0": "Prévoir des vêtements de rechange",
+          "1": "Vérifier les étiquettes et le doudou",
+          "2": "Mettre le sac près de la porte"
+        }
+      },
+      "2": {
+        "title": "Vérifier les affaires pour la crèche",
+        "steps": {
+          "0": "Demander ce qui va bientôt manquer",
+          "1": "Ajouter ce qu’il faut à la liste de courses"
+        }
+      },
+      "3": {
+        "title": "Mettre des couches et des lingettes dans le sac"
+      }
+    }
+  },
+  "morning-routine": {
+    "weekLabel": "Matins",
+    "name": "Routine du matin",
+    "description": "Habille-toi, prends ton petit-déjeuner et pars avec tout ce qu’il te faut.",
+    "inputLabel": "Pour qui ?",
+    "defaultName": "Moi",
+    "options": {
+      "commute": {
+        "label": "Trajet",
+        "description": "Un dernier coup d’œil avant de partir."
+      },
+      "meds": {
+        "label": "Médicaments",
+        "description": "Une tâche quotidienne pour penser à les prendre."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Faire le lit"
+      },
+      "1": {
+        "title": "Faire sa toilette et s’habiller",
+        "steps": {
+          "0": "Se laver le visage",
+          "1": "Se brosser les dents",
+          "2": "S’habiller"
+        }
+      },
+      "2": {
+        "title": "Préparer le petit-déjeuner"
+      },
+      "3": {
+        "title": "Vérifier l’agenda avant de partir",
+        "steps": {
+          "0": "Vérifier le premier rendez-vous",
+          "1": "Prévoir le temps de trajet"
+        }
+      },
+      "4": {
+        "title": "Préparer le sac pour la journée",
+        "steps": {
+          "0": "Clés et portefeuille",
+          "1": "Téléphone et chargeur",
+          "2": "Déjeuner et gourde"
+        }
+      },
+      "5": {
+        "title": "Prendre les médicaments du matin"
+      }
+    }
+  },
+  "bedtime-routine": {
+    "weekLabel": "Soirs",
+    "name": "Routine du soir",
+    "description": "Prépare tes vêtements et ton sac, puis prends le temps de te détendre avant de dormir.",
+    "inputLabel": "Pour qui ?",
+    "defaultName": "Moi",
+    "options": {
+      "meds": {
+        "label": "Médicaments",
+        "description": "Une tâche le soir pour penser à les prendre."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Ranger pendant 10 minutes",
+        "description": "Lance un minuteur et arrête-toi quand il sonne."
+      },
+      "1": {
+        "title": "Préparer les affaires pour demain",
+        "steps": {
+          "0": "Sortir les vêtements",
+          "1": "Préparer le sac",
+          "2": "Mettre les clés bien en vue"
+        }
+      },
+      "2": {
+        "title": "Mettre le réveil et charger le téléphone"
+      },
+      "3": {
+        "title": "Se brosser les dents et faire sa toilette"
+      },
+      "4": {
+        "title": "Prendre les médicaments du soir"
+      }
+    }
+  },
+  "school-days": {
+    "weekLabel": "Jours d’école",
+    "name": "Jours d’école",
+    "description": "Prépare le sac la veille et vide-le au retour de l’école.",
+    "inputLabel": "Pour quel enfant ?",
+    "defaultName": "Enfants",
+    "options": {
+      "sports": {
+        "label": "Sport et activités",
+        "description": "Prépare les affaires nécessaires chaque semaine."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Préparer le cartable",
+        "steps": {
+          "0": "Mettre les devoirs dans la pochette",
+          "1": "Mettre les papiers signés dans le cartable",
+          "2": "Préparer les livres et les fournitures",
+          "3": "Poser le cartable près de la porte"
+        }
+      },
+      "1": {
+        "title": "Préparer le déjeuner et la gourde"
+      },
+      "2": {
+        "title": "Vider le cartable",
+        "steps": {
+          "0": "Sortir la boîte du déjeuner",
+          "1": "Sortir les mots et les formulaires",
+          "2": "Mettre la tenue de sport à laver"
+        }
+      },
+      "3": {
+        "title": "Vérifier les devoirs et les messages de l’école"
+      },
+      "4": {
+        "title": "Laver les vêtements pour l’école"
+      },
+      "5": {
+        "title": "Préparer les affaires de sport",
+        "steps": {
+          "0": "Mettre la tenue et les chaussures dans le sac",
+          "1": "Vérifier l’heure et prévoir le trajet"
+        }
+      }
+    }
+  },
+  "laundry": {
+    "weekLabel": "Jours de lessive",
+    "name": "Lessive",
+    "description": "Prévois des moments pour laver, sécher et ranger le linge.",
+    "inputLabel": "Le linge de qui ?",
+    "defaultName": "Maison",
+    "options": {
+      "towels": {
+        "label": "Serviettes",
+        "description": "Une machine le week-end pour les serviettes et les tapis."
+      },
+      "sheets": {
+        "label": "Linge de lit",
+        "description": "Un jour à part pour laver le linge de lit."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Lancer une lessive",
+        "steps": {
+          "0": "Vider les poches",
+          "1": "Trier le linge",
+          "2": "Lancer la machine"
+        }
+      },
+      "1": {
+        "title": "Mettre le linge au sèche-linge ou l’étendre"
+      },
+      "2": {
+        "title": "Plier et ranger le linge propre"
+      },
+      "3": {
+        "title": "Laver les serviettes et les tapis de bain"
+      },
+      "4": {
+        "title": "Laver les draps et refaire les lits"
+      }
+    }
+  },
+  "meals": {
+    "weekLabel": "Jours de courses",
+    "name": "Repas et courses",
+    "description": "Prévois les dîners avant de faire les courses et utilise les restes en milieu de semaine.",
+    "inputLabel": "Quel logement ?",
+    "defaultName": "Maison",
+    "options": {
+      "prep": {
+        "label": "Repas à l’avance",
+        "description": "Prépare les ingrédients et les portions à l’avance."
+      },
+      "stock": {
+        "label": "Vérifier les placards",
+        "description": "Vérifie les produits de base avant de faire la liste."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Prévoir les dîners et faire la liste de courses",
+        "steps": {
+          "0": "Regarder dans le frigo et le congélateur",
+          "1": "Choisir des repas adaptés aux soirs chargés",
+          "2": "Noter les ingrédients et les produits de base manquants"
+        }
+      },
+      "1": {
+        "title": "Faire les courses"
+      },
+      "2": {
+        "title": "Préparer les ingrédients pour les soirs chargés",
+        "steps": {
+          "0": "Laver et couper les fruits et légumes",
+          "1": "Préparer les portions pour le goûter",
+          "2": "Mettre de côté des portions pour le déjeuner"
+        }
+      },
+      "3": {
+        "title": "Prévoir un dîner avec les restes"
+      },
+      "4": {
+        "title": "Vérifier ce qui manque dans les placards"
+      }
+    }
+  },
+  "weekly-planning": {
+    "name": "Le point de la semaine",
+    "description": "Fais le point le dimanche sur les trajets, les repas et les tâches à partager.",
+    "inputLabel": "Pour qui ?",
+    "defaultName": "Maison",
+    "options": {
+      "couple": {
+        "label": "Temps ensemble",
+        "description": "Prévois régulièrement une soirée à deux ou en famille."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Regarder l’agenda de la semaine prochaine",
+        "steps": {
+          "0": "Rendez-vous",
+          "1": "Trajets et sorties d’école",
+          "2": "Qui cuisine"
+        }
+      },
+      "1": {
+        "title": "Se répartir les tâches communes",
+        "steps": {
+          "0": "Décider qui va chercher qui",
+          "1": "Se partager les courses et les tâches",
+          "2": "Ajouter les rappels utiles à l’agenda"
+        }
+      },
+      "2": {
+        "title": "Vérifier ce qui a changé pour le reste de la semaine"
+      },
+      "3": {
+        "title": "Prévoir une soirée ensemble"
+      }
+    }
+  },
+  "home-reset": {
+    "name": "Ménage de la semaine",
+    "description": "Une tâche par jour en semaine, de la lessive du lundi aux draps propres du vendredi.",
+    "inputLabel": "Quel logement ?",
+    "defaultName": "Maison",
+    "options": {
+      "kitchen": {
+        "label": "Cuisine",
+        "description": "Vaisselle, restes et surfaces."
+      },
+      "catchUp": {
+        "label": "Rattrapage",
+        "description": "Garde un peu de temps pour une tâche en plus."
+      },
+      "zones": {
+        "label": "Grand ménage",
+        "description": "Choisis une pièce différente chaque mois."
+      },
+      "paperwork": {
+        "label": "Papiers",
+        "description": "Trie et classe les papiers une fois par semaine."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Ranger la cuisine après le dîner",
+        "steps": {
+          "0": "Ranger les restes",
+          "1": "Faire la vaisselle ou remplir le lave-vaisselle",
+          "2": "Essuyer le plan de travail et l’évier"
+        }
+      },
+      "1": {
+        "title": "Lancer une lessive",
+        "steps": {
+          "0": "Laver le linge",
+          "1": "Le sécher ou l’étendre",
+          "2": "Le plier et le ranger"
+        }
+      },
+      "2": {
+        "title": "Nettoyer la salle de bain",
+        "steps": {
+          "0": "Essuyer le miroir et le lavabo",
+          "1": "Nettoyer les toilettes",
+          "2": "Frotter la douche ou la baignoire",
+          "3": "Changer les essuie-mains"
+        }
+      },
+      "3": {
+        "title": "Dépoussiérer et ranger les pièces communes",
+        "steps": {
+          "0": "Ranger ce qui traîne",
+          "1": "Dépoussiérer les étagères et les tables",
+          "2": "Essuyer les poignées et les interrupteurs"
+        }
+      },
+      "4": {
+        "title": "Passer l’aspirateur et la serpillière",
+        "steps": {
+          "0": "Aspirer les tapis et les sols",
+          "1": "Passer la serpillière sur les sols durs"
+        }
+      },
+      "5": {
+        "title": "Rattraper une tâche restée en plan"
+      },
+      "6": {
+        "title": "Changer le linge de lit",
+        "steps": {
+          "0": "Enlever le linge des lits",
+          "1": "Mettre des draps et des taies propres",
+          "2": "Laver le linge utilisé"
+        }
+      },
+      "7": {
+        "title": "Nettoyer une pièce à fond",
+        "steps": {
+          "0": "Choisir une autre pièce ce mois-ci",
+          "1": "Nettoyer derrière les meubles",
+          "2": "Essuyer les plinthes et les encadrements de porte"
+        }
+      },
+      "8": {
+        "title": "Trier le courrier et classer les papiers importants",
+        "steps": {
+          "0": "Mettre de côté ce qui attend une réponse",
+          "1": "Classer les documents",
+          "2": "Mettre les prospectus au tri"
+        }
+      }
+    }
+  },
+  "room-cleaning": {
+    "name": "Ménage d’une pièce",
+    "description": "Un rangement quotidien, un ménage hebdomadaire et quelques tâches pour les sols, les tapis et les canapés.",
+    "inputLabel": "Quelle pièce ?",
+    "defaultName": "Salon",
+    "options": {
+      "hardFloors": {
+        "label": "Sols durs",
+        "description": "Lavage et protection du carrelage, du parquet, du vinyle ou du stratifié."
+      },
+      "carpet": {
+        "label": "Tapis et moquette",
+        "description": "Un nettoyage en profondeur pour les sols textiles."
+      },
+      "upholstery": {
+        "label": "Meubles en tissu",
+        "description": "Canapés, fauteuils et housses de coussins."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Dégager les surfaces et ranger les objets"
+      },
+      "1": {
+        "title": "Dépoussiérer de haut en bas",
+        "description": "Commence par les étagères et les cadres, puis les meubles et enfin le sol."
+      },
+      "2": {
+        "title": "Essuyer les endroits souvent touchés",
+        "description": "Interrupteurs, poignées, télécommandes et bords des portes."
+      },
+      "3": {
+        "title": "Aspirer le sol jusque dans les coins"
+      },
+      "4": {
+        "title": "Vider et essuyer la poubelle"
+      },
+      "5": {
+        "title": "Essuyer les plinthes et les encadrements de porte"
+      },
+      "6": {
+        "title": "Nettoyer les luminaires et les coins du plafond"
+      },
+      "7": {
+        "title": "Déplacer les meubles et nettoyer dessous"
+      },
+      "8": {
+        "title": "Passer la serpillière"
+      },
+      "9": {
+        "title": "Renouveler la cire ou la protection du sol"
+      },
+      "10": {
+        "title": "Soulever les tapis et aspirer dessous"
+      },
+      "11": {
+        "title": "Nettoyer à fond les tapis ou la moquette"
+      },
+      "12": {
+        "title": "Aspirer le tissu et sous les coussins"
+      },
+      "13": {
+        "title": "Laver les housses de coussins et les plaids"
+      }
+    }
+  },
+  "bedroom": {
+    "name": "Chambre",
+    "description": "Change les draps, fais la poussière et nettoie parfois sous le lit.",
+    "inputLabel": "Quelle chambre ?",
+    "defaultName": "Chambre",
+    "options": {
+      "wardrobe": {
+        "label": "Armoire ou penderie",
+        "description": "Trie les vêtements et nettoie les étagères à chaque saison."
+      },
+      "curtains": {
+        "label": "Rideaux ou stores",
+        "description": "Ils prennent la poussière, même si ça ne se voit pas."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Faire le lit et aérer la chambre"
+      },
+      "1": {
+        "title": "Changer les draps et les taies"
+      },
+      "2": {
+        "title": "Aspirer le sol, y compris sous le lit"
+      },
+      "3": {
+        "title": "Dépoussiérer les surfaces et la tête de lit"
+      },
+      "4": {
+        "title": "Laver le protège-matelas"
+      },
+      "5": {
+        "title": "Aspirer le matelas"
+      },
+      "6": {
+        "title": "Pivoter le matelas"
+      },
+      "7": {
+        "title": "Laver la couette et les oreillers",
+        "steps": {
+          "0": "Laver la couette ou le couvre-lit",
+          "1": "Laver les oreillers",
+          "2": "Laisser sécher complètement avant de refaire le lit"
+        }
+      },
+      "8": {
+        "title": "Trier les vêtements et mettre de côté ceux qu’on ne porte plus"
+      },
+      "9": {
+        "title": "Essuyer les étagères et les tringles"
+      },
+      "10": {
+        "title": "Dépoussiérer les rideaux ou les stores"
+      },
+      "11": {
+        "title": "Laver les rideaux"
+      }
+    }
+  },
+  "bathroom": {
+    "name": "Salle de bain",
+    "description": "Nettoie les surfaces, change les serviettes et pense de temps en temps aux évacuations et aux joints.",
+    "inputLabel": "Quelle salle de bain ?",
+    "defaultName": "Salle de bain",
+    "options": {
+      "showerCurtain": {
+        "label": "Rideau de douche",
+        "description": "Lave le rideau et sa doublure si tu en as une."
+      },
+      "extractorFan": {
+        "label": "Extracteur d’air",
+        "description": "Nettoie la grille pour que l’humidité puisse s’évacuer."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Essuyer le lavabo, le plan et les robinets"
+      },
+      "1": {
+        "title": "Nettoyer les toilettes à l’intérieur et à l’extérieur"
+      },
+      "2": {
+        "title": "Frotter la douche et la baignoire"
+      },
+      "3": {
+        "title": "Nettoyer le miroir et les vitres"
+      },
+      "4": {
+        "title": "Changer les serviettes et laver le tapis de bain"
+      },
+      "5": {
+        "title": "Passer la serpillière jusque derrière les toilettes"
+      },
+      "6": {
+        "title": "Nettoyer les évacuations du lavabo et de la douche"
+      },
+      "7": {
+        "title": "Détartrer le pommeau de douche et les robinets"
+      },
+      "8": {
+        "title": "Remettre du papier, du savon et des produits ménagers"
+      },
+      "9": {
+        "title": "Frotter les joints et refaire ceux qui sont fissurés"
+      },
+      "10": {
+        "title": "Laver le rideau de douche et sa doublure"
+      },
+      "11": {
+        "title": "Nettoyer le capot et la grille de l’extracteur"
+      }
+    }
+  },
+  "windows": {
+    "name": "Fenêtres et vitres",
+    "description": "Nettoie les vitres et les rails. Ajoute les moustiquaires et les stores si besoin.",
+    "inputLabel": "Quelles fenêtres ?",
+    "defaultName": "Fenêtres",
+    "options": {
+      "exterior": {
+        "label": "Vitres extérieures accessibles",
+        "description": "Les faces extérieures que tu peux laver sans monter."
+      },
+      "screens": {
+        "label": "Moustiquaires",
+        "description": "Rince-les et vérifie qu’elles ne sont pas déchirées."
+      },
+      "blinds": {
+        "label": "Stores",
+        "description": "Pour les stores à lames ou en tissu."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Essuyer les rebords et les cadres"
+      },
+      "1": {
+        "title": "Laver l’intérieur des vitres",
+        "description": "Par temps couvert, il y a moins de traces."
+      },
+      "2": {
+        "title": "Nettoyer les rails et déboucher les trous d’évacuation"
+      },
+      "3": {
+        "title": "Vérifier les joints et les traces de condensation"
+      },
+      "4": {
+        "title": "Laver l’extérieur des vitres"
+      },
+      "5": {
+        "title": "Rincer et essuyer les moustiquaires"
+      },
+      "6": {
+        "title": "Vérifier les accrocs et la fixation des cadres"
+      },
+      "7": {
+        "title": "Dépoussiérer les stores"
+      },
+      "8": {
+        "title": "Nettoyer les stores à fond"
+      }
+    }
+  },
+  "refrigerator": {
+    "name": "Réfrigérateur",
+    "description": "Vérifie les joints et le condenseur. Ajoute des rappels pour le filtre et le dégivrage si besoin.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Réfrigérateur",
+    "options": {
+      "waterDispenser": {
+        "label": "Distributeur d’eau ou de glaçons",
+        "description": "Remplacement du filtre à eau."
+      },
+      "manualDefrost": {
+        "label": "Congélateur à dégivrage manuel",
+        "description": "Laisse cette option de côté si ton congélateur est sans givre."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Vérifier si le condenseur du frigo doit être nettoyé"
+      },
+      "1": {
+        "title": "Vérifier les joints de la porte du frigo"
+      },
+      "2": {
+        "title": "Vérifier le filtre à eau du frigo"
+      },
+      "3": {
+        "title": "Dégivrer le congélateur"
+      }
+    }
+  },
+  "dishwasher": {
+    "name": "Lave-vaisselle",
+    "description": "Entretiens le filtre, les bras d’aspersion et la cuve.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Lave-vaisselle",
+    "tasks": {
+      "0": {
+        "title": "Nettoyer le filtre du lave-vaisselle"
+      },
+      "1": {
+        "title": "Vérifier les bras d’aspersion"
+      },
+      "2": {
+        "title": "Vérifier s’il y a du calcaire"
+      }
+    }
+  },
+  "oven": {
+    "name": "Four",
+    "description": "Nettoie l’intérieur et vérifie régulièrement les joints et les brûleurs.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Four",
+    "options": {
+      "rangeHood": {
+        "label": "Hotte aspirante",
+        "description": "Nettoie le filtre à graisse et remplace le filtre à charbon."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Nettoyer l’intérieur du four"
+      },
+      "1": {
+        "title": "Vérifier le joint de la porte du four"
+      },
+      "2": {
+        "title": "Nettoyer les brûleurs de la cuisinière"
+      },
+      "3": {
+        "title": "Dégraisser le filtre de la hotte"
+      },
+      "4": {
+        "title": "Changer le filtre à charbon de la hotte"
+      }
+    }
+  },
+  "microwave": {
+    "name": "Micro-ondes",
+    "description": "Une routine simple pour nettoyer l’intérieur et le plateau.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Micro-ondes",
+    "options": {
+      "turntable": {
+        "label": "Plateau tournant",
+        "description": "Lave le plateau amovible."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Nettoyer l’intérieur du micro-ondes"
+      },
+      "1": {
+        "title": "Vérifier le joint de la porte"
+      },
+      "2": {
+        "title": "Laver le plateau tournant"
+      }
+    }
+  },
+  "coffee-maker": {
+    "name": "Cafetière",
+    "description": "Des rappels pour nettoyer, détartrer et vérifier le filtre à eau.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Cafetière",
+    "options": {
+      "grinder": {
+        "label": "Broyeur intégré",
+        "description": "Nettoie le broyeur pour éviter que les huiles rancissent."
+      },
+      "waterFilter": {
+        "label": "Filtre à eau",
+        "description": "Vérifie la cartouche dans le réservoir."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Nettoyer la cafetière"
+      },
+      "1": {
+        "title": "Détartrer la cafetière"
+      },
+      "2": {
+        "title": "Vérifier le filtre à eau de la cafetière"
+      },
+      "3": {
+        "title": "Nettoyer le broyeur à café"
+      }
+    }
+  },
+  "washing-machine": {
+    "name": "Lave-linge",
+    "description": "Lance un cycle de nettoyage et entretiens le filtre régulièrement.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Lave-linge",
+    "tasks": {
+      "0": {
+        "title": "Lancer un cycle de nettoyage du lave-linge"
+      },
+      "1": {
+        "title": "Vérifier le filtre du lave-linge"
+      },
+      "2": {
+        "title": "Essuyer le joint du hublot et le bac à lessive"
+      }
+    }
+  },
+  "dryer": {
+    "name": "Sèche-linge",
+    "description": "Entretiens le filtre et le conduit. Pense aussi à vider le filtre après chaque séchage.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Sèche-linge",
+    "tasks": {
+      "0": {
+        "title": "Vérifier le filtre du sèche-linge"
+      },
+      "1": {
+        "title": "Nettoyer le filtre à peluches à fond"
+      },
+      "2": {
+        "title": "Nettoyer le conduit d’évacuation"
+      }
+    }
+  },
+  "robot-vacuum": {
+    "name": "Robot aspirateur",
+    "description": "Retire les cheveux, essuie les capteurs et vérifie le filtre, la lingette ou la base.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Robot aspirateur",
+    "options": {
+      "baseStation": {
+        "label": "Base de vidage automatique",
+        "description": "Change le sac à poussière. Adapte l’intervalle à ton modèle."
+      },
+      "mop": {
+        "label": "Lingette et réservoir d’eau",
+        "description": "Nettoie la lingette et le réservoir et vérifie l’usure de la lingette."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Vider le bac du robot aspirateur et vérifier son filtre"
+      },
+      "1": {
+        "title": "Retirer les cheveux des brosses du robot",
+        "steps": {
+          "0": "Vérifier le rouleau principal",
+          "1": "Nettoyer les brosses latérales",
+          "2": "Vérifier les roues"
+        }
+      },
+      "2": {
+        "title": "Essuyer les capteurs et les contacts de charge du robot"
+      },
+      "3": {
+        "title": "Vérifier l’usure du filtre et des brosses du robot"
+      },
+      "4": {
+        "title": "Vérifier le sac à poussière de la base"
+      },
+      "5": {
+        "title": "Nettoyer la lingette et le réservoir d’eau du robot"
+      },
+      "6": {
+        "title": "Vérifier l’usure de la lingette du robot"
+      }
+    }
+  },
+  "vacuum-cleaner": {
+    "name": "Aspirateur",
+    "description": "Entretiens les filtres, le tuyau et la brosse de ton aspirateur, avec ou sans sac.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Aspirateur",
+    "options": {
+      "bin": {
+        "label": "Modèle sans sac",
+        "description": "Vide le bac à poussière."
+      },
+      "bagged": {
+        "label": "Modèle avec sac",
+        "description": "Change le sac à poussière quand il est plein."
+      },
+      "beaterBar": {
+        "label": "Brosse motorisée",
+        "description": "Retire les cheveux et les fils de la brosse."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Vider le bac de l’aspirateur"
+      },
+      "1": {
+        "title": "Vérifier et nettoyer le filtre de l’aspirateur"
+      },
+      "2": {
+        "title": "Vérifier si le filtre de l’aspirateur doit être changé"
+      },
+      "3": {
+        "title": "Vérifier que le tuyau et les raccords de l’aspirateur ne sont pas bouchés"
+      },
+      "4": {
+        "title": "Vérifier le sac de l’aspirateur"
+      },
+      "5": {
+        "title": "Retirer les cheveux du rouleau de la brosse"
+      }
+    }
+  },
+  "air-purifier": {
+    "name": "Purificateur d’air",
+    "description": "Vérifie les filtres et nettoie l’entrée d’air. Ajoute l’entretien du capteur si besoin.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Purificateur d’air",
+    "options": {
+      "airQualitySensor": {
+        "label": "Capteur de qualité de l’air",
+        "description": "Nettoie le capteur pour garder des mesures fiables."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Vérifier le voyant du filtre du purificateur"
+      },
+      "1": {
+        "title": "Nettoyer le préfiltre du purificateur"
+      },
+      "2": {
+        "title": "Vérifier le filtre à charbon du purificateur"
+      },
+      "3": {
+        "title": "Vérifier le filtre HEPA du purificateur"
+      },
+      "4": {
+        "title": "Essuyer la grille d’entrée d’air"
+      },
+      "5": {
+        "title": "Nettoyer le capteur de qualité de l’air"
+      }
+    }
+  },
+  "hvac": {
+    "name": "Chauffage et climatisation",
+    "description": "Vérifie les filtres et pense à l’entretien du chauffage et de la clim.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Chauffage et climatisation",
+    "tasks": {
+      "0": {
+        "title": "Vérifier le filtre à air"
+      },
+      "1": {
+        "title": "Prévoir une visite d’entretien"
+      },
+      "2": {
+        "title": "Se renseigner sur le nettoyage des échangeurs"
+      },
+      "3": {
+        "title": "Consulter le carnet d’entretien"
+      }
+    }
+  },
+  "water-heater": {
+    "name": "Chauffe-eau",
+    "description": "Un rappel annuel pour prévoir l’entretien et noter la date pour la prochaine fois.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Chauffe-eau",
+    "tasks": {
+      "0": {
+        "title": "Prévoir la vérification du chauffe-eau",
+        "steps": {
+          "0": "Consulter la notice pour savoir quel entretien prévoir",
+          "1": "Prendre rendez-vous",
+          "2": "Noter la date de l’entretien"
+        }
+      }
+    }
+  },
+  "home-safety-devices": {
+    "name": "Sécurité du logement",
+    "description": "Teste les alarmes, vérifie les piles et les dates de remplacement. Ajoute les appareils que tu as chez toi.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Maison",
+    "options": {
+      "coAlarm": {
+        "label": "Détecteur de monoxyde de carbone",
+        "description": "Teste chaque mois ton détecteur de CO, seul ou combiné."
+      },
+      "fireExtinguisher": {
+        "label": "Extincteur",
+        "description": "Vérifie le manomètre, le scellé et la date d’entretien."
+      },
+      "leakSensors": {
+        "label": "Détecteurs de fuite d’eau",
+        "description": "Teste les détecteurs et change les piles si besoin."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Tester les détecteurs de fumée"
+      },
+      "1": {
+        "title": "Aspirer la poussière des détecteurs"
+      },
+      "2": {
+        "title": "Vérifier si des piles sont à changer dans les détecteurs de fumée"
+      },
+      "3": {
+        "title": "Vérifier les dates de remplacement des détecteurs"
+      },
+      "4": {
+        "title": "Tester le détecteur de monoxyde de carbone"
+      },
+      "5": {
+        "title": "Vérifier le manomètre et le scellé de l’extincteur"
+      },
+      "6": {
+        "title": "Tester les détecteurs de fuite d’eau",
+        "steps": {
+          "0": "Déclencher chaque détecteur",
+          "1": "Changer les piles faibles"
+        }
+      }
+    }
+  },
+  "water-filtration": {
+    "name": "Filtration de l’eau",
+    "description": "Change les cartouches et vérifie les fuites, sous l’évier ou sur l’installation centrale.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Filtration de l’eau",
+    "options": {
+      "softener": {
+        "label": "Adoucisseur d’eau",
+        "description": "Remets du sel et vérifie le bac à saumure."
+      },
+      "reverseOsmosis": {
+        "label": "Osmose inverse",
+        "description": "Remplace la membrane et désinfecte le réservoir."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Vérifier le filtre à sédiments"
+      },
+      "1": {
+        "title": "Vérifier le filtre à charbon"
+      },
+      "2": {
+        "title": "Vérifier l’étanchéité des raccords des filtres"
+      },
+      "3": {
+        "title": "Tester la qualité de l’eau"
+      },
+      "4": {
+        "title": "Remettre du sel dans l’adoucisseur"
+      },
+      "5": {
+        "title": "Vérifier qu’aucune croûte de sel ne s’est formée dans le bac"
+      },
+      "6": {
+        "title": "Désinfecter le réservoir"
+      },
+      "7": {
+        "title": "Remplacer la membrane d’osmose inverse"
+      }
+    }
+  },
+  "car": {
+    "name": "Voiture",
+    "description": "Pneus, essuie-glaces et papiers, avec des options pour les voitures thermiques, électriques ou hybrides.",
+    "inputLabel": "Nom ou immatriculation",
+    "defaultName": "Voiture",
+    "options": {
+      "combustion": {
+        "label": "Moteur essence ou diesel",
+        "description": "Vérifie l’huile, le filtre à air du moteur et les niveaux."
+      },
+      "ev": {
+        "label": "Électrique ou hybride",
+        "description": "Vérifie l’état de la batterie et le matériel de recharge."
+      },
+      "winterTires": {
+        "label": "Changement de pneus saisonnier",
+        "description": "Deux rappels par an pour changer de pneus."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Vérifier la pression et l’usure des pneus"
+      },
+      "1": {
+        "title": "Vérifier s’il faut permuter les pneus"
+      },
+      "2": {
+        "title": "Faire l’appoint de lave-glace"
+      },
+      "3": {
+        "title": "Vérifier les bornes de la batterie 12 V"
+      },
+      "4": {
+        "title": "Faire contrôler les freins"
+      },
+      "5": {
+        "title": "Changer le filtre d’habitacle"
+      },
+      "6": {
+        "title": "Vérifier les balais d’essuie-glace"
+      },
+      "7": {
+        "title": "Vérifier les dates liées à l’immatriculation et à l’assurance"
+      },
+      "8": {
+        "title": "Vérifier les niveaux de liquide de refroidissement et de frein"
+      },
+      "9": {
+        "title": "Vérifier si la vidange est à prévoir"
+      },
+      "10": {
+        "title": "Changer le filtre à air du moteur"
+      },
+      "11": {
+        "title": "Examiner le câble et la prise de recharge"
+      },
+      "12": {
+        "title": "Vérifier l’état de la batterie haute tension"
+      },
+      "13": {
+        "title": "Monter les pneus de saison",
+        "steps": {
+          "0": "Ranger l’autre jeu de pneus propre et sec"
+        }
+      }
+    }
+  },
+  "bicycle": {
+    "name": "Vélo",
+    "description": "Entretiens ton vélo. Ajoute l’assistance électrique et les freins hydrauliques si tu en as.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Vélo",
+    "options": {
+      "ebike": {
+        "label": "Assistance électrique",
+        "description": "Entretiens la batterie et vérifie les mises à jour du moteur."
+      },
+      "hydraulicBrakes": {
+        "label": "Freins à disque hydrauliques",
+        "description": "Purge annuelle et vérification des disques."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Vérifier la pression des pneus du vélo"
+      },
+      "1": {
+        "title": "Nettoyer et lubrifier la chaîne du vélo"
+      },
+      "2": {
+        "title": "Vérifier les plaquettes de frein du vélo"
+      },
+      "3": {
+        "title": "Vérifier le serrage des fixations du vélo"
+      },
+      "4": {
+        "title": "Vérifier l’usure de la chaîne du vélo"
+      },
+      "5": {
+        "title": "Nettoyer à fond la transmission du vélo"
+      },
+      "6": {
+        "title": "Prévoir une révision du vélo"
+      },
+      "7": {
+        "title": "Charger la batterie au niveau recommandé pour le stockage"
+      },
+      "8": {
+        "title": "Vérifier le logiciel et les branchements du moteur"
+      },
+      "9": {
+        "title": "Purger les freins hydrauliques"
+      }
+    }
+  },
+  "motorcycle": {
+    "name": "Moto",
+    "description": "Pneus, niveaux et renouvellements, avec des options pour la chaîne et le remisage.",
+    "inputLabel": "Nom ou immatriculation",
+    "defaultName": "Moto",
+    "options": {
+      "chainDrive": {
+        "label": "Transmission par chaîne",
+        "description": "Laisse cette option de côté si ta moto a une courroie ou un cardan."
+      },
+      "winterStorage": {
+        "label": "Remisage saisonnier",
+        "description": "Prépare la moto en fin de saison et entretiens la batterie."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Vérifier la pression et l’usure des pneus de la moto"
+      },
+      "1": {
+        "title": "Vérifier les freins de la moto"
+      },
+      "2": {
+        "title": "Vérifier le liquide de refroidissement de la moto"
+      },
+      "3": {
+        "title": "Vérifier la date de la prochaine vidange de la moto"
+      },
+      "4": {
+        "title": "Vérifier le filtre à air de la moto"
+      },
+      "5": {
+        "title": "Vérifier les dates liées à l’immatriculation et à l’assurance de la moto"
+      },
+      "6": {
+        "title": "Vérifier la chaîne de la moto"
+      },
+      "7": {
+        "title": "Préparer la moto pour le remisage"
+      }
+    }
+  },
+  "backup-system": {
+    "name": "Sauvegardes",
+    "description": "Vérifie que tes sauvegardes se font correctement et que tu peux récupérer tes fichiers.",
+    "inputLabel": "Nom",
+    "defaultName": "Sauvegarde maison",
+    "options": {
+      "offsite": {
+        "label": "Rotation des disques hors site",
+        "description": "Échange le disque conservé à l’extérieur du logement."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Vérifier que la sauvegarde locale s’est terminée"
+      },
+      "1": {
+        "title": "Vérifier que la sauvegarde en ligne s’est terminée"
+      },
+      "2": {
+        "title": "Essayer de restaurer un fichier sauvegardé"
+      },
+      "3": {
+        "title": "Vérifier l’état du disque de sauvegarde"
+      },
+      "4": {
+        "title": "Vérifier l’espace disponible pour les sauvegardes"
+      },
+      "5": {
+        "title": "Vérifier quels fichiers sont sauvegardés"
+      },
+      "6": {
+        "title": "Échanger le disque de sauvegarde hors site"
+      }
+    }
+  },
+  "computer": {
+    "name": "Ordinateur",
+    "description": "Mises à jour, espace disque et poussière. Précise si tu as un portable ou une tour.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Ordinateur",
+    "options": {
+      "laptop": {
+        "label": "Ordinateur portable",
+        "description": "Vérifie l’état de la batterie et entretiens la prise de charge."
+      },
+      "desktopTower": {
+        "label": "Tour",
+        "description": "Nettoie les filtres à poussière et les ventilateurs du boîtier."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Vérifier les mises à jour de l’ordinateur"
+      },
+      "1": {
+        "title": "Nettoyer le clavier et l’écran"
+      },
+      "2": {
+        "title": "Vérifier l’espace disque et les gros fichiers"
+      },
+      "3": {
+        "title": "Vérifier que les sauvegardes de l’ordinateur se font"
+      },
+      "4": {
+        "title": "Vérifier l’état des grilles d’aération"
+      },
+      "5": {
+        "title": "Vérifier l’état de la batterie du portable"
+      },
+      "6": {
+        "title": "Nettoyer la prise de charge"
+      },
+      "7": {
+        "title": "Nettoyer les filtres à poussière"
+      },
+      "8": {
+        "title": "Vérifier les ventilateurs du boîtier et du processeur"
+      }
+    }
+  },
+  "home-network": {
+    "name": "Réseau domestique",
+    "description": "Entretiens ton routeur et vérifie les appareils connectés. Ajoute un NAS ou des bornes Wi-Fi maillées si besoin.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Réseau domestique",
+    "options": {
+      "nas": {
+        "label": "NAS ou serveur domestique",
+        "description": "Vérifie l’état des disques, l’intégrité des données et les mises à jour."
+      },
+      "meshNodes": {
+        "label": "Bornes Wi-Fi maillées",
+        "description": "Vérifie l’emplacement et le signal des bornes supplémentaires."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Vérifier les mises à jour du routeur"
+      },
+      "1": {
+        "title": "Vérifier les appareils connectés au Wi-Fi"
+      },
+      "2": {
+        "title": "Vérifier la couverture Wi-Fi dans chaque pièce"
+      },
+      "3": {
+        "title": "Dépoussiérer les grilles du routeur et du commutateur"
+      },
+      "4": {
+        "title": "Changer le mot de passe du Wi-Fi invité"
+      },
+      "5": {
+        "title": "Vérifier l’état des disques et les données SMART"
+      },
+      "6": {
+        "title": "Lancer une vérification d’intégrité ou de parité"
+      },
+      "7": {
+        "title": "Mettre à jour le NAS et les conteneurs"
+      },
+      "8": {
+        "title": "Vérifier l’emplacement et le signal de chaque borne"
+      }
+    }
+  },
+  "pet-care": {
+    "name": "Soins des animaux",
+    "description": "Repas, eau et réserves, avec des promenades pour les chiens ou l’entretien de la litière pour les chats.",
+    "inputLabel": "Nom de l’animal",
+    "defaultName": "Animal",
+    "options": {
+      "walks": {
+        "label": "Promenades du chien",
+        "description": "Une sortie le matin et une le soir."
+      },
+      "litterBox": {
+        "label": "Bac à litière",
+        "description": "Retire les déjections chaque jour et change toute la litière régulièrement."
+      },
+      "grooming": {
+        "label": "Toilettage",
+        "description": "Brossage, griffes et rendez-vous de toilettage."
+      },
+      "crate": {
+        "label": "Cage ou sac de transport",
+        "description": "Nettoie la cage, la caisse ou le sac de transport."
+      },
+      "id": {
+        "label": "Médaille et puce",
+        "description": "Vérifie les coordonnées enregistrées."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Donner le repas du matin et changer l’eau"
+      },
+      "1": {
+        "title": "Donner le repas du soir et laver les gamelles"
+      },
+      "2": {
+        "title": "Vérifier les réserves de nourriture et les accessoires",
+        "steps": {
+          "0": "Vérifier ce qu’il reste à manger",
+          "1": "Ajouter ce qui manque à la liste de courses"
+        }
+      },
+      "3": {
+        "title": "Laver le couchage de l’animal"
+      },
+      "4": {
+        "title": "Sortir le chien le matin"
+      },
+      "5": {
+        "title": "Sortir le chien le soir"
+      },
+      "6": {
+        "title": "Retirer les déjections de la litière"
+      },
+      "7": {
+        "title": "Changer toute la litière et laver le bac"
+      },
+      "8": {
+        "title": "Brosser le pelage"
+      },
+      "9": {
+        "title": "Vérifier si les griffes doivent être coupées"
+      },
+      "10": {
+        "title": "Prendre rendez-vous pour le toilettage"
+      },
+      "11": {
+        "title": "Nettoyer la cage ou la caisse de transport"
+      },
+      "12": {
+        "title": "Vérifier les coordonnées de la médaille et de la puce"
+      }
+    }
+  },
+  "aquarium": {
+    "name": "Aquarium",
+    "description": "Teste l’eau, renouvelle-la en partie et entretiens le filtre à intervalles réguliers.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Aquarium",
+    "options": {
+      "saltwater": {
+        "label": "Eau de mer ou récif",
+        "description": "Vérifie la salinité, fais l’appoint et étalonne le matériel de mesure."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Tester l’eau de l’aquarium"
+      },
+      "1": {
+        "title": "Nettoyer les vitres de l’aquarium"
+      },
+      "2": {
+        "title": "Changer une partie de l’eau de l’aquarium",
+        "steps": {
+          "0": "Siphonner le substrat",
+          "1": "Compléter avec de l’eau traitée"
+        }
+      },
+      "3": {
+        "title": "Rincer les masses filtrantes dans l’eau de l’aquarium"
+      },
+      "4": {
+        "title": "Changer la cartouche ou la ouate filtrante"
+      },
+      "5": {
+        "title": "Vérifier le chauffage et le thermomètre"
+      },
+      "6": {
+        "title": "Tailler les plantes et nettoyer le décor"
+      },
+      "7": {
+        "title": "Vérifier la salinité et faire l’appoint d’eau"
+      },
+      "8": {
+        "title": "Étalonner le matériel de mesure"
+      }
+    }
+  },
+  "lawn-care": {
+    "name": "Entretien de la pelouse",
+    "description": "Tonds chaque semaine, vérifie l’arrosage deux fois par semaine et fais les bordures tous les quinze jours. Indique la saison de pousse pour prévoir la sortie et le rangement de la tondeuse.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Pelouse",
+    "tasks": {
+      "0": {
+        "title": "Tondre la pelouse",
+        "steps": {
+          "0": "Enlever les branches et les jouets",
+          "1": "Tondre l’herbe",
+          "2": "Balayer les résidus sur les allées"
+        }
+      },
+      "1": {
+        "title": "Vérifier si la pelouse a besoin d’eau",
+        "steps": {
+          "0": "Regarder s’il a plu récemment",
+          "1": "Vérifier l’humidité de la terre",
+          "2": "Adapter les horaires d’arrosage"
+        }
+      },
+      "2": {
+        "title": "Faire les bordures de la pelouse"
+      },
+      "3": {
+        "title": "Arracher les mauvaises herbes et repérer les zones dégarnies"
+      },
+      "4": {
+        "title": "Préparer la tondeuse",
+        "steps": {
+          "0": "Consulter la notice de la tondeuse",
+          "1": "Prévoir l’entretien de la lame si nécessaire",
+          "2": "Vérifier le nécessaire pour la première tonte"
+        }
+      },
+      "5": {
+        "title": "Nettoyer et ranger la tondeuse"
+      }
+    }
+  },
+  "pool-care": {
+    "name": "Entretien de la piscine",
+    "description": "Passe l’épuisette, teste l’eau et vérifie le filtre. Indique la saison de baignade pour ajouter la mise en service et l’hivernage.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Piscine",
+    "options": {
+      "cover": {
+        "label": "Bâche de piscine",
+        "description": "Vérifie l’état de la bâche toute l’année."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Prévoir la remise en service de la piscine"
+      },
+      "1": {
+        "title": "Passer l’épuisette et vider les paniers"
+      },
+      "2": {
+        "title": "Tester l’eau de la piscine et noter les résultats",
+        "description": "Suis le calendrier d’entretien de ta piscine."
+      },
+      "3": {
+        "title": "Brosser les parois de la piscine et passer l’aspirateur"
+      },
+      "4": {
+        "title": "Vérifier le filtre et la pompe de la piscine"
+      },
+      "5": {
+        "title": "Prévoir l’hivernage de la piscine"
+      },
+      "6": {
+        "title": "Vérifier l’état de la bâche de piscine"
+      }
+    }
+  },
+  "winter-upkeep": {
+    "name": "Neige et entretien d’hiver",
+    "description": "Surveille la météo et renouvelle les réserves. Indique les mois de neige pour prévoir de sortir et de ranger le matériel.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Entretien d’hiver",
+    "tasks": {
+      "0": {
+        "title": "Sortir le matériel d’hiver",
+        "steps": {
+          "0": "Vérifier les pelles et les grattoirs",
+          "1": "Installer un bac pour les bottes",
+          "2": "Vérifier la réserve de sel de déneigement"
+        }
+      },
+      "1": {
+        "title": "Vérifier la météo et décider qui déneige les allées"
+      },
+      "2": {
+        "title": "Vérifier les réserves pour la neige et compléter si besoin"
+      },
+      "3": {
+        "title": "Nettoyer le bac à bottes et les tapis de l’entrée"
+      },
+      "4": {
+        "title": "Faire sécher et ranger le matériel d’hiver"
+      }
+    }
+  },
+  "grill": {
+    "name": "Barbecue",
+    "description": "Entretiens la grille, le bac à graisse et les brûleurs. Choisis ton combustible pour ajouter les bonnes vérifications.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Barbecue",
+    "options": {
+      "gas": {
+        "label": "Gaz ou propane",
+        "description": "Vérifie les fuites et le niveau de la bouteille."
+      },
+      "charcoal": {
+        "label": "Charbon de bois",
+        "description": "Vide le bac à cendres."
+      },
+      "pellet": {
+        "label": "Granulés",
+        "description": "Nettoie le creuset et renouvelle les granulés."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Nettoyer les grilles du barbecue"
+      },
+      "1": {
+        "title": "Vider le bac à graisse"
+      },
+      "2": {
+        "title": "Essuyer le barbecue et vérifier la housse"
+      },
+      "3": {
+        "title": "Vérifier les brûleurs du barbecue"
+      },
+      "4": {
+        "title": "Nettoyer le barbecue à fond"
+      },
+      "5": {
+        "title": "Vérifier le niveau de propane"
+      },
+      "6": {
+        "title": "Vérifier l’étanchéité du tuyau de gaz et des raccords"
+      },
+      "7": {
+        "title": "Vider le bac à cendres"
+      },
+      "8": {
+        "title": "Aspirer le creuset et retirer les vieux granulés"
+      }
+    }
+  },
+  "lawn-mower": {
+    "name": "Tondeuse",
+    "description": "Entretiens le carter, la lame et le moteur. Choisis le modèle à essence ou à batterie.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Tondeuse",
+    "options": {
+      "gasEngine": {
+        "label": "Moteur à essence",
+        "description": "Huile, filtre à air, bougie et stockage du carburant."
+      },
+      "batteryMower": {
+        "label": "Modèle à batterie",
+        "description": "Charge la batterie et prépare-la pour l’hiver."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Enlever l’herbe coupée sous le carter"
+      },
+      "1": {
+        "title": "Faire vérifier la lame et les fixations"
+      },
+      "2": {
+        "title": "Vérifier les roues et la hauteur de coupe"
+      },
+      "3": {
+        "title": "Prévoir l’entretien de la lame"
+      },
+      "4": {
+        "title": "Vidanger l’huile moteur"
+      },
+      "5": {
+        "title": "Remplacer le filtre à air et la bougie"
+      },
+      "6": {
+        "title": "Ajouter du stabilisateur au carburant avant le remisage"
+      },
+      "7": {
+        "title": "Charger la batterie pour le stockage"
+      }
+    }
+  },
+  "camping-gear": {
+    "name": "Matériel de camping",
+    "description": "Vérifie la tente, les sacs de couchage et les réserves entre deux sorties.",
+    "inputLabel": "Nom ou emplacement",
+    "defaultName": "Matériel de camping",
+    "options": {
+      "waterFilter": {
+        "label": "Filtre à eau",
+        "description": "Rince le filtre à contre-courant et désinfecte-le."
+      },
+      "inflatables": {
+        "label": "Matelas gonflables",
+        "description": "Vérifie que les matelas ne fuient pas."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Faire l’inventaire du matériel de camping"
+      },
+      "1": {
+        "title": "Aérer et inspecter la tente"
+      },
+      "2": {
+        "title": "Laisser gonfler les sacs de couchage et les ranger sans les comprimer"
+      },
+      "3": {
+        "title": "Tester le réchaud et vérifier le combustible"
+      },
+      "4": {
+        "title": "Compléter les trousses de secours et de réparation"
+      },
+      "5": {
+        "title": "Changer les piles de la lampe frontale"
+      },
+      "6": {
+        "title": "Réimperméabiliser le double-toit et les coutures"
+      },
+      "7": {
+        "title": "Rincer le filtre à eau à contre-courant et le désinfecter"
+      },
+      "8": {
+        "title": "Vérifier si les matelas de camping fuient"
+      }
+    }
+  },
+  "documents-renewals": {
+    "name": "Papiers et renouvellements",
+    "description": "Vérifie tes passeports, permis et contrats avant qu’ils n’arrivent à échéance.",
+    "inputLabel": "Pour qui ou pour quoi ?",
+    "defaultName": "Foyer",
+    "options": {
+      "vehicleDocuments": {
+        "label": "Papiers du véhicule",
+        "description": "Immatriculation et contrôle technique."
+      },
+      "property": {
+        "label": "Logement ou bien immobilier",
+        "description": "Fais le point sur l’assurance et les contrats d’eau ou d’énergie."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Détruire les documents inutiles"
+      },
+      "1": {
+        "title": "Vérifier les dates d’expiration des passeports"
+      },
+      "2": {
+        "title": "Vérifier la date de validité du permis de conduire"
+      },
+      "3": {
+        "title": "Vérifier les garanties et les dates de renouvellement des assurances"
+      },
+      "4": {
+        "title": "Sauvegarder une copie des documents importants"
+      },
+      "5": {
+        "title": "Vérifier les bénéficiaires et les contacts d’urgence"
+      },
+      "6": {
+        "title": "Mettre à jour l’immatriculation du véhicule"
+      },
+      "7": {
+        "title": "Vérifier le contrat d’assurance habitation"
+      },
+      "8": {
+        "title": "Vérifier les contrats d’eau, d’énergie et d’Internet"
+      }
+    }
+  },
+  "money-review": {
+    "name": "Factures et budget",
+    "description": "Vérifie les factures de la semaine, puis fais le point chaque mois sur tes dépenses et abonnements.",
+    "inputLabel": "Pour qui ou pour quoi ?",
+    "defaultName": "Foyer",
+    "options": {
+      "investments": {
+        "label": "Placements",
+        "description": "Passe en revue la répartition et les versements."
+      },
+      "taxes": {
+        "label": "Documents fiscaux",
+        "description": "Classe les justificatifs jusqu’à la déclaration annuelle."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Vérifier les factures à payer cette semaine",
+        "steps": {
+          "0": "Vérifier les dates et les montants",
+          "1": "Confirmer les paiements programmés",
+          "2": "Ajouter des rappels pour ce qu’il reste à payer"
+        }
+      },
+      "1": {
+        "title": "Faire le point sur les dépenses du mois",
+        "steps": {
+          "0": "Comparer les relevés avec les justificatifs",
+          "1": "Repérer les paiements inconnus",
+          "2": "Comparer les totaux au budget"
+        }
+      },
+      "2": {
+        "title": "Vérifier les abonnements et les essais gratuits",
+        "steps": {
+          "0": "Revoir les prélèvements récurrents",
+          "1": "Vérifier les dates de fin des essais",
+          "2": "Résilier les services inutilisés"
+        }
+      },
+      "3": {
+        "title": "Vérifier la répartition des placements"
+      },
+      "4": {
+        "title": "Vérifier les versements pour la retraite"
+      },
+      "5": {
+        "title": "Classer les justificatifs et les documents fiscaux"
+      },
+      "6": {
+        "title": "Préparer les documents pour la déclaration annuelle"
+      }
+    }
+  },
+  "digital-security": {
+    "name": "Sécurité numérique",
+    "description": "Vérifie les accès aux comptes, les alertes de connexion et les moyens de récupération.",
+    "inputLabel": "Pour qui ou pour quoi ?",
+    "defaultName": "Foyer",
+    "options": {
+      "domains": {
+        "label": "Domaines et certificats",
+        "description": "Vérifie les échéances si tu gères tes propres domaines."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Vérifier si des comptes figurent dans une fuite de données"
+      },
+      "1": {
+        "title": "Repérer les mots de passe faibles ou réutilisés dans le gestionnaire"
+      },
+      "2": {
+        "title": "Vérifier les accès des applications tierces"
+      },
+      "3": {
+        "title": "Vérifier les alertes de connexion inhabituelle"
+      },
+      "4": {
+        "title": "Vérifier les codes de secours de la validation en deux étapes"
+      },
+      "5": {
+        "title": "Vérifier l’e-mail et le téléphone de récupération du compte"
+      },
+      "6": {
+        "title": "Vérifier les dates d’expiration du domaine et du certificat"
+      }
+    }
+  },
+  "bin-night": {
+    "weekLabel": "Jours de collecte",
+    "name": "Poubelles et tri",
+    "description": "Sors les bacs la veille de la collecte et rentre-les le lendemain.",
+    "inputLabel": "Quel logement ?",
+    "defaultName": "Maison",
+    "options": {
+      "compost": {
+        "label": "Compost",
+        "description": "Sors les déchets alimentaires ou du jardin."
+      },
+      "wash": {
+        "label": "Nettoyage mensuel",
+        "description": "Rince et sèche les bacs vides."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Sortir le bac à ordures",
+        "steps": {
+          "0": "Vider les petites poubelles",
+          "1": "Changer les sacs",
+          "2": "Sortir le bac au bord de la rue"
+        }
+      },
+      "1": {
+        "title": "Sortir les bacs de tri",
+        "steps": {
+          "0": "Aplatir les cartons",
+          "1": "Rassembler les bouteilles et les canettes"
+        }
+      },
+      "2": {
+        "title": "Rentrer les bacs"
+      },
+      "3": {
+        "title": "Sortir le bac à compost"
+      },
+      "4": {
+        "title": "Laver les bacs"
+      }
+    }
+  },
+  "shared-home": {
+    "name": "Tâches en colocation",
+    "description": "Répartis le ménage des pièces communes, renouvelle les produits de base et règle les dépenses à plusieurs.",
+    "inputLabel": "Quelle colocation ?",
+    "defaultName": "Maison",
+    "options": {
+      "expenses": {
+        "label": "Factures communes",
+        "description": "Faites le point sur les achats et les factures du logement."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Laisser la cuisine commune prête pour le petit-déjeuner",
+        "steps": {
+          "0": "Vider l’évier",
+          "1": "Essuyer le plan de travail",
+          "2": "Sortir les poubelles pleines"
+        }
+      },
+      "1": {
+        "title": "Nettoyer la salle de bain commune",
+        "steps": {
+          "0": "Nettoyer le lavabo et les toilettes",
+          "1": "Frotter la douche",
+          "2": "Remettre du savon et du papier toilette"
+        }
+      },
+      "2": {
+        "title": "Ranger et aspirer les pièces communes"
+      },
+      "3": {
+        "title": "Renouveler les produits communs",
+        "steps": {
+          "0": "Vérifier le savon et les articles en papier",
+          "1": "Vérifier les sacs poubelle et les produits ménagers",
+          "2": "Ajouter ce qui manque à la liste commune"
+        }
+      },
+      "4": {
+        "title": "Régler les dépenses communes",
+        "steps": {
+          "0": "Rassembler les tickets et les factures",
+          "1": "Répartir les frais",
+          "2": "Confirmer les paiements"
+        }
+      }
+    }
+  },
+  "workday": {
+    "weekLabel": "Jours de travail",
+    "name": "Fin de journée de travail",
+    "description": "Note ce qui reste en cours et choisis par quoi commencer demain.",
+    "inputLabel": "Pour qui ?",
+    "defaultName": "Moi",
+    "options": {
+      "desk": {
+        "label": "Bureau",
+        "description": "Dégage ton espace de travail pour demain."
+      },
+      "review": {
+        "label": "Le point du vendredi",
+        "description": "Vérifie tes prochains engagements."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Boucler la journée de travail",
+        "steps": {
+          "0": "Envoyer les réponses promises",
+          "1": "Noter les questions en suspens",
+          "2": "Enregistrer et fermer les fichiers de travail"
+        }
+      },
+      "1": {
+        "title": "Choisir la première tâche de demain",
+        "steps": {
+          "0": "Vérifier la prochaine réunion",
+          "1": "Noter la première action"
+        }
+      },
+      "2": {
+        "title": "Dégager le bureau et brancher les appareils"
+      },
+      "3": {
+        "title": "Vérifier les échéances de la semaine prochaine"
+      }
+    }
+  },
+  "houseplants": {
+    "name": "Plantes d’intérieur",
+    "description": "Vérifie la terre avant d’arroser et surveille l’état des feuilles.",
+    "inputLabel": "Plante ou pièce",
+    "defaultName": "Plantes",
+    "options": {
+      "repot": {
+        "label": "Rempotage",
+        "description": "Vérifie quelles plantes ont besoin d’un pot plus grand."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Vérifier la terre et arroser si besoin",
+        "steps": {
+          "0": "Vérifier chaque pot séparément",
+          "1": "Arroser les plantes qui en ont besoin",
+          "2": "Vider l’eau stagnante des soucoupes"
+        }
+      },
+      "1": {
+        "title": "Chercher des parasites sur les feuilles et les tiges"
+      },
+      "2": {
+        "title": "Dépoussiérer les feuilles et tourner les pots"
+      },
+      "3": {
+        "title": "Vérifier les racines et la taille des pots"
+      }
+    }
+  },
+  "garden-care": {
+    "name": "Potager",
+    "description": "Fais le tour du potager, désherbe petit à petit et récolte ce qui est mûr.",
+    "inputLabel": "Quelle parcelle ?",
+    "defaultName": "Potager",
+    "options": {
+      "supports": {
+        "label": "Plantes grimpantes",
+        "description": "Vérifie les attaches, les tuteurs et les treillis."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Vérifier l’humidité du sol et arroser si besoin"
+      },
+      "1": {
+        "title": "Récolter les légumes mûrs"
+      },
+      "2": {
+        "title": "Désherber et repérer les parasites"
+      },
+      "3": {
+        "title": "Attacher les nouvelles pousses et vérifier les supports"
+      }
+    }
+  },
+  "inbox": {
+    "name": "Papiers et courses du quotidien",
+    "description": "Garde un moment dans la semaine pour le courrier, les rendez-vous, les courses et les retours.",
+    "inputLabel": "Pour qui ?",
+    "defaultName": "Moi",
+    "options": {
+      "returns": {
+        "label": "Retours d’achats",
+        "description": "Regroupe les colis pour faire un seul trajet."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Trier le courrier et répondre aux messages en attente",
+        "steps": {
+          "0": "Ouvrir les lettres et parcourir les e-mails",
+          "1": "Répondre ou créer une tâche avec une échéance",
+          "2": "Classer les documents à garder"
+        }
+      },
+      "1": {
+        "title": "Prendre les rendez-vous et prévoir les courses",
+        "steps": {
+          "0": "Vérifier les horaires d’ouverture",
+          "1": "Prévoir les retraits et les dépôts",
+          "2": "Ajouter les courses à l’agenda"
+        }
+      },
+      "2": {
+        "title": "Vérifier les délais de retour et préparer les colis",
+        "steps": {
+          "0": "Retrouver les justificatifs d’achat",
+          "1": "Emballer les articles et coller les étiquettes de retour",
+          "2": "Poser les colis près de la porte"
+        }
+      }
+    }
+  },
+  "guest-room": {
+    "name": "Préparer la chambre d’amis",
+    "description": "Une liste pour le week-end : linge propre, produits de toilette et dernier tour de la chambre.",
+    "inputLabel": "Quelle chambre ?",
+    "defaultName": "Chambre d’amis",
+    "options": {
+      "kitchen": {
+        "label": "Cuisine des invités",
+        "description": "Pour un logement séparé ou une location."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Refaire le lit des invités",
+        "steps": {
+          "0": "Enlever et laver le linge utilisé",
+          "1": "Faire le lit",
+          "2": "Laisser des serviettes propres"
+        }
+      },
+      "1": {
+        "title": "Préparer la salle de bain des invités",
+        "steps": {
+          "0": "Nettoyer le lavabo, la douche et les toilettes",
+          "1": "Remettre du savon et du papier toilette",
+          "2": "Vider la poubelle"
+        }
+      },
+      "2": {
+        "title": "Vérifier la chambre avant l’arrivée",
+        "steps": {
+          "0": "Vérifier s’il reste des affaires dans les tiroirs",
+          "1": "Dépoussiérer et passer l’aspirateur",
+          "2": "Vérifier les lampes et les prises",
+          "3": "Laisser les identifiants du Wi-Fi"
+        }
+      },
+      "3": {
+        "title": "Réapprovisionner la cuisine des invités",
+        "steps": {
+          "0": "Vérifier la vaisselle et les verres",
+          "1": "Remettre du café et du thé",
+          "2": "Vider le frigo"
+        }
+      }
+    }
+  }
+}

@@ -1,127 +1,162 @@
 {
   "edit": {
-    "title": "سجل المهام",
-    "completedDate": "تاريخ الانتهاء",
+    "title": "تعديل السجل",
+    "completedDate": "تاريخ الإتمام",
     "note": "ملاحظة",
-    "additionalNotes": "ملاحظات إضافية",
-    "deleteTitle": "حذف السجل",
-    "deleteMessage": "هل أنت متأكد من أنك تريد حذف هذا السجل؟"
+    "additionalNotes": "ملاحظات",
+    "deleteTitle": "حذف السجل؟",
+    "deleteMessage": "لا يمكن التراجع عن الحذف."
   },
   "status": {
-    "inProgress": "قيد التقدم",
-    "completed": "مكتمل",
-    "skipped": "تخطي",
-    "pendingApproval": "في انتظار الموافقة",
-    "rejected": "مرفوض",
-    "missed": "فائتة",
-    "rescheduled": "إعادة جدولة",
+    "inProgress": "قيد العمل",
+    "completed": "مكتملة",
+    "skipped": "تم تخطّيها",
+    "pendingApproval": "بانتظار الموافقة",
+    "rejected": "مرفوضة",
+    "missed": "فات موعدها",
+    "rescheduled": "تغيّر موعدها",
     "scheduled": "مجدولة"
   },
   "badge": {
-    "onTime": "في الوقت المحدد",
-    "onTimeLabel": "في الوقت المناسب"
+    "onTime": "في الموعد",
+    "onTimeLabel": "في الموعد"
   },
   "card": {
-    "wasDue": "كان مستحقا {{date}}",
-    "daysBeforeDue_one": "{{count}}d قبل تاريخ الاستحقاق",
-    "daysBeforeDue_other": "{{count}}d قبل تاريخ الاستحقاق",
-    "daysAfterDue_one": "{{count}}d بعد تاريخ الاستحقاق",
-    "daysAfterDue_other": "{{count}}d بعد تاريخ الاستحقاق",
-    "hoursBeforeDue_one": "قبل {{count}} ساعة من الاستحقاق",
-    "hoursBeforeDue_other": "قبل {{count}} ساعات من الاستحقاق",
-    "hoursAfterDue_one": "{{count}}ساعة بعد تاريخ الاستحقاق",
-    "hoursAfterDue_other": "{{count}}ساعة بعد تاريخ الاستحقاق",
-    "assignedTo": "تم تعيينه إلى {{name}}",
-    "points_one": "{{count}} نقطة",
-    "points_other": "{{count}} نقطة"
+    "wasDue": "كان الموعد {{date}}",
+    "daysBeforeDue_zero": "في الموعد",
+    "daysBeforeDue_one": "قبل الموعد بيوم",
+    "daysBeforeDue_two": "قبل الموعد بيومين",
+    "daysBeforeDue_few": "قبل الموعد بـ {{count}} أيام",
+    "daysBeforeDue_many": "قبل الموعد بـ {{count}} يومًا",
+    "daysBeforeDue_other": "قبل الموعد بـ {{count}} يوم",
+    "daysAfterDue_zero": "في الموعد",
+    "daysAfterDue_one": "بعد الموعد بيوم",
+    "daysAfterDue_two": "بعد الموعد بيومين",
+    "daysAfterDue_few": "بعد الموعد بـ {{count}} أيام",
+    "daysAfterDue_many": "بعد الموعد بـ {{count}} يومًا",
+    "daysAfterDue_other": "بعد الموعد بـ {{count}} يوم",
+    "hoursBeforeDue_zero": "في الموعد",
+    "hoursBeforeDue_one": "قبل الموعد بساعة",
+    "hoursBeforeDue_two": "قبل الموعد بساعتين",
+    "hoursBeforeDue_few": "قبل الموعد بـ {{count}} ساعات",
+    "hoursBeforeDue_many": "قبل الموعد بـ {{count}} ساعة",
+    "hoursBeforeDue_other": "قبل الموعد بـ {{count}} ساعة",
+    "hoursAfterDue_zero": "في الموعد",
+    "hoursAfterDue_one": "بعد الموعد بساعة",
+    "hoursAfterDue_two": "بعد الموعد بساعتين",
+    "hoursAfterDue_few": "بعد الموعد بـ {{count}} ساعات",
+    "hoursAfterDue_many": "بعد الموعد بـ {{count}} ساعة",
+    "hoursAfterDue_other": "بعد الموعد بـ {{count}} ساعة",
+    "assignedTo": "مسندة إلى ⁨{{name}}⁩",
+    "points_zero": "بلا نقاط",
+    "points_one": "★ نقطة واحدة",
+    "points_two": "★ نقطتان",
+    "points_few": "★ {{count}} نقاط",
+    "points_many": "★ {{count}} نقطة",
+    "points_other": "★ {{count}} نقطة"
   },
   "detail": {
-    "title": "تفاصيل النشاط",
-    "openTask": "فتح مهمة",
-    "editEntry": "تعديل المدخل",
-    "performedBy": "منفذ بواسطة",
-    "assignedTo": "تم تعيينه إلى",
+    "title": "التفاصيل",
+    "openTask": "فتح المهمة",
+    "editEntry": "تعديل السجل",
+    "performedBy": "أتمّها",
+    "assignedTo": "مسندة إلى",
     "lastUpdated": "آخر تحديث",
     "duration": "المدة",
     "pointsEarned": "النقاط المكتسبة",
-    "points_one": "{{count}} pt",
-    "points_other": "{{count}} pts",
+    "points_zero": "بلا نقاط",
+    "points_one": "نقطة واحدة",
+    "points_two": "نقطتان",
+    "points_few": "{{count}} نقاط",
+    "points_many": "{{count}} نقطة",
+    "points_other": "{{count}} نقطة",
     "note": "ملاحظة",
     "reason": "السبب",
-    "notes": "ملاحظات"
+    "notes": "ملاحظات",
+    "previousDue": "الموعد السابق",
+    "when": "الوقت"
   },
   "charts": {
-    "noData": "لا توجد بيانات متاحة",
-    "noLabels": "لا توجد تسميات",
-    "unassigned": "غير مسند",
+    "noData": "لا شيء لعرضه بعد",
+    "noLabels": "بلا وسوم",
+    "unassigned": "بلا إسناد",
     "unknownTask": "مهمة غير معروفة",
-    "late": "متأخر",
+    "late": "متأخرة",
     "status": {
       "title": "الحالة",
-      "description": "حالة المهام المكتملة"
+      "description": "حسب الحالة"
     },
     "due": {
-      "title": "تاريخ الاستحقاق",
-      "description": "تاريخ الاستحقاق للمهام الحالية"
+      "title": "الموعد",
+      "description": "حسب الموعد"
     },
     "priority": {
       "title": "الأولوية",
-      "description": "المهام حسب الأولوية"
+      "description": "حسب الأولوية"
     },
     "labels": {
-      "title": "التسميات",
-      "description": "المهام حسب التسميات"
+      "title": "الوسوم",
+      "description": "حسب الوسم"
     },
     "labelsDuration": {
-      "title": "التسميات (الوقت)",
-      "description": "الوقت الذي تستغرقه التسميات (ساعات)"
+      "title": "الوسوم (الوقت)",
+      "description": "عدد الساعات لكل وسم"
     },
     "tasksTime": {
       "title": "المهام (الوقت)",
-      "description": "الوقت الذي تستغرقه المهام الفردية (الساعات)"
+      "description": "عدد الساعات لكل مهمة"
     },
     "assigneeBreakdown": {
-      "title": "من قبل المحال إليه",
-      "description": "المهام المجمعة حسب المحال إليه"
-    }
+      "title": "الأشخاص",
+      "description": "حسب الشخص"
+    },
+    "title": "ملخّص السجل",
+    "timing": {
+      "title": "وقت الإتمام"
+    },
+    "early": "قبل الموعد"
   },
   "filter": {
     "status": "الحالة",
-    "pending": "معلق",
-    "labels": "التسميات",
-    "hasNotes": "لديه ملاحظات",
-    "hasPoints": "لديه نقاط",
+    "pending": "معلّقة",
+    "labels": "الوسوم",
+    "hasNotes": "مع ملاحظات",
+    "hasPoints": "مع نقاط",
     "timePeriod": "الفترة الزمنية",
-    "user": "المستخدم",
-    "completedBy": "مكتملة بواسطة",
-    "completedAt": "اكتمل في"
+    "user": "الشخص",
+    "completedBy": "أتمّها",
+    "completedAt": "وقت الإتمام"
   },
   "period": {
-    "days_one": "{{count}} Day",
-    "days_other": "{{count}} أيام",
-    "allTime": "كل الوقت"
+    "days_zero": "اليوم",
+    "days_one": "يوم واحد",
+    "days_two": "يومان",
+    "days_few": "{{count}} أيام",
+    "days_many": "{{count}} يومًا",
+    "days_other": "{{count}} يوم",
+    "allTime": "كل الفترات"
   },
   "search": {
-    "placeholder": "سجل البحث...",
+    "placeholder": "البحث في السجل…",
     "clear": "مسح البحث"
   },
   "sort": {
-    "date": "تاريخ مكتمل",
+    "date": "تاريخ الإتمام",
     "updatedDate": "تاريخ التحديث",
-    "performer": "مكتملة بواسطة",
+    "performer": "أتمّها",
     "status": "الحالة",
     "points": "النقاط"
   },
   "activities": {
-    "title": "الأنشطة",
-    "subtitle": "شاهد ما تم اكتماله، تخطي، أو لم يتم اكتماله،",
-    "emptyTitle": "لا يوجد نشاط في هذا النطاق",
-    "emptyDescriptionEveryone": "لم يكتمل أي شيء من قبل أي شخص في دائرتك {{period}}. جرب نطاق زمني أوسع أو عضو مختلف.",
-    "emptyDescriptionMember": "لم يكتمل أي شيء بواسطة {{name}} {{period}}. جرب نطاق زمني أوسع أو عضو مختلف.",
+    "title": "السجل",
+    "subtitle": "المهام التي تمّت أو تم تخطّيها أو فات موعدها",
+    "emptyTitle": "لا سجلات هنا بعد",
+    "emptyDescriptionEveryone": "لم تُتمّ أي مهمة {{period}}. جرّب فترة أطول.",
+    "emptyDescriptionMember": "لم يتمّ ⁨{{name}}⁩ أي مهمة {{period}}. جرّب فترة أطول.",
     "periodSoFar": "حتى الآن",
-    "periodLastDays": "في آخر أيام {{count}}",
+    "periodLastDays": "خلال الأيام الـ {{count}} الماضية",
     "unknownMember": "هذا العضو",
-    "searchPlaceholder": "البحث عن الأنشطة...",
+    "searchPlaceholder": "البحث في السجل",
     "sort": {
       "date": "التاريخ",
       "name": "اسم المهمة",
@@ -130,45 +165,96 @@
     }
   },
   "title": {
-    "activity": "نشاط المهمة"
+    "activity": "السجل"
   },
   "noResults": {
     "clear": "مسح الفلاتر"
   },
   "toast": {
     "updateQueued": {
-      "title": "تاريخ تحديث قائمة الانتظار",
-      "message": "أنت غير متصل. سيتم مزامنة تحديث التاريخ عند استعادة الاتصال."
+      "title": "تم الحفظ دون اتصال",
+      "message": "ستتم المزامنة عند عودة الاتصال."
     },
     "updated": {
       "title": "تم تحديث السجل"
     },
     "deleteQueued": {
-      "title": "سجل حذف قائمة الانتظار",
-      "message": "أنت غير متصل. سيتم مزامنة حذف السجل عند استعادة الاتصال."
+      "title": "تم الحذف دون اتصال",
+      "message": "ستتم المزامنة عند عودة الاتصال."
     },
     "deleted": {
       "title": "تم حذف السجل"
     }
   },
   "delete": {
-    "title": "حذف سجل السجل",
-    "message": "هل أنت متأكد من أنك تريد حذف سجل هذه المهمة؟"
+    "title": "حذف السجل؟",
+    "message": "لا يمكن التراجع عن الحذف."
   },
   "empty": {
-    "title": "لا يوجد تاريخ بعد",
-    "description": "في كل مرة تكتمل هذه المهمة أو تتزلى، تهبط هنا مع من قام بها ومتى لم يحدث شيء بعد.",
+    "title": "لا سجل بعد",
+    "description": "تظهر هنا كل مرة تُتمّ فيها المهمة أو يُتخطّى موعدها.",
     "backToTasks": "العودة إلى المهام",
-    "noResultsTitle": "لا يوجد سجل يطابق هذه الفلاتر",
-    "noResultsDescription": "هناك تاريخ هنا، ولكن لا أحد منها يناسب الفلاتر الموجودة حاليا."
+    "noResultsTitle": "لا سجلات مطابقة",
+    "noResultsDescription": "جرّب إزالة أحد الفلاتر."
+  },
+  "summary": {
+    "done_zero": "لم تُتمّ بعد",
+    "done_one": "تمّت مرة واحدة",
+    "done_two": "تمّت مرتين",
+    "done_few": "تمّت {{count}} مرات",
+    "done_many": "تمّت {{count}} مرة",
+    "done_other": "تمّت {{count}} مرة",
+    "doneRecently_zero": "لم تُتمّ خلال الأيام الـ {{days}} الماضية",
+    "doneRecently_one": "تمّت مرة خلال الأيام الـ {{days}} الماضية",
+    "doneRecently_two": "تمّت مرتين خلال الأيام الـ {{days}} الماضية",
+    "doneRecently_few": "تمّت {{count}} مرات خلال الأيام الـ {{days}} الماضية",
+    "doneRecently_many": "تمّت {{count}} مرة خلال الأيام الـ {{days}} الماضية",
+    "doneRecently_other": "تمّت {{count}} مرة خلال الأيام الـ {{days}} الماضية",
+    "notDoneRecently_zero": "لم تُتمّ اليوم",
+    "notDoneRecently_one": "لم تُتمّ خلال اليوم الماضي",
+    "notDoneRecently_two": "لم تُتمّ خلال اليومين الماضيين",
+    "notDoneRecently_few": "لم تُتمّ خلال آخر {{count}} أيام",
+    "notDoneRecently_many": "لم تُتمّ خلال آخر {{count}} يومًا",
+    "notDoneRecently_other": "لم تُتمّ خلال الأيام الـ {{count}} الماضية",
+    "pace_zero": "عادةً في اليوم نفسه",
+    "pace_one": "كل يوم تقريبًا",
+    "pace_two": "كل يومين تقريبًا",
+    "pace_few": "كل {{count}} أيام تقريبًا",
+    "pace_many": "كل {{count}} يومًا تقريبًا",
+    "pace_other": "كل {{count}} يوم تقريبًا",
+    "onTime": "في الموعد عادةً",
+    "late_zero": "في الموعد عادةً",
+    "late_one": "تتأخر يومًا عادةً",
+    "late_two": "تتأخر يومين عادةً",
+    "late_few": "تتأخر {{count}} أيام عادةً",
+    "late_many": "تتأخر {{count}} يومًا عادةً",
+    "late_other": "تتأخر {{count}} يوم عادةً",
+    "early_zero": "في الموعد عادةً",
+    "early_one": "تمّت قبل الموعد بيوم عادةً",
+    "early_two": "تمّت قبل الموعد بيومين عادةً",
+    "early_few": "تمّت قبل الموعد بـ {{count}} أيام عادةً",
+    "early_many": "تمّت قبل الموعد بـ {{count}} يومًا عادةً",
+    "early_other": "تمّت قبل الموعد بـ {{count}} يوم عادةً",
+    "recent_zero": "لا مرات سابقة",
+    "recent_one": "آخر مرة",
+    "recent_two": "آخر مرتين",
+    "recent_few": "آخر {{count}} مرات",
+    "recent_many": "آخر {{count}} مرة",
+    "recent_other": "آخر {{count}} مرة"
   },
   "noteViewer": {
     "updatedAt": "تم التحديث في {{date}}"
   },
   "plan": {
-    "lockedTitle": "يتم الاحتفاظ بالتاريخ الأقدم لمدة {{days}} يومًا في الخطة المجانية",
-    "allLockedTitle": "سجل هذه المهمة أقدم من {{days}} يومًا",
-    "lockedDescription": "قد تُحذف الإدخالات الأقدم من {{days}} يومًا نهائيًا. قم بالترقية إلى Plus للاحتفاظ بتاريخك الكامل.",
-    "unlock": "الترقية إلى Plus"
-  }
+    "lockedTitle": "الخطة المجانية تحفظ آخر {{days}} يومًا من السجل",
+    "allLockedTitle": "هذا السجل أقدم من {{days}} يومًا",
+    "lockedDescription": "قد تُحذف السجلات الأقدم من {{days}} يومًا نهائيًا. اشترك في Donetick Plus للاحتفاظ بها.",
+    "unlock": "الترقية إلى Donetick Plus"
+  },
+  "earned_zero": "بلا نقاط",
+  "earned_one": "⁦+{{count}}⁩ نقطة",
+  "earned_two": "⁦+{{count}}⁩ نقطتان",
+  "earned_few": "⁦+{{count}}⁩ نقاط",
+  "earned_many": "⁦+{{count}}⁩ نقطة",
+  "earned_other": "⁦+{{count}}⁩ نقطة"
 }

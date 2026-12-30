@@ -1,4 +1,38 @@
 {
+  "permissionDenied": {
+    "title": "لا يمكنك تغيير هذا العنصر",
+    "itemDescription": "يمكن لمن أنشأه وحده تعديله أو حذفه.",
+    "labelDescription": "يمكن لمن أنشأ الوسم وحده تعديله أو حذفه. يمكنك استخدامه.",
+    "projectDescription": "يمكن لمن أنشأ المشروع وحده تعديله أو حذفه. يمكنك فتحه.",
+    "historyManageTitle": "لا يمكنك تغيير هذا السجل",
+    "historyManageDescription": "تواصل مع أحد مسؤولي الدائرة إذا وجدت مشكلة.",
+    "historyDeleteTitle": "لا يمكنك حذف هذا السجل",
+    "historyDeleteDescription": "اطلب ذلك ممن أنشأ المهمة أو من أحد مسؤولي الدائرة.",
+    "historyTitle": "لا يمكنك تعديل هذا السجل",
+    "historyDescription": "التعديل متاح لمن أتمّ المهمة أو لمن كانت مسندة إليه وقتها أو لأحد مسؤولي الدائرة أو مديريها.",
+    "taskTitle": "لا يمكنك تعديل هذه المهمة",
+    "taskDescription": "يمكن لمن أنشأ المهمة أو لأحد مسؤولي الدائرة تعديلها.",
+    "dismiss": "حسنًا",
+    "moreActions": "إجراءات أخرى لـ ⁨{{name}}⁩"
+  },
+  "itemPrivacy": {
+    "share": "مشاركة مع الدائرة",
+    "private": "خاص",
+    "shared": "مشترك مع الدائرة",
+    "privateHint": "يمكنك وحدك رؤيته.",
+    "sharedHint": "يراه كل أفراد دائرتك ويمكنك وحدك تعديله.",
+    "labelHint": "يُخفى الوسم وحده وتبقى مهامه ظاهرة."
+  },
+  "shortcutTips": {
+    "title": "اختصارات لوحة المفاتيح",
+    "hide": "إخفاء الآن",
+    "search": "بحث",
+    "goTo": "الانتقال إلى صفحة",
+    "addTask": "إضافة مهمة",
+    "addTaskFull": "إضافة مهمة بكل الخيارات",
+    "closeTask": "إغلاق المهمة",
+    "show": "عرض هذه القائمة"
+  },
   "save": "حفظ",
   "cancel": "إلغاء",
   "delete": "حذف",
@@ -6,10 +40,19 @@
   "close": "إغلاق",
   "confirm": "تأكيد",
   "loading": "جارٍ التحميل...",
+  "taskDetails": "تفاصيل المهمة",
+  "resizeTaskPane": "تغيير حجم لوحة المهمة",
+  "resizeTaskPaneHint": "اسحب أو استخدم مفاتيح الأسهم لتغيير الحجم. انقر مرتين أو اضغط على Enter لاستعادة الحجم.",
+  "startupLabel": "جارٍ تحميل Donetick",
+  "startupCaption": "جارٍ التجهيز",
+  "actionFailed": "تعذّر تنفيذ الإجراء. حاول مجددًا.",
+  "profileUnavailable": "اتصل بالخادم وحاول تحميل ملفك الشخصي مجددًا.",
+  "tasksUnavailable": "تعذّر الوصول إلى الخادم. لا مهام محفوظة على هذا الجهاز.",
   "error": "خطأ",
   "success": "نجح",
   "warning": "تحذير",
   "colors": {
+    "Default": "افتراضي",
     "Salmon": "سالمون",
     "Teal": "أزرق مخضر",
     "Sky Blue": "أزرق سماء",
@@ -42,46 +85,66 @@
   "yes": "نعم",
   "no": "لا",
   "back": "رجوع",
+  "actions": "إجراءات",
   "backToCalendar": "العودة إلى التقويم",
   "logout": "تسجيل الخروج",
   "version": "النسخة",
   "navigation": {
     "search": "بحث",
     "allTasks": "المهام",
-    "home": "نظرة عامة",
-    "tasks": "مهام",
+    "home": "الرئيسية",
+    "tasks": "المهام",
     "more": "المزيد",
-    "mobileNavigation": "التنقل الأساسي",
-    "archived": "المؤرشفة",
+    "mobileNavigation": "التنقل الرئيسي",
+    "archived": "الأرشيف",
     "things": "الأشياء",
-    "labels": "التسميات",
+    "labels": "الوسوم",
     "projects": "المشاريع",
     "filters": "الفلاتر",
-    "activities": "الأنشطة",
+    "activities": "السجل",
     "points": "النقاط",
+    "rewards": "المكافآت",
     "settings": "الإعدادات",
     "openMenu": "فتح القائمة",
-    "collapseMenu": "طي القائمة",
+    "collapseMenu": "طيّ القائمة",
     "expandMenu": "توسيع القائمة",
     "primaryNavigation": "التنقل الرئيسي",
-    "profile": "الملف الشخصي"
+    "profile": "الملف الشخصي",
+    "today": "اليوم",
+    "upcoming": "الأيام السبعة القادمة",
+    "templates": "الروتينات"
   },
   "search": {
     "title": "بحث",
     "placeholder": "ابحث في Donetick",
-    "inputAriaLabel": "ابحث في المهام والسجل والمشاريع والتسميات والإعدادات",
+    "inputAriaLabel": "البحث في المهام والملاحظات والمشاريع والوسوم والأشخاص والإعدادات",
     "deviceNote": "يتم البحث في المحتوى المتوفر على هذا الجهاز",
+    "clearQuery": "مسح البحث",
+    "clearRecent": "مسح",
+    "clearRecentLabel": "مسح العناصر الأخيرة",
+    "assignedTasks": "عرض المهام المسندة إلى ⁨{{name}}⁩",
+    "showAll": "عرض الكل ({{count}})",
+    "showLess": "عرض أقل",
+    "archived": "مؤرشفة",
+    "archivesOn": "يشمل الأرشيف",
+    "exitMode": "الخروج من الانتقال السريع",
+    "createNamed": "إنشاء مهمة «⁨{{query}}⁩»",
     "escape": "Esc",
     "recent": "الأخيرة",
     "empty": {
       "title": "لا توجد نتائج مطابقة",
+      "searchArchived": "تضمين المهام المؤرشفة",
+      "noAction": "لا صفحات أو إجراءات مطابقة",
       "actionsSubtitle": "لا يوجد عرض أو إجراء مطابق. اضغط على المساحة الخلفية للبحث عن كل شيء."
     },
     "groups": {
+      "top": "أفضل نتيجة",
+      "shortcuts": "الاختصارات",
       "tasks": "المهام",
+      "archivedTasks": "المهام المؤرشفة",
       "history": "الملاحظات",
       "projects": "المشاريع",
-      "labels": "التسميات",
+      "labels": "الوسوم",
       "people": "الأشخاص",
       "settings": "الإعدادات",
       "actions": "إجراءات سريعة"
@@ -96,19 +159,32 @@
       "viewAllTasks": "عرض جميع المهام",
       "viewArchivedTasks": "عرض المهام المؤرشفة",
       "viewThings": "عرض الأشياء",
-      "viewLabels": "عرض التسميات",
+      "viewLabels": "عرض الوسوم",
       "viewProjects": "عرض المشاريع",
       "viewFilters": "عرض الفلاتر",
       "viewActivities": "عرض الأنشطة",
       "viewPoints": "عرض النقاط",
       "openSettings": "فتح الإعدادات",
       "filterTasks": "عرض المهام المطابقة لـ «{{query}}»",
-      "filterTasksSubtitle": "تصفية قائمة المهام"
+      "filterTasksSubtitle": "تصفية قائمة المهام",
+      "viewToday": "عرض مهام اليوم",
+      "viewUpcoming": "عرض الأيام السبعة القادمة",
+      "viewTemplates": "عرض الروتينات"
     },
     "footer": {
       "navigate": "تنقل",
       "open": "فتح",
+      "deviceResults_zero": "لا نتائج على هذا الجهاز",
+      "deviceResults_one": "نتيجة واحدة على هذا الجهاز",
+      "deviceResults_two": "نتيجتان على هذا الجهاز",
+      "deviceResults_few": "{{count}} نتائج على هذا الجهاز",
+      "deviceResults_many": "{{count}} نتيجة على هذا الجهاز",
+      "deviceResults_other": "{{count}} نتيجة على هذا الجهاز",
+      "results_zero": "لا نتائج",
       "results_one": "نتيجة واحدة",
+      "results_two": "نتيجتان",
+      "results_few": "{{count}} نتائج",
+      "results_many": "{{count}} نتيجة",
       "results_other": "{{count}} نتيجة",
       "typeToSearch": "اكتب للبحث",
       "slashHint": "/ للقفز إلى طريقة العرض"
@@ -118,6 +194,14 @@
         "label": "الذهاب إلى",
         "placeholder": "الانتقال إلى عرض أو إجراء"
       }
+    },
+    "untitled": "بلا عنوان",
+    "types": {
+      "task": "مهمة",
+      "note": "ملاحظة على مهمة",
+      "project": "مشروع",
+      "label": "وسم",
+      "person": "عضو في الدائرة"
     }
   },
   "policyUpdate": {
@@ -158,7 +242,7 @@
     },
     "review": {
       "title": "يسعدك أن تستمتع به!",
-      "subtitle": "التقييم أو النجم يساعد الآخرين على العثور على \"دونتيك\".",
+      "subtitle": "يساعد تقييمك الآخرين على العثور على Donetick.",
       "github": "ضع نجمة على GitHub",
       "appStore": "قيم على متجر التطبيقات",
       "playStore": "قيم على جوجل بلاي"
@@ -190,14 +274,14 @@
     "failedMessage": "فشل في تحميل الصورة.",
     "processingMessage": "حدث خطأ أثناء معالجة الصورة."
   },
-  "getStarted": "ابدأ!",
+  "getStarted": "البدء",
   "imageLoadFailed": "فشل تحميل الصورة.",
   "typeHere": "اكتب هنا…",
   "loadingOffline": "أنت غير متصل",
   "loadingOfflineSub": "هذا غير متوفر أثناء عدم الاتصال. الرجاء التحقق من اتصالك بالإنترنت وحاول مرة أخرى.",
   "loadingSlow": "وهذا يستغرق وقتا أطول من المعتاد، وقد تكون هناك مشكلة.",
   "navigateBack": "الانتقال إلى الوراء",
-  "bottomNav": "التنقل السفلي",
+  "bottomNav": "شريط التنقل السفلي",
   "profile": "الملف الشخصي",
   "autocompletePlaceholder": "اكتب هنا...",
   "errorScreen": {
@@ -215,27 +299,30 @@
     "collectingDetails": "تفاصيل خطأ في الجمع…"
   },
   "userMenu": {
-    "actAsAnother": "العمل كمستخدم آخر",
-    "stopImpersonating": "إيقاف انتحال الشخصية",
-    "returnToAccount": "العودة إلى حسابك",
+    "actAsAnother": "عرض مهام شخص آخر",
+    "stopImpersonating": "العودة إلى عرض مهامي",
+    "returnToAccount": "إيقاف العرض باسم شخص آخر",
     "accountPrefs": "الحساب والتفضيلات",
-    "invitePeople": "دعوة أشخاص",
-    "addMembers": "إضافة أعضاء إلى دائرتك",
-    "sidePanelSettings": "إعدادات لوحة الجوانب",
-    "sidePanelSettingsDescription": "تخصيص التخطيط والبطاقات",
+    "invitePeople": "دعوة شخص",
+    "addMembers": "قسّموا المهام وتناوبوا عليها",
+    "sidePanelSettings": "الشريط الجانبي",
+    "sidePanelSettingsDescription": "اختر ما يظهر فيه",
     "planFree": "مجاني",
-    "planPlus": "زائد",
-    "planPlusExpiring": "+ (تنتهي قريبا)",
-    "switchUser": "تبديل المستخدم",
-    "impersonateUser": "انتحال شخصية المستخدم",
-    "switchToLight": "التبديل إلى الضوء",
-    "switchToDark": "التبديل إلى الظلام",
-    "unlockPremium": "فتح الميزات المتميزة",
-    "impersonating": "انتحال الشخصية",
-    "toggleThemeAppearance": "تبديل مظهر السمة",
-    "upgradeToPlus": "الترقية إلى Plus"
+    "planPlus": "Donetick Plus",
+    "planPlusExpiring": "Donetick Plus (ينتهي قريبًا)",
+    "switchUser": "تغيير الشخص",
+    "impersonateUser": "العرض باسم…",
+    "switchToLight": "التبديل إلى المظهر الفاتح",
+    "switchToDark": "التبديل إلى المظهر الداكن",
+    "unlockPremium": "مزايا أكثر مع Donetick",
+    "impersonating": "العرض باسم",
+    "toggleThemeAppearance": "تبديل مظهر التطبيق",
+    "upgradeToPlus": "الترقية إلى Donetick Plus"
   },
   "realtime": {
+    "updateFailed": "تعذّر جلب آخر التحديثات. حدّث الصفحة وحاول مجددًا.",
+    "disabledMessage": "تعذّرت إعادة الاتصال. حاول مجددًا لاحقًا.",
+    "failedMessage": "تعذّرت إعادة الاتصال. تتوقف التحديثات الفورية لمدة 10 دقائق.",
     "newTaskTitle": "تم إنشاء مهمة جديدة",
     "connected": "إنكم تستقبلون الآن في الوقت الحقيقي أثناء حدوثهم.",
     "errorTitle": "خطأ في الوقت الحقيقي",
@@ -252,7 +339,15 @@
     "stateAuthError": "خطأ في المصادقة - الرجاء تسجيل الدخول مرة أخرى",
     "stateTimeout": "مهلة الاتصال - إعادة الاتصال...",
     "connectErrorTitle": "خطأ في الاتصال",
-    "connectErrorMessage": "فشل إنشاء اتصال في الوقت الحقيقي. الرجاء المحاولة مرة أخرى."
+    "connectErrorMessage": "فشل إنشاء اتصال في الوقت الحقيقي. الرجاء المحاولة مرة أخرى.",
+    "taskChangedTitle": "تم تحديث المهمة",
+    "tasks": {
+      "created": "تمت إضافة «⁨{{task}}⁩» بواسطة ⁨{{name}}⁩",
+      "updated": "تم تعديل «⁨{{task}}⁩» بواسطة ⁨{{name}}⁩",
+      "completed": "أُتمت «⁨{{task}}⁩» بواسطة ⁨{{name}}⁩",
+      "skipped": "تم تخطّي «⁨{{task}}⁩» بواسطة ⁨{{name}}⁩",
+      "status": "تم تحديث «⁨{{task}}⁩» بواسطة ⁨{{name}}⁩"
+    }
   },
   "removeAll": "إزالة الكل",
   "apply": "تطبيق",
@@ -273,6 +368,7 @@
     "deletePending": "حذف معلق",
     "editHistoryPending": "تعديل السجل معلّق",
     "deleteHistoryPending": "حذف السجل معلّق",
+    "planPending": "الخطة بانتظار المزامنة",
     "reschedulePending": "إعادة جدولة معلقة",
     "archivePending": "الأرشيف معلق",
     "restorePending": "الاستعادة معلّقة",
@@ -287,8 +383,11 @@
     "descending": "تنازلي",
     "filter": "تصفية"
   },
+  "versionInfo": "⁦V{{version}} (API: {{apiVersion}})⁩",
   "apiVersionUnavailable": "غير متاح",
   "sync": {
+    "serverBanner": "تعذّر الاتصال بالخادم. ستتم مزامنة التغييرات عند عودة الاتصال.",
+    "offlineBanner": "لا يوجد اتصال بالإنترنت. قد لا تتوفر بعض الميزات.",
     "aria": "فتح حالة المزامنة والشبكة",
     "allSynced": "تمت مزامنة جميع التغييرات",
     "willSync": "سيتم المزامنة عند العودة عبر الإنترنت",
@@ -303,6 +402,7 @@
       "pauseChore": "إيقاف مؤقت",
       "deleteChore": "حذف المحطة",
       "deleteChoreHistory": "حذف سجل المهمة",
+      "planChore": "ترتيب موعد مهمة",
       "rescheduleChore": "إعادة جدولة المهمة",
       "archiveChore": "أرشفة المهمة",
       "unarchiveChore": "إلغاء أرشفة المهمة",
@@ -314,18 +414,54 @@
     "minutesAgo": "منذ {{count}} دقيقة",
     "hoursAgo": "منذ {{count}} ساعة",
     "offline": "غير متصل",
+    "serverUnreachable": "تعذّر الوصول إلى Donetick",
+    "serverDegraded": "يواجه Donetick مشكلة",
+    "lastSyncFailed": "لم تكتمل آخر مزامنة",
+    "changesWaiting_zero": "لا تغييرات معلّقة",
+    "changesWaiting_one": "تغيير واحد معلّق",
+    "changesWaiting_two": "تغييران معلّقان",
+    "changesWaiting_few": "{{count}} تغييرات معلّقة",
+    "changesWaiting_many": "{{count}} تغييرًا معلّقًا",
+    "changesWaiting_other": "{{count}} تغيير معلّق",
+    "changesFailed_zero": "تمت مزامنة كل التغييرات",
+    "changesFailed_one": "تعذّرت مزامنة تغيير واحد",
+    "changesFailed_two": "تعذّرت مزامنة تغييرين",
+    "changesFailed_few": "تعذّرت مزامنة {{count}} تغييرات",
+    "changesFailed_many": "تعذّرت مزامنة {{count}} تغييرًا",
+    "changesFailed_other": "تعذّرت مزامنة {{count}} تغيير",
+    "serverUnreachableHint": "قد يكون الخادم متوقفًا أو محظورًا على هذه الشبكة.",
+    "serverDegradedHint": "قد لا تُحفظ بعض التغييرات.",
     "syncing": "مزامنة...",
+    "metaSynced": "آخر مزامنة: {{time}}",
+    "metaNeverSynced": "لم تتم المزامنة بعد",
+    "metaOfflineFor": "دون اتصال منذ {{duration}}",
+    "metaChecking": "جارٍ التحقق",
+    "metaRetrying": "إعادة المحاولة بعد {{seconds}} ث",
+    "metaNextTry": "المحاولة التالية بعد {{seconds}} ث",
     "errorPrefix": "خطأ: {{message}}",
     "pending": "معلق ({{count}})",
     "failed": "فشل ({{count}})",
     "dismiss": "تجاهل",
     "syncNow": "المزامنة الآن",
-    "pendingSyncLabel_one": "{{count}} في انتظار إجراء المزامنة",
-    "pendingSyncLabel_other": "{{count}} إجراءات معلقة للمزامنة",
+    "pendingSyncLabel_zero": "لا تغييرات للمزامنة",
+    "pendingSyncLabel_one": "تغيير واحد للمزامنة",
+    "pendingSyncLabel_two": "تغييران للمزامنة",
+    "pendingSyncLabel_few": "{{count}} تغييرات للمزامنة",
+    "pendingSyncLabel_many": "{{count}} تغييرًا للمزامنة",
+    "pendingSyncLabel_other": "{{count}} تغيير للمزامنة",
     "pendingActionsTitle": "الإجراءات المعلقة",
-    "actionsWaitingToSync_one": "إجراء {{count}} في انتظار المزامنة.",
-    "actionsWaitingToSync_other": "{{count}} إجراءات بانتظار المزامنة.",
-    "cancelActionAria": "إلغاء {{label}}"
+    "actionsWaitingToSync_zero": "لا تغييرات بانتظار المزامنة.",
+    "actionsWaitingToSync_one": "ستتم مزامنة تغيير واحد قريبًا.",
+    "actionsWaitingToSync_two": "ستتم مزامنة تغييرين قريبًا.",
+    "actionsWaitingToSync_few": "ستتم مزامنة {{count}} تغييرات قريبًا.",
+    "actionsWaitingToSync_many": "ستتم مزامنة {{count}} تغييرًا قريبًا.",
+    "actionsWaitingToSync_other": "ستتم مزامنة {{count}} تغيير قريبًا.",
+    "cancelActionAria": "إلغاء {{label}}",
+    "noQueueHint": "قد لا تُحفظ التغييرات قبل عودة الاتصال.",
+    "checkConnection": "التحقق من الاتصال",
+    "connectionDetails": "تفاصيل الاتصال",
+    "troubleshoot": "حل مشكلة الاتصال",
+    "donetickStatus": "حالة Donetick"
   },
   "attachments": "المرفقات",
   "fileNumbered": "الملف {{index}}",
@@ -334,7 +470,7 @@
   "notification": {
     "error": "خطأ",
     "success": "نجاح",
-    "undoneSuccessfully": "تم التراجع بنجاح",
+    "undoneSuccessfully": "تم التراجع",
     "warning": "تحذير",
     "information": "معلومة",
     "title": "إشعار",
@@ -344,129 +480,165 @@
   },
   "onboarding": {
     "sources": {
-      "speak": "التحدث",
-      "snap": "التقط",
-      "type": "نوع"
+      "speak": "بالصوت",
+      "snap": "بالصورة",
+      "type": "بالكتابة"
     },
     "voiceWave": {
-      "listening": "الاستماع…"
+      "listening": "جارٍ الاستماع…"
     },
     "capture": {
-      "deviceCaption": "القراءة على جهازك",
+      "deviceCaption": "تُقرأ الصورة على جهازك",
       "homeLabel": "المنزل",
+      "trashSaid": "إخراج القمامة",
+      "trashSaidRepeat": "كل اثنين",
+      "trashSaidTime": "الساعة 8 مساءً",
       "trashRepeat": "كل اثنين",
-      "vehicleDue": "تجديد التسجيل مستحق خلال 3 أيام",
+      "trashTime": "8 مساءً",
+      "letterTitle": "تسجيل السيارة",
+      "letterDate": "ينتهي في 3 أغسطس",
+      "renewTitle": "تجديد تسجيل السيارة",
+      "vehicleDue": "الموعد 3 أغسطس",
+      "filterTyped": "تغيير فلتر المكيف",
+      "filterTypedRepeat": "كل 3 أشهر",
       "acRepeat": "كل 3 أشهر"
     },
     "schedule": {
-      "fromDueDate": "إعادة الجدولة من تاريخ الاستحقاق",
-      "fromCompletionDate": "إعادة الجدولة من تاريخ الإكمال",
-      "due": "مستحق",
-      "done": "تم",
+      "fromDueDate": "التكرار من الموعد",
+      "fromCompletionDate": "التكرار من تاريخ الإتمام",
+      "due": "الموعد",
+      "done": "تمت",
       "next": "التالي"
     },
     "nfc": {
-      "tagOnWasher": "علامة على الغسيل",
-      "tapToOpen": "انقر للفتح",
-      "swapFilter": "تبديل فلتر الغسيل",
-      "done": "تم",
-      "skip": "تخطي",
+      "tagOnWasher": "ملصق على الغسالة",
+      "tapToOpen": "المس للفتح",
+      "swapFilter": "تبديل فلتر الغسالة",
+      "done": "تمت",
+      "skip": "تخطٍ",
       "startTimer": "بدء المؤقت",
-      "waitingApproval": "{{name}} وضع علامة إكمالها · بانتظارك",
-      "approve": "الموافقة",
+      "waitingApproval": "أُتمت بواسطة ⁨{{name}}⁩ · بانتظار موافقتك",
+      "approve": "موافقة",
       "reject": "رفض",
-      "completed": "مكتمل",
-      "note": "استخدم الدورة الحساسة - يحتاج عامل التصفية إلى نظافة في المرة القادمة.",
-      "metaJustNow": "الآن فقط · ★ 5 نقاط",
-      "metaLastWeek": "الأسبوع الماضي · ★ 5 صفحات"
+      "completed": "تمت",
+      "note": "استخدمت برنامج الغسيل اللطيف. الفلتر يحتاج إلى تنظيف في المرة القادمة.",
+      "metaJustNow": "الآن · ★ 5 نقاط",
+      "metaLastWeek": "الأسبوع الماضي · ★ 5 نقاط"
     },
     "circle": {
-      "kitchenTitle": "تنظيف مطبخ عميق",
-      "kitchenDue": "جلس مستحق",
+      "kitchenTitle": "تنظيف المطبخ جيدًا",
+      "kitchenDue": "الموعد السبت",
       "kitchenRepeat": "كل أسبوع",
-      "takesTurns": "يأخذ الدوران"
+      "takesTurns": "بالتناوب"
     },
     "turns": {
-      "completed": "مكتمل"
+      "task": "إخراج حاويات القمامة إلى الشارع",
+      "everyMonday": "كل اثنين",
+      "doneBy": "أُتمت بواسطة ⁨{{name}}⁩",
+      "now": "الآن",
+      "next": "التالي",
+      "ways": "بالترتيب، أو عشوائيًا، أو لمن أدّاها أقل من غيره",
+      "yourTurn": "حان دورك يا ⁨{{name}}⁩",
+      "yourTurnBody": "إخراج حاويات القمامة · الموعد الاثنين",
+      "completed": "تمت"
     },
     "widget": {
-      "schoolForms": "استمارات المدارس",
+      "schoolForms": "استمارات المدرسة",
       "takeOutTrash": "إخراج القمامة",
-      "waterPlants": "مياه النباتات",
+      "waterPlants": "ريّ النباتات",
       "today": "اليوم",
       "left": "متبقٍ: {{count}}"
     },
     "reminders": {
       "trashTitle": "إخراج القمامة",
-      "trashBody": "ينتهي في 30 دقيقة · معامل الليلة",
-      "finishedTitle": "مطبخ أمالي المنتهي تنظيف عميق",
-      "finishedBody": "دورتك هي يوم السبت القادم"
+      "trashBody": "الموعد الآن · الليلة تُجمع القمامة",
+      "finishedTitle": "أتمّت Amalie تنظيف المطبخ",
+      "finishedBody": "دورك السبت القادم"
     },
     "things": {
       "waterBill": "فاتورة المياه",
-      "acFilter": "عامل تصفية AC",
-      "trashDay": "يوم المهملات",
+      "acFilter": "فلتر المكيف",
+      "trashDay": "يوم جمع القمامة",
       "dogMedicine": "دواء الكلب",
-      "whoseTurn": "من يتحول إلى الطبخ",
-      "monthly": "شهريا",
+      "whoseTurn": "على من دور الطبخ؟",
+      "monthly": "شهريًا",
       "everyThreeMonths": "كل 3 أشهر",
       "everyMonday": "كل اثنين",
-      "daily": "يومياً",
-      "weekly": "أسبوعيا",
+      "daily": "يوميًا",
+      "weekly": "أسبوعيًا",
       "tagBills": "الفواتير",
       "tagHome": "المنزل",
       "tagPets": "الحيوانات الأليفة",
       "tagCooking": "الطبخ"
     },
+    "views": {
+      "list": "قائمة",
+      "timeline": "خط زمني",
+      "week": "أسبوع",
+      "calendar": "تقويم",
+      "board": "لوحة",
+      "toDo": "للإنجاز",
+      "project": "تجديد غرفة النوم",
+      "measureWalls": "قياس الجدران",
+      "pickPaint": "اختيار لون الطلاء",
+      "orderRug": "طلب سجادة",
+      "hangShelves": "تركيب الرفوف"
+    },
     "slides": {
-      "problemTitle": "التوقف عن نسيان الأشياء الصغيرة",
-      "problemBody": "يفعل ما يذكره آخر مرة حدث فيها ، وعندما يحين موعده بعد ذلك. لذا لا أحد آخر يجب أن يفعل ذلك.",
-      "captureTitle": "أضفه قبل أن تنسى",
-      "captureBody": "اكتبها، قلها بصوت عالٍ، أو التقط صورة. يمليك في التاريخ المحدد، الأولوية، التسميات ومن هو على ذلك.",
-      "scheduleTitle": "إنها تعود بالضبط متى يجب أن تكون",
-      "scheduleBody": "كل أسبوع، كل 3 أشهر، أو شهر بعد قيامك بذلك فعلا. الإنهاء في وقت متأخر لا يرفع بقية العام في العطلة.",
-      "circleTitle": "الجميع يحصل على دور, لا مزيد من الجدل",
-      "circleBody": "تدوير بالترتيب الذي تختاره، أو عشوائيا. تذكر التذكر الذي ذهب إلى آخر مرة، لذلك قم بالبقاء عادلا.",
-      "remindersTitle": "دفعة على اليمين عندما تكون مهمًا و أشواط!",
-      "remindersBody": "احصل على تذكير قبل استحقاق شيء ما، أو ارسل رأس عندما ينسى شخص ما. قائمة اليوم موجودة على الشاشة الرئيسية أيضًا."
+      "problemTitle": "تذكّر التفاصيل الصغيرة",
+      "problemBody": "يتذكّر Donetick متى أتممت كل مهمة ومتى يحين موعدها من جديد.",
+      "captureTitle": "أضف المهمة قبل أن تنساها",
+      "captureBody": "اكتب المهمة أو قلها أو التقط صورة. يتولى Donetick الباقي.",
+      "scheduleTitle": "تتكرر المهام في موعدها",
+      "scheduleBody": "كل أسبوع، أو كل 3 أشهر، أو بعد شهر من آخر مرة أتممتها فيها. إذا تأخرت في إتمامها، يبقى التكرار كما ضبطته.",
+      "viewsTitle": "اعرض مهامك بالطريقة التي تناسبك",
+      "viewsBody": "قائمة، أو خط زمني، أو أسبوع، أو تقويم، أو لوحة. يمكنك التبديل في أي وقت.",
+      "circleTitle": "لكل شخص دور",
+      "circleBody": "ينقل Donetick المهمة إلى الشخص التالي ويبلغه بأن دوره قد حان.",
+      "remindersTitle": "تذكير في وقته",
+      "remindersBody": "يصلك تذكير عند حلول موعد المهمة، وتظهر قائمة اليوم على الشاشة الرئيسية لهاتفك."
     },
     "carousel": {
-      "skip": "تخطي",
-      "ariaLabel": "ماذا يمكنك أن تفعله مع دونتيك",
-      "goToStep": "انتقل إلى الخطوة {{number}}",
+      "skip": "تخطٍ",
+      "ariaLabel": "ما يمكنك فعله في Donetick",
+      "role": "عرض شرائح",
+      "slideRole": "شريحة",
+      "goToStep": "الانتقال إلى الخطوة {{number}}",
       "slidePosition": "{{index}} من {{total}}",
       "next": "التالي"
     },
     "getStarted": {
-      "subtitleSignupEnabled": "قم بإنشاء حساب للمزامنة في كل مكان، أو قم بتسجيل الدخول والتقاط من حيث توقفت.",
-      "subtitleSignupDisabled": "قم بتسجيل الدخول إلى حسابك للإلتقاط من أين توقفت.",
+      "subtitleSignupEnabled": "أنشئ حسابًا أو سجّل الدخول للمتابعة من حيث توقفت.",
+      "subtitleSignupDisabled": "سجّل الدخول للمتابعة من حيث توقفت.",
       "createAccount": "إنشاء حساب",
-      "alreadyHaveAccount": "لدي حساب بالفعل",
+      "signUpWithEmail": "التسجيل بالبريد الإلكتروني",
+      "alreadyHaveAccount": "لدي حساب",
       "signIn": "تسجيل الدخول",
-      "connectSelfHosted": "الاتصال بالخادم المستضاف ذاتياً"
+      "connectSelfHosted": "الاتصال بخادم مستضاف ذاتيًا"
     },
     "heardAbout": {
-      "title": "أين كنت تسمع عن \"دونتيك\"؟",
-      "subtitle": "يساعدنا على معرفة ما هو ناجح. اختياري تماما.",
-      "detailPlaceholder": "أخبرنا أين",
+      "title": "كيف عرفت عن Donetick؟",
+      "subtitle": "الإجابة اختيارية.",
+      "detailPlaceholder": "أخبرنا كيف",
       "continue": "متابعة",
-      "skip": "تخطي",
+      "skip": "تخطٍ",
       "sources": {
-        "appStore": "متجر التطبيقات / متجر Google Play",
+        "appStore": "App Store أو Google Play",
         "reddit": "Reddit أو منتدى",
-        "friend": "صديق أو عائلة",
-        "video": "يوتيوب أو تيك",
-        "search": "محرك البحث",
-        "other": "شيء آخر"
+        "friend": "صديق أو أحد أفراد العائلة",
+        "video": "YouTube أو TikTok",
+        "search": "محرك بحث",
+        "aiAssistant": "ChatGPT أو Gemini أو مساعد ذكي آخر",
+        "other": "مصدر آخر"
       }
     },
     "privacy": {
-      "title": "ساعدنا على تحسين الإعجاب",
-      "subtitle": "السيرفر الخاص بك، بياناتك. كلاهما معطل من هذه النقطة ما لم تقم بتشغيله.",
+      "title": "ساعدنا على تحسين Donetick",
+      "subtitle": "الخياران متوقفان حتى تفعّلهما.",
       "crashReportsLabel": "مشاركة تقارير الأعطال",
-      "crashReportsDescription": "عندما يتعطل دونيك، أرسل لنا الخطأ وما أدى إليه (الجهاز، إصدار التطبيق، الشاشة التي كنت تشغلها) لا يوجد محتوى للمهمة. إنها الطريقة التي نلمس بها الأخطاء التي لا تظهر أبداً في اختبارنا الخاص وتصلح السفن بشكل أسرع.",
-      "analyticsLabel": "مشاركة تحليلات الاستخدام المجهولة",
-      "analyticsDescription": "إرسال أحداث الاستخدام المجهول التي يتم استخدام الميزات، والتي يتم تجاهلها حتى نعرف ماذا نبنيه بعد ذلك بدلاً من تخمينه. لا يوجد محتوى مهمة، لا توجد بيانات شخصية، ولا أي قيد عليك."
+      "crashReportsDescription": "توضح لنا سبب تعطل Donetick. لا تتضمن بيانات مهامك.",
+      "analyticsLabel": "مشاركة إحصاءات الاستخدام بشكل مجهول",
+      "analyticsDescription": "توضح لنا الميزات التي يستخدمها الناس. لا تتضمن بيانات مهامك أو بياناتك الشخصية."
     }
   },
   "errorReport": {
@@ -502,38 +674,76 @@
     "close": "أغلق"
   },
   "circleSetup": {
-    "inviteTitle": "أحضر فريقك إلى",
-    "inviteSubtitle": "ادعُ الآخرين لمشاركة المهام ووافق على طلباتهم من الصفحة الرئيسية.",
+    "chooseTitle": "دائرتك",
+    "chooseSubtitle": "الدائرة تجمع من تتشارك معهم المهام. ويمكن أن تكون لك وحدك.",
+    "startOwn": "إنشاء دائرة",
+    "startOwnBody": "رتّب مهامك الآن وادعُ الآخرين متى شئت.",
+    "joinExisting": "الانضمام إلى دائرة",
+    "joinExistingBody": "إذا أعطاك أحد مستخدمي Donetick رمز دعوة، فاستخدمه للانضمام.",
+    "inviteTitle": "مع من تشارك المهام؟",
+    "inviteSubtitle": "ادعُ الآخرين لمشاركة المهام. وافق على طلباتهم من الرئيسية، ثم يمكنك إسناد المهام إليهم.",
     "joinTitle": "الانضمام إلى دائرة",
-    "joinSubtitle": "أدخل الرمز الذي أعطيت لك وسوف نرسل طلب للانضمام - مالك الدائرة يحتاج فقط إلى الموافقة عليه.",
+    "joinSubtitle": "أدخل رمز الدعوة أو الصق الرابط الذي وصلك.",
+    "shareInvite": "مشاركة رابط الدعوة",
+    "shareTitle": "انضم إليّ في Donetick",
+    "shareText": "أنشأت لنا دائرة في Donetick لنتشارك المهام ونتناوب عليها. افتح الرابط وأرسل طلب الانضمام، وسأوافق عليه.",
+    "shareTextNamed": "أنشأت دائرة ⁨{{name}}⁩ في Donetick لنتشارك المهام ونتناوب عليها. افتح الرابط وأرسل طلب الانضمام، وسأوافق عليه.",
+    "shareDialogTitle": "مشاركة الدعوة",
     "continue": "متابعة",
-    "codePlaceholder": "أدخل الرمز",
-    "joinButton": "الانضمام إلى دائرة",
-    "back": "الرجوع",
-    "codeCopied": "تم نسخ الرمز إلى الحافظة",
+    "codePlaceholder": "رمز الدعوة أو رابطها",
+    "joinButton": "انضمام",
+    "back": "رجوع",
+    "codeCopied": "تم نسخ الرمز",
     "linkCopied": "تم نسخ الدعوة والرابط",
-    "alreadyMember": "أنت بالفعل عضو في هذه الدائرة",
-    "joinFailed": "فشل في الانضمام إلى الدائرة"
+    "alreadyMember": "أنت ضمن هذه الدائرة بالفعل",
+    "joinFailed": "تعذّر الانضمام إلى الدائرة. تحقق من اتصالك وحاول مجددًا.",
+    "codeNotFound": "الرمز لم يعمل. تحقق منه وحاول مجددًا.",
+    "codeUnavailable": "تعذّر تحميل الرمز. يمكنك إيجاده في الإعدادات.",
+    "previewLabel": "معاينة الدعوة",
+    "previewLink": "رابط دعوتك",
+    "copyCodeInstead": "نسخ الرمز فقط"
+  },
+  "circleWaiting": {
+    "title": "بانتظار موافقة المسؤول",
+    "body": "أرسلنا طلبك. يمكنك الانضمام بعد موافقة أحد مسؤولي الدائرة.",
+    "bodyNamed": "أرسلنا طلبك للانضمام إلى ⁨{{name}}⁩. يمكنك الانضمام بعد موافقة أحد مسؤولي الدائرة.",
+    "remind": "مراسلة المسؤول",
+    "check": "التحقق من الموافقة",
+    "autoCheck": "تنتقل هذه الصفحة تلقائيًا عند الموافقة على طلبك.",
+    "notYet": "الطلب بانتظار الموافقة. يمكن للمسؤول الموافقة من قسم «دائرتك» في الإعدادات.",
+    "checkFailed": "تعذّر التحقق. تحقق من اتصالك وحاول مجددًا.",
+    "differentCode": "استخدام رمز آخر",
+    "lookAround": "استكشاف التطبيق أثناء الانتظار",
+    "lookAroundHint": "المهام التي تضيفها الآن تبقى في قائمتك الخاصة.",
+    "shareTitle": "طلب الموافقة على انضمامي",
+    "shareText": "أرسلت طلبًا للانضمام إلى دائرتك في Donetick. هل يمكنك الموافقة عليه من هنا؟",
+    "shareTextNamed": "أرسلت طلبًا للانضمام إلى ⁨{{name}}⁩ في Donetick. هل يمكنك الموافقة عليه من هنا؟",
+    "linkCopied": "تم نسخ الرسالة والرابط. أرسلهما إلى مسؤول الدائرة.",
+    "declinedTitle": "لم تتم الموافقة على طلبك",
+    "declinedBody": "يمكنك إنشاء دائرة خاصة بك أو تجربة رمز آخر."
   },
   "joinCircle": {
-    "title": "أنت مدعو للانضمام إلى دائرة",
+    "title": "دعوة للانضمام إلى دائرة",
     "incompleteTitle": "رابط الدعوة غير مكتمل",
-    "incompleteSubtitle": "رابط الدعوة هذا مفقود. اسأل الشخص الذي دعاك لإرسال رابط جديد.",
-    "goToDonetick": "الذهاب إلى \"دونتيك\"",
-    "signedOutSubtitle": "سجّل الدخول أو أنشئ حسابًا لمراجعة الدعوة. يتطلب الانضمام موافقة مسؤول الدائرة.",
+    "incompleteSubtitle": "اطلب رابطًا جديدًا ممن أرسل الدعوة.",
+    "goToDonetick": "فتح Donetick",
+    "capacity": "عدد أفراد الدائرة المجانية يصل إلى {{free}}، ودائرة Donetick Plus إلى {{plus}}. إذا امتلأت الدائرة، يبقى طلبك معلقًا حتى يتوفر مكان.",
+    "signedOutSubtitle": "سجّل الدخول أو أنشئ حسابًا للاطّلاع على الدعوة. يتطلب الانضمام موافقة أحد مسؤولي الدائرة.",
     "signIn": "تسجيل الدخول",
     "createAccount": "إنشاء حساب",
-    "sendingTitle": "إرسال طلبك",
-    "sendingSubtitle": "جارٍ إرسال طلبك…",
-    "greetingSubtitle": "مرحبا {{name}}. أرسل طلب لمشاركة مهام هذه الدائرة مع أعضائها.",
-    "adminReviewNote": "سيقوم المشرف الدائري بمراجعة طلبك قبل أن تحصل على الوصول.",
-    "sendRequest": "إرسال طلب الانضمام",
+    "sendingTitle": "جارٍ إرسال طلبك",
+    "sendingSubtitle": "لحظة…",
+    "destination": "هل تريد الانضمام إلى ⁨{{name}}⁩؟",
+    "previewUnavailable": "اسم الدائرة غير متاح. تأكد من الرمز مع من أرسله قبل طلب الانضمام.",
+    "greetingSubtitle": "مرحبًا يا ⁨{{name}}⁩. انضم إلى الدائرة لمشاركة المهام.",
+    "adminReviewNote": "يتطلب الانضمام موافقة أحد مسؤولي الدائرة.",
+    "sendRequest": "طلب الانضمام",
     "requestSentTitle": "تم إرسال الطلب",
-    "requestSentBody": "تم إرسال طلبك. سيحتاج مسؤول الدائرة إلى الموافقة عليه قبل أن تتمكن من الوصول إلى الدائرة ومهامها. سنُعلمك عند الموافقة عليه.",
-    "gotIt": "فهمت ذلك",
-    "alreadyMember": "أنت بالفعل عضو في هذه الدائرة",
-    "joinFailed": "فشل في الانضمام إلى الدائرة",
-    "requestError": "تعذر إرسال طلب الانضمام الخاص بك. الرجاء المحاولة مرة أخرى."
+    "requestSentBody": "سنخبرك عندما يوافق أحد مسؤولي الدائرة على طلبك.",
+    "gotIt": "حسنًا",
+    "alreadyMember": "أنت ضمن هذه الدائرة بالفعل",
+    "joinFailed": "تعذّر الانضمام إلى الدائرة",
+    "requestError": "تعذّر إرسال الطلب. حاول مجددًا."
   },
   "selectUser": "حدد المستخدم",
   "closeDialog": "إغلاق مربع الحوار",
@@ -546,8 +756,12 @@
     "filtersButton": "فلاتر",
     "clearAllButton": "مسح الكل",
     "doneButton": "تم",
-    "showResults_one": "إظهار النتيجة {{count}}",
-    "showResults_other": "إظهار النتائج {{count}}",
+    "showResults_zero": "عرض النتائج",
+    "showResults_one": "عرض نتيجة واحدة",
+    "showResults_two": "عرض نتيجتين",
+    "showResults_few": "عرض {{count}} نتائج",
+    "showResults_many": "عرض {{count}} نتيجة",
+    "showResults_other": "عرض {{count}} نتيجة",
     "selectedCount": "تم تحديد {{count}}",
     "dateRangeFallback": "النطاق الزمني",
     "fromDate": "من {{date}}",
@@ -561,50 +775,106 @@
     "presetLast3Months": "آخر 3 أشهر"
   },
   "workspaceReady": {
-    "allSet": "لقد تم تعيينك جميعا",
-    "continue": "متابعة"
+    "allSet": "كل شيء جاهز",
+    "continue": "متابعة",
+    "startFromTemplate": "البدء بروتين جاهز",
+    "joinedTitle": "انضممت إلى الدائرة",
+    "joinedTitleNamed": "انضممت إلى ⁨{{name}}⁩",
+    "joinedSubtitle": "مهام الدائرة المشتركة جاهزة للاطّلاع عليها.",
+    "seeTasks": "عرض مهام الدائرة",
+    "emptyTitle": "قائمتك جاهزة",
+    "emptySubtitle": "القائمة فارغة الآن. ابدأ بروتين جاهز أو أضف أول مهمة.",
+    "weekTitle": "مهام هذا الأسبوع",
+    "weekSubtitle": "أتممت إحدى المهام؟ ضع علامة عليها.",
+    "later": "لاحقًا",
+    "anytime": "في أي وقت",
+    "done": "تمت",
+    "updateFailed": "تعذّر تحديث المهمة. تحقق من اتصالك وحاول مجددًا."
   },
   "home": {
     "customize": {
-      "action": "تخصيص الصفحة الرئيسية"
+      "action": "تخصيص الرئيسية"
     },
     "verdict": {
       "late": {
-        "title_one": "{{count}} مهمة تحتاج إلى الانتباه.",
-        "title_other": "{{count}} مهام متأخرة"
+        "title_zero": "لا مهام متأخرة",
+        "title_one": "مهمة واحدة متأخرة",
+        "title_two": "مهمتان متأخرتان",
+        "title_few": "{{count}} مهام متأخرة",
+        "title_many": "{{count}} مهمة متأخرة",
+        "title_other": "{{count}} مهمة متأخرة"
       },
       "review": {
-        "title": "شيء ما لاستعراض الاحتياجات.",
-        "body_one": "المهام المنجزة {{count}} في انتظار أن يتم تسجيل الدخول.",
-        "body_other": "المهام المنجزة {{count}} في انتظار أن يتم تسجيل الدخول."
+        "title": "مهام بانتظار الموافقة",
+        "body_zero": "لا مهام مكتملة بانتظار الموافقة",
+        "body_one": "مهمة مكتملة بانتظار الموافقة",
+        "body_two": "مهمتان مكتملتان بانتظار الموافقة",
+        "body_few": "{{count}} مهام مكتملة بانتظار الموافقة",
+        "body_many": "{{count}} مهمة مكتملة بانتظار الموافقة",
+        "body_other": "{{count}} مهمة مكتملة بانتظار الموافقة"
       },
       "today": {
-        "title_one": "{{count}} مهمة مستحقة اليوم.",
-        "title_other": "{{count}} مهام مستحقة اليوم"
+        "title_zero": "لا مهام موعدها اليوم",
+        "title_one": "مهمة واحدة موعدها اليوم",
+        "title_two": "مهمتان موعدهما اليوم",
+        "title_few": "{{count}} مهام موعدها اليوم",
+        "title_many": "{{count}} مهمة موعدها اليوم",
+        "title_other": "{{count}} مهمة موعدها اليوم"
       },
       "clear": {
-        "title": "جميعكم يقبضون عليكم.",
-        "body": "لا شيء مقرر اليوم، لا يتأخر."
+        "title": "كل المهام في موعدها",
+        "body": "لا مهام لليوم ولا مهام متأخرة."
+      },
+      "unplanned": {
+        "title_zero": "لا مهام بلا موعد",
+        "title_one": "مهمة واحدة بلا موعد",
+        "title_two": "مهمتان بلا موعد",
+        "title_few": "{{count}} مهام بلا موعد",
+        "title_many": "{{count}} مهمة بلا موعد",
+        "title_other": "{{count}} مهمة بلا موعد",
+        "body": "لا مهام لليوم ولا مهام متأخرة."
       },
       "firstRun": {
-        "title": "دعونا نخفض أول واحدة منها.",
-        "body": "تملأ المنزل عند إضافة مهام."
+        "title": "أضف أول مهمة",
+        "body": "تظهر مهامك هنا بمجرد إضافتها."
       }
+    },
+    "day": {
+      "remaining_zero": "لا مهام متبقية اليوم",
+      "remaining_one": "بقيت مهمة اليوم",
+      "remaining_two": "بقيت مهمتان اليوم",
+      "remaining_few": "بقيت {{count}} مهام اليوم",
+      "remaining_many": "بقيت {{count}} مهمة اليوم",
+      "remaining_other": "بقيت {{count}} مهمة اليوم",
+      "pending_zero": "لا مهام بانتظار الموافقة",
+      "pending_one": "مهمة بانتظار الموافقة",
+      "pending_two": "مهمتان بانتظار الموافقة",
+      "pending_few": "{{count}} مهام بانتظار الموافقة",
+      "pending_many": "{{count}} مهمة بانتظار الموافقة",
+      "pending_other": "{{count}} مهمة بانتظار الموافقة",
+      "clear": "انتهت مهام اليوم",
+      "done_zero": "لا مهام مكتملة",
+      "done_one": "تمت مهمة",
+      "done_two": "تمت مهمتان",
+      "done_few": "تمت {{count}} مهام",
+      "done_many": "تمت {{count}} مهمة",
+      "done_other": "تمت {{count}} مهمة",
+      "progress": "تقدّم اليوم"
     },
     "triage": {
       "overdue": "متأخرة",
-      "dueToday": "مستحقة اليوم",
-      "needsReview": "استعراض الاحتياجات",
+      "dueToday": "موعدها اليوم",
+      "needsReview": "بانتظار الموافقة",
       "comingUp": "قادمة",
-      "unplanned": "غير مخطط",
-      "allClear": "لا شيء متأخر، لا ينتظر"
+      "unplanned": "بلا موعد",
+      "allClear": "لا مهام متأخرة أو بانتظار الموافقة"
     },
     "nextUp": {
-      "title": "قادمة",
+      "title": "المهام القادمة",
       "action": "عرض الكل"
     },
     "nextUpFallback": {
-      "title": "التالي",
+      "title": "المهام التالية",
       "action": "عرض الكل"
     },
     "overdue": {
@@ -612,63 +882,335 @@
       "action": "عرض الكل"
     },
     "clear": {
-      "title": "الخطة المقبلة",
-      "body": "تصفح المهام القادمة، إعادة جدولة الخطط، أو إضافة الشيء التالي.",
-      "action": "تصفح جميع المهام"
+      "title": "خطّط للأيام القادمة",
+      "body": "شاهد المهام القادمة أو أضف مهمة جديدة.",
+      "action": "عرض كل المهام"
     },
     "firstTask": {
-      "title": "أضف مهمتك الأولى",
-      "description": "اكتبها أو قلها، أو قم بفحصها. يظهر أي شيء تضيفه هنا عندما تحتاج إليك.",
+      "title": "أضف أول مهمة",
+      "description": "اكتبها أو قلها أو التقط صورة.",
       "action": "إضافة مهمة"
     },
     "review": {
-      "title": "يحتاج مراجعتك",
-      "pendingTitle": "مراجعة معلقة",
+      "title": "بانتظار موافقتك",
+      "pendingTitle": "بانتظار الموافقة",
       "action": "مراجعة الكل"
     },
     "circle": {
       "title": "دائرتك",
       "action": "إدارة الدائرة",
-      "open_one": "{{count}} مهمة مفتوحة",
-      "open_other": "{{count}} مهام مفتوحة",
-      "late_one": "{{count}} مهمة متأخرة",
-      "late_other": "{{count}} مهام متأخرة",
-      "done_one": "{{count}} مهمة مكتملة",
-      "done_other": "{{count}} مهام مكتملة",
-      "caughtUp": "الكل واضح",
-      "emptyTitle": "لا أحد آخر هنا بعد",
-      "emptyBody": "قم بدعوة الأشخاص الذين تشارك في الأعباء معهم، وستظهر هذه الشاشة من يحملون ما يحملونه.",
-      "emptyAction": "دعوة إلى دائرتك"
+      "progress": "{{done}} من {{total}}",
+      "allDone": "اكتملت المهام",
+      "nothingDue": "لا مهام حالية",
+      "open_zero": "لا مهام متبقية",
+      "open_one": "مهمة متبقية",
+      "open_two": "مهمتان متبقيتان",
+      "open_few": "{{count}} مهام متبقية",
+      "open_many": "{{count}} مهمة متبقية",
+      "open_other": "{{count}} مهمة متبقية",
+      "late_zero": "لا مهام متأخرة",
+      "late_one": "مهمة متأخرة",
+      "late_two": "مهمتان متأخرتان",
+      "late_few": "{{count}} مهام متأخرة",
+      "late_many": "{{count}} مهمة متأخرة",
+      "late_other": "{{count}} مهمة متأخرة",
+      "done_zero": "لا مهام مكتملة",
+      "done_one": "مهمة مكتملة",
+      "done_two": "مهمتان مكتملتان",
+      "done_few": "{{count}} مهام مكتملة",
+      "done_many": "{{count}} مهمة مكتملة",
+      "done_other": "{{count}} مهمة مكتملة",
+      "caughtUp": "كل المهام في موعدها",
+      "emptyTitle": "أنت وحدك في الدائرة الآن",
+      "emptyBody": "ادعُ من تشاركهم المهام لترى من يتولّى كل مهمة.",
+      "emptyAction": "دعوة أشخاص"
     },
     "projects": {
       "title": "المشاريع",
-      "action": "جميع المشاريع",
-      "tasks_one": "مهمة {{count}}",
-      "tasks_other": "مهام {{count}}",
-      "tasksOverdue_one": "{{count}} مهمة، منها {{overdue}} متأخرة",
-      "tasksOverdue_other": "{{count}} مهام، منها {{overdue}} متأخرة",
-      "tasksUnplanned_one": "{{count}} مهمة، منها {{unplanned}} غير مخططة",
-      "tasksUnplanned_other": "{{count}} مهام، منها {{unplanned}} غير مخططة",
-      "clear": "الكل واضح"
+      "action": "كل المشاريع",
+      "tasks_zero": "لا مهام",
+      "tasks_one": "مهمة واحدة",
+      "tasks_two": "مهمتان",
+      "tasks_few": "{{count}} مهام",
+      "tasks_many": "{{count}} مهمة",
+      "tasks_other": "{{count}} مهمة",
+      "tasksOverdue_zero": "{{count}} مهمة · متأخرة: {{overdue}}",
+      "tasksOverdue_one": "مهمة واحدة · متأخرة: {{overdue}}",
+      "tasksOverdue_two": "مهمتان · متأخرة: {{overdue}}",
+      "tasksOverdue_few": "{{count}} مهام · متأخرة: {{overdue}}",
+      "tasksOverdue_many": "{{count}} مهمة · متأخرة: {{overdue}}",
+      "tasksOverdue_other": "{{count}} مهمة · متأخرة: {{overdue}}",
+      "tasksUnplanned_zero": "{{count}} مهمة · بلا موعد: {{unplanned}}",
+      "tasksUnplanned_one": "مهمة واحدة · بلا موعد: {{unplanned}}",
+      "tasksUnplanned_two": "مهمتان · بلا موعد: {{unplanned}}",
+      "tasksUnplanned_few": "{{count}} مهام · بلا موعد: {{unplanned}}",
+      "tasksUnplanned_many": "{{count}} مهمة · بلا موعد: {{unplanned}}",
+      "tasksUnplanned_other": "{{count}} مهمة · بلا موعد: {{unplanned}}",
+      "clear": "لا مهام متبقية"
     },
     "filters": {
-      "title": "فلاتر",
-      "action": "جميع الفلاتر",
-      "tasks_one": "{{count}} مهمة",
-      "tasks_other": "{{count}} مهام",
-      "clear": "لا يوجد تطابق"
+      "title": "الفلاتر",
+      "action": "كل الفلاتر",
+      "tasks_zero": "لا نتائج",
+      "tasks_one": "نتيجة واحدة",
+      "tasks_two": "نتيجتان",
+      "tasks_few": "{{count}} نتائج",
+      "tasks_many": "{{count}} نتيجة",
+      "tasks_other": "{{count}} نتيجة",
+      "clear": "لا نتائج"
     },
     "capture": {
       "placeholder": "إضافة مهمة…",
       "add": "إضافة مهمة",
-      "voice": "التقط بصوت",
-      "scan": "مسح للمهمة"
+      "voice": "إضافة بالصوت",
+      "scan": "إضافة من صورة"
+    }
+  },
+  "starterTasks": {
+    "title": "بماذا تريد أن يذكّرك Donetick؟",
+    "subtitle": "اختر ما تريد متابعته وسنقترح عليك بعض المهام للبدء.",
+    "householdLabel": "لمن هذه المهام؟",
+    "household": {
+      "solo": "لي وحدي",
+      "partner": "لي ولشريكي",
+      "roommates": "رفاق السكن",
+      "family": "العائلة"
+    },
+    "interestsLabel": "ما تريد متابعته",
+    "interests": {
+      "cleaning": "التنظيف",
+      "kitchen": "المطبخ",
+      "pets": "الحيوانات الأليفة",
+      "money": "الفواتير والمصاريف",
+      "car": "السيارة",
+      "homeMaintenance": "صيانة المنزل",
+      "appliances": "الأجهزة المنزلية",
+      "tech": "التقنية والنسخ الاحتياطي",
+      "documents": "الوثائق والتجديدات",
+      "todos": "مهامي فقط"
+    },
+    "showSuggestions": "عرض الاقتراحات",
+    "typeOwn": "كتابة مهامي بنفسي",
+    "continue": "متابعة",
+    "skip": "تخطٍّ الآن",
+    "reviewTitle": "مهام للبدء",
+    "reviewSubtitle": "تتكرر هذه المهام تلقائيًا. أزل علامة الاختيار عن أي مهمة لا تناسبك.",
+    "dueToday": "أول موعد اليوم",
+    "dueTomorrow": "أول موعد غدًا",
+    "dueInDays_zero": "أول موعد اليوم",
+    "dueInDays_one": "أول موعد بعد يوم",
+    "dueInDays_two": "أول موعد بعد يومين",
+    "dueInDays_few": "أول موعد بعد {{count}} أيام",
+    "dueInDays_many": "أول موعد بعد {{count}} يومًا",
+    "dueInDays_other": "أول موعد بعد {{count}} يوم",
+    "addTasks_zero": "إضافة المهام",
+    "addTasks_one": "إضافة مهمة",
+    "addTasks_two": "إضافة مهمتين",
+    "addTasks_few": "إضافة {{count}} مهام",
+    "addTasks_many": "إضافة {{count}} مهمة",
+    "addTasks_other": "إضافة {{count}} مهمة",
+    "back": "رجوع",
+    "failedTitle": "تعذّر إضافة المهام",
+    "failedBody": "تحقق من اتصالك وحاول مجددًا، أو تخطّ هذه الخطوة وأضفها لاحقًا.",
+    "remove": "إزالة ⁨{{name}}⁩",
+    "dayAtTime": "{{day}}، الساعة ⁨{{time}}⁩",
+    "typed": {
+      "title": "ماذا تريد أن تتذكّر؟",
+      "subtitle": "اكتب مهمة لا تريد أن تنساها. أضف يومًا أو وقتًا إن وُجد.",
+      "subtitlePlain": "اكتب مهمة لا تريد أن تنساها.",
+      "label": "مهمتك",
+      "another": "إضافة مهمة أخرى",
+      "add": "إضافة",
+      "example": "مثال",
+      "useExample": "استخدام المثال",
+      "noDate": "بلا موعد",
+      "plainExamples": {
+        "dentist": "الاتصال بطبيب الأسنان",
+        "rent": "دفع الإيجار",
+        "plants": "ريّ النباتات"
+      }
+    },
+    "reminders": {
+      "title": "متى تريد التذكير؟",
+      "subtitle": "يصلك تذكير واحد عند حلول موعد كل مهمة. يمكنك تغيير وقت التذكير لكل مهمة لاحقًا.",
+      "subtitleTyped": "للمهام التي حددت لها يومًا دون وقت. يمكنك تغيير الوقت لكل مهمة لاحقًا.",
+      "titleOwnTimes": "هل تريد تذكيرًا؟",
+      "subtitleOwnTimes": "يصلك تذكير واحد عند حلول موعد كل مهمة.",
+      "dueNow": "الموعد الآن",
+      "times": {
+        "morning": "صباحًا",
+        "afterWork": "بعد العمل",
+        "evening": "مساءً"
+      },
+      "first": "أول تذكير: {{when}}",
+      "turnOn": "تفعيل التذكيرات",
+      "notNow": "ليس الآن",
+      "continue": "متابعة"
+    }
+  },
+  "bridgeIntro": {
+    "title": "تذكيرات على هاتفك",
+    "subtitle": "يرسل Donetick Bridge التذكيرات من خادمك إلى تطبيق الهاتف الرسمي.",
+    "benefits": {
+      "easy": {
+        "title": "يعمل لكل أفراد الدائرة",
+        "body": "يعمل دون إعداد مشروع في Firebase أو صيانته."
+      },
+      "private": {
+        "title": "يحافظ على خصوصيتك",
+        "body": "نمرّر الإشعارات دون تخزينها."
+      },
+      "support": {
+        "title": "يساعد على استمرار Donetick",
+        "body": "البدء مجاني. يساعد اشتراك Donetick Plus في تمويل عملنا."
+      }
+    },
+    "setUp": "الإعداد مجانًا",
+    "skip": "ليس الآن",
+    "finishTitle": "بقيت خطوات قليلة",
+    "finishSubtitle": "أكمل الإعداد متى شئت. يمكنك استخدام مهامك في أي وقت.",
+    "steps": {
+      "account": {
+        "title": "إنشاء حساب في Donetick Bridge",
+        "body": "أضف خادمك هناك للحصول على معرّفه ورمز الوصول."
+      },
+      "enable": {
+        "title": "تفعيل Donetick Bridge على خادمك",
+        "body": "اضبط ⁦bridge.enabled⁩ على ⁦true⁩ في ملف ⁦selfhosted.yaml⁩، ثم أعد تشغيل Donetick."
+      },
+      "connect": {
+        "title": "ربط الخادم بالخدمة",
+        "body": "الصق المعرّف ورمز الوصول في قسم Donetick Bridge ضمن الإعدادات."
+      }
+    },
+    "continue": "متابعة",
+    "openAgain": "فتح Donetick Bridge مجددًا",
+    "vignette": {
+      "server": "خادمك",
+      "serverBody": "هنا تُحفظ مهامك"
     }
   },
   "calendar": {
     "today": "اليوم",
     "tomorrow": "غدًا",
     "yesterday": "أمس",
-    "lastWeekday": "{{day}} من الأسبوع الماضي"
+    "lastWeekday": "⁨{{day}}⁩ من الأسبوع الماضي"
+  },
+  "agenda": {
+    "tomorrow": "غدًا",
+    "overdue": "متأخرة",
+    "overdueEarlier_zero": "لا مهام متأخرة من قبل",
+    "overdueEarlier_one": "مهمة متأخرة من قبل",
+    "overdueEarlier_two": "مهمتان متأخرتان من قبل",
+    "overdueEarlier_few": "{{count}} مهام متأخرة من قبل",
+    "overdueEarlier_many": "{{count}} مهمة متأخرة من قبل",
+    "overdueEarlier_other": "{{count}} مهمة متأخرة من قبل",
+    "today": "اليوم",
+    "emptyToday": {
+      "title": "لا مهام متبقية اليوم",
+      "description": "تظهر هنا مهام اليوم المسندة إليك أو التي لم تُسند إلى أحد."
+    },
+    "emptyUpcoming": {
+      "title": "لا مهام في الأيام السبعة القادمة",
+      "description": "تظهر هنا المهام المسندة إليك أو التي لم تُسند إلى أحد قبل موعدها بأسبوع."
+    },
+    "viewUpcoming": "عرض الأيام السبعة القادمة",
+    "viewTasks": "عرض كل المهام"
+  },
+  "away": {
+    "title": "غياب",
+    "goingAway": "هل ستغيب؟",
+    "goingAwayHint": "أوقف مهامك مؤقتًا حتى تعود",
+    "you": "أنت",
+    "onHold": "متوقفة مؤقتًا",
+    "onHoldUntil": "متوقفة مؤقتًا حتى {{date}}",
+    "onHoldBody": "التذكيرات متوقفة الآن. يمكنك وضع علامة الإتمام على المهمة.",
+    "awayUntil": "غياب حتى {{date}}",
+    "awayFrom": "غياب من {{date}}",
+    "awayFromUntil": "غياب من {{from}} حتى {{until}}",
+    "line": {
+      "youUntil": "أنت في فترة غياب حتى {{date}}",
+      "youOpen": "أنت في فترة غياب",
+      "nameUntil": "⁨{{name}}⁩ في فترة غياب حتى {{date}}",
+      "nameOpen": "⁨{{name}}⁩ في فترة غياب",
+      "nameFrom": "⁨{{name}}⁩: غياب من {{date}}"
+    },
+    "imBack": "عدت",
+    "nameIsBack": "تسجيل عودة ⁨{{name}}⁩",
+    "back": {
+      "title": "هل عدت؟",
+      "nameTitle": "هل عاد ⁨{{name}}⁩؟",
+      "body": "تُستأنف الآن المهام المتوقفة وتذكيراتك.",
+      "nameBody": "تُستأنف الآن المهام المتوقفة وتذكيراتها.",
+      "notYet": "ليس بعد"
+    },
+    "cancel": {
+      "title": "إلغاء فترة غيابك؟",
+      "nameTitle": "إلغاء فترة غياب ⁨{{name}}⁩؟",
+      "body": "تبقى مهامك على حالها.",
+      "nameBody": "تبقى مهامه على حالها.",
+      "confirm": "إلغاء فترة الغياب",
+      "keep": "الإبقاء عليها"
+    },
+    "effect": {
+      "you": "تنتقل المهام المشتركة بالتناوب إلى الشخص التالي. وتنتظر بقية مهامك عودتك.",
+      "others": "تنتقل المهام المشتركة بالتناوب إلى الشخص التالي. وتنتظر بقية المهام عودة هذا الشخص.",
+      "alone": "تنتظر مهامك عودتك. لا تصلك تذكيرات ولا تتأخر أي مهمة."
+    },
+    "settings": {
+      "add": "تحديد فترة غياب",
+      "addOther": "تحديد فترة غياب لشخص آخر",
+      "loadFailed": "تعذّر تحميل فترة الغياب.",
+      "retry": "حاول مجددًا"
+    },
+    "setUp": {
+      "title": "هل ستغيب؟",
+      "addTitle": "تحديد فترة غياب",
+      "editTitle": "فترة غيابك",
+      "nameEditTitle": "فترة غياب ⁨{{name}}⁩",
+      "who": "من سيغيب؟",
+      "whoAway": "⁨{{name}}⁩ (فترة محددة بالفعل)",
+      "leaving": "أول يوم غياب",
+      "firstDayBack": "أول يوم بعد العودة",
+      "pickDay": "اختيار يوم",
+      "notSure": "لم يتحدد بعد",
+      "notSureHint": "اضغط على «عدت» عندما تعود.",
+      "nameNotSureHint": "سجّل عودة الشخص عند رجوعه.",
+      "needsWho": "اختر من سيغيب.",
+      "needsBack": "اختر أول يوم بعد عودتك أو «لم يتحدد بعد».",
+      "nameNeedsBack": "اختر أول يوم بعد العودة أو «لم يتحدد بعد».",
+      "days_zero": "بلا أيام غياب",
+      "days_one": "يوم غياب واحد",
+      "days_two": "يوما غياب",
+      "days_few": "{{count}} أيام غياب",
+      "days_many": "{{count}} يوم غياب",
+      "days_other": "{{count}} يوم غياب"
+    },
+    "errors": {
+      "offline": "أنت غير متصل. اتصل لتغيير فترة الغياب.",
+      "dates": "تحقق من التواريخ وحاول مجددًا.",
+      "permission": "لا يمكنك تحديد فترة غياب لهذا الشخص.",
+      "gone": "انتهت فترة الغياب هذه بالفعل.",
+      "exists": "لهذا الشخص فترة غياب محددة بالفعل.",
+      "unknown": "تعذّر تنفيذ الإجراء. حاول مجددًا."
+    },
+    "saved": "تم تحديد فترة الغياب"
+  },
+  "attachmentViewer": {
+    "title": "المرفق",
+    "download": "تنزيل"
+  },
+  "reminder": {
+    "now": "الموعد الآن",
+    "due": {
+      "today": "الموعد اليوم الساعة ⁨{{time}}⁩",
+      "tomorrow": "الموعد غدًا الساعة ⁨{{time}}⁩",
+      "date": "الموعد {{date}} الساعة ⁨{{time}}⁩"
+    },
+    "overdue": {
+      "today": "المهمة متأخرة. كان الموعد اليوم الساعة ⁨{{time}}⁩.",
+      "yesterday": "المهمة متأخرة. كان الموعد أمس الساعة ⁨{{time}}⁩.",
+      "date": "المهمة متأخرة. كان الموعد {{date}} الساعة ⁨{{time}}⁩."
+    }
   }
 }

@@ -1,0 +1,2308 @@
+{
+  "starter": {
+    "trash": "Müll und Wertstoffe rausbringen",
+    "laundry": "Wäsche waschen, trocknen, falten und einräumen",
+    "vacuum": "Böden saugen",
+    "toilet": "Toilette putzen",
+    "tidy": "Zehn Minuten aufräumen",
+    "mop": "Böden wischen",
+    "kitchen": "Küche aufräumen",
+    "fridge": "Alte Lebensmittel aus dem Kühlschrank räumen",
+    "dishwasher": "Sieb der Spülmaschine reinigen",
+    "microwave": "Mikrowelle innen auswischen",
+    "pet": "Haustier füttern und Wasser wechseln",
+    "airFilter": "Luftfilter der Heizungs- oder Klimaanlage wechseln",
+    "washer": "Reinigungsprogramm der Waschmaschine starten",
+    "vacuumFilter": "Staubsaugerfilter reinigen",
+    "fridgeSeals": "Türdichtungen am Kühlschrank prüfen",
+    "backup": "Prüfen, ob das Backup durchgelaufen ist",
+    "documentTitle": "Aufgaben für den Anfang"
+  },
+  "kitchen-close": {
+    "name": "Küche nach dem Essen aufräumen",
+    "description": "Räum das Essen weg, spül das Geschirr und hinterlass eine saubere Spüle für den Morgen.",
+    "inputLabel": "Für welchen Haushalt?",
+    "defaultName": "Zuhause",
+    "options": {
+      "dishes": {
+        "label": "Spülmaschine",
+        "description": "Abends einschalten und morgens ausräumen."
+      },
+      "compost": {
+        "label": "Bioabfall",
+        "description": "Küchenabfälle rausbringen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Tisch abräumen und Essensreste wegräumen"
+      },
+      "1": {
+        "title": "Geschirr spülen und Küche abwischen",
+        "steps": {
+          "0": "Spülen oder die Spülmaschine einräumen",
+          "1": "Herd und Arbeitsflächen abwischen",
+          "2": "Spüle ausspülen",
+          "3": "Krümel aufkehren"
+        }
+      },
+      "2": {
+        "title": "Spülmaschine einschalten, wenn sie voll ist"
+      },
+      "3": {
+        "title": "Spülmaschine ausräumen"
+      },
+      "4": {
+        "title": "Biomülleimer leeren"
+      }
+    }
+  },
+  "fridge-reset": {
+    "name": "Kühlschrank vor dem Einkauf aufräumen",
+    "description": "Mach Platz für den Einkauf und plane mit den Lebensmitteln, die noch da sind.",
+    "inputLabel": "Welcher Kühlschrank?",
+    "defaultName": "Küche",
+    "options": {
+      "freezer": {
+        "label": "Bestand im Gefrierfach",
+        "description": "Tiefgekühlte Mahlzeiten im Blick behalten."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Kühlschrank vor dem Einkauf aufräumen",
+        "steps": {
+          "0": "Verdorbene Lebensmittel entsorgen",
+          "1": "Zusammenstellen, was zuerst verbraucht werden muss",
+          "2": "Fehlende Grundzutaten auf die Einkaufsliste setzen",
+          "3": "Verschüttetes und klebrige Gläser abwischen"
+        }
+      },
+      "1": {
+        "title": "Fächer und Schubladen im Kühlschrank reinigen"
+      },
+      "2": {
+        "title": "Vorräte im Gefrierfach prüfen",
+        "steps": {
+          "0": "Behälter ohne Beschriftung beschriften",
+          "1": "Tiefgekühlte Mahlzeiten auflisten",
+          "2": "Eine Mahlzeit für diese Woche auswählen"
+        }
+      }
+    }
+  },
+  "home-maintenance": {
+    "name": "Haus und Wohnung instand halten",
+    "description": "Ein monatlicher Rundgang für undichte Stellen, verbrauchte Filter und kleine Reparaturen.",
+    "inputLabel": "Für welchen Haushalt?",
+    "defaultName": "Zuhause",
+    "tasks": {
+      "0": {
+        "title": "Wohnung auf undichte Stellen prüfen",
+        "steps": {
+          "0": "Unter den Spül- und Waschbecken nachsehen",
+          "1": "Rund um Toiletten und Badewannen nachsehen",
+          "2": "Hinter der Waschmaschine nachsehen"
+        }
+      },
+      "1": {
+        "title": "Filter prüfen und Ersatz bestellen",
+        "steps": {
+          "0": "Filter der Heizung und Klimaanlage prüfen",
+          "1": "Anzeige des Wasserfilters prüfen",
+          "2": "Vor der Bestellung die Größen notieren"
+        }
+      },
+      "2": {
+        "title": "Liste der Reparaturen durchgehen",
+        "steps": {
+          "0": "Neue Schäden fotografieren",
+          "1": "Schäden melden oder Reparatur vereinbaren",
+          "2": "Offene Reparaturen nachverfolgen"
+        }
+      },
+      "3": {
+        "title": "Türen, Fenster und Dichtungen prüfen",
+        "steps": {
+          "0": "Auf Zugluft und Feuchtigkeit achten",
+          "1": "Scharniere und Schlösser prüfen",
+          "2": "Fliegengitter auf Risse prüfen"
+        }
+      }
+    }
+  },
+  "quick-tidy": {
+    "name": "10 Minuten aufräumen",
+    "description": "Stell einen Timer und räum den Raum auf, den ihr am meisten nutzt.",
+    "inputLabel": "Welcher Raum?",
+    "defaultName": "Wohnzimmer",
+    "options": {
+      "basket": {
+        "label": "Sammelkorb",
+        "description": "Den Korb einmal pro Woche leeren."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "10 Minuten aufräumen",
+        "steps": {
+          "0": "Timer auf 10 Minuten stellen",
+          "1": "Müll und Geschirr einsammeln",
+          "2": "Wäsche in den Wäschekorb legen",
+          "3": "Eine Ablage freiräumen",
+          "4": "Aufhören, wenn der Timer klingelt"
+        }
+      },
+      "1": {
+        "title": "Alles wegräumen, was diese Woche im Korb gelandet ist"
+      }
+    }
+  },
+  "deep-clean": {
+    "name": "Gründlich putzen nach Saison",
+    "description": "Kümmere dich um die Stellen, die beim wöchentlichen Putzen liegen bleiben, von den Fußleisten bis in den Vorratsschrank.",
+    "inputLabel": "Für welchen Haushalt?",
+    "defaultName": "Zuhause",
+    "tasks": {
+      "0": {
+        "title": "Von oben bis unten abstauben",
+        "steps": {
+          "0": "Spinnweben aus den Ecken entfernen",
+          "1": "Lampen und Lüftungsgitter abstauben",
+          "2": "Türrahmen und Fußleisten abwischen"
+        }
+      },
+      "1": {
+        "title": "Unter und hinter den Möbeln putzen",
+        "steps": {
+          "0": "Lose Teppiche anheben",
+          "1": "Unter Betten und Sofas saugen",
+          "2": "Zwischen den Polstern reinigen"
+        }
+      },
+      "2": {
+        "title": "Küchenschränke gründlich reinigen",
+        "steps": {
+          "0": "Haltbarkeit der Vorräte prüfen",
+          "1": "Regalböden und Schrankfronten abwischen",
+          "2": "Ungenutzte Küchenutensilien spenden"
+        }
+      },
+      "3": {
+        "title": "Kleidung und Bettwäsche für die Jahreszeit sortieren",
+        "steps": {
+          "0": "Sachen für andere Jahreszeiten einlagern",
+          "1": "Sachen zum Spenden beiseitelegen",
+          "2": "Spendentüte wegbringen"
+        }
+      }
+    }
+  },
+  "kids-chores": {
+    "name": "Aufgaben für Kinder",
+    "description": "Kleine Aufgaben vor der Schule, nach dem Abendessen und am Wochenende.",
+    "inputLabel": "Für welches Kind?",
+    "defaultName": "Kinder",
+    "options": {
+      "laundry": {
+        "label": "Wäsche",
+        "description": "Kleidung in die Schubladen räumen."
+      },
+      "table": {
+        "label": "Tisch decken",
+        "description": "Auch vor dem Abendessen mithelfen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Bett machen und Schlafanzug wegräumen"
+      },
+      "1": {
+        "title": "Nach dem Abendessen den eigenen Platz abräumen",
+        "steps": {
+          "0": "Geschirr in die Küche bringen",
+          "1": "Den eigenen Platz am Tisch abwischen"
+        }
+      },
+      "2": {
+        "title": "Spielzeug und Bücher wegräumen"
+      },
+      "3": {
+        "title": "Saubere Kleidung einräumen"
+      },
+      "4": {
+        "title": "Tisch fürs Abendessen decken"
+      }
+    }
+  },
+  "daycare": {
+    "weekLabel": "Kita-Tage",
+    "name": "Kita-Tasche",
+    "description": "Pack die Tasche am Vorabend und räum sie nach der Rückkehr aus.",
+    "inputLabel": "Für welches Kind?",
+    "defaultName": "Kinder",
+    "options": {
+      "diapers": {
+        "label": "Windeln und Feuchttücher",
+        "description": "Vorräte am Vorabend einpacken."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Kita-Tasche ausräumen",
+        "steps": {
+          "0": "Brotdosen leeren",
+          "1": "Getragene Kleidung in die Wäsche legen",
+          "2": "Nachrichten aus der Kita lesen"
+        }
+      },
+      "1": {
+        "title": "Kita-Tasche packen",
+        "steps": {
+          "0": "Wechselkleidung einpacken",
+          "1": "Namensschilder und Lieblingssachen prüfen",
+          "2": "Tasche an die Tür stellen"
+        }
+      },
+      "2": {
+        "title": "Kita-Vorräte prüfen",
+        "steps": {
+          "0": "Fragen, was zur Neige geht",
+          "1": "Fehlendes auf die Einkaufsliste setzen"
+        }
+      },
+      "3": {
+        "title": "Windeln und Feuchttücher einpacken"
+      }
+    }
+  },
+  "morning-routine": {
+    "weekLabel": "Morgens",
+    "name": "Morgenroutine",
+    "description": "Anziehen, frühstücken und mit allem losgehen, was du brauchst.",
+    "inputLabel": "Für wen?",
+    "defaultName": "Für mich",
+    "options": {
+      "commute": {
+        "label": "Weg zur Arbeit",
+        "description": "Ein letzter Blick auf die Termine vor dem Losgehen."
+      },
+      "meds": {
+        "label": "Medikamente",
+        "description": "Täglich an die Einnahme denken."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Bett machen"
+      },
+      "1": {
+        "title": "Waschen und anziehen",
+        "steps": {
+          "0": "Gesicht waschen",
+          "1": "Zähne putzen",
+          "2": "Anziehen"
+        }
+      },
+      "2": {
+        "title": "Frühstück machen"
+      },
+      "3": {
+        "title": "Vor dem Losgehen in den Kalender schauen",
+        "steps": {
+          "0": "Ersten Termin prüfen",
+          "1": "Zeit für den Weg einplanen"
+        }
+      },
+      "4": {
+        "title": "Tasche für den Tag packen",
+        "steps": {
+          "0": "Schlüssel und Geldbeutel",
+          "1": "Handy und Ladegerät",
+          "2": "Mittagessen und Trinkflasche"
+        }
+      },
+      "5": {
+        "title": "Morgendliche Medikamente nehmen"
+      }
+    }
+  },
+  "bedtime-routine": {
+    "weekLabel": "Abends",
+    "name": "Abendroutine",
+    "description": "Leg Kleidung bereit, pack deine Tasche und komm vor dem Schlafen zur Ruhe.",
+    "inputLabel": "Für wen?",
+    "defaultName": "Für mich",
+    "options": {
+      "meds": {
+        "label": "Medikamente",
+        "description": "Abends an die Einnahme denken."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "10 Minuten lang Sachen wegräumen",
+        "description": "Stell einen Timer und hör auf, wenn er klingelt."
+      },
+      "1": {
+        "title": "Alles für morgen vorbereiten",
+        "steps": {
+          "0": "Kleidung bereitlegen",
+          "1": "Tasche packen",
+          "2": "Schlüssel gut sichtbar hinlegen"
+        }
+      },
+      "2": {
+        "title": "Wecker stellen und Handy laden"
+      },
+      "3": {
+        "title": "Zähne putzen und waschen"
+      },
+      "4": {
+        "title": "Abendliche Medikamente nehmen"
+      }
+    }
+  },
+  "school-days": {
+    "weekLabel": "Schultage",
+    "name": "Schultage",
+    "description": "Pack die Tasche am Vorabend, nimm sie morgens mit und räum sie nach der Schule aus.",
+    "inputLabel": "Für welches Kind?",
+    "defaultName": "Kinder",
+    "options": {
+      "sports": {
+        "label": "Sport oder AGs",
+        "description": "Ausrüstung, die jede Woche bereitliegen soll."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Schultasche packen",
+        "steps": {
+          "0": "Hausaufgaben in die Mappe legen",
+          "1": "Unterschriebene Zettel zum Abgeben einpacken",
+          "2": "Bücher und Schulmaterial einpacken",
+          "3": "Tasche an die Tür stellen"
+        }
+      },
+      "1": {
+        "title": "Essen und Trinkflasche einpacken"
+      },
+      "2": {
+        "title": "Schultasche ausräumen",
+        "steps": {
+          "0": "Brotdose auspacken",
+          "1": "Notizen und Formulare herausnehmen",
+          "2": "Sportkleidung in die Wäsche legen"
+        }
+      },
+      "3": {
+        "title": "Hausaufgaben und Schulnachrichten prüfen"
+      },
+      "4": {
+        "title": "Schulkleidung waschen"
+      },
+      "5": {
+        "title": "Sportsachen bereitlegen",
+        "steps": {
+          "0": "Sportkleidung und Schuhe einpacken",
+          "1": "Trainingszeit und Fahrt abklären"
+        }
+      }
+    }
+  },
+  "laundry": {
+    "weekLabel": "Waschtage",
+    "name": "Wäsche",
+    "description": "Waschen, trocknen und einräumen, mit eigenen Zeiten für jeden Schritt am Waschtag.",
+    "inputLabel": "Wessen Wäsche?",
+    "defaultName": "Zuhause",
+    "options": {
+      "towels": {
+        "label": "Handtücher",
+        "description": "Handtücher und Badematten am Wochenende waschen."
+      },
+      "sheets": {
+        "label": "Bettwäsche",
+        "description": "Ein separater Waschtag für Bettwäsche."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Eine Ladung Wäsche waschen",
+        "steps": {
+          "0": "Taschen leeren",
+          "1": "Wäsche sortieren",
+          "2": "Waschmaschine starten"
+        }
+      },
+      "1": {
+        "title": "Wäsche in den Trockner geben oder aufhängen"
+      },
+      "2": {
+        "title": "Saubere Wäsche falten und einräumen"
+      },
+      "3": {
+        "title": "Handtücher und Badematten waschen"
+      },
+      "4": {
+        "title": "Bettwäsche waschen und Betten neu beziehen"
+      }
+    }
+  },
+  "meals": {
+    "weekLabel": "Einkaufstage",
+    "name": "Essen und Einkaufen",
+    "description": "Plane das Abendessen vor dem Einkauf und verbrauche Reste unter der Woche.",
+    "inputLabel": "Für welchen Haushalt?",
+    "defaultName": "Zuhause",
+    "options": {
+      "prep": {
+        "label": "Essen vorbereiten",
+        "description": "Zutaten und Portionen vorbereiten."
+      },
+      "stock": {
+        "label": "Vorräte prüfen",
+        "description": "Grundvorräte prüfen, bevor du die Liste schreibst."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Abendessen planen und Einkaufsliste schreiben",
+        "steps": {
+          "0": "In Kühlschrank und Gefrierfach nachsehen",
+          "1": "Mahlzeiten passend zu vollen Abenden aussuchen",
+          "2": "Fehlende Zutaten und Grundvorräte aufschreiben"
+        }
+      },
+      "1": {
+        "title": "Lebensmittel einkaufen"
+      },
+      "2": {
+        "title": "Zutaten für volle Abende vorbereiten",
+        "steps": {
+          "0": "Obst und Gemüse waschen und schneiden",
+          "1": "Snacks portionieren",
+          "2": "Portionen fürs Mittagessen beiseitestellen"
+        }
+      },
+      "3": {
+        "title": "Aus Resten ein Abendessen planen"
+      },
+      "4": {
+        "title": "Prüfen, welche Vorräte knapp werden"
+      }
+    }
+  },
+  "weekly-planning": {
+    "name": "Die Woche absprechen",
+    "description": "Am Sonntag kurz besprechen, wer wen abholt, wer kocht und was sonst ansteht.",
+    "inputLabel": "Für wen?",
+    "defaultName": "Zuhause",
+    "options": {
+      "couple": {
+        "label": "Zeit zusammen",
+        "description": "Einen regelmäßigen gemeinsamen Abend einplanen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Kalender für nächste Woche ansehen",
+        "steps": {
+          "0": "Termine",
+          "1": "Fahrten und Abholzeiten",
+          "2": "Wer kocht?"
+        }
+      },
+      "1": {
+        "title": "Gemeinsame Aufgaben aufteilen",
+        "steps": {
+          "0": "Absprechen, wer wen abholt",
+          "1": "Besorgungen und Hausarbeit aufteilen",
+          "2": "Erinnerungen in den Kalender eintragen"
+        }
+      },
+      "2": {
+        "title": "Prüfen, was sich für den Rest der Woche geändert hat"
+      },
+      "3": {
+        "title": "Einen gemeinsamen Abend planen"
+      }
+    }
+  },
+  "home-reset": {
+    "name": "Wöchentlicher Haushalt",
+    "description": "Eine Putzaufgabe pro Werktag, von der Wäsche am Montag bis zur frischen Bettwäsche am Freitag.",
+    "inputLabel": "Für welchen Haushalt?",
+    "defaultName": "Zuhause",
+    "options": {
+      "kitchen": {
+        "label": "Küche aufräumen",
+        "description": "Geschirr, Essensreste und Arbeitsflächen."
+      },
+      "catchUp": {
+        "label": "Etwas nachholen",
+        "description": "Zeit für eine zusätzliche Aufgabe freihalten."
+      },
+      "zones": {
+        "label": "Gründlich putzen",
+        "description": "Jeden Monat einen anderen Raum gründlich putzen."
+      },
+      "paperwork": {
+        "label": "Papierkram",
+        "description": "Einmal pro Woche sortieren und abheften."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Küche nach dem Abendessen aufräumen",
+        "steps": {
+          "0": "Essensreste wegräumen",
+          "1": "Spülen oder die Spülmaschine einräumen",
+          "2": "Arbeitsflächen und Spüle abwischen"
+        }
+      },
+      "1": {
+        "title": "Eine Ladung Wäsche waschen",
+        "steps": {
+          "0": "Kleidung waschen",
+          "1": "Trocknen oder aufhängen",
+          "2": "Falten und einräumen"
+        }
+      },
+      "2": {
+        "title": "Bad putzen",
+        "steps": {
+          "0": "Spiegel und Waschbecken abwischen",
+          "1": "Toilette putzen",
+          "2": "Dusche oder Badewanne schrubben",
+          "3": "Handtücher wechseln"
+        }
+      },
+      "3": {
+        "title": "Wohnräume abstauben und aufräumen",
+        "steps": {
+          "0": "Herumliegende Sachen wegräumen",
+          "1": "Regale und Tische abstauben",
+          "2": "Griffe und Lichtschalter abwischen"
+        }
+      },
+      "4": {
+        "title": "Böden saugen und wischen",
+        "steps": {
+          "0": "Teppiche und Böden saugen",
+          "1": "Hartböden wischen"
+        }
+      },
+      "5": {
+        "title": "Eine offene Hausarbeit nachholen"
+      },
+      "6": {
+        "title": "Bettwäsche wechseln",
+        "steps": {
+          "0": "Betten abziehen",
+          "1": "Frische Laken und Kissenbezüge aufziehen",
+          "2": "Benutzte Bettwäsche waschen"
+        }
+      },
+      "7": {
+        "title": "Einen Raum gründlich putzen",
+        "steps": {
+          "0": "Diesen Monat einen anderen Raum wählen",
+          "1": "Hinter den Möbeln putzen",
+          "2": "Fußleisten und Türrahmen abwischen"
+        }
+      },
+      "8": {
+        "title": "Post sortieren und wichtige Unterlagen abheften",
+        "steps": {
+          "0": "Post beiseitelegen, die eine Antwort braucht",
+          "1": "Unterlagen abheften",
+          "2": "Werbepost ins Altpapier geben"
+        }
+      }
+    }
+  },
+  "room-cleaning": {
+    "name": "Zimmer putzen",
+    "description": "Täglich aufräumen, wöchentlich putzen und bei Bedarf Böden, Teppiche und Sofas gründlicher reinigen.",
+    "inputLabel": "Welcher Raum?",
+    "defaultName": "Wohnzimmer",
+    "options": {
+      "hardFloors": {
+        "label": "Hartböden",
+        "description": "Fliesen, Holz, Vinyl oder Laminat wischen und versiegeln."
+      },
+      "carpet": {
+        "label": "Teppich oder Teppichboden",
+        "description": "Zusätzliche Grundreinigung für textile Böden."
+      },
+      "upholstery": {
+        "label": "Polstermöbel",
+        "description": "Sofas, Sessel und Kissenbezüge."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Ablagen freiräumen und Dinge wegräumen"
+      },
+      "1": {
+        "title": "Von oben nach unten abstauben",
+        "description": "Erst Regale und Bilderrahmen, dann Möbel und zuletzt den Boden."
+      },
+      "2": {
+        "title": "Häufig berührte Stellen abwischen",
+        "description": "Lichtschalter, Griffe, Fernbedienungen und Türkanten."
+      },
+      "3": {
+        "title": "Boden bis in die Ecken saugen"
+      },
+      "4": {
+        "title": "Mülleimer leeren und auswischen"
+      },
+      "5": {
+        "title": "Fußleisten und Türrahmen abwischen"
+      },
+      "6": {
+        "title": "Lampen und Deckenecken reinigen"
+      },
+      "7": {
+        "title": "Möbel verschieben und darunter putzen"
+      },
+      "8": {
+        "title": "Boden wischen"
+      },
+      "9": {
+        "title": "Bodenpolitur oder Versiegelung auffrischen"
+      },
+      "10": {
+        "title": "Teppiche anheben und darunter saugen"
+      },
+      "11": {
+        "title": "Teppiche oder Teppichboden gründlich reinigen"
+      },
+      "12": {
+        "title": "Polster und unter den Sitzkissen saugen"
+      },
+      "13": {
+        "title": "Kissenbezüge und Decken waschen"
+      }
+    }
+  },
+  "bedroom": {
+    "name": "Schlafzimmer",
+    "description": "Bettwäsche wechseln, Staub wischen und ab und zu gründlich unter dem Bett putzen.",
+    "inputLabel": "Welches Schlafzimmer?",
+    "defaultName": "Schlafzimmer",
+    "options": {
+      "wardrobe": {
+        "label": "Kleiderschrank",
+        "description": "Saisonkleidung sortieren und Regalböden reinigen."
+      },
+      "curtains": {
+        "label": "Vorhänge oder Jalousien",
+        "description": "Staub entfernen, der sich am Fenster sammelt."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Bett machen und Zimmer lüften"
+      },
+      "1": {
+        "title": "Bettlaken und Kissenbezüge wechseln"
+      },
+      "2": {
+        "title": "Boden und den Bereich unter dem Bett saugen"
+      },
+      "3": {
+        "title": "Ablagen und das Kopfteil des Betts abstauben"
+      },
+      "4": {
+        "title": "Matratzenschoner waschen"
+      },
+      "5": {
+        "title": "Matratze absaugen"
+      },
+      "6": {
+        "title": "Matratze drehen"
+      },
+      "7": {
+        "title": "Bettdecke und Kissen waschen",
+        "steps": {
+          "0": "Bettdecke waschen",
+          "1": "Kissen waschen",
+          "2": "Beides vollständig trocknen lassen, bevor du das Bett beziehst"
+        }
+      },
+      "8": {
+        "title": "Kleiderschrank sortieren und ungetragene Kleidung beiseitelegen"
+      },
+      "9": {
+        "title": "Regalböden und Kleiderstangen abwischen"
+      },
+      "10": {
+        "title": "Vorhänge oder Jalousien abstauben"
+      },
+      "11": {
+        "title": "Vorhänge waschen"
+      }
+    }
+  },
+  "bathroom": {
+    "name": "Bad",
+    "description": "Handtücher und Oberflächen regelmäßig pflegen, Abflüsse und Fugen gelegentlich prüfen.",
+    "inputLabel": "Welches Bad?",
+    "defaultName": "Bad",
+    "options": {
+      "showerCurtain": {
+        "label": "Duschvorhang",
+        "description": "Vorhang und Innenvorhang waschen, wenn es keine Glaswand gibt."
+      },
+      "extractorFan": {
+        "label": "Abluftventilator",
+        "description": "Die Lüftung frei halten, damit Feuchtigkeit abziehen kann."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Waschbecken, Ablage und Armaturen abwischen"
+      },
+      "1": {
+        "title": "Toilette innen und außen putzen"
+      },
+      "2": {
+        "title": "Dusche und Badewanne schrubben"
+      },
+      "3": {
+        "title": "Spiegel und Glasflächen reinigen"
+      },
+      "4": {
+        "title": "Handtücher wechseln und Badematte waschen"
+      },
+      "5": {
+        "title": "Boden und hinter der Toilette wischen"
+      },
+      "6": {
+        "title": "Abflüsse von Waschbecken und Dusche freimachen"
+      },
+      "7": {
+        "title": "Duschkopf und Armaturen entkalken"
+      },
+      "8": {
+        "title": "Toilettenpapier, Seife und Putzmittel auffüllen"
+      },
+      "9": {
+        "title": "Fugen schrubben und rissige Stellen neu abdichten"
+      },
+      "10": {
+        "title": "Duschvorhang und Innenvorhang waschen"
+      },
+      "11": {
+        "title": "Abdeckung und Gitter des Abluftventilators reinigen"
+      }
+    }
+  },
+  "windows": {
+    "name": "Fenster und Glasflächen",
+    "description": "Scheiben und Führungsschienen reinigen, bei Bedarf auch Fliegengitter und Jalousien.",
+    "inputLabel": "Welche Fenster?",
+    "defaultName": "Fenster",
+    "options": {
+      "exterior": {
+        "label": "Erreichbare Außenscheiben",
+        "description": "Außenseiten, die du ohne Klettern reinigen kannst."
+      },
+      "screens": {
+        "label": "Fliegengitter",
+        "description": "Gitter abspülen und auf Risse prüfen."
+      },
+      "blinds": {
+        "label": "Jalousien oder Rollos",
+        "description": "Lamellen und Stoffrollos am Fenster."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Fensterbänke und Rahmen abwischen"
+      },
+      "1": {
+        "title": "Fensterscheiben von innen putzen",
+        "description": "Bei bedecktem Himmel bleiben leichter streifenfreie Scheiben zurück."
+      },
+      "2": {
+        "title": "Führungsschienen reinigen und Ablauföffnungen freimachen"
+      },
+      "3": {
+        "title": "Dichtungen prüfen und auf Kondenswasser achten"
+      },
+      "4": {
+        "title": "Fensterscheiben von außen putzen"
+      },
+      "5": {
+        "title": "Fliegengitter abspülen und abwischen"
+      },
+      "6": {
+        "title": "Fliegengitter auf Risse und lockere Rahmen prüfen"
+      },
+      "7": {
+        "title": "Jalousien oder Rollos abstauben"
+      },
+      "8": {
+        "title": "Jalousien oder Rollos gründlich reinigen"
+      }
+    }
+  },
+  "refrigerator": {
+    "name": "Kühlschrank",
+    "description": "Dichtungen und Kühlschlangen prüfen, bei Bedarf an Filterwechsel und Abtauen denken.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Kühlschrank",
+    "options": {
+      "waterDispenser": {
+        "label": "Wasser- oder Eisspender",
+        "description": "Wasserfilter wechseln."
+      },
+      "manualDefrost": {
+        "label": "Gefrierfach zum manuellen Abtauen",
+        "description": "Überspringe diese Option bei einem No-Frost-Gerät."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Prüfen, ob die Kühlschlangen gereinigt werden müssen"
+      },
+      "1": {
+        "title": "Türdichtungen am Kühlschrank prüfen"
+      },
+      "2": {
+        "title": "Wasserfilter am Kühlschrank prüfen"
+      },
+      "3": {
+        "title": "Gefrierfach abtauen"
+      }
+    }
+  },
+  "dishwasher": {
+    "name": "Spülmaschine",
+    "description": "Sieb, Sprüharme und Spülsystem sauber halten.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Spülmaschine",
+    "tasks": {
+      "0": {
+        "title": "Sieb der Spülmaschine reinigen"
+      },
+      "1": {
+        "title": "Sprüharme der Spülmaschine prüfen"
+      },
+      "2": {
+        "title": "Spülmaschine auf Kalkablagerungen prüfen"
+      }
+    }
+  },
+  "oven": {
+    "name": "Backofen",
+    "description": "Innenraum reinigen und regelmäßig Dichtung und Brenner prüfen.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Backofen",
+    "options": {
+      "rangeHood": {
+        "label": "Dunstabzugshaube",
+        "description": "Fettfilter reinigen und Aktivkohlefilter wechseln."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Backofen innen reinigen"
+      },
+      "1": {
+        "title": "Türdichtung am Backofen prüfen"
+      },
+      "2": {
+        "title": "Herdplatten oder Brenner reinigen"
+      },
+      "3": {
+        "title": "Fettfilter der Dunstabzugshaube reinigen"
+      },
+      "4": {
+        "title": "Aktivkohlefilter der Dunstabzugshaube wechseln"
+      }
+    }
+  },
+  "microwave": {
+    "name": "Mikrowelle",
+    "description": "Eine einfache Routine für einen sauberen Innenraum und Drehteller.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Mikrowelle",
+    "options": {
+      "turntable": {
+        "label": "Drehteller",
+        "description": "Den herausnehmbaren Teller abwaschen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Mikrowelle auswischen"
+      },
+      "1": {
+        "title": "Türdichtung der Mikrowelle prüfen"
+      },
+      "2": {
+        "title": "Drehteller der Mikrowelle abwaschen"
+      }
+    }
+  },
+  "coffee-maker": {
+    "name": "Kaffeemaschine",
+    "description": "Erinnerungen an Reinigung, Entkalkung und Wasserfilter.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Kaffeemaschine",
+    "options": {
+      "grinder": {
+        "label": "Eingebautes Mahlwerk",
+        "description": "Das Mahlwerk reinigen, bevor alte Kaffeeöle ranzig werden."
+      },
+      "waterFilter": {
+        "label": "Wasserfilter",
+        "description": "Filterkartusche im Wassertank prüfen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Kaffeemaschine reinigen"
+      },
+      "1": {
+        "title": "Kaffeemaschine entkalken"
+      },
+      "2": {
+        "title": "Wasserfilter der Kaffeemaschine prüfen"
+      },
+      "3": {
+        "title": "Kaffeemahlwerk reinigen"
+      }
+    }
+  },
+  "washing-machine": {
+    "name": "Waschmaschine",
+    "description": "Regelmäßig das Reinigungsprogramm starten und das Flusensieb pflegen.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Waschmaschine",
+    "tasks": {
+      "0": {
+        "title": "Reinigungsprogramm der Waschmaschine starten"
+      },
+      "1": {
+        "title": "Flusensieb der Waschmaschine prüfen"
+      },
+      "2": {
+        "title": "Türdichtung und Waschmittelfach abwischen"
+      }
+    }
+  },
+  "dryer": {
+    "name": "Wäschetrockner",
+    "description": "Flusensieb und Abluft pflegen. Reinige das Flusensieb auch nach jedem Trockengang.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Wäschetrockner",
+    "tasks": {
+      "0": {
+        "title": "Flusensieb am Trockner prüfen"
+      },
+      "1": {
+        "title": "Flusensieb am Trockner gründlich reinigen"
+      },
+      "2": {
+        "title": "Abluftöffnung des Trockners reinigen"
+      }
+    }
+  },
+  "robot-vacuum": {
+    "name": "Saugroboter",
+    "description": "Haare aus den Bürsten entfernen, Sensoren abwischen und Filter, Wischpad oder Station prüfen.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Saugroboter",
+    "options": {
+      "baseStation": {
+        "label": "Absaugstation",
+        "description": "Staubbeutel wechseln. Passe den Abstand an dein Modell an."
+      },
+      "mop": {
+        "label": "Wischpad und Wassertank",
+        "description": "Wischpad und Tank reinigen und das Pad auf Verschleiß prüfen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Staubbehälter des Saugroboters leeren und Filter prüfen"
+      },
+      "1": {
+        "title": "Haare aus den Bürsten des Saugroboters entfernen",
+        "steps": {
+          "0": "Hauptbürste prüfen",
+          "1": "Seitenbürsten freimachen",
+          "2": "Räder prüfen"
+        }
+      },
+      "2": {
+        "title": "Sensoren und Ladekontakte am Saugroboter abwischen"
+      },
+      "3": {
+        "title": "Filter und Bürsten auf Verschleiß prüfen"
+      },
+      "4": {
+        "title": "Staubbeutel der Absaugstation prüfen"
+      },
+      "5": {
+        "title": "Wischpad und Wassertank des Roboters reinigen"
+      },
+      "6": {
+        "title": "Wischpad des Roboters auf Verschleiß prüfen"
+      }
+    }
+  },
+  "vacuum-cleaner": {
+    "name": "Staubsauger",
+    "description": "Filter, Schläuche und Bürstenrollen pflegen, mit oder ohne Beutel.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Staubsauger",
+    "options": {
+      "bin": {
+        "label": "Ohne Beutel",
+        "description": "Staubbehälter leeren."
+      },
+      "bagged": {
+        "label": "Mit Beutel",
+        "description": "Staubbeutel wechseln statt Behälter leeren."
+      },
+      "beaterBar": {
+        "label": "Bürstenrolle mit Motor",
+        "description": "Haare und Fäden aus der Bürste entfernen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Staubbehälter leeren"
+      },
+      "1": {
+        "title": "Staubsaugerfilter prüfen und reinigen"
+      },
+      "2": {
+        "title": "Prüfen, ob der Staubsaugerfilter gewechselt werden muss"
+      },
+      "3": {
+        "title": "Staubsaugerschlauch und Dichtungen auf Verstopfungen prüfen"
+      },
+      "4": {
+        "title": "Staubsaugerbeutel prüfen"
+      },
+      "5": {
+        "title": "Haare aus der Bürstenrolle entfernen"
+      }
+    }
+  },
+  "air-purifier": {
+    "name": "Luftreiniger",
+    "description": "Filter prüfen und Lufteinlass reinigen, bei Bedarf auch den Sensor.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Luftreiniger",
+    "options": {
+      "airQualitySensor": {
+        "label": "Luftqualitätssensor",
+        "description": "Sensor reinigen, damit die Messwerte genau bleiben."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Filteranzeige am Luftreiniger prüfen"
+      },
+      "1": {
+        "title": "Vorfilter des Luftreinigers reinigen"
+      },
+      "2": {
+        "title": "Aktivkohlefilter des Luftreinigers prüfen"
+      },
+      "3": {
+        "title": "HEPA-Filter des Luftreinigers prüfen"
+      },
+      "4": {
+        "title": "Lufteinlassgitter des Luftreinigers abwischen"
+      },
+      "5": {
+        "title": "Luftqualitätssensor reinigen"
+      }
+    }
+  },
+  "hvac": {
+    "name": "Heizungs- und Klimaanlage",
+    "description": "Filter prüfen und an Wartung von Heizung und Klimaanlage denken.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Heizungs- und Klimaanlage",
+    "tasks": {
+      "0": {
+        "title": "Luftfilter der Heizungs- und Klimaanlage prüfen"
+      },
+      "1": {
+        "title": "Inspektion der Heizungs- und Klimaanlage vereinbaren"
+      },
+      "2": {
+        "title": "Nach einer Reinigung der Wärmetauscher fragen"
+      },
+      "3": {
+        "title": "Wartungsprotokoll der Heizungs- und Klimaanlage durchsehen"
+      }
+    }
+  },
+  "water-heater": {
+    "name": "Warmwasserbereiter",
+    "description": "Einmal im Jahr an die Wartung denken und den Termin festhalten.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Warmwasserbereiter",
+    "tasks": {
+      "0": {
+        "title": "Wartung des Warmwasserbereiters vereinbaren",
+        "steps": {
+          "0": "Wartungshinweise in der Anleitung prüfen",
+          "1": "Einen Wartungstermin vereinbaren",
+          "2": "Wartungstermin eintragen"
+        }
+      }
+    }
+  },
+  "home-safety-devices": {
+    "name": "Sicherheit im Haushalt",
+    "description": "Melder testen, Batterien und Ablaufdaten prüfen. Wähle die Geräte, die du zu Hause hast.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Zuhause",
+    "options": {
+      "coAlarm": {
+        "label": "Kohlenmonoxidmelder",
+        "description": "Einmal im Monat den CO-Melder testen, auch bei einem Kombigerät."
+      },
+      "fireExtinguisher": {
+        "label": "Feuerlöscher",
+        "description": "Druckanzeige, Plombe und Wartungstermin prüfen."
+      },
+      "leakSensors": {
+        "label": "Wassermelder",
+        "description": "Sensoren testen und Batterien wechseln."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Rauchmelder testen"
+      },
+      "1": {
+        "title": "Staub von den Meldern absaugen"
+      },
+      "2": {
+        "title": "Prüfen, welche Rauchmelder neue Batterien brauchen"
+      },
+      "3": {
+        "title": "Austauschdatum der Melder prüfen"
+      },
+      "4": {
+        "title": "Kohlenmonoxidmelder testen"
+      },
+      "5": {
+        "title": "Druckanzeige und Plombe des Feuerlöschers prüfen"
+      },
+      "6": {
+        "title": "Wassermelder testen",
+        "steps": {
+          "0": "Jeden Sensor auslösen",
+          "1": "Schwache Batterien wechseln"
+        }
+      }
+    }
+  },
+  "water-filtration": {
+    "name": "Wasserfilteranlage",
+    "description": "Kartuschen wechseln und Anschlüsse prüfen, ob unter der Spüle oder fürs ganze Haus.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Wasserfilteranlage",
+    "options": {
+      "softener": {
+        "label": "Wasserenthärtungsanlage",
+        "description": "Salz nachfüllen und Solebehälter prüfen."
+      },
+      "reverseOsmosis": {
+        "label": "Umkehrosmose",
+        "description": "Membran wechseln und Vorratstank desinfizieren."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Sedimentfilter prüfen"
+      },
+      "1": {
+        "title": "Aktivkohlefilter fürs Wasser prüfen"
+      },
+      "2": {
+        "title": "Anschlüsse des Wasserfilters auf Lecks prüfen"
+      },
+      "3": {
+        "title": "Wasserqualität testen"
+      },
+      "4": {
+        "title": "Salz für die Enthärtungsanlage nachfüllen"
+      },
+      "5": {
+        "title": "Solebehälter auf Salzbrücken prüfen"
+      },
+      "6": {
+        "title": "Vorratstank desinfizieren"
+      },
+      "7": {
+        "title": "Umkehrosmose-Membran wechseln"
+      }
+    }
+  },
+  "car": {
+    "name": "Auto",
+    "description": "Reifen, Scheibenwischer und Unterlagen, mit Optionen für Verbrenner, Elektroautos und Hybride.",
+    "inputLabel": "Name oder Kennzeichen",
+    "defaultName": "Auto",
+    "options": {
+      "combustion": {
+        "label": "Benzin- oder Dieselmotor",
+        "description": "Öl, Motorluftfilter und Flüssigkeitsstände prüfen."
+      },
+      "ev": {
+        "label": "Elektro oder Hybrid",
+        "description": "Akkuzustand und Ladeausrüstung prüfen."
+      },
+      "winterTires": {
+        "label": "Saisonaler Reifenwechsel",
+        "description": "Zwei Erinnerungen pro Jahr für den Wechsel zwischen den Reifensätzen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Reifendruck und Profil am Auto prüfen"
+      },
+      "1": {
+        "title": "Prüfen, ob die Reifenpositionen getauscht werden müssen"
+      },
+      "2": {
+        "title": "Scheibenwaschflüssigkeit nachfüllen"
+      },
+      "3": {
+        "title": "Pole der 12-V-Batterie prüfen"
+      },
+      "4": {
+        "title": "Bremsen prüfen lassen"
+      },
+      "5": {
+        "title": "Innenraumfilter wechseln"
+      },
+      "6": {
+        "title": "Wischerblätter prüfen"
+      },
+      "7": {
+        "title": "Termine für Zulassung und Versicherung prüfen"
+      },
+      "8": {
+        "title": "Füllstand von Kühl- und Bremsflüssigkeit prüfen"
+      },
+      "9": {
+        "title": "Prüfen, ob ein Ölwechsel ansteht"
+      },
+      "10": {
+        "title": "Motorluftfilter wechseln"
+      },
+      "11": {
+        "title": "Ladekabel und Ladeanschluss prüfen"
+      },
+      "12": {
+        "title": "Zustand der Hochvoltbatterie prüfen"
+      },
+      "13": {
+        "title": "Reifen für die Saison wechseln",
+        "steps": {
+          "0": "Den anderen Satz sauber und trocken lagern"
+        }
+      }
+    }
+  },
+  "bicycle": {
+    "name": "Fahrrad",
+    "description": "Fahrradpflege mit Optionen für E-Antrieb und hydraulische Bremsen.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Fahrrad",
+    "options": {
+      "ebike": {
+        "label": "Elektrische Unterstützung",
+        "description": "Akku pflegen und Motor-Firmware prüfen."
+      },
+      "hydraulicBrakes": {
+        "label": "Hydraulische Scheibenbremsen",
+        "description": "Einmal im Jahr entlüften und die Bremsscheiben prüfen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Reifendruck am Fahrrad prüfen"
+      },
+      "1": {
+        "title": "Fahrradkette reinigen und schmieren"
+      },
+      "2": {
+        "title": "Bremsbeläge am Fahrrad prüfen"
+      },
+      "3": {
+        "title": "Schrauben und Befestigungen am Fahrrad prüfen"
+      },
+      "4": {
+        "title": "Fahrradkette auf Verschleiß prüfen"
+      },
+      "5": {
+        "title": "Fahrradantrieb gründlich reinigen"
+      },
+      "6": {
+        "title": "Fahrradinspektion vereinbaren"
+      },
+      "7": {
+        "title": "Akku auf den empfohlenen Ladezustand zum Lagern bringen"
+      },
+      "8": {
+        "title": "Motor-Firmware und Anschlüsse prüfen"
+      },
+      "9": {
+        "title": "Hydraulische Bremsen entlüften"
+      }
+    }
+  },
+  "motorcycle": {
+    "name": "Motorrad",
+    "description": "Reifen, Flüssigkeiten und Fristen prüfen. Kette und Einlagerung lassen sich dazuwählen.",
+    "inputLabel": "Name oder Kennzeichen",
+    "defaultName": "Motorrad",
+    "options": {
+      "chainDrive": {
+        "label": "Kettenantrieb",
+        "description": "Bei einem Riemen- oder Kardanantrieb kannst du das überspringen."
+      },
+      "winterStorage": {
+        "label": "Saisonale Einlagerung",
+        "description": "Motorrad zum Saisonende einlagern und Batterie pflegen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Reifendruck und Profil am Motorrad prüfen"
+      },
+      "1": {
+        "title": "Motorradbremsen prüfen"
+      },
+      "2": {
+        "title": "Kühlflüssigkeit am Motorrad prüfen"
+      },
+      "3": {
+        "title": "Ölwechseltermin am Motorrad prüfen"
+      },
+      "4": {
+        "title": "Luftfilter am Motorrad prüfen"
+      },
+      "5": {
+        "title": "Termine für Zulassung und Versicherung des Motorrads prüfen"
+      },
+      "6": {
+        "title": "Motorradkette prüfen"
+      },
+      "7": {
+        "title": "Motorrad zum Einlagern vorbereiten"
+      }
+    }
+  },
+  "backup-system": {
+    "name": "Datensicherung",
+    "description": "Fehler bei Backups fallen oft erst spät auf. Prüfe regelmäßig, ob sich deine Daten wiederherstellen lassen.",
+    "inputLabel": "Name",
+    "defaultName": "Backup zu Hause",
+    "options": {
+      "offsite": {
+        "label": "Extern gelagertes Laufwerk wechseln",
+        "description": "Ein Laufwerk austauschen, das du außerhalb der Wohnung lagerst."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Prüfen, ob das lokale Backup abgeschlossen ist"
+      },
+      "1": {
+        "title": "Prüfen, ob das Cloud-Backup abgeschlossen ist"
+      },
+      "2": {
+        "title": "Probeweise eine Datei aus dem Backup wiederherstellen"
+      },
+      "3": {
+        "title": "Zustand des Backup-Laufwerks prüfen"
+      },
+      "4": {
+        "title": "Verfügbaren Speicherplatz für Backups prüfen"
+      },
+      "5": {
+        "title": "Prüfen, was im Backup enthalten ist"
+      },
+      "6": {
+        "title": "Extern gelagertes Backup-Laufwerk austauschen"
+      }
+    }
+  },
+  "computer": {
+    "name": "Computer",
+    "description": "Updates, Speicherplatz und Staub. Wähle passende Aufgaben für Laptop oder Desktop-PC.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Computer",
+    "options": {
+      "laptop": {
+        "label": "Laptop",
+        "description": "Akkuzustand prüfen und Ladeanschluss pflegen."
+      },
+      "desktopTower": {
+        "label": "Desktop-PC",
+        "description": "Staubfilter und Gehäuselüfter reinigen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Nach Computer-Updates suchen"
+      },
+      "1": {
+        "title": "Tastatur und Bildschirm reinigen"
+      },
+      "2": {
+        "title": "Speicherplatz und große Dateien prüfen"
+      },
+      "3": {
+        "title": "Prüfen, ob die Computer-Backups laufen"
+      },
+      "4": {
+        "title": "Lüftungsöffnungen am Computer auf Staub prüfen"
+      },
+      "5": {
+        "title": "Zustand des Laptop-Akkus prüfen"
+      },
+      "6": {
+        "title": "Ladeanschluss reinigen"
+      },
+      "7": {
+        "title": "Staubfilter reinigen"
+      },
+      "8": {
+        "title": "Gehäuse- und CPU-Lüfter prüfen"
+      }
+    }
+  },
+  "home-network": {
+    "name": "Heimnetz",
+    "description": "Router pflegen und Geräte prüfen. Wähle bei Bedarf Aufgaben für NAS oder Mesh-Stationen.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Heimnetz",
+    "options": {
+      "nas": {
+        "label": "NAS oder Heimserver",
+        "description": "Laufwerke, Datenintegrität und Updates prüfen."
+      },
+      "meshNodes": {
+        "label": "Mesh-Stationen",
+        "description": "Aufstellung und Signal zusätzlicher Stationen prüfen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Nach Firmware-Updates für den Router suchen"
+      },
+      "1": {
+        "title": "Mit dem WLAN verbundene Geräte prüfen"
+      },
+      "2": {
+        "title": "WLAN-Empfang in jedem Raum prüfen"
+      },
+      "3": {
+        "title": "Lüftungsöffnungen von Router und Switch abstauben"
+      },
+      "4": {
+        "title": "Passwort fürs Gäste-WLAN ändern"
+      },
+      "5": {
+        "title": "Zustand und SMART-Werte der Laufwerke prüfen"
+      },
+      "6": {
+        "title": "Datenintegrität oder Parität prüfen"
+      },
+      "7": {
+        "title": "Updates für NAS und Container installieren"
+      },
+      "8": {
+        "title": "Aufstellung und Signal jeder Mesh-Station prüfen"
+      }
+    }
+  },
+  "pet-care": {
+    "name": "Haustierpflege",
+    "description": "Futter, frisches Wasser und Vorräte. Wähle bei Bedarf Gassirunden oder Aufgaben fürs Katzenklo.",
+    "inputLabel": "Name des Haustiers",
+    "defaultName": "Haustier",
+    "options": {
+      "walks": {
+        "label": "Gassirunden",
+        "description": "Morgens und abends mit dem Hund rausgehen."
+      },
+      "litterBox": {
+        "label": "Katzenklo",
+        "description": "Täglich säubern und regelmäßig die ganze Streu wechseln."
+      },
+      "grooming": {
+        "label": "Fell- und Krallenpflege",
+        "description": "Bürsten, Krallen prüfen und Pflegetermine vereinbaren."
+      },
+      "crate": {
+        "label": "Box oder Transporttasche",
+        "description": "Box, Käfig oder Transporttasche reinigen."
+      },
+      "id": {
+        "label": "Marke und Mikrochip",
+        "description": "Kontaktdaten prüfen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Morgens füttern und Wasser wechseln"
+      },
+      "1": {
+        "title": "Abends füttern und Näpfe spülen"
+      },
+      "2": {
+        "title": "Tierfutter und Zubehör prüfen",
+        "steps": {
+          "0": "Prüfen, wie viel Futter noch da ist",
+          "1": "Fehlendes auf die Einkaufsliste setzen"
+        }
+      },
+      "3": {
+        "title": "Schlafplatz des Haustiers waschen"
+      },
+      "4": {
+        "title": "Morgens mit dem Hund Gassi gehen"
+      },
+      "5": {
+        "title": "Abends mit dem Hund Gassi gehen"
+      },
+      "6": {
+        "title": "Katzenklo aussieben"
+      },
+      "7": {
+        "title": "Streu komplett wechseln und Katzenklo auswaschen"
+      },
+      "8": {
+        "title": "Fell bürsten"
+      },
+      "9": {
+        "title": "Prüfen, ob die Krallen gekürzt werden müssen"
+      },
+      "10": {
+        "title": "Termin für die Fellpflege vereinbaren"
+      },
+      "11": {
+        "title": "Box oder Transporttasche reinigen"
+      },
+      "12": {
+        "title": "Daten auf Marke und Mikrochip prüfen"
+      }
+    }
+  },
+  "aquarium": {
+    "name": "Aquarium",
+    "description": "Wasser regelmäßig testen und wechseln und den Filter pflegen.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Aquarium",
+    "options": {
+      "saltwater": {
+        "label": "Meerwasser oder Riff",
+        "description": "Salzgehalt prüfen, Wasser nachfüllen und Tests kalibrieren."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Aquarienwasser testen"
+      },
+      "1": {
+        "title": "Aquarienscheiben reinigen"
+      },
+      "2": {
+        "title": "Einen Teil des Aquarienwassers wechseln",
+        "steps": {
+          "0": "Bodengrund absaugen",
+          "1": "Aufbereitetes Wasser nachfüllen"
+        }
+      },
+      "3": {
+        "title": "Filtermaterial in Aquarienwasser ausspülen"
+      },
+      "4": {
+        "title": "Filterkartusche oder Filterwatte wechseln"
+      },
+      "5": {
+        "title": "Heizung und Thermometer prüfen"
+      },
+      "6": {
+        "title": "Pflanzen kürzen und Deko reinigen"
+      },
+      "7": {
+        "title": "Salzgehalt prüfen und Wasser nachfüllen"
+      },
+      "8": {
+        "title": "Messgeräte kalibrieren"
+      }
+    }
+  },
+  "lawn-care": {
+    "name": "Rasenpflege",
+    "description": "Wöchentlich mähen, zweimal pro Woche den Wasserbedarf prüfen und alle zwei Wochen die Kanten schneiden. Mit einer Wachstumszeit kommen Start und Einlagerung des Mähers dazu.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Rasen",
+    "tasks": {
+      "0": {
+        "title": "Rasen mähen",
+        "steps": {
+          "0": "Äste und Spielzeug wegräumen",
+          "1": "Gras mähen",
+          "2": "Schnittgut von den Wegen kehren"
+        }
+      },
+      "1": {
+        "title": "Prüfen, ob der Rasen Wasser braucht",
+        "steps": {
+          "0": "Nachsehen, wie viel es zuletzt geregnet hat",
+          "1": "Boden prüfen",
+          "2": "Bewässerungsplan anpassen"
+        }
+      },
+      "2": {
+        "title": "Rasenkanten schneiden"
+      },
+      "3": {
+        "title": "Unkraut jäten und kahle Stellen prüfen"
+      },
+      "4": {
+        "title": "Rasenmäher vorbereiten",
+        "steps": {
+          "0": "Anleitung des Rasenmähers zur Hand nehmen",
+          "1": "Bei Bedarf eine Messerwartung vereinbaren",
+          "2": "Material für den ersten Schnitt prüfen"
+        }
+      },
+      "5": {
+        "title": "Rasenmäher reinigen und einlagern"
+      }
+    }
+  },
+  "pool-care": {
+    "name": "Poolpflege",
+    "description": "Oberfläche abkeschern, Wasser testen und Filter prüfen. Lege eine Badesaison fest, um den Poolstart und die Einwinterung einzuplanen.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Pool",
+    "options": {
+      "cover": {
+        "label": "Poolabdeckung",
+        "description": "Die Abdeckung das ganze Jahr über prüfen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Pool für die Saison öffnen lassen"
+      },
+      "1": {
+        "title": "Pool abkeschern und Skimmerkörbe leeren"
+      },
+      "2": {
+        "title": "Poolwasser prüfen und Messwerte notieren",
+        "description": "Halte dich an den Wartungsplan für deinen Pool."
+      },
+      "3": {
+        "title": "Poolwände abbürsten und Beckenboden absaugen"
+      },
+      "4": {
+        "title": "Poolfilter und Pumpe prüfen"
+      },
+      "5": {
+        "title": "Einwinterung des Pools organisieren"
+      },
+      "6": {
+        "title": "Poolabdeckung auf Schäden prüfen"
+      }
+    }
+  },
+  "winter-upkeep": {
+    "name": "Schnee und Winterdienst",
+    "description": "Wetter im Blick behalten und Wintervorräte auffüllen. Wähle die Schneemonate, um auch das Bereitstellen und Einlagern der Ausrüstung einzuplanen.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Winterdienst",
+    "tasks": {
+      "0": {
+        "title": "Wintersachen bereitlegen",
+        "steps": {
+          "0": "Schneeschaufeln und Eiskratzer prüfen",
+          "1": "Schuhablage aufstellen",
+          "2": "Vorrat an Streumitteln prüfen"
+        }
+      },
+      "1": {
+        "title": "Schneevorhersage prüfen und Räumdienst absprechen"
+      },
+      "2": {
+        "title": "Wintervorräte prüfen und bei Bedarf auffüllen"
+      },
+      "3": {
+        "title": "Schuhablage und Fußmatten reinigen"
+      },
+      "4": {
+        "title": "Winterausrüstung trocknen und wegräumen"
+      }
+    }
+  },
+  "grill": {
+    "name": "Grill",
+    "description": "Rost, Fettauffangschale und Brenner pflegen. Wähle den Brennstoff für die passenden Aufgaben.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Grill",
+    "options": {
+      "gas": {
+        "label": "Gas oder Propan",
+        "description": "Gasleitung auf Dichtheit und Füllstand der Flasche prüfen."
+      },
+      "charcoal": {
+        "label": "Holzkohle",
+        "description": "Aschebehälter leeren."
+      },
+      "pellet": {
+        "label": "Pellets",
+        "description": "Brenntopf reinigen und alte Pellets austauschen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Grillrost reinigen"
+      },
+      "1": {
+        "title": "Fettauffangschale leeren"
+      },
+      "2": {
+        "title": "Grill abwischen und Abdeckung prüfen"
+      },
+      "3": {
+        "title": "Grillbrenner prüfen"
+      },
+      "4": {
+        "title": "Grill gründlich reinigen"
+      },
+      "5": {
+        "title": "Füllstand der Propanflasche prüfen"
+      },
+      "6": {
+        "title": "Gasschlauch und Anschlüsse auf Dichtheit prüfen"
+      },
+      "7": {
+        "title": "Aschebehälter leeren"
+      },
+      "8": {
+        "title": "Brenntopf aussaugen und alte Pellets entfernen"
+      }
+    }
+  },
+  "lawn-mower": {
+    "name": "Rasenmäher",
+    "description": "Mähgehäuse, Messer und Motor pflegen. Wähle, ob dein Mäher mit Benzin oder Akku läuft.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Rasenmäher",
+    "options": {
+      "gasEngine": {
+        "label": "Benzinmotor",
+        "description": "Öl, Luftfilter, Zündkerze und Kraftstofflagerung."
+      },
+      "batteryMower": {
+        "label": "Akkubetrieb",
+        "description": "Akku laden und außerhalb der Saison lagern."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Schnittgut vom Mähgehäuse entfernen"
+      },
+      "1": {
+        "title": "Messer und Befestigungen prüfen lassen"
+      },
+      "2": {
+        "title": "Räder und Schnitthöhe prüfen"
+      },
+      "3": {
+        "title": "Messerwartung vereinbaren"
+      },
+      "4": {
+        "title": "Motoröl wechseln"
+      },
+      "5": {
+        "title": "Luftfilter und Zündkerze wechseln"
+      },
+      "6": {
+        "title": "Vor dem Einlagern Kraftstoffstabilisator zugeben"
+      },
+      "7": {
+        "title": "Akku für die Lagerung laden"
+      }
+    }
+  },
+  "camping-gear": {
+    "name": "Campingausrüstung",
+    "description": "Zelt, Schlafsäcke und Vorräte zwischen den Ausflügen prüfen.",
+    "inputLabel": "Name oder Standort",
+    "defaultName": "Campingausrüstung",
+    "options": {
+      "waterFilter": {
+        "label": "Wasserfilter",
+        "description": "Filter rückspülen und desinfizieren."
+      },
+      "inflatables": {
+        "label": "Aufblasbare Isomatten",
+        "description": "Isomatten auf undichte Stellen prüfen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Campingausrüstung auf Vollständigkeit prüfen"
+      },
+      "1": {
+        "title": "Zelt lüften und prüfen"
+      },
+      "2": {
+        "title": "Schlafsäcke aufschütteln und locker lagern"
+      },
+      "3": {
+        "title": "Campingkocher testen und Brennstoff prüfen"
+      },
+      "4": {
+        "title": "Erste-Hilfe- und Reparaturset auffüllen"
+      },
+      "5": {
+        "title": "Batterien der Stirnlampe wechseln"
+      },
+      "6": {
+        "title": "Außenzelt und Nähte neu imprägnieren"
+      },
+      "7": {
+        "title": "Wasserfilter rückspülen und desinfizieren"
+      },
+      "8": {
+        "title": "Isomatten auf undichte Stellen prüfen"
+      }
+    }
+  },
+  "documents-renewals": {
+    "name": "Unterlagen und Fristen",
+    "description": "Prüfe Pässe, Führerscheine und Versicherungen rechtzeitig vor Ablauf.",
+    "inputLabel": "Für wen oder was?",
+    "defaultName": "Haushalt",
+    "options": {
+      "vehicleDocuments": {
+        "label": "Fahrzeugpapiere",
+        "description": "Zulassung und Fahrzeugprüfung im Blick behalten."
+      },
+      "property": {
+        "label": "Wohnung oder Haus",
+        "description": "Versicherungen und Versorgungsverträge prüfen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Nicht mehr benötigte Unterlagen schreddern"
+      },
+      "1": {
+        "title": "Ablaufdaten der Reisepässe prüfen"
+      },
+      "2": {
+        "title": "Ablaufdatum des Führerscheins prüfen"
+      },
+      "3": {
+        "title": "Versicherungsschutz und Verlängerungstermine prüfen"
+      },
+      "4": {
+        "title": "Sicherungskopien wichtiger Unterlagen anlegen"
+      },
+      "5": {
+        "title": "Begünstigte und Notfallkontakte prüfen"
+      },
+      "6": {
+        "title": "Fahrzeugzulassung verlängern"
+      },
+      "7": {
+        "title": "Versicherung für Haus oder Mietwohnung durchsehen"
+      },
+      "8": {
+        "title": "Versorgungs- und Internetverträge prüfen"
+      }
+    }
+  },
+  "money-review": {
+    "name": "Rechnungen und Budget",
+    "description": "Prüfe jede Woche die nächsten Rechnungen und einmal im Monat deine Ausgaben und Abos.",
+    "inputLabel": "Für wen oder was?",
+    "defaultName": "Haushalt",
+    "options": {
+      "investments": {
+        "label": "Geldanlagen",
+        "description": "Aufteilung der Anlagen und Einzahlungen prüfen."
+      },
+      "taxes": {
+        "label": "Steuerunterlagen",
+        "description": "Belege sammeln und die jährliche Steuererklärung vorbereiten."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Fällige Rechnungen dieser Woche prüfen",
+        "steps": {
+          "0": "Fristen und Beträge prüfen",
+          "1": "Geplante Zahlungen bestätigen",
+          "2": "Erinnerungen für offene Zahlungen einstellen"
+        }
+      },
+      "1": {
+        "title": "Ausgaben dieses Monats durchsehen",
+        "steps": {
+          "0": "Kontoauszüge mit Belegen abgleichen",
+          "1": "Unbekannte Abbuchungen markieren",
+          "2": "Summen mit dem Budget abgleichen"
+        }
+      },
+      "2": {
+        "title": "Abos und kostenlose Probezeiten prüfen",
+        "steps": {
+          "0": "Wiederkehrende Abbuchungen prüfen",
+          "1": "Ende der Probezeiten prüfen",
+          "2": "Ungenutzte Dienste kündigen"
+        }
+      },
+      "3": {
+        "title": "Aufteilung im Anlageportfolio prüfen"
+      },
+      "4": {
+        "title": "Beiträge zur Altersvorsorge prüfen"
+      },
+      "5": {
+        "title": "Belege und Steuerunterlagen sortieren"
+      },
+      "6": {
+        "title": "Steuerunterlagen für das Jahr vorbereiten"
+      }
+    }
+  },
+  "digital-security": {
+    "name": "Konten und Sicherheit",
+    "description": "Kontozugriffe, Anmeldehinweise und Daten zur Kontowiederherstellung prüfen.",
+    "inputLabel": "Für wen oder was?",
+    "defaultName": "Haushalt",
+    "options": {
+      "domains": {
+        "label": "Domains und Zertifikate",
+        "description": "Ablaufdaten prüfen, wenn du eigene Domains betreibst."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Prüfen, ob Kontodaten in einem Datenleck aufgetaucht sind"
+      },
+      "1": {
+        "title": "Im Passwortmanager nach schwachen oder wiederverwendeten Passwörtern suchen"
+      },
+      "2": {
+        "title": "Zugriffsrechte verbundener Apps prüfen"
+      },
+      "3": {
+        "title": "Hinweise auf ungewöhnliche Anmeldungen prüfen"
+      },
+      "4": {
+        "title": "Wiederherstellungscodes für die Anmeldung in zwei Schritten prüfen"
+      },
+      "5": {
+        "title": "E-Mail-Adresse und Telefonnummer zur Kontowiederherstellung prüfen"
+      },
+      "6": {
+        "title": "Ablaufdatum von Domains und Zertifikaten prüfen"
+      }
+    }
+  },
+  "bin-night": {
+    "weekLabel": "Abholtage",
+    "name": "Müll und Wertstoffe",
+    "description": "Stell die Tonnen am Vorabend raus und hol sie am nächsten Tag wieder rein.",
+    "inputLabel": "Für welchen Haushalt?",
+    "defaultName": "Zuhause",
+    "options": {
+      "compost": {
+        "label": "Biotonne",
+        "description": "Küchen- oder Gartenabfälle rausstellen."
+      },
+      "wash": {
+        "label": "Monatlich auswaschen",
+        "description": "Leere Tonnen ausspülen und trocknen lassen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Mülltonne rausstellen",
+        "steps": {
+          "0": "Kleine Mülleimer leeren",
+          "1": "Müllbeutel wechseln",
+          "2": "Tonne an den Straßenrand rollen"
+        }
+      },
+      "1": {
+        "title": "Wertstoffe rausstellen",
+        "steps": {
+          "0": "Kartons flach machen",
+          "1": "Flaschen und Dosen sammeln"
+        }
+      },
+      "2": {
+        "title": "Tonnen wieder reinholen"
+      },
+      "3": {
+        "title": "Biotonne rausstellen"
+      },
+      "4": {
+        "title": "Tonnen auswaschen"
+      }
+    }
+  },
+  "shared-home": {
+    "name": "Aufgaben in der WG",
+    "description": "Teilt euch die Arbeit in Küche und Bad, füllt die Vorräte auf und rechnet gemeinsame Ausgaben ab.",
+    "inputLabel": "Welche WG?",
+    "defaultName": "Zuhause",
+    "options": {
+      "expenses": {
+        "label": "Gemeinsame Rechnungen",
+        "description": "Einkäufe und Nebenkosten zusammen abrechnen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Gemeinsame Küche fürs Frühstück vorbereiten",
+        "steps": {
+          "0": "Spüle freiräumen",
+          "1": "Arbeitsflächen abwischen",
+          "2": "Volle Mülleimer leeren"
+        }
+      },
+      "1": {
+        "title": "Gemeinsames Bad putzen",
+        "steps": {
+          "0": "Waschbecken und Toilette putzen",
+          "1": "Dusche schrubben",
+          "2": "Seife und Toilettenpapier auffüllen"
+        }
+      },
+      "2": {
+        "title": "Gemeinschaftsräume aufräumen und saugen"
+      },
+      "3": {
+        "title": "Gemeinsame Vorräte auffüllen",
+        "steps": {
+          "0": "Seife und Papierwaren prüfen",
+          "1": "Müllbeutel und Putzmittel prüfen",
+          "2": "Fehlendes auf die gemeinsame Einkaufsliste setzen"
+        }
+      },
+      "4": {
+        "title": "Gemeinsame Ausgaben abrechnen",
+        "steps": {
+          "0": "Belege und Nebenkostenrechnungen sammeln",
+          "1": "Kosten aufteilen",
+          "2": "Zahlungen bestätigen"
+        }
+      }
+    }
+  },
+  "workday": {
+    "weekLabel": "Arbeitstage",
+    "name": "Feierabend",
+    "description": "Halte offene Punkte fest und leg den ersten Schritt für morgen fest.",
+    "inputLabel": "Für wen?",
+    "defaultName": "Für mich",
+    "options": {
+      "desk": {
+        "label": "Schreibtisch aufräumen",
+        "description": "Arbeitsplatz für den nächsten Tag freiräumen."
+      },
+      "review": {
+        "label": "Freitagsüberblick",
+        "description": "Bevorstehende Verpflichtungen durchgehen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Heutige Arbeit abschließen",
+        "steps": {
+          "0": "Zugesagte Antworten verschicken",
+          "1": "Offene Fragen notieren",
+          "2": "Arbeitsdateien speichern und schließen"
+        }
+      },
+      "1": {
+        "title": "Erste Aufgabe für morgen aussuchen",
+        "steps": {
+          "0": "Nächsten Termin prüfen",
+          "1": "Ersten Schritt aufschreiben"
+        }
+      },
+      "2": {
+        "title": "Schreibtisch freiräumen und Geräte ans Ladegerät anschließen"
+      },
+      "3": {
+        "title": "Fristen für kommende Woche durchgehen"
+      }
+    }
+  },
+  "houseplants": {
+    "name": "Zimmerpflanzen",
+    "description": "Prüfe die Erde vor dem Gießen und achte frühzeitig auf Veränderungen an den Blättern.",
+    "inputLabel": "Pflanze oder Raum",
+    "defaultName": "Pflanzen",
+    "options": {
+      "repot": {
+        "label": "Umtopfen",
+        "description": "Prüfen, welche Pflanzen mehr Platz brauchen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Erde prüfen und bei Bedarf gießen",
+        "steps": {
+          "0": "Jeden Topf einzeln prüfen",
+          "1": "Pflanzen gießen, die Wasser brauchen",
+          "2": "Stehendes Wasser aus den Untersetzern gießen"
+        }
+      },
+      "1": {
+        "title": "Blätter und Stängel auf Schädlinge prüfen"
+      },
+      "2": {
+        "title": "Blätter abstauben und Töpfe drehen"
+      },
+      "3": {
+        "title": "Wurzeln und Topfgröße prüfen"
+      }
+    }
+  },
+  "garden-care": {
+    "name": "Gemüsegarten",
+    "description": "Beete prüfen, nach und nach jäten und ernten, was reif ist.",
+    "inputLabel": "Welches Beet?",
+    "defaultName": "Garten",
+    "options": {
+      "supports": {
+        "label": "Kletterpflanzen",
+        "description": "Bindungen, Stäbe und Rankhilfen prüfen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Bodenfeuchte prüfen und bei Bedarf gießen"
+      },
+      "1": {
+        "title": "Reifes Gemüse ernten"
+      },
+      "2": {
+        "title": "Beete jäten und auf Schädlinge prüfen"
+      },
+      "3": {
+        "title": "Neue Triebe anbinden und Rankhilfen prüfen"
+      }
+    }
+  },
+  "inbox": {
+    "name": "Post und Besorgungen",
+    "description": "Ein Termin pro Woche für Post, Verabredungen, Besorgungen und Rücksendungen.",
+    "inputLabel": "Für wen?",
+    "defaultName": "Für mich",
+    "options": {
+      "returns": {
+        "label": "Rücksendungen",
+        "description": "Pakete sammeln und auf einmal wegbringen."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Post sortieren und offene Nachrichten beantworten",
+        "steps": {
+          "0": "Briefe öffnen und Posteingang durchsehen",
+          "1": "Antworten oder eine Aufgabe mit Frist anlegen",
+          "2": "Wichtige Unterlagen abheften"
+        }
+      },
+      "1": {
+        "title": "Termine vereinbaren und Besorgungen planen",
+        "steps": {
+          "0": "Öffnungszeiten prüfen",
+          "1": "Abhol- und Abgabezeiten planen",
+          "2": "Besorgungen in den Kalender eintragen"
+        }
+      },
+      "2": {
+        "title": "Rückgabefristen prüfen und Rücksendungen packen",
+        "steps": {
+          "0": "Kaufbelege heraussuchen",
+          "1": "Sachen verpacken und Rücksendeetiketten anbringen",
+          "2": "Pakete an die Tür stellen"
+        }
+      }
+    }
+  },
+  "guest-room": {
+    "name": "Gästezimmer vorbereiten",
+    "description": "Eine Liste fürs Wochenende: frische Bettwäsche, Vorräte fürs Bad und ein letzter Rundgang.",
+    "inputLabel": "Welcher Raum?",
+    "defaultName": "Gästezimmer",
+    "options": {
+      "kitchen": {
+        "label": "Gästeküche",
+        "description": "Für eine separate Gästewohnung oder Ferienunterkunft."
+      }
+    },
+    "tasks": {
+      "0": {
+        "title": "Gästebett frisch beziehen",
+        "steps": {
+          "0": "Benutzte Bettwäsche abziehen und waschen",
+          "1": "Bett frisch beziehen",
+          "2": "Saubere Handtücher bereitlegen"
+        }
+      },
+      "1": {
+        "title": "Gästebad vorbereiten",
+        "steps": {
+          "0": "Waschbecken, Dusche und Toilette putzen",
+          "1": "Seife und Toilettenpapier auffüllen",
+          "2": "Mülleimer leeren"
+        }
+      },
+      "2": {
+        "title": "Zimmer vor der Ankunft prüfen",
+        "steps": {
+          "0": "Schubladen nach vergessenen Sachen durchsuchen",
+          "1": "Staub wischen und saugen",
+          "2": "Lampen und Steckdosen zum Laden prüfen",
+          "3": "WLAN-Zugangsdaten bereitlegen"
+        }
+      },
+      "3": {
+        "title": "Vorräte in der Gästeküche auffüllen",
+        "steps": {
+          "0": "Geschirr und Gläser prüfen",
+          "1": "Kaffee und Tee auffüllen",
+          "2": "Kühlschrank leeren"
+        }
+      }
+    }
+  }
+}

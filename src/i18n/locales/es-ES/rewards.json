@@ -1,0 +1,58 @@
+{
+  "redeem": "Usar puntos",
+  "notEnoughPoints": "No tienes suficientes puntos",
+  "approve": "Aprobar",
+  "reject": "Rechazar",
+  "actions": {
+    "menu": "Acciones para {{name}}"
+  },
+  "pointsCost_one": "{{count}} punto",
+  "pointsCost_other": "{{count}} puntos",
+  "tabs": {
+    "store": "Tienda",
+    "requests": "Solicitudes"
+  },
+  "status": {
+    "pending": "Pendiente",
+    "approved": "Aprobada",
+    "rejected": "Rechazada"
+  },
+  "delete": {
+    "title": "¿Eliminar la recompensa?",
+    "message": "Ya nadie podrá canjearla."
+  },
+  "redeemConfirm": {
+    "title": "¿Canjear esta recompensa?",
+    "message": "¿Usar {{cost}} puntos para obtener «{{name}}»? Alguien que administra el círculo debe aprobar el canje.",
+    "autoApproveMessage": "¿Usar {{cost}} puntos para obtener «{{name}}»?"
+  },
+  "requests": {
+    "emptyTitle": "Todavía no hay solicitudes",
+    "emptyDescription": "Las solicitudes de recompensas aparecerán aquí."
+  },
+  "modal": {
+    "errorEmptyName": "Escribe un nombre",
+    "errorInvalidCost": "Escribe un número mayor que 0",
+    "saveFailedTitle": "No se ha podido guardar la recompensa",
+    "saveFailedMessage": "Inténtalo de nuevo.",
+    "name": "Nombre",
+    "description": "Descripción",
+    "pointsCost": "Coste en puntos",
+    "active": "Disponible",
+    "autoApprove": "Sin aprobación",
+    "autoApproveDescription": "Los puntos se usan de inmediato.",
+    "editTitle": "Editar recompensa",
+    "addTitle": "Añadir recompensa",
+    "saveChanges": "Guardar cambios",
+    "addReward": "Añadir recompensa"
+  },
+  "view": {
+    "subtitle": "Usa tus puntos para obtener una recompensa.",
+    "availableBalance": "Tus puntos",
+    "pointsLabel": "puntos",
+    "rewardFallbackDescription": "Un plan para cuando ahorres puntos.",
+    "emptyTitle": "Todavía no hay recompensas",
+    "emptyDescription": "Añade una recompensa, como una noche de cine o una merienda especial.",
+    "createReward": "Crear recompensa"
+  }
+}

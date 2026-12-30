@@ -68,6 +68,12 @@ body {
   box-sizing: border-box;
 }
 
+/* react-swipeable-list reveals leading actions with a positive translateX
+   in both directions. Match its fixed right edge for trailing actions. */
+.swipeable-list-item__leading-actions {
+  left: 0;
+}
+
 /* Optimize animations for performance */
 .animate-optimized {
   will-change: transform, opacity;

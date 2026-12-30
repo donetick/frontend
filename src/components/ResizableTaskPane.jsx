@@ -80,7 +80,7 @@ export default function ResizableTaskPane({ children, ...props }) {
       {...props}
       ref={root}
       component='aside'
-      aria-label={t('taskDetails', { defaultValue: 'Task details' })}
+      aria-label={t('taskDetails')}
       sx={{
         width:
           availableWidth === null ? 'clamp(400px, 42%, 640px)' : size.width,
@@ -109,15 +109,12 @@ export default function ResizableTaskPane({ children, ...props }) {
       <Box
         role='separator'
         tabIndex={0}
-        aria-label={t('resizeTaskPane', { defaultValue: 'Resize task pane' })}
+        aria-label={t('resizeTaskPane')}
         aria-orientation='vertical'
         aria-valuemin={Math.round(size.min)}
         aria-valuemax={Math.round(size.max)}
         aria-valuenow={Math.round(size.width)}
-        title={t('resizeTaskPaneHint', {
-          defaultValue:
-            'Drag or use arrow keys to resize. Double-click or press Enter to reset.',
-        })}
+        title={t('resizeTaskPaneHint')}
         onDoubleClick={reset}
         onKeyDown={event => {
           let next

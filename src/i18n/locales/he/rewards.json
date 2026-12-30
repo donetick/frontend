@@ -1,0 +1,59 @@
+{
+  "redeem": "שימוש בנקודות",
+  "notEnoughPoints": "אין מספיק נקודות",
+  "approve": "אישור",
+  "reject": "דחייה",
+  "actions": {
+    "menu": "פעולות עבור ⁨{{name}}⁩"
+  },
+  "pointsCost_one": "נקודה אחת",
+  "pointsCost_two": "שתי נקודות",
+  "pointsCost_other": "⁨{{count}}⁩ נקודות",
+  "tabs": {
+    "store": "חנות",
+    "requests": "בקשות"
+  },
+  "status": {
+    "pending": "ממתינה",
+    "approved": "אושרה",
+    "rejected": "נדחתה"
+  },
+  "delete": {
+    "title": "למחוק את הפרס?",
+    "message": "לא יהיה אפשר לקבל את הפרס הזה."
+  },
+  "redeemConfirm": {
+    "title": "לקבל את הפרס הזה?",
+    "message": "להשתמש ב-⁨{{cost}}⁩ נק׳ עבור ״⁨{{name}}⁩״? הבקשה תעבור לאישור הנהלת המעגל.",
+    "autoApproveMessage": "להשתמש ב-⁨{{cost}}⁩ נק׳ עבור ״⁨{{name}}⁩״?"
+  },
+  "requests": {
+    "emptyTitle": "עוד אין בקשות",
+    "emptyDescription": "בקשות לקבלת פרסים יופיעו כאן."
+  },
+  "modal": {
+    "errorEmptyName": "יש להזין שם",
+    "errorInvalidCost": "יש להזין מספר גדול מ-0",
+    "saveFailedTitle": "לא הצלחנו לשמור את הפרס",
+    "saveFailedMessage": "כדאי לנסות שוב.",
+    "name": "שם",
+    "description": "תיאור",
+    "pointsCost": "מחיר בנקודות",
+    "active": "זמין",
+    "autoApprove": "בלי צורך באישור",
+    "autoApproveDescription": "הנקודות ינוכו מיד.",
+    "editTitle": "עריכת פרס",
+    "addTitle": "הוספת פרס",
+    "saveChanges": "שמירת שינויים",
+    "addReward": "הוספת פרס"
+  },
+  "view": {
+    "subtitle": "אפשר להשתמש בנקודות כדי לקבל פרסים.",
+    "availableBalance": "הנקודות שלך",
+    "pointsLabel": "נקודות",
+    "rewardFallbackDescription": "משהו נחמד לחכות לו.",
+    "emptyTitle": "עוד אין פרסים",
+    "emptyDescription": "אפשר להוסיף משהו לחסוך עבורו נקודות, כמו ערב סרט או קינוח.",
+    "createReward": "יצירת פרס"
+  }
+}

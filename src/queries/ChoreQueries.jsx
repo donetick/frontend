@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import i18n from 'i18next'
 import { useCallback, useEffect, useState } from 'react'
 
 import { track } from '../analytics'
@@ -139,9 +140,7 @@ export const useChores = (includeArchive = false, { enabled = true } = {}) => {
         if (merged && merged.length > 0) {
           return { res: merged }
         }
-        throw new Error(
-          'Unable to communicate with server and no data available',
-        )
+        throw new Error(i18n.t('common:tasksUnavailable'))
       }
     },
   })

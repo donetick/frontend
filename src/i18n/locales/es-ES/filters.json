@@ -1,14 +1,20 @@
 {
   "builder": {
-    "errorName": "Por favor, ponle un nombre al filtro",
-    "errorConditions": "Por favor, configura al menos una condición",
-    "editTitle": "Editar filtro",
-    "newTitle": "Nuevo filtro",
-    "addConditions": "Añade condiciones para ver la vista previa",
+    "errorName": "Ponle un nombre al filtro",
+    "errorConditions": "Elige al menos una condición",
+    "editTitle": "Editar Filtro",
+    "newTitle": "Nuevo Filtro",
+    "addConditions": "Elige una condición para ver las tareas que coinciden",
     "save": "Guardar filtro",
-    "name": "Nombre del filtro",
+    "name": "Nombre del Filtro",
     "namePlaceholder": "ej. Tareas vencidas de Alicia",
-    "color": "Color"
+    "color": "Color",
+    "sharing": "Visibilidad",
+    "shared": "Compartido con tu círculo",
+    "private": "Solo tú",
+    "conditions": "Mostrar tareas que coincidan con",
+    "conditionsHint": "La tarea debe cumplir al menos una condición de cada sección.",
+    "anyValue": "Cualquier valor"
   },
   "nameExists": "Ya existe un filtro con este nombre",
   "tasks_one": "{{count}} tarea",
@@ -19,28 +25,28 @@
   "condition_other": "{{count}} condiciones",
   "usedCount": "Usado {{count}} vez/veces",
   "delete": {
-    "title": "Eliminar filtro",
-    "message": "¿Seguro que quieres eliminar «{{name}}»? Esta acción no se puede deshacer."
+    "title": "Eliminar Filtro",
+    "message": "¿Estás seguro de que quieres eliminar \"{{name}}\"? Esto no se puede deshacer."
   },
   "empty": {
-    "title": "Aún no tienes filtros guardados",
-    "description": "Guarda una combinación de condiciones (como «vencidas y asignadas a mí») para volver a ella cuando quieras con un solo toque.",
+    "title": "Aún no hay filtros guardados",
+    "description": "Guarda una vista que uses a menudo, como «Mis tareas atrasadas», y ábrela con un toque.",
     "createFilter": "Crear un filtro",
     "noResultsTitle": "Ningún filtro coincide",
-    "noResultsWithSearch": "Ningún filtro guardado coincide con «{{search}}».",
+    "noResultsWithSearch": "Ningún filtro guardado coincide con \"{{search}}\".",
     "noResultsDefault": "Ningún filtro guardado coincide con el filtro actual.",
-    "clearSearch": "Borrar búsqueda",
+    "clearSearch": "Limpiar búsqueda",
     "showAllFilters": "Mostrar todos los filtros"
   },
   "header": {
     "title": "Filtros",
-    "subtitle": "Guarda tus combinaciones de filtros favoritas para tenerlas siempre a mano. Crea vistas a tu medida para organizar y encontrar tus tareas al instante."
+    "subtitle": "Guarda tus combinaciones de filtros favoritas para un acceso rápido. Crea vistas personalizadas para organizar y encontrar tareas más rápido."
   },
   "searchPlaceholder": "Buscar filtros",
   "sort": {
     "smart": "Inteligente",
     "name": "Nombre",
-    "usage": "Más usados",
+    "usage": "Frecuencia de uso",
     "lastUsed": "Último uso",
     "created": "Fecha de creación"
   },
@@ -51,5 +57,8 @@
     "unpinned": "No fijados"
   },
   "pin": "Fijar",
-  "unpin": "Desfijar"
+  "unpin": "Desfijar",
+  "selector": {
+    "createNew": "Nuevo filtro"
+  }
 }

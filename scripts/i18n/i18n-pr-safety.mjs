@@ -183,7 +183,12 @@ for (const path of localeFiles) {
       (pluralSuffix(key) ? sourceValues.get(`${base}_other`) : undefined)
     if (typeof sourceValue !== 'string') continue
 
-    const problem = formatProblem(key, sourceValue, newValue)
+    const problem = formatProblem(
+      key,
+      sourceValue,
+      newValue,
+      sourceValues.get(`${base}_other`),
+    )
     if (problem) failures.push(`${path}: ${key}: ${problem}`)
     if (newValue === sourceValue) {
       warnings.push(`${path}: target text equals English for ${key}`)

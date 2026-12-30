@@ -1,16 +1,18 @@
 {
   "shared": "Compartida",
+  "hidden": "Oculta",
+  "hiddenDescription": "Esta etiqueta no aparece en tus tareas.",
   "delete": {
-    "title": "Eliminar etiqueta",
-    "message": "¿Seguro que quieres eliminar esta etiqueta? Se quitará de todas las tareas."
+    "title": "Eliminar Etiqueta",
+    "message": "¿Estás seguro de que quieres eliminar esta etiqueta? Se eliminará de todas las tareas."
   },
-  "loadError": "Error al cargar las etiquetas. Por favor, inténtalo de nuevo.",
+  "loadError": "No se han podido cargar las etiquetas. Inténtalo de nuevo.",
   "search": {
     "placeholder": "Buscar etiquetas",
     "noResultsTitle": "Ninguna etiqueta coincide",
-    "noResultsDescription": "Ninguna etiqueta coincide con «{{searchTerm}}».",
+    "noResultsDescription": "Ninguna etiqueta coincide con \"{{searchTerm}}\".",
     "noFilterResultsDescription": "Ninguna etiqueta coincide con el filtro actual.",
-    "clear": "Borrar búsqueda",
+    "clear": "Limpiar búsqueda",
     "showAll": "Mostrar todas las etiquetas"
   },
   "detail": {
@@ -23,31 +25,35 @@
       "today": "Hoy",
       "undated": "Sin fecha"
     },
-    "noMatchingStatus": "Ninguna tarea con esta etiqueta tiene ese estado ahora mismo.",
+    "noMatchingStatus": "Ninguna tarea en esta etiqueta se encuentra en ese estado ahora mismo.",
     "clearFilters": "Mostrar todas las tareas",
-    "searchPlaceholder": "Buscar tareas con esta etiqueta",
+    "searchPlaceholder": "Buscar tareas en esta etiqueta",
     "emptyTitle": "No hay tareas con esta etiqueta",
-    "emptyDescription": "Aún no hay nada etiquetado como «{{label}}». Añade esta etiqueta a cualquier tarea y aparecerá aquí.",
+    "emptyDescription": "Añade «{{label}}» a una tarea para verla aquí.",
     "browseTasks": "Explorar tareas",
     "noResultsTitle": "Ninguna tarea coincide",
-    "noResultsDescription": "Ninguna tarea con esta etiqueta coincide con «{{searchTerm}}».",
+    "noResultsDescription": "Ninguna tarea en esta etiqueta coincide con \"{{searchTerm}}\".",
     "notFoundTitle": "Etiqueta no encontrada",
-    "notFoundDescription": "Es posible que esta etiqueta se haya eliminado o ya no esté compartida contigo.",
+    "notFoundDescription": "Es posible que esta etiqueta haya sido eliminada o ya no esté compartida contigo.",
     "backToLabels": "Volver a etiquetas"
   },
   "modal": {
     "errorEmptyName": "El nombre no puede estar vacío",
     "errorDuplicate": "Ya existe una etiqueta con este nombre",
-    "errorNoColor": "Por favor, elige un color",
-    "saveFailedTitle": "Error al guardar la etiqueta",
-    "saveFailedMessage": "No se ha podido guardar la etiqueta. Por favor, inténtalo de nuevo.",
+    "errorNoColor": "Elige un color",
+    "saveFailedTitle": "No se ha podido guardar la etiqueta",
+    "saveFailedMessage": "Inténtalo de nuevo.",
     "name": "Nombre",
-    "editTitle": "Editar etiqueta",
+    "systemLabelHelper": "Las etiquetas que empiezan con _ no aparecen en las tareas. Puedes usarlas para buscar y filtrar.",
+    "editTitle": "Editar Etiqueta",
     "addTitle": "Añadir etiqueta",
     "color": "Color",
-    "saveChanges": "Guardar cambios",
+    "saveChanges": "Guardar Cambios",
     "addLabel": "Añadir etiqueta",
     "colorAriaSelect": "Seleccionar {{color}}"
+  },
+  "selector": {
+    "createNew": "Nueva etiqueta"
   },
   "picker": {
     "label": "Etiquetas",
@@ -57,7 +63,7 @@
   },
   "view": {
     "emptyTitle": "Aún no hay etiquetas",
-    "emptyDescription": "Las etiquetas sirven para agrupar tareas en tu círculo (como «cocina» o «facturas») y filtrarlas con un solo toque.",
+    "emptyDescription": "Las etiquetas agrupan tareas en tu círculo, como \"cocina\" o \"facturas\", para que puedas filtrarlas con un solo toque.",
     "createLabel": "Crear una etiqueta",
     "filterTitle": "Mostrar",
     "sortName": "Nombre",
