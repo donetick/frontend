@@ -55,7 +55,7 @@ const TriageRow = ({
   const solo = tiles.length === 1
 
   return (
-    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+    <Box sx={{ display: 'flex', gap: 1 }}>
       {tiles.map(tile => (
         <Sheet
           key={tile.key}
@@ -74,9 +74,7 @@ const TriageRow = ({
             display: 'flex',
             // Tiles share the row evenly but never stretch into billboards
             // when two categories are empty.
-            flex: '1 1 86px',
-            color: 'text.primary',
-            overflowWrap: 'anywhere',
+            flex: '1 1 0',
             flexDirection: solo ? 'row' : 'column',
             font: 'inherit',
             gap: solo ? 1 : 0.25,

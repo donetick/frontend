@@ -132,7 +132,7 @@ const scheduleNotificationFromTemplate = (
       continue
     }
     // convert the template to time:
-    const dueDate = new Date(chore.nextDueDate)
+    const dueDate = new Date(chore.plannedFor ?? chore.nextDueDate)
     const now = new Date()
     const time = getTimeFromTemplate(template, dueDate)
     const notificationId = getIdFromTemplate(chore.id, template)

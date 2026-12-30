@@ -38,7 +38,6 @@ import {
   TEMPLATE_ENTRY_POINT,
 } from '../../data/taskTemplates'
 import { useFilter } from '../../hooks/useFilter'
-import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useArchivedChores, useChores } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
@@ -50,14 +49,12 @@ import {
   filterByProject,
 } from '../../utils/Chores'
 import Priorities from '../../utils/Priorities'
-import { getSafeBottom } from '../../utils/SafeAreaUtils'
-import { activeDueDate, isOnHold } from '../../utils/TaskDates'
+import { activeDueDate, isOnHold, isOverdue } from '../../utils/TaskDates'
 import TaskInput from '../components/AddTaskModal'
 import FeedbackPrompt from '../components/FeedbackPrompt.jsx'
 import LoadingComponent from '../components/Loading'
 import PolicyUpdatePrompt from '../components/PolicyUpdatePrompt.jsx'
 import ScrollHideFab from '../components/ScrollHideFab'
-import CaptureBar from '../Home/components/CaptureBar'
 import { useLabels } from '../Labels/LabelQueries'
 import AdvancedFilterBuilder from '../Modals/Inputs/AdvancedFilterBuilder'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
@@ -73,6 +70,7 @@ import {
   selectionsToConditions,
 } from './components/FilterBuilderContent'
 import MultiSelectToolbar from './components/MultiSelectToolbar'
+import { useCatchUp } from './hooks/useCatchUp'
 import { useChoreActions } from './hooks/useChoreActions'
 import { useChoreFilters } from './hooks/useChoreFilters'
 import { useChoreModals } from './hooks/useChoreModals'
@@ -286,10 +284,8 @@ const MyChores = () => {
     !activeFilterId &&
     !tempFilter,
   )
-  const isMobile = useResponsiveQuery('mobile')
   const { toggleViewMode, viewMode } = useChoreViewMode(
     isCustomProjectSelected ? selectedProject.id : null,
-    isMobile ? 'compact' : 'default',
   )
   // Only the calendar and week have a selected day. Starting with one
   // elsewhere made the reset effect below re-render the whole list right
@@ -1124,6 +1120,23 @@ const MyChores = () => {
     return [...new Map(source.map(chore => [String(chore.id), chore])).values()]
   }, [choreSections, getFilteredChores, searchTerm])
 
+  const overdueGroup =
+    isListView &&
+    !searchTerm &&
+    choreSections.find(section => section.isOverdueGroup)
+  // Other groupings can list a task more than once. Use the same unique
+  // results as the board, or the calendar's own filtered tasks in date views.
+  const catchUpSource = isDateView ? getFilteredChores : boardChores
+  const catchUp = useCatchUp({
+    chores,
+    disabled: isMultiSelectMode,
+    members: membersData?.res,
+    overdue: overdueGroup
+      ? overdueGroup.content
+      : catchUpSource.filter(task => isOverdue(task)),
+    userId: userProfile?.id,
+  })
+
   const clearNarrowing = () => {
     clearQuickFilters()
     setSearchTerm('')
@@ -1225,12 +1238,7 @@ const MyChores = () => {
               ? 'xl'
               : 'md'
         }
-        sx={{
-          px: 1,
-          pt: { xs: 1, md: 3 },
-          pb: isMobile ? getSafeBottom(144) : undefined,
-          minWidth: 0,
-        }}
+        sx={{ px: 1, pt: { xs: 1, md: 3 }, minWidth: 0 }}
       >
         <PageHeader />
 
@@ -1321,6 +1329,14 @@ const MyChores = () => {
           showKeyboardShortcuts={showKeyboardShortcuts}
         />
 
+        {!overdueGroup && catchUp.action && (
+          <Box
+            sx={{ display: 'flex', justifyContent: 'flex-end', mx: 1, my: 1.5 }}
+          >
+            {catchUp.action}
+          </Box>
+        )}
+        {catchUp.sheet}
         <MultiSelectToolbar
           isVisible={isMultiSelectMode}
           menuAnchor={bulkMenuAnchor}
@@ -1669,6 +1685,17 @@ const MyChores = () => {
                               ? t('common:away.onHold')
                               : section.name}
                           </Chip>
+                          {section.isOverdueGroup && catchUp.action && (
+                            <Box
+                              sx={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                ml: 2,
+                              }}
+                            >
+                              {catchUp.action}
+                            </Box>
+                          )}
                         </Box>
                       )
                     })()}
@@ -1730,41 +1757,31 @@ const MyChores = () => {
         {/* The selection bar lives in this same bottom slot, so the add button
             steps aside for it rather than stacking on top of it: while you are
             picking tasks, creating one is not the action you want. */}
-        {!isMultiSelectMode &&
-          (isMobile ? (
-            <CaptureBar
-              onCapture={mode => {
-                setAddTaskInitialMode(mode)
-                setAddTaskModalOpen(true)
-              }}
+        <ScrollHideFab sx={{ display: isMultiSelectMode ? 'none' : undefined }}>
+          <IconButton
+            data-testid='open-add-task-modal'
+            color='primary'
+            variant='solid'
+            sx={{
+              borderRadius: '50%',
+              width: 50,
+              height: 50,
+              zIndex: 101,
+              position: 'relative',
+            }}
+            onClick={() => setAddTaskModalOpen(true)}
+            aria-label={t('common:home.capture.add')}
+            title={t('common:home.capture.add')}
+          >
+            <Add />
+            <KeyboardShortcutHint
+              corner
+              show={showKeyboardShortcuts}
+              shortcut='J'
+              sx={{ insetInlineEnd: 0, top: -4 }}
             />
-          ) : (
-            <ScrollHideFab>
-              <IconButton
-                data-testid='open-add-task-modal'
-                color='primary'
-                variant='solid'
-                sx={{
-                  borderRadius: '50%',
-                  width: 50,
-                  height: 50,
-                  zIndex: 101,
-                  position: 'relative',
-                }}
-                onClick={() => setAddTaskModalOpen(true)}
-                aria-label={t('common:home.capture.add')}
-                title={t('common:home.capture.add')}
-              >
-                <Add />
-                <KeyboardShortcutHint
-                  corner
-                  show={showKeyboardShortcuts}
-                  shortcut='J'
-                  sx={{ insetInlineEnd: 0, top: -4 }}
-                />
-              </IconButton>
-            </ScrollHideFab>
-          ))}
+          </IconButton>
+        </ScrollHideFab>
         <NotificationAccessSnackbar
           hasDueTask={Boolean(
             choresData?.res?.some(chore => Boolean(chore.nextDueDate)),

@@ -40,7 +40,6 @@ import AppModal from '../../../components/common/AppModal'
 import KeyboardShortcutHint from '../../../components/common/KeyboardShortcutHint'
 import { viewportMedia } from '../../../constants/responsive'
 import { useThemeSkin } from '../../../contexts/ThemeSkinContext'
-import { useBottomControlRef } from '../../../hooks/useBottomControlRef'
 import { useResponsiveQuery } from '../../../hooks/useResponsiveQuery'
 import { useAwayPeriods } from '../../../queries/AwayQueries'
 import LABEL_COLORS, {
@@ -313,7 +312,6 @@ const MultiSelectToolbar = ({
   const { t } = useTranslation('chores')
   const { awayNow } = useAwayPeriods()
   const [paneInsetRef] = useState(createTaskPaneInsetRef)
-  const controlRef = useBottomControlRef(paneInsetRef)
   const { skin } = useThemeSkin()
   const completionColor = skin === 'default' ? 'success' : 'primary'
   // Same phone-only condition ChoreActionMenu and AddTaskModal use: tablets and
@@ -689,7 +687,7 @@ const MultiSelectToolbar = ({
   return (
     <>
       <Box
-        ref={isVisible ? controlRef : paneInsetRef}
+        ref={paneInsetRef}
         role='toolbar'
         aria-label={t('multiToolbar.toolbarLabel')}
         aria-hidden={!isVisible}

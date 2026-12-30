@@ -212,7 +212,12 @@ const WeekBoard = ({
     setDragging(null)
     const chore = active.data.current?.chore
     const target = over?.data.current?.day
-    if (!chore || !target || dayKey(chore.nextDueDate) === target) return
+    if (
+      !chore ||
+      !target ||
+      dayKey(chore.plannedFor ?? chore.nextDueDate) === target
+    )
+      return
     onMoveTask(chore, target)
   }
 

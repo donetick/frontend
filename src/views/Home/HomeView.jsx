@@ -34,6 +34,7 @@ import {
 import { getSafeBottomPadding } from '../../utils/SafeAreaUtils'
 import AwayLine from '../Away/AwayLine'
 import ChoreModals from '../Chores/components/ChoreModals'
+import { useCatchUp } from '../Chores/hooks/useCatchUp'
 import { useChoreActions } from '../Chores/hooks/useChoreActions'
 import { useChoreModals } from '../Chores/hooks/useChoreModals'
 import TaskInput from '../components/AddTaskModal'
@@ -176,6 +177,14 @@ const HomeView = () => {
     userId: impersonatedUser?.userId,
   })
 
+  const catchUp = useCatchUp({
+    chores,
+    disabled: editingLayout,
+    members: membersData?.res,
+    overdue,
+    userId: userProfile?.id,
+  })
+
   // Reread on every mount and whenever the settings page saves a change, so
   // Home reflects a reorder/hide without needing a full app reload.
   const [sectionsConfig, setSectionsConfig] = useState(getHomeSectionsConfig)
@@ -304,6 +313,7 @@ const HomeView = () => {
     circle: circle.length > 0 && (
       <>
         <SectionHeader
+          compact
           title={t('home.circle.title')}
           action={t('home.circle.action')}
           actionTo='/settings/circle'
@@ -314,6 +324,7 @@ const HomeView = () => {
     review: needsReview.length > 0 && (
       <>
         <SectionHeader
+          compact
           title={
             canReviewTasks
               ? t('home.review.title')
@@ -336,10 +347,13 @@ const HomeView = () => {
     overdue: overduePreview.length > 0 && (
       <>
         <SectionHeader
+          compact
           title={t('home.overdue.title')}
           action={t('home.overdue.action')}
           actionTo={`/chores?filterId=home-overdue-${taskScope}`}
-        />
+        >
+          {catchUp.action}
+        </SectionHeader>
         <HomeChoreList {...listProps} chores={overduePreview} />
       </>
     ),
@@ -348,6 +362,7 @@ const HomeView = () => {
         {nextUp.length > 0 && (
           <>
             <SectionHeader
+              compact
               title={t('home.nextUp.title')}
               action={t('home.nextUp.action')}
               actionTo={`/chores?filterId=home-due-next-two-days-${taskScope}`}
@@ -359,6 +374,7 @@ const HomeView = () => {
         {!nextUp.length && nextUpFallback.length > 0 && (
           <>
             <SectionHeader
+              compact
               title={t('home.nextUpFallback.title')}
               action={t('home.nextUpFallback.action')}
               actionTo={`/chores?filterId=home-due-this-week-${taskScope}`}
@@ -370,6 +386,7 @@ const HomeView = () => {
         {showClearState && unplanned.length > 0 && (
           <>
             <SectionHeader
+              compact
               title={t('home.triage.unplanned')}
               action={t('home.nextUp.action')}
               actionTo={`/chores?filterId=home-unplanned-${taskScope}`}
@@ -414,6 +431,7 @@ const HomeView = () => {
     filters: filterPulse.length > 0 && (
       <>
         <SectionHeader
+          compact
           title={t('home.filters.title')}
           action={t('home.filters.action')}
           actionTo='/filters'
@@ -424,6 +442,7 @@ const HomeView = () => {
     projects: projectPulse.length > 0 && (
       <>
         <SectionHeader
+          compact
           title={t('home.projects.title')}
           action={t('home.projects.action')}
           actionTo='/projects'
@@ -536,6 +555,7 @@ const HomeView = () => {
         </>
       )}
 
+      {catchUp.sheet}
       {captureOpen && (
         <TaskInput
           isModalOpen={captureOpen}

@@ -3,7 +3,6 @@ import Portal from '@mui/material/Portal'
 import PropTypes from 'prop-types'
 
 import { viewportMedia } from '../../constants/responsive'
-import { useBottomControlRef } from '../../hooks/useBottomControlRef'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useScrollDirection } from '../../hooks/useScrollDirection'
 import { getSafeBottom } from '../../utils/SafeAreaUtils'
@@ -11,7 +10,6 @@ import { getSafeBottom } from '../../utils/SafeAreaUtils'
 // Wraps a page's floating action button(s) so they hide on scroll-down and
 // reappear on scroll-up on mobile, matching MobileBottomNav's behavior.
 const ScrollHideFab = ({ children, sx }) => {
-  const controlRef = useBottomControlRef()
   const isMobile = useResponsiveQuery('mobile')
   const hidden = useScrollDirection({ enabled: isMobile })
 
@@ -19,7 +17,6 @@ const ScrollHideFab = ({ children, sx }) => {
   return (
     <Portal>
       <Box
-        ref={isMobile ? controlRef : undefined}
         sx={{
           position: 'fixed',
           // Set here so the button sits in the same spot on every page.

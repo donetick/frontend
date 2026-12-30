@@ -498,7 +498,7 @@ enum WidgetStore {
                         "filterId": "\(rawFilterId)",
                         "assignedTo": chore["assignedTo"] ?? NSNull(),
                         "completed": false,
-                        "dueDate": parseDate(chore["nextDueDate"] as? String)
+                        "dueDate": parseDate(chore["plannedFor"] as? String ?? chore["nextDueDate"] as? String)
                             .map { ($0.timeIntervalSince1970 * 1000) as Any } ?? NSNull(),
                         "priority": chore["priority"] as? Int ?? 0,
                     ]
@@ -587,7 +587,7 @@ enum WidgetStore {
             matched = entries.contains { stringId($0) == projectId }
             return op == "is" ? matched : !matched
         case "dueDate":
-            return matchesDueDate(parseDate(chore["nextDueDate"] as? String), operator: op,
+            return matchesDueDate(parseDate(chore["plannedFor"] as? String ?? chore["nextDueDate"] as? String), operator: op,
                                   value: condition["value"])
         default:
             return true
@@ -633,7 +633,7 @@ enum WidgetStore {
                 "projectId": projectId,
                 "assignedTo": chore["assignedTo"] ?? NSNull(),
                 "completed": false,
-                "dueDate": parseDate(chore["nextDueDate"] as? String)
+                "dueDate": parseDate(chore["plannedFor"] as? String ?? chore["nextDueDate"] as? String)
                     .map { ($0.timeIntervalSince1970 * 1000) as Any } ?? NSNull(),
                 "priority": chore["priority"] as? Int ?? 0,
             ]
@@ -648,7 +648,7 @@ enum WidgetStore {
         for chore in chores {
             guard let id = chore["id"] else { continue }
             let approval = (chore["status"] as? Int ?? 0) == 3
-            let dueDate = parseDate(chore["nextDueDate"] as? String)
+            let dueDate = parseDate(chore["plannedFor"] as? String ?? chore["nextDueDate"] as? String)
             let inWindow = dueDate != nil && dueDate! <= cutoff
             guard approval || inWindow else { continue }
 

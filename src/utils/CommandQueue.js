@@ -14,6 +14,7 @@ export const CommandType = {
   PAUSE_CHORE: 'pause_chore',
   DELETE_CHORE: 'delete_chore',
   DELETE_CHORE_HISTORY: 'delete_chore_history',
+  PLAN_CHORE: 'plan_chore',
   RESCHEDULE_CHORE: 'reschedule_chore',
   ARCHIVE_CHORE: 'archive_chore',
   UNARCHIVE_CHORE: 'unarchive_chore',
@@ -305,6 +306,15 @@ class CommandQueue {
           seen.delete(cmd.entityId)
           continue
         }
+      }
+
+      // Editing or removing a queued plan supersedes the earlier choice.
+      if (
+        cmd.commandType === CommandType.PLAN_CHORE &&
+        prev?.commandType === CommandType.PLAN_CHORE &&
+        prev.payload.nextDueDate === cmd.payload.nextDueDate
+      ) {
+        toRemove.push(prev.id)
       }
 
       if (cmd.commandType === CommandType.UPDATE_CHORE) {

@@ -720,7 +720,7 @@ public final class WidgetStore {
                 task.put("assignedTo", chore.isNull("assignedTo")
                         ? JSONObject.NULL : String.valueOf(chore.opt("assignedTo")));
                 task.put("completed", false);
-                Long dueDate = parseDate(chore.optString("nextDueDate", null));
+                Long dueDate = parseDate(chore.optString("plannedFor", chore.optString("nextDueDate", null)));
                 task.put("dueDate", dueDate == null ? JSONObject.NULL : dueDate);
                 task.put("priority", chore.optInt("priority", 0));
                 result.put(task);
@@ -764,7 +764,7 @@ public final class WidgetStore {
                 positive = valueMatches(value, entry -> numbersEqual(chore.optInt("status", 0), entry));
                 return "is".equals(operator) ? positive : !positive;
             case "dueDate":
-                return matchesDueDate(chore.optString("nextDueDate", null), operator, value);
+                return matchesDueDate(chore.optString("plannedFor", chore.optString("nextDueDate", null)), operator, value);
             case "label":
                 JSONArray labels = chore.optJSONArray("labelsV2");
                 positive = valueMatches(value, entry -> arrayContainsId(labels, entry, "id"));
@@ -891,7 +891,7 @@ public final class WidgetStore {
             task.put("projectId", projectId.isEmpty() ? "default" : projectId);
             task.put("assignedTo", chore.isNull("assignedTo") ? JSONObject.NULL : String.valueOf(chore.opt("assignedTo")));
             task.put("completed", false);
-            Long dueDate = parseDate(chore.optString("nextDueDate", null));
+            Long dueDate = parseDate(chore.optString("plannedFor", chore.optString("nextDueDate", null)));
             task.put("dueDate", dueDate == null ? JSONObject.NULL : dueDate);
             task.put("priority", chore.optInt("priority", 0));
             result.put(task);
@@ -909,7 +909,7 @@ public final class WidgetStore {
             if (chore == null || chore.opt("id") == null) continue;
 
             boolean approval = chore.optInt("status", 0) == 3;
-            Long dueDate = parseDate(chore.optString("nextDueDate", null));
+            Long dueDate = parseDate(chore.optString("plannedFor", chore.optString("nextDueDate", null)));
             boolean inWindow = dueDate != null && dueDate <= cutoff;
             if (!approval && !inWindow) continue;
 

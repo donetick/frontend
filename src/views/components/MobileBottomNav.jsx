@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 import { NAV_ICONS } from '../../constants/navigationIcons'
-import { useBottomControlRef } from '../../hooks/useBottomControlRef'
 import { setMobileBottomNavVisible } from '../../hooks/useMobileBottomNavVisible'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useScrollDirection } from '../../hooks/useScrollDirection'
@@ -48,7 +47,7 @@ const NavItem = ({ active, hideLabel, icon, label, onClick, to }) => {
           alignItems: 'center',
           bgcolor: active ? 'primary.softBg' : 'transparent',
           borderRadius: 999,
-          color: active ? 'text.primary' : 'text.secondary',
+          color: active ? 'primary.plainColor' : 'text.secondary',
           display: 'flex',
           height: 30,
           justifyContent: 'center',
@@ -64,7 +63,7 @@ const NavItem = ({ active, hideLabel, icon, label, onClick, to }) => {
         <Typography
           level='body-xs'
           sx={{
-            color: active ? 'text.primary' : 'text.secondary',
+            color: active ? 'primary.plainColor' : 'text.secondary',
             fontSize: 11,
             fontWeight: active ? 700 : 550,
             lineHeight: 1,
@@ -116,7 +115,6 @@ NavItem.propTypes = {
 
 const MobileBottomNav = () => {
   const { t } = useTranslation('common')
-  const controlRef = useBottomControlRef()
   const isMobile = useResponsiveQuery('mobile')
   const location = useLocation()
   const navigate = useNavigate()
@@ -142,7 +140,7 @@ const MobileBottomNav = () => {
 
   const scrolledAway = useScrollDirection({ enabled: isMobile && !hidden })
 
-  // Notifications use the centered mobile layout when the tabs are present.
+  // Toasts anchor to the top while this bar owns the bottom edge.
   useEffect(() => {
     setMobileBottomNavVisible(!hidden)
     return () => setMobileBottomNavVisible(false)
@@ -165,7 +163,6 @@ const MobileBottomNav = () => {
     <>
       <Sheet
         component='nav'
-        ref={controlRef}
         aria-label={t('navigation.mobileNavigation', {
           defaultValue: 'Primary navigation',
         })}

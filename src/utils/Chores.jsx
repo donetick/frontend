@@ -89,12 +89,14 @@ const buildPastDateGroups = (chores, dateField) => {
   const anytime = []
 
   chores.forEach(chore => {
-    if (!chore[dateField]) {
+    const date =
+      dateField === 'nextDueDate' ? activeDueDate(chore) : chore[dateField]
+    if (!date) {
       anytime.push(chore)
       return
     }
 
-    const dateKey = getDateGroupKey(chore[dateField])
+    const dateKey = getDateGroupKey(date)
     if (!groupedByDate[dateKey]) {
       groupedByDate[dateKey] = []
     }
@@ -133,12 +135,14 @@ const buildActualDateGroups = (chores, dateField = 'nextDueDate') => {
       onHold.push(chore)
       return
     }
-    if (!chore[dateField]) {
+    const date =
+      dateField === 'nextDueDate' ? activeDueDate(chore) : chore[dateField]
+    if (!date) {
       anytime.push(chore)
       return
     }
 
-    const dateKey = getDateGroupKey(chore[dateField])
+    const dateKey = getDateGroupKey(date)
     if (!groupedByDate[dateKey]) {
       groupedByDate[dateKey] = []
     }
@@ -193,28 +197,29 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
           groupRaw['OnHold'].push(chore)
         } else if (chore.nextDueDate === null) {
           groupRaw['Anytime'].push(chore)
-        } else if (new Date(chore.nextDueDate) < new Date()) {
+        } else if (new Date(activeDueDate(chore)) < new Date()) {
           groupRaw['Overdue'].push(chore)
         } else if (
-          new Date(chore.nextDueDate).toDateString() ===
+          new Date(activeDueDate(chore)).toDateString() ===
           new Date().toDateString()
         ) {
           groupRaw['Today'].push(chore)
         } else if (
-          new Date(chore.nextDueDate).toDateString() ===
+          new Date(activeDueDate(chore)).toDateString() ===
           new Date(Date.now() + 24 * 60 * 60 * 1000).toDateString()
         ) {
           groupRaw['Tomorrow'].push(chore)
         } else if (
-          new Date(chore.nextDueDate) <
+          new Date(activeDueDate(chore)) <
             new Date(Date.now() + 8 * 24 * 60 * 60 * 1000) &&
-          new Date(chore.nextDueDate) >
+          new Date(activeDueDate(chore)) >
             new Date(Date.now() + 24 * 60 * 60 * 1000)
         ) {
           groupRaw['Next 7 Days'].push(chore)
         } else if (
-          new Date(chore.nextDueDate).getMonth() === new Date().getMonth() &&
-          new Date(chore.nextDueDate).getFullYear() === new Date().getFullYear()
+          new Date(activeDueDate(chore)).getMonth() === new Date().getMonth() &&
+          new Date(activeDueDate(chore)).getFullYear() ===
+            new Date().getFullYear()
         ) {
           groupRaw['Later This Month'].push(chore)
         } else {
@@ -240,6 +245,7 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
         groups.push({
           name: i18n.t('chores:group.overdue'),
           content: groupRaw['Overdue'],
+          isOverdueGroup: true,
           color: TASK_COLOR.OVERDUE,
         })
       }

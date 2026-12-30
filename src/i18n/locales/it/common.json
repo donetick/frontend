@@ -601,12 +601,12 @@
       "overdue": "Scadute",
       "dueToday": "Scadono oggi",
       "needsReview": "Da verificare",
-      "comingUp": "Domani",
+      "comingUp": "In arrivo",
       "unplanned": "Non pianificate",
       "allClear": "Niente scaduto e niente in attesa"
     },
     "nextUp": {
-      "title": "Oggi e domani",
+      "title": "In arrivo",
       "action": "Vedi tutte"
     },
     "nextUpFallback": {
