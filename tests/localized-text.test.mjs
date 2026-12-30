@@ -144,3 +144,25 @@ test('task list sections are named in the current language', async () => {
   ])
   await i18next.changeLanguage('en')
 })
+
+test('the device only schedules fixed templates, never a learned suggestion', async () => {
+  const due = moment().add(10, 'days')
+  const task = {
+    id: 7,
+    frequencyType: 'adaptive',
+    nextDueDate: due.toISOString(),
+    adaptivePattern: {
+      suggestedReminderAt: due.clone().subtract(1, 'hour').toISOString(),
+    },
+    notification: true,
+    notificationMetadata: { adaptiveReminder: true },
+  }
+  const schedule = preferences =>
+    scheduleChoreNotification([task], { id: 1 }, null, preferences, [], date =>
+      moment(date).format('HH:mm'),
+    )
+  assert.equal((await schedule({})).length, 0)
+  task.notificationMetadata.templates = [{ unit: 'h', value: -1 }]
+  assert.equal((await schedule({})).length, 1)
+  assert.equal((await schedule({ pre_due: false })).length, 0)
+})

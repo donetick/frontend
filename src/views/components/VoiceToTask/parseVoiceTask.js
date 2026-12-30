@@ -1,8 +1,8 @@
 import moment from 'moment'
 
-import { sanitizeRemindersForPlan } from '../../../utils/entitlements'
 import { isPlusAccount } from '../../../utils/Helpers'
 import { parsedSchedule } from '../../../utils/QuickAddDraft'
+import { remindersForPlan } from '../../../utils/Reminders'
 import { parseTaskText } from '../../../utils/taskParser'
 import { generateUUID } from '../../../utils/UUID'
 
@@ -92,20 +92,15 @@ export const buildChorePayload = (
 
   // A per-task override from the voice card wins over the account default;
   // an override of [] is a deliberate "no reminders", not a missing value.
-  const templates =
-    parsed.notificationMetadata?.templates ?? notificationTemplates
-
-  // Every plan gets reminders, capped to the plan's allowance. The flag is what
-  // makes the backend schedule them, so metadata alone is not enough.
-  const planReminders = sanitizeRemindersForPlan(
-    templates,
-    isPlusAccount(userProfile),
-  )
-  const hasReminders = planReminders.length > 0
-
-  if (hasReminders && chore.nextDueDate) {
-    chore.notification = true
-    chore.notificationMetadata = { templates: planReminders }
+  if (chore.nextDueDate) {
+    const metadata = parsed.notificationMetadata ?? {
+      templates: notificationTemplates,
+    }
+    const reminders = remindersForPlan(
+      { frequencyType: chore.frequencyType, notificationMetadata: metadata },
+      isPlusAccount(userProfile),
+    )
+    if (reminders.notification) Object.assign(chore, reminders)
   }
 
   return chore

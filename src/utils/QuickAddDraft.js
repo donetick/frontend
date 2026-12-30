@@ -1,6 +1,7 @@
 import moment from 'moment'
 
 import { withDefaultReminders } from './ReminderDefaults.js'
+import { reminderFields } from './Reminders.js'
 import { getTaskKind, TASK_KIND } from './TaskDetail.js'
 import {
   applyTaskRules,
@@ -142,7 +143,10 @@ const undo = (task, { after, before }) => ({
   ...task,
   ...pick(
     before,
-    Object.keys(before).filter(key => same(task[key], after[key])),
+    // The notification flag is derived from the reminders in applyTaskRules.
+    Object.keys(before).filter(
+      key => key !== 'notification' && same(task[key], after[key]),
+    ),
   ),
 })
 
@@ -253,9 +257,19 @@ export const voiceOverrideFields = (task, overrides, context) => {
     )
   }
   if ('notificationMetadata' in overrides) {
-    fields.notificationMetadata = overrides.notificationMetadata || {
-      templates: [],
-    }
+    const metadata = overrides.notificationMetadata
+    Object.assign(
+      fields,
+      reminderFields(
+        {
+          ...task,
+          ...fields,
+          notificationMetadata: { ...task.notificationMetadata, ...metadata },
+        },
+        metadata?.templates || [],
+        metadata?.adaptiveReminder,
+      ),
+    )
   }
   return fields
 }

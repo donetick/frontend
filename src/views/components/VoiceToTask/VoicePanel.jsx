@@ -109,6 +109,21 @@ const TaskPreviewCard = ({
     [effective, frequencyLabel, parseCtx, fmt.time, t],
   )
 
+  const changeRepeat = frequency => {
+    const fields = frequency
+      ? cardRepeatFields(frequency, effective.dueDate)
+      : { frequency: null }
+    if (
+      frequency?.frequencyType !== 'adaptive' &&
+      effective.notificationMetadata?.adaptiveReminder
+    ) {
+      fields.notificationMetadata = {
+        ...effective.notificationMetadata,
+        adaptiveReminder: false,
+      }
+    }
+    onPatch(fields)
+  }
   const repeatValue = useMemo(() => cardRepeatValue(effective), [effective])
   const due = effective.dueDate ? moment(effective.dueDate) : null
   const dueDateOnly = due ? due.format('YYYY-MM-DD') : null
@@ -269,10 +284,8 @@ const TaskPreviewCard = ({
           <RepeatPickerField
             emptyDisplay='icon'
             value={repeatValue}
-            onChange={frequency =>
-              onPatch(cardRepeatFields(frequency, effective.dueDate))
-            }
-            onClear={() => onPatch({ frequency: null })}
+            onChange={changeRepeat}
+            onClear={() => changeRepeat(null)}
           />
           <PriorityPickerField
             emptyDisplay='icon'
@@ -307,11 +320,21 @@ const TaskPreviewCard = ({
             labels={parseCtx.userLabels}
           />
           <NotificationPickerField
+            assignedTo={effective.assignees[0]?.userId}
+            frequencyType={effective.frequency?.frequencyType}
             dueDate={effective.dueDate}
             emptyDisplay='icon'
             value={effective.notificationMetadata}
             onChange={metadata => onPatch({ notificationMetadata: metadata })}
-            onClear={() => onPatch({ notificationMetadata: { templates: [] } })}
+            onClear={() =>
+              onPatch({
+                notificationMetadata: {
+                  ...effective.notificationMetadata,
+                  adaptiveReminder: false,
+                  templates: [],
+                },
+              })
+            }
           />
         </Box>
       )}

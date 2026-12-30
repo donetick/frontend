@@ -161,6 +161,9 @@ const GetChoreByID = id => {
     headers: HEADERS(),
   })
 }
+const GetChoreDetails = (id, signal) =>
+  Fetch(`/chores/${id}/details`, { method: 'GET', headers: HEADERS(), signal })
+
 const MarkChoreComplete = (id, body, completedDate, performer) => {
   var markChoreURL = `/chores/${id}/do`
 
@@ -1350,6 +1353,7 @@ export {
   GetChildUsers,
   GetChoreAttachments,
   GetChoreByID,
+  GetChoreDetails,
   GetChoreHistory,
   GetChores,
   GetChoresHistory,

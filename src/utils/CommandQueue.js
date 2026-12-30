@@ -251,50 +251,28 @@ class CommandQueue {
       const prev = seen.get(cmd.entityId)
 
       if (prev?.commandType === CommandType.CREATE_CHORE) {
+        // Each change builds on the last merge, including edits to reminders
+        // before a reschedule or an archive in the same offline session.
+        let fields
         if (cmd.commandType === CommandType.UPDATE_CHORE) {
-          const mergedPayload = this._sanitizeCreatePayload({
-            ...prev.payload,
-            ...cmd.payload,
-          })
-          await offlineDB.updateCommand(prev.id, {
-            payload: JSON.stringify(mergedPayload),
-          })
-          toRemove.push(cmd.id)
-          continue
-        }
-
-        if (cmd.commandType === CommandType.RESCHEDULE_CHORE) {
-          const mergedPayload = this._sanitizeCreatePayload({
-            ...prev.payload,
+          fields = cmd.payload
+        } else if (cmd.commandType === CommandType.RESCHEDULE_CHORE) {
+          fields = {
             dueDate: cmd.payload?.dueDate ?? prev.payload?.dueDate,
             nextDueDate: cmd.payload?.dueDate ?? prev.payload?.nextDueDate,
-          })
-          await offlineDB.updateCommand(prev.id, {
-            payload: JSON.stringify(mergedPayload),
-          })
-          toRemove.push(cmd.id)
-          continue
+          }
+        } else if (cmd.commandType === CommandType.ARCHIVE_CHORE) {
+          fields = { isActive: false }
+        } else if (cmd.commandType === CommandType.UNARCHIVE_CHORE) {
+          fields = { isActive: true }
         }
-
-        if (cmd.commandType === CommandType.ARCHIVE_CHORE) {
-          const mergedPayload = this._sanitizeCreatePayload({
+        if (fields) {
+          prev.payload = this._sanitizeCreatePayload({
             ...prev.payload,
-            isActive: false,
+            ...fields,
           })
           await offlineDB.updateCommand(prev.id, {
-            payload: JSON.stringify(mergedPayload),
-          })
-          toRemove.push(cmd.id)
-          continue
-        }
-
-        if (cmd.commandType === CommandType.UNARCHIVE_CHORE) {
-          const mergedPayload = this._sanitizeCreatePayload({
-            ...prev.payload,
-            isActive: true,
-          })
-          await offlineDB.updateCommand(prev.id, {
-            payload: JSON.stringify(mergedPayload),
+            payload: JSON.stringify(prev.payload),
           })
           toRemove.push(cmd.id)
           continue

@@ -270,6 +270,7 @@ const ReminderRow = ({
  */
 const NotificationTemplate = ({
   dueDate,
+  hasAdaptiveOption = false,
   maxNotifications = 5,
   onChange,
   value,
@@ -424,7 +425,11 @@ const NotificationTemplate = ({
         </Box>
       ) : (
         <Typography level='body-md' sx={{ color: 'text.secondary', mt: 2 }}>
-          {t('taskPage.reminders.none')}
+          {t(
+            hasAdaptiveOption
+              ? 'taskPage.reminders.noFixed'
+              : 'taskPage.reminders.none',
+          )}
         </Typography>
       )}
 
@@ -464,7 +469,11 @@ const NotificationTemplate = ({
             }}
             sx={{ fontWeight: 'md', minHeight: 44, mt: 1.5 }}
           >
-            {t('notificationTemplate.rememberFuture')}
+            {t(
+              hasAdaptiveOption
+                ? 'taskPage.reminders.rememberFixed'
+                : 'notificationTemplate.rememberFuture',
+            )}
           </Button>
         )
       )}

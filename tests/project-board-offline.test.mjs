@@ -115,6 +115,7 @@ test('startup hydrates visited project columns without overwriting fresher data'
           init: async () => {},
           getKV: async key => store.get(key) ?? null,
           getChores: async () => [],
+          getLastSyncTime: async () => null,
         },
       },
       '../utils/OfflineFeatureToggle': { isOfflineFeatureEnabled: () => true },
@@ -263,6 +264,8 @@ function setupMoves({ enabled = true, online = false, reject } = {}) {
     },
     react: {},
     '../analytics': { track: () => {} },
+    '../contexts/SSEContext': {},
+    '../hooks/usePendingCommands': {},
     '../hooks/NetworkManager': { networkManager },
     '../utils/BoardOrdering': ordering,
     '../utils/CommandQueue': queueModule,
@@ -497,4 +500,36 @@ test('transient replay errors leave moves pending for retry', async () => {
   const [command] = await app.commandQueue.getPending()
   assert.equal(command.status, 'pending')
   assert.equal(command.retryCount, 1)
+})
+
+test('an offline reminder edit survives a later reschedule and sync', async () => {
+  const app = setupMoves()
+  const { CommandType: types, commandQueue: queue } = app
+  const draft = await app.choreHooks.useCreateChore().mutationFn({
+    frequencyType: 'adaptive',
+    notification: false,
+    notificationMetadata: { templates: [] },
+  })
+  const settings = {
+    adaptiveReminder: true,
+    templates: [],
+    circleGroupID: 7,
+    circleGroup: true,
+  }
+  await queue.enqueue(types.UPDATE_CHORE, draft.id, {
+    ...draft,
+    notification: true,
+    notificationMetadata: settings,
+  })
+  await queue.enqueue(types.RESCHEDULE_CHORE, draft.id, {
+    dueDate: '2030-04-01T21:00:00Z',
+  })
+  await queue.compact()
+  app.networkManager.isOnline = true
+  await app.syncEngine._replayCommands()
+  const [created] = app.createCalls
+  assert.equal(created.notification, true)
+  assert.deepEqual(structuredClone(created.notificationMetadata), settings)
+  assert.equal(created.nextDueDate, '2030-04-01T21:00:00Z')
+  assert.equal(created.id, undefined)
 })

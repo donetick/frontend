@@ -11,6 +11,7 @@ import moment from 'moment'
 
 import { TASK_COLOR } from '../../../utils/Colors'
 import { formatIntl, MONTH_DAY } from '../../../utils/IntlFormat'
+import { describeTaskReminders } from '../../../utils/ReminderText'
 
 // Shared between the voice-capture preview card and the typed quick-add
 // composer so a parsed task always renders the same way, regardless of how
@@ -50,6 +51,7 @@ export const describeFrequency = (f, t) => {
       : t(`chores:repeatChip.everyUnit.${unit}`)
   }
   const names = {
+    adaptive: t('chores:taskPage.repeat.options.adaptive'),
     daily: t('chores:voiceToTask.frequency.daily'),
     weekly: t('chores:voiceToTask.frequency.weekly'),
     monthly: t('chores:voiceToTask.frequency.monthly'),
@@ -91,19 +93,29 @@ export const buildChips = (
       label: `P${effective.priority}`,
     })
   }
-  // Mirrors buildChorePayload: reminders only reach the backend for Plus
-  // accounts on a task that has something to remind against
   const reminderCount = effective.notificationMetadata?.templates?.length || 0
+  const adaptive =
+    effective.frequency?.frequencyType === 'adaptive' &&
+    effective.notificationMetadata?.adaptiveReminder
   if (
-    canRemind &&
-    reminderCount > 0 &&
-    (effective.dueDate || effective.frequency)
+    adaptive ||
+    (canRemind &&
+      reminderCount > 0 &&
+      (effective.dueDate || effective.frequency))
   ) {
     chips.push({
       key: 'reminders',
       color: 'neutral',
       icon: <NotificationsNone sx={{ fontSize: 12 }} />,
-      label: t('chores:voiceToTask.reminder', { count: reminderCount }),
+      label: adaptive
+        ? describeTaskReminders(
+            {
+              ...effective.frequency,
+              notificationMetadata: effective.notificationMetadata,
+            },
+            t,
+          )
+        : t('chores:voiceToTask.reminder', { count: reminderCount }),
     })
   }
   if (effective.points != null) {

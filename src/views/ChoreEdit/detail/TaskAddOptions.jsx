@@ -19,6 +19,7 @@ import ActionMenu from '../../../components/common/ActionMenu'
 import { useDocumentScanner } from '../../../hooks/useDocumentScanner'
 import { visibleLabels } from '../../../utils/Labels'
 import Priorities from '../../../utils/Priorities'
+import { hasReminders } from '../../../utils/Reminders'
 import { getTaskKind, TASK_KIND } from '../../../utils/TaskDetail'
 import { SHEET } from './TaskSheets'
 
@@ -86,7 +87,7 @@ const TaskAddOptions = ({ canAddProject = false, files, onOpen, task }) => {
 
   const common = [
     canRemind &&
-      !task.notificationMetadata?.templates?.length && {
+      !(task.notification && hasReminders(task)) && {
         icon: <NotificationsNone />,
         key: SHEET.REMINDERS,
       },

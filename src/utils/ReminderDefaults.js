@@ -1,4 +1,5 @@
 import { sanitizeRemindersForPlan } from './entitlements.js'
+import { hasReminders } from './Reminders.js'
 
 export const DEFAULT_REMINDERS_KEY = 'defaultNotificationTemplate'
 
@@ -53,7 +54,7 @@ export const withDefaultReminders = (
   { defaults = getDefaultReminders(), isPlus },
 ) => {
   if (task.nextDueDate || !fields.nextDueDate) return fields
-  if (task.notificationMetadata?.templates?.length) return fields
+  if (hasReminders(task)) return fields
   const templates = sanitizeRemindersForPlan(defaults, isPlus)
   if (templates.length === 0) return fields
   return {

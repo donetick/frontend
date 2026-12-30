@@ -9,7 +9,7 @@ import {
 
 // A schedule alone says nothing about permissions or actual delivery.
 // Device and event settings belong only to the signed-in user.
-const ReminderDelivery = ({ assignedTo, templates }) => {
+const ReminderDelivery = ({ adaptive = false, assignedTo, templates }) => {
   const { t } = useTranslation('chores')
   const { data: profile } = useUserProfile()
   const mine = !!profile && assignedTo === profile.id
@@ -20,8 +20,10 @@ const ReminderDelivery = ({ assignedTo, templates }) => {
     staleTime: 60000,
   })
   const { data: preferences } = useNotificationPreferences({ enabled: mine })
-  if (!profile || !templates.length) return null
+  if (!profile || (!adaptive && !templates.length)) return null
   if (!mine) return t('remind.assigneeSettings')
+  if (adaptive && preferences?.effective?.pre_due === false)
+    return t('taskPage.reminders.preDueMuted')
   const muted = templates.some(({ value }) => {
     const event = value < 0 ? 'pre_due' : value > 0 ? 'overdue_followup' : 'due'
     return preferences?.effective?.[event] === false

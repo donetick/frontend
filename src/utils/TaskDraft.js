@@ -5,8 +5,12 @@ import {
   isRepeatingFrequency,
   normalizeAssignStrategy,
 } from './AssignmentRotation.js'
-import { sanitizeRemindersForPlan } from './entitlements.js'
 import { filterMembersForProject } from './ProjectAccess.js'
+import {
+  hasAdaptiveReminder,
+  hasReminders,
+  remindersForPlan,
+} from './Reminders.js'
 import {
   boundsFields,
   boundsOf,
@@ -33,9 +37,6 @@ const DATE_ONLY_TIME = '23:59'
 export const DEFAULT_TIME = '18:00'
 const DAY_ONLY = 'YYYY-MM-DD'
 
-const hasReminders = task =>
-  (task.notificationMetadata?.templates?.length ?? 0) > 0
-
 /** Settings that only make sense together, brought back in line. */
 export const applyTaskRules = task => {
   const kind = getTaskKind(task)
@@ -58,6 +59,15 @@ export const applyTaskRules = task => {
   // The server rejects reminders on tasks without a schedule.
   if (!scheduled && hasReminders(next)) {
     next.notificationMetadata = { ...next.notificationMetadata, templates: [] }
+  }
+  if (
+    next.notificationMetadata?.adaptiveReminder &&
+    !hasAdaptiveReminder(next)
+  ) {
+    next.notificationMetadata = {
+      ...next.notificationMetadata,
+      adaptiveReminder: false,
+    }
   }
   next.notification = hasReminders(next)
   if (!next.nextDueDate || !(next.completionWindow > 0)) {
@@ -102,10 +112,7 @@ export const toTaskRequest = (task, { isPlus = false } = {}) => {
   // The caller has just read the latest version, and a stale stamp would make
   // the server refuse the edit.
   delete next.updatedAt
-  const templates = sanitizeRemindersForPlan(
-    next.notificationMetadata?.templates,
-    isPlus,
-  )
+  delete next.adaptivePattern
   const trigger = next.thingChore
   const dueDate = next.nextDueDate
     ? new Date(next.nextDueDate).toISOString()
@@ -119,8 +126,7 @@ export const toTaskRequest = (task, { isPlus = false } = {}) => {
     frequencyMetadata: next.frequencyMetadata || {},
     labelsV2: next.labelsV2 || [],
     nextDueDate: dueDate,
-    notification: templates.length > 0,
-    notificationMetadata: { ...next.notificationMetadata, templates },
+    ...remindersForPlan(next, isPlus),
     isPrivate: Boolean(next.isPrivate),
     points: next.points > 0 ? next.points : null,
     priority: next.priority ?? 0,

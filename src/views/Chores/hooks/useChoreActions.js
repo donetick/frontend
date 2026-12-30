@@ -56,6 +56,12 @@ const expectOk = async request => {
   return response
 }
 
+// A list action can also change the schedule in an open task pane.
+const refreshSchedule = (client, id) => {
+  client.invalidateQueries({ queryKey: ['chore', String(id)] })
+  client.invalidateQueries({ queryKey: ['choreHistory', String(id)] })
+}
+
 export const useChoreActions = ({
   chores,
   clearSelection,
@@ -127,12 +133,14 @@ export const useChoreActions = ({
       }
 
       if (undoableActions[event]) {
+        refreshSchedule(queryClient, updatedChore.id)
         showSuccess({
           message: undoableActions[event],
           undoAction: async () => {
             try {
               const undoResponse = await UndoChoreAction(updatedChore.id)
               if (undoResponse.ok) {
+                refreshSchedule(queryClient, updatedChore.id)
                 queryClient.invalidateQueries({ queryKey: ['chores'] })
                 showUndo({
                   title: t('choreView.undoSuccessful'),
@@ -210,6 +218,7 @@ export const useChoreActions = ({
             )
             if (response.ok) {
               // Online: hide the chore and show undo
+              refreshSchedule(queryClient, chore.id)
               setChores(prev => prev.filter(c => c.id !== chore.id))
               queryClient.setQueriesData({ queryKey: ['chores'] }, oldData => {
                 if (!oldData || !oldData.res) return oldData
@@ -224,6 +233,7 @@ export const useChoreActions = ({
                   try {
                     const undoResponse = await UndoChoreAction(chore.id)
                     if (undoResponse.ok) {
+                      refreshSchedule(queryClient, chore.id)
                       queryClient.invalidateQueries({ queryKey: ['chores'] })
                       showUndo({
                         title: t('choreView.undoSuccessful'),
@@ -1064,6 +1074,8 @@ export const useChoreActions = ({
           ),
         ),
       successTitle: t('actions.bulk.completedTitle'),
+      onSucceeded: tasks =>
+        tasks.forEach(task => refreshSchedule(queryClient, task.id)),
       successMessage: count => t('actions.bulk.completedMessage', { count }),
       failedTitle: t('actions.bulk.completeFailedTitle'),
     })
@@ -1074,6 +1086,7 @@ export const useChoreActions = ({
     impersonatedUser,
     runBulk,
     completeVisibleTask,
+    queryClient,
   ])
 
   const handleBulkSkip = useCallback(async () => {
@@ -1086,6 +1099,8 @@ export const useChoreActions = ({
         message: t('actions.bulk.skipConfirm', { count: targets.length }),
       },
       perChore: chore => expectOk(SkipChore(chore.id)),
+      onSucceeded: tasks =>
+        tasks.forEach(task => refreshSchedule(queryClient, task.id)),
       successTitle: t('actions.bulk.skippedTitle'),
       successMessage: count => t('actions.bulk.skippedMessage', { count }),
       failedTitle: t('actions.bulk.skipFailedTitle'),
@@ -1093,6 +1108,7 @@ export const useChoreActions = ({
         try {
           for (const chore of succeeded) {
             await UndoChoreAction(chore.id)
+            refreshSchedule(queryClient, chore.id)
           }
           queryClient.invalidateQueries({ queryKey: ['chores'] })
           showUndo({

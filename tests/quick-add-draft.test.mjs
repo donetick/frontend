@@ -294,3 +294,32 @@ test('taking back the typed date leaves a picked repeat one to start from', () =
   )
   assert.equal(day(task.nextDueDate), moment().format('YYYY-MM-DD 23:59:59'))
 })
+
+test('an adaptive-only reminder survives removing a typed date and importing a voice card', () => {
+  const parsed = applyParsedText(
+    blank(),
+    tomorrow('Bins tomorrow'),
+    {},
+    context,
+  )
+  const metadata = { adaptiveReminder: true, templates: [] }
+  const picked = {
+    ...parsed.task,
+    frequencyType: 'adaptive',
+    notificationMetadata: metadata,
+  }
+  const { task } = applyParsedText(picked, nothing, parsed.applied, context)
+  assert.equal(task.notification, true)
+  assert.deepEqual(task.notificationMetadata, metadata)
+
+  const voice = voiceOverrideFields(
+    blank(),
+    {
+      frequency: { frequencyType: 'adaptive' },
+      notificationMetadata: metadata,
+    },
+    { ...context, isPlus: true },
+  )
+  assert.equal(voice.notification, true)
+  assert.deepEqual(voice.notificationMetadata, metadata)
+})

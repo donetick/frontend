@@ -29,7 +29,8 @@ import { formatDueDate } from '../../../utils/ChoreCardHelpers'
 import { visibleLabels } from '../../../utils/Labels'
 import Priorities from '../../../utils/Priorities'
 import { useQuickAddMoreFields } from '../../../utils/QuickAddFieldsPreference'
-import { describeReminders } from '../../../utils/ReminderText'
+import { hasAdaptiveReminder } from '../../../utils/Reminders'
+import { describeTaskReminders } from '../../../utils/ReminderText'
 import { getTaskKind, TASK_KIND } from '../../../utils/TaskDetail'
 import { describeBounds } from '../../ChoreEdit/detail/describeBounds'
 import { describeRepeat } from '../../ChoreEdit/detail/describeRepeat'
@@ -106,6 +107,7 @@ const QuickAddChips = ({
   const labels = visibleLabels(task.labelsV2)
   const priority = Priorities.find(item => item.value === task.priority)
   const templates = task.notificationMetadata?.templates || []
+  const reminderText = describeTaskReminders(task, t)
 
   const describeWho = () => {
     if (!task.assignedTo) return t('choreCard.anyone')
@@ -172,7 +174,7 @@ const QuickAddChips = ({
         icon: <NotificationsNone />,
         key: SHEET.REMINDERS,
         name: t('taskPage.add.reminders'),
-        value: templates.length > 0 ? describeReminders(templates, t) : null,
+        value: reminderText,
       },
     {
       // The files themselves are listed below, so this only ever adds one.
@@ -293,9 +295,10 @@ const QuickAddChips = ({
           </IconButton>
         }
       />
-      {scheduled && task.nextDueDate && templates.length > 0 && (
+      {scheduled && task.nextDueDate && reminderText && (
         <Typography level='body-sm' sx={{ width: '100%', px: 0.75 }}>
           <ReminderDelivery
+            adaptive={hasAdaptiveReminder(task)}
             assignedTo={task.assignedTo}
             templates={templates}
           />

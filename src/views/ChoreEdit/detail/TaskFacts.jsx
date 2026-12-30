@@ -22,7 +22,8 @@ import { useLocalization } from '../../../contexts/LocalizationContext'
 import { formatDueDate } from '../../../utils/ChoreCardHelpers'
 import { openExternalLink } from '../../../utils/ExternalLinks'
 import { resolvePhotoURL } from '../../../utils/Helpers'
-import { describeReminders } from '../../../utils/ReminderText'
+import { hasAdaptiveReminder } from '../../../utils/Reminders'
+import { describeTaskReminders } from '../../../utils/ReminderText'
 import { isOverdue } from '../../../utils/TaskDates'
 import {
   getLastCompletion,
@@ -31,6 +32,7 @@ import {
   getUsualPaceDays,
   TASK_KIND,
 } from '../../../utils/TaskDetail'
+import { describeAdaptive } from './describeAdaptive'
 import { describeBounds } from './describeBounds'
 import { describeCompletion } from './describeCompletion'
 import { describeRepeat } from './describeRepeat'
@@ -49,6 +51,7 @@ import { SHEET } from './TaskSheets'
  * menu to change it from.
  */
 const TaskFacts = ({
+  adaptivePattern,
   canDelegate = false,
   canEdit = false,
   chore,
@@ -61,7 +64,7 @@ const TaskFacts = ({
   showProject = false,
 }) => {
   const { t } = useTranslation('chores')
-  const { language, timeFormat } = useLocalization()
+  const { fmt, language, timeFormat } = useLocalization()
   const triggerText = useTriggerText(chore)
   const kind = getTaskKind(chore)
   const findPerson = id => performers.find(p => p.userId === id)
@@ -158,6 +161,16 @@ const TaskFacts = ({
   }
 
   const renderRepeat = () => {
+    const adaptive = chore.frequencyType === 'adaptive'
+    const learned =
+      adaptive &&
+      describeAdaptive(adaptivePattern, chore.nextDueDate, t, { fmt, language })
+    const bounds = [
+      describeBounds(chore, t, language),
+      chore.isRolling && t('taskPage.repeat.afterDone'),
+    ]
+      .filter(Boolean)
+      .join(' · ')
     const row = {
       [TASK_KIND.ALWAYS]: {
         icon: <AllInclusive />,
@@ -172,12 +185,18 @@ const TaskFacts = ({
       [TASK_KIND.REPEATING]: {
         icon: <Repeat />,
         primary: describeRepeat(chore, t),
-        secondary: [
-          describeBounds(chore, t, language),
-          chore.isRolling && t('taskPage.repeat.afterDone'),
-        ]
-          .filter(Boolean)
-          .join(' · '),
+        secondary: adaptive ? (
+          <>
+            <div>{learned?.summary || t('taskPage.repeat.hints.adaptive')}</div>
+            {learned?.evidence && <div>{learned.evidence}</div>}
+            {learned?.suggestion && (
+              <div style={{ textWrap: 'pretty' }}>{learned.suggestion}</div>
+            )}
+            {bounds}
+          </>
+        ) : (
+          bounds
+        ),
       },
       [TASK_KIND.TRIGGER]: {
         icon: <Webhook />,
@@ -249,8 +268,8 @@ const TaskFacts = ({
 
   const templates = chore.notificationMetadata?.templates || []
   const reminderText =
-    chore.nextDueDate && chore.notification && templates.length > 0
-      ? describeReminders(templates, t)
+    chore.nextDueDate && chore.notification
+      ? describeTaskReminders(chore, t)
       : null
 
   const project =
@@ -273,6 +292,7 @@ const TaskFacts = ({
           primary={reminderText}
           secondary={
             <ReminderDelivery
+              adaptive={hasAdaptiveReminder(chore)}
               assignedTo={chore.assignedTo}
               templates={templates}
             />

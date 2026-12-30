@@ -6,6 +6,9 @@ import { useTranslation } from 'react-i18next'
 import ModalActions from '../../components/common/ModalActions'
 import NotificationTemplate from '../../components/NotificationTemplate'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
+import { hasReminders } from '../../utils/Reminders'
+import { describeTaskReminders } from '../../utils/ReminderText'
+import RemindersSheet from '../ChoreEdit/detail/sheets/RemindersSheet'
 
 const getDisplayLabel = (templates, t) => {
   if (!templates || templates.length === 0) return t('remind.remind')
@@ -23,8 +26,10 @@ const getDisplayLabel = (templates, t) => {
 }
 
 const NotificationPickerField = ({
+  assignedTo,
   dueDate,
   emptyDisplay = 'icon-text',
+  frequencyType,
   onChange,
   onClear,
   size = 'sm',
@@ -42,9 +47,19 @@ const NotificationPickerField = ({
   }, [isOpen, value])
 
   const templates = value?.templates || []
-  const hasNotifications = templates.length > 0
+  const adaptive = frequencyType === 'adaptive'
+  const task = {
+    assignedTo,
+    frequencyType,
+    nextDueDate: dueDate,
+    notificationMetadata: value,
+  }
+  const hasNotifications = hasReminders(task)
   const shouldShowLabel = hasNotifications || emptyDisplay === 'icon-text'
-  const displayLabel = getDisplayLabel(templates, t)
+  const displayLabel =
+    adaptive && hasNotifications
+      ? describeTaskReminders(task, t)
+      : getDisplayLabel(templates, t)
 
   const handleSave = () => {
     onChange({ ...value, templates: latestTemplatesRef.current })
@@ -134,20 +149,30 @@ const NotificationPickerField = ({
         )}
       </Box>
 
-      <ResponsiveModal
-        open={isOpen}
-        onClose={() => setIsOpen(false)}
-        title={t('remind.title')}
-        footer={footer}
-      >
-        <NotificationTemplate
-          value={value}
-          dueDate={dueDate}
-          onChange={({ notifications }) => {
-            latestTemplatesRef.current = notifications
-          }}
-        />
-      </ResponsiveModal>
+      {adaptive ? (
+        isOpen && (
+          <RemindersSheet
+            task={task}
+            onClose={() => setIsOpen(false)}
+            onSave={fields => onChange(fields.notificationMetadata)}
+          />
+        )
+      ) : (
+        <ResponsiveModal
+          open={isOpen}
+          onClose={() => setIsOpen(false)}
+          title={t('remind.title')}
+          footer={footer}
+        >
+          <NotificationTemplate
+            value={value}
+            dueDate={dueDate}
+            onChange={({ notifications }) => {
+              latestTemplatesRef.current = notifications
+            }}
+          />
+        </ResponsiveModal>
+      )}
     </>
   )
 }

@@ -87,5 +87,9 @@ test('the free plan keeps to the due date', async ({ page }) => {
   await open(page, { plan: 'free' })
   await suggestion(page, '1 day before').click()
   await expect(rows(page)).toHaveCount(1)
-  await expect(page.getByText("On Free, you're reminded")).toBeVisible()
+  await expect(
+    page
+      .getByRole('dialog', { name: 'Upgrade to Plus' })
+      .getByText(/Reminders before and after/),
+  ).toBeVisible()
 })

@@ -16,6 +16,7 @@ import {
   GetArchivedChores,
   GetChoreAttachments,
   GetChoreByID,
+  GetChoreDetails,
   GetChoreHistory,
   GetChoresHistory,
   GetChoresNew,
@@ -473,6 +474,44 @@ export const useChore = choreId => {
   })
 }
 
+// /details is a read-only explanation, not the full record used for edits.
+// Fetch once the new revision lands. Sharing the 'chore' prefix would also
+// refetch the old revision on every save, before we have the new due date.
+export const useAdaptivePattern = (task, enabled) => {
+  const { id, nextDueDate, syncVersion } = task
+  const active = enabled && task.frequencyType === 'adaptive' && Number(id) > 0
+  const query = useQuery({
+    queryKey: [
+      'adaptivePattern',
+      active ? String(id) : null,
+      nextDueDate,
+      syncVersion,
+    ],
+    enabled: active,
+    retry: false,
+    gcTime: 0,
+    staleTime: 15000,
+    refetchOnWindowFocus: true,
+    refetchOnReconnect: 'always',
+    queryFn: async ({ signal }) => {
+      if (!networkManager.isOnline) return null
+      const response = await GetChoreDetails(id, signal)
+      if (!response?.ok) return null
+      const { res } = await response.json()
+      if (!res?.adaptivePattern) return null
+      if (res.syncVersion && syncVersion && res.syncVersion !== syncVersion)
+        return null
+      if (
+        res.nextDueDate !== nextDueDate &&
+        Date.parse(res.nextDueDate) !== Date.parse(nextDueDate)
+      )
+        return null
+      return res.adaptivePattern
+    },
+  })
+  return active && query.isSuccess && !query.isPaused ? query.data : null
+}
+
 export const useArchiveChore = () => {
   const queryClient = useQueryClient()
 
@@ -618,6 +657,9 @@ export const useUpdateChoreHistory = () => {
     onSuccess: (data, { choreId }) => {
       if (!data?.queued) {
         queryClient.invalidateQueries({
+          queryKey: ['adaptivePattern', String(choreId)],
+        })
+        queryClient.invalidateQueries({
           queryKey: ['choreHistory', String(choreId)],
         })
         queryClient.invalidateQueries({ queryKey: ['choresHistory'] })
@@ -679,6 +721,9 @@ export const useDeleteChoreHistory = () => {
     },
     onSuccess: (data, { choreId }) => {
       if (!data?.queued) {
+        queryClient.invalidateQueries({
+          queryKey: ['adaptivePattern', String(choreId)],
+        })
         queryClient.invalidateQueries({
           queryKey: ['choreHistory', String(choreId)],
         })

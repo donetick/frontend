@@ -1381,6 +1381,25 @@
   },
   "taskPage": {
     "updated": "Task updated",
+    "adaptive": {
+      "learning": "Learning your routine. Complete this task 3 times to see a pattern.",
+      "daily": "About once a day",
+      "interval": "About every {{interval}}",
+      "weekly": "Every {{days}}",
+      "preferred": "About every {{interval}}, usually on {{days}}",
+      "monthDay": "About every {{interval}}, around day {{day}} of the month",
+      "cycle": "Repeating gaps, starting with {{gaps}}",
+      "confidence": {
+        "learning": "Still learning",
+        "low": "Low confidence",
+        "medium": "Medium confidence",
+        "high": "High confidence"
+      },
+      "samples_one": "{{count}} recent completion",
+      "samples_other": "{{count}} recent completions",
+      "range": "Usually {{min}}–{{max}} apart",
+      "suggestion": "Suggested reminder · {{when}}"
+    },
     "when": {
       "title": "When is it due?",
       "noDate": "No date",
@@ -1536,6 +1555,13 @@
       }
     },
     "reminders": {
+      "adaptive": "Adaptive early reminder",
+      "adaptiveHint": "After 3 completions, DoneTick can send one early reminder based on your habits. Each person’s notification settings apply.",
+      "preDueMuted": "Early reminders are off for you in Settings → Notifications.",
+      "fixed_one": "{{count}} fixed reminder",
+      "fixed_other": "{{count}} fixed reminders",
+      "noFixed": "No fixed reminders",
+      "rememberFixed": "Save as my fixed reminder settings",
       "onDue": "Reminder when due",
       "before": {
         "m_one": "Reminder {{count}} minute before",

@@ -28,7 +28,11 @@ import { useChorePermissions } from '../../hooks/useChorePermissions'
 import { useCompleteVisibleTask } from '../../hooks/useCompleteVisibleTask'
 import { usePendingCommands } from '../../hooks/usePendingCommands'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
-import { useChore, useChoreHistory } from '../../queries/ChoreQueries.jsx'
+import {
+  useAdaptivePattern,
+  useChore,
+  useChoreHistory,
+} from '../../queries/ChoreQueries.jsx'
 import { patchTaskDetail } from '../../queries/TaskDetailCache'
 import {
   useChoreTimer,
@@ -166,6 +170,7 @@ const ChoreView = () => {
     data: choreData,
     isError: isChoreError,
     isLoading: isChoreLoading,
+    isPlaceholderData,
     refetch: refetchChore,
   } = useChore(choreId)
   const { data: projects = [] } = useProjects()
@@ -195,6 +200,16 @@ const ChoreView = () => {
   })
 
   const { data: pendingCmds } = usePendingCommands(choreId)
+  const adaptivePattern = useAdaptivePattern(
+    choreRecord,
+    String(choreRecord.id) === choreId &&
+      !isPlaceholderData &&
+      !isChoreError &&
+      !pendingCmds?.length &&
+      !choreRecord._pendingUpdate &&
+      choreData?.res?.frequencyType === 'adaptive' &&
+      choreData.res.nextDueDate === choreRecord.nextDueDate,
+  )
 
   const startChore = useStartChore()
   const pauseChore = usePauseChore()
@@ -852,6 +867,7 @@ const ChoreView = () => {
       )}
 
       <TaskFacts
+        adaptivePattern={adaptivePattern}
         canDelegate={permissions.delegate && !isArchived}
         canEdit={canEdit}
         chore={chore}

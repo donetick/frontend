@@ -94,7 +94,7 @@ const TaskSheets = ({
         />
       )
     case SHEET.REMINDERS:
-      return <RemindersSheet {...common} onSave={onSave} />
+      return <RemindersSheet key={task.id} {...common} onSave={onSave} />
     case SHEET.COMPLETION:
       return (
         <CompletionSheet

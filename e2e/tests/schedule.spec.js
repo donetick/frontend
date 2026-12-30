@@ -109,3 +109,63 @@ test('finishing a task can take from a number', async ({ page }) => {
     { operation: 'add', thingId: 1, value: '-3' },
   ])
 })
+
+test('adaptive reminders work alone and can be turned off without losing routing', async ({
+  page,
+}) => {
+  const routing = { circleGroup: true, circleGroupID: 7 }
+  const task = {
+    frequencyType: 'adaptive',
+    nextDueDate: '2030-01-03T18:00:00Z',
+    notificationMetadata: routing,
+  }
+  const toggle = page.getByRole('switch', { name: 'Adaptive early reminder' })
+  await open(page, { sheet: 'reminders', task })
+  await expect(toggle).not.toBeChecked()
+  await toggle.press('Space')
+  await expect(toggle).toBeChecked()
+  await done(page)
+  expect(await saved(page)).toEqual({
+    notification: true,
+    notificationMetadata: { ...routing, adaptiveReminder: true, templates: [] },
+  })
+
+  // The API omits empty fixed templates.
+  await open(page, {
+    sheet: 'reminders',
+    task: {
+      ...task,
+      notification: true,
+      notificationMetadata: { ...routing, adaptiveReminder: true },
+    },
+  })
+  await expect(toggle).toBeChecked()
+  await expect(page.getByText('No fixed reminders')).toBeVisible()
+  await pill(page, '1 hour before').click()
+  await toggle.click()
+  await done(page)
+  expect(await saved(page)).toEqual({
+    notification: true,
+    notificationMetadata: {
+      ...routing,
+      adaptiveReminder: false,
+      templates: [{ unit: 'h', value: -1 }],
+    },
+  })
+})
+
+test('adaptive early reminders follow the advanced reminder paywall', async ({
+  page,
+}) => {
+  await open(page, {
+    sheet: 'reminders',
+    plan: 'free',
+    task: { frequencyType: 'adaptive' },
+  })
+  await page.getByRole('switch', { name: 'Adaptive early reminder' }).click()
+  await expect(
+    page
+      .getByRole('dialog', { name: 'Upgrade to Plus' })
+      .getByText(/Reminders before and after/),
+  ).toBeVisible()
+})
