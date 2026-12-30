@@ -143,6 +143,12 @@ export const getDueDateChipColor = (nextDueDate, chore) => {
   return 'neutral'
 }
 
+// Spanish calendar dates use the cardinal number (el 30, not el 30º).
+export const formatRepeatDay = day =>
+  moment.locale().split('-')[0] === 'es'
+    ? String(day)
+    : moment.localeData().ordinal(day)
+
 export const getRecurrentChipText = chore => {
   // if chore.frequencyMetadata is type string then parse it otherwise assigned to the metadata:
   const metadata =
@@ -152,7 +158,6 @@ export const getRecurrentChipText = chore => {
 
   const shortWeekday = day => moment().day(weekdayIndex(day)).format('ddd')
   const shortMonth = month => moment().month(monthIndex(month)).format('MMM')
-  const ordinal = n => moment.localeData().ordinal(n)
 
   switch (chore.frequencyType) {
     case 'once':
@@ -177,7 +182,7 @@ export const getRecurrentChipText = chore => {
       return days.map(shortWeekday).join(', ')
     }
     case 'day_of_the_month': {
-      const day = ordinal(chore.frequency)
+      const day = formatRepeatDay(chore.frequency)
       const months = (metadata?.months || MONTHS)
         .filter(m => monthIndex(m) >= 0)
         .sort((a, b) => monthIndex(a) - monthIndex(b))

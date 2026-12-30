@@ -1,68 +1,70 @@
 {
   "edit": {
-    "title": "Editar historial",
-    "completedDate": "Fecha de finalización",
+    "title": "Editar registro",
+    "completedDate": "Fecha de Finalización",
     "note": "Nota",
-    "additionalNotes": "Notas adicionales",
-    "deleteTitle": "Eliminar historial",
-    "deleteMessage": "¿Seguro que quieres eliminar esta entrada del historial?"
+    "additionalNotes": "Notas Adicionales",
+    "deleteTitle": "¿Eliminar el registro?",
+    "deleteMessage": "Esta acción no se puede deshacer."
   },
   "status": {
     "inProgress": "En curso",
-    "completed": "Completada",
-    "skipped": "Omitida",
-    "pendingApproval": "Pendiente de aprobación",
+    "completed": "Hecha",
+    "skipped": "Saltada",
+    "pendingApproval": "Por aprobar",
     "rejected": "Rechazada",
-    "missed": "No realizada",
-    "rescheduled": "Reprogramada",
+    "missed": "Sin hacer",
+    "rescheduled": "Fecha cambiada",
     "scheduled": "Programada"
   },
   "badge": {
-    "onTime": "A tiempo",
+    "onTime": "A Tiempo",
     "onTimeLabel": "A tiempo"
   },
   "card": {
     "wasDue": "Vencía el {{date}}",
-    "daysBeforeDue_one": "{{count}} día antes del vencimiento",
-    "daysBeforeDue_other": "{{count}} días antes del vencimiento",
-    "daysAfterDue_one": "{{count}} día después del vencimiento",
-    "daysAfterDue_other": "{{count}} días después del vencimiento",
-    "hoursBeforeDue_one": "{{count}} h antes del vencimiento",
-    "hoursBeforeDue_other": "{{count}} h antes del vencimiento",
-    "hoursAfterDue_one": "{{count}} h después del vencimiento",
-    "hoursAfterDue_other": "{{count}} h después del vencimiento",
+    "daysBeforeDue_one": "{{count}} d antes de la fecha límite",
+    "daysBeforeDue_other": "{{count}} d antes de la fecha límite",
+    "daysAfterDue_one": "{{count}} d después de la fecha límite",
+    "daysAfterDue_other": "{{count}} d después de la fecha límite",
+    "hoursBeforeDue_one": "{{count}} h antes de la fecha límite",
+    "hoursBeforeDue_other": "{{count}} h antes de la fecha límite",
+    "hoursAfterDue_one": "{{count}} h después de la fecha límite",
+    "hoursAfterDue_other": "{{count}} h después de la fecha límite",
     "assignedTo": "Asignada a {{name}}",
     "points_one": "★ {{count}} pt",
     "points_other": "★ {{count}} pts"
   },
   "detail": {
-    "title": "Detalle de la actividad",
-    "openTask": "Abrir tarea",
-    "editEntry": "Editar entrada",
-    "performedBy": "Completada por",
+    "title": "Detalles",
+    "openTask": "Abrir Tarea",
+    "editEntry": "Editar Entrada",
+    "performedBy": "Realizado por",
     "assignedTo": "Asignada a",
     "lastUpdated": "Última actualización",
     "duration": "Duración",
-    "pointsEarned": "Puntos obtenidos",
+    "pointsEarned": "Puntos ganados",
     "points_one": "{{count}} pt",
     "points_other": "{{count}} pts",
     "note": "Nota",
     "reason": "Motivo",
-    "notes": "Notas"
+    "notes": "Notas",
+    "previousDue": "Fecha prevista anterior",
+    "when": "Cuándo"
   },
   "charts": {
     "noData": "No hay datos disponibles",
-    "noLabels": "Sin etiquetas",
-    "unassigned": "Sin asignar",
-    "unknownTask": "Tarea desconocida",
+    "noLabels": "Sin Etiquetas",
+    "unassigned": "Sin Asignar",
+    "unknownTask": "Tarea Desconocida",
     "late": "Con retraso",
     "status": {
       "title": "Estado",
-      "description": "Estado de las tareas completadas"
+      "description": "Por estado"
     },
     "due": {
-      "title": "Fecha de vencimiento",
-      "description": "Fecha de vencimiento de las tareas actuales"
+      "title": "Fecha de Vencimiento",
+      "description": "Fecha de vencimiento de tareas actuales"
     },
     "priority": {
       "title": "Prioridad",
@@ -74,54 +76,59 @@
     },
     "labelsDuration": {
       "title": "Etiquetas (tiempo)",
-      "description": "Tiempo invertido por etiqueta (en horas)"
+      "description": "Tiempo invertido por etiqueta (horas)"
     },
     "tasksTime": {
       "title": "Tareas (tiempo)",
-      "description": "Tiempo invertido por tarea (en horas)"
+      "description": "Tiempo invertido por tareas individuales (horas)"
     },
     "assigneeBreakdown": {
-      "title": "Por persona asignada",
-      "description": "Tareas agrupadas por persona asignada"
-    }
+      "title": "Desglose por Asignado",
+      "description": "Distribución de tareas por persona asignada"
+    },
+    "title": "Detalle del historial",
+    "timing": {
+      "title": "Cuándo se hicieron las tareas"
+    },
+    "early": "Antes de tiempo"
   },
   "filter": {
     "status": "Estado",
     "pending": "Pendiente",
     "labels": "Etiquetas",
-    "hasNotes": "Con notas",
-    "hasPoints": "Con puntos",
-    "timePeriod": "Periodo de tiempo",
+    "hasNotes": "Tiene Notas",
+    "hasPoints": "Tiene Puntos",
+    "timePeriod": "Período de Tiempo",
     "user": "Usuario",
     "completedBy": "Completada por",
     "completedAt": "Completada el"
   },
   "period": {
-    "days_one": "{{count}} día",
-    "days_other": "{{count}} días",
-    "allTime": "Histórico completo"
+    "days_one": "{{count}} Día",
+    "days_other": "{{count}} Días",
+    "allTime": "Todo el Tiempo"
   },
   "search": {
-    "placeholder": "Buscar en el historial...",
+    "placeholder": "Buscar en el historial…",
     "clear": "Borrar búsqueda"
   },
   "sort": {
-    "date": "Fecha de finalización",
-    "updatedDate": "Fecha de actualización",
-    "performer": "Completada por",
+    "date": "Fecha en que se hizo",
+    "updatedDate": "Último cambio",
+    "performer": "Quién la hizo",
     "status": "Estado",
     "points": "Puntos"
   },
   "activities": {
-    "title": "Actividades",
-    "subtitle": "Descubre qué se ha completado, omitido o quedado pendiente",
+    "title": "Historial",
+    "subtitle": "Qué se hizo, qué se saltó y qué quedó pendiente",
     "emptyTitle": "Sin actividad en este rango",
-    "emptyDescriptionEveryone": "Nadie en tu círculo ha completado nada {{period}}. Prueba con un rango de fechas más amplio o filtra por otro miembro.",
-    "emptyDescriptionMember": "{{name}} no ha completado nada {{period}}. Prueba con un rango de fechas más amplio o filtra por otro miembro.",
+    "emptyDescriptionEveryone": "Nadie ha completado nada en tu círculo {{period}}. Prueba con un rango de tiempo más amplio o un miembro diferente.",
+    "emptyDescriptionMember": "{{name}} no ha completado nada {{period}}. Prueba con un rango de tiempo más amplio o un miembro diferente.",
     "periodSoFar": "hasta ahora",
     "periodLastDays": "en los últimos {{count}} días",
     "unknownMember": "este miembro",
-    "searchPlaceholder": "Buscar actividades...",
+    "searchPlaceholder": "Buscar en el historial",
     "sort": {
       "date": "Fecha",
       "name": "Nombre de la tarea",
@@ -130,45 +137,64 @@
     }
   },
   "title": {
-    "activity": "Actividad de tareas"
+    "activity": "Historial"
   },
   "noResults": {
-    "clear": "Borrar filtros"
+    "clear": "Limpiar filtros"
   },
   "toast": {
     "updateQueued": {
-      "title": "Actualización en cola",
-      "message": "Estás sin conexión. La actualización del historial se sincronizará cuando vuelvas a tener red."
+      "title": "Guardado sin conexión",
+      "message": "Estás sin conexión. La actualización del historial se sincronizará cuando se restablezca la conexión."
     },
     "updated": {
-      "title": "Historial actualizado"
+      "title": "Registro actualizado"
     },
     "deleteQueued": {
-      "title": "Eliminación en cola",
-      "message": "Estás sin conexión. La eliminación se sincronizará cuando vuelvas a tener red."
+      "title": "Eliminado sin conexión",
+      "message": "Estás sin conexión. La eliminación del historial se sincronizará cuando se restablezca la conexión."
     },
     "deleted": {
-      "title": "Entrada eliminada"
+      "title": "Registro eliminado"
     }
   },
   "delete": {
-    "title": "Eliminar entrada del historial",
-    "message": "¿Seguro que quieres eliminar esta entrada del historial?"
+    "title": "¿Eliminar el registro?",
+    "message": "¿Estás seguro de que quieres eliminar este registro del historial?"
   },
   "empty": {
     "title": "Aún no hay historial",
-    "description": "Cada vez que se complete u omita esta tarea, aparecerá aquí con la fecha y quién la hizo. Todavía no ha ocurrido nada.",
+    "description": "Cada vez que esta tarea se completa u omite, aparece aquí con quién lo hizo y cuándo. Aún no ha ocurrido nada.",
     "backToTasks": "Volver a tareas",
-    "noResultsTitle": "Ningún registro coincide con estos filtros",
-    "noResultsDescription": "Hay historial guardado, pero nada encaja con los filtros que tienes activos."
+    "noResultsTitle": "Ningún historial coincide con estos filtros",
+    "noResultsDescription": "Hay historial aquí, pero nada se ajusta a los filtros activados actualmente."
+  },
+  "summary": {
+    "done_one": "Hecha una vez",
+    "done_other": "Hecha {{count}} veces",
+    "doneRecently_one": "Hecha una vez en los últimos {{days}} días",
+    "doneRecently_other": "Hecha {{count}} veces en los últimos {{days}} días",
+    "notDoneRecently_one": "Sin hacer en el último día",
+    "notDoneRecently_other": "No se ha hecho en los últimos {{count}} días",
+    "pace_one": "Más o menos cada día",
+    "pace_other": "Más o menos cada {{count}} días",
+    "onTime": "Por lo general a tiempo",
+    "late_one": "Por lo general un día tarde",
+    "late_other": "Por lo general {{count}} días tarde",
+    "early_one": "Por lo general un día antes",
+    "early_other": "Por lo general {{count}} días antes",
+    "recent_one": "Última vez",
+    "recent_other": "Últimas {{count}} veces"
   },
   "noteViewer": {
     "updatedAt": "Actualizado el {{date}}"
   },
   "plan": {
-    "lockedTitle": "El historial antiguo se guarda durante {{days}} días en el plan Básico",
+    "lockedTitle": "El historial antiguo se conserva durante {{days}} días en el plan Básico",
     "allLockedTitle": "El historial de esta tarea tiene más de {{days}} días",
-    "lockedDescription": "Las entradas con más de {{days}} días pueden eliminarse de forma definitiva. Pásate a Plus para conservar todo tu historial para siempre.",
-    "unlock": "Mejorar a Plus"
-  }
+    "lockedDescription": "Las entradas con más de {{days}} días pueden eliminarse de forma permanente. Actualiza a Plus para conservar todo tu historial.",
+    "unlock": "Actualizar a Plus"
+  },
+  "earned_one": "+{{count}} pt",
+  "earned_other": "+{{count}} pts"
 }

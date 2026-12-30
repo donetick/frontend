@@ -378,6 +378,8 @@
   "versionInfo": "V{{version}} (API: {{apiVersion}})",
   "apiVersionUnavailable": "unavailable",
   "sync": {
+    "serverBanner": "Can’t reach the server. Changes will sync when it’s back online.",
+    "offlineBanner": "No internet connection. Some features may be unavailable.",
     "aria": "Open sync and network status",
     "allSynced": "Everything is saved",
     "willSync": "Will sync when back online",

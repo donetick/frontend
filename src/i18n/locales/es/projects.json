@@ -1,4 +1,13 @@
 {
+  "listOptions": {
+    "name": "Nombre",
+    "tasks": "Cantidad de tareas",
+    "created": "Creados hace poco",
+    "all": "Todos los proyectos",
+    "mine": "Creados por mí",
+    "shared": "Compartidos conmigo",
+    "show": "Mostrar"
+  },
   "iconPicker": {
     "chooseIcon": "Elegir Icono de Proyecto",
     "availableIcons": "Iconos Disponibles"
@@ -13,6 +22,7 @@
     "Build": "Construcción",
     "Palette": "Diseño",
     "SportsSoccer": "Deportes",
+    "FitnessCenter": "Ejercicio",
     "ShoppingCart": "Compras",
     "Restaurant": "Comida",
     "Flight": "Viajes",
@@ -35,7 +45,7 @@
     "title": "Eliminar Proyecto",
     "message": "¿Estás seguro de que quieres eliminar \"{{name}}\"? Esto eliminará el proyecto pero conservará las tareas (se moverán al Proyecto Predeterminado)."
   },
-  "loadError": "Error al cargar los proyectos. Por favor, inténtalo de nuevo.",
+  "loadError": "No pudimos cargar los proyectos. Inténtalo de nuevo.",
   "search": {
     "placeholder": "Buscar proyectos",
     "noResultsTitle": "Ningún proyecto coincide",
@@ -56,14 +66,69 @@
   },
   "modal": {
     "errorNameRequired": "El nombre del proyecto es obligatorio",
-    "errorUpdate": "Error al actualizar el proyecto",
-    "errorCreate": "Error al crear el proyecto",
+    "errorUpdate": "No pudimos actualizar el proyecto",
+    "errorCreate": "No pudimos crear el proyecto",
     "namePlaceholder": "Introduce el nombre del proyecto...",
     "descriptionPlaceholder": "Descripción opcional del proyecto...",
     "nameLabel": "Nombre del Proyecto",
     "descriptionLabel": "Descripción",
     "iconLabel": "Icono del Proyecto",
     "selectIcon": "Seleccionar Icono",
-    "colorLabel": "Color del Proyecto"
+    "colorLabel": "Color del Proyecto",
+    "displayLabel": "Vista inicial",
+    "displayHint": "Así se abre el proyecto. Puedes cambiar de vista cuando quieras.",
+    "editTitle": "Editar proyecto",
+    "createTitle": "Crear proyecto",
+    "update": "Actualizar",
+    "create": "Crear"
+  },
+  "visibility": {
+    "label": "¿Quién puede ver este proyecto?",
+    "ownerOnly": "Solo quien tiene el proyecto a su nombre puede cambiar esto.",
+    "changeHint": "También cambia quién puede ver sus tareas. Puedes revisar los cambios antes de guardar.",
+    "private": {
+      "title": "Solo yo",
+      "description": "El resto del círculo no puede verlo, aunque tenga permisos de administración."
+    },
+    "members": {
+      "title": "Algunas personas",
+      "description": "Solo tú y las personas que elijas.",
+      "pickerTitle": "Compartir con",
+      "noCandidates": "Aún no hay nadie más en tu círculo. Invita a alguien primero.",
+      "emptyHint": "Solo tú puedes verlo hasta que agregues a alguien.",
+      "hint_one": "Compartido con {{count}} persona.",
+      "hint_other": "Compartido con {{count}} personas."
+    },
+    "circle": {
+      "title": "Todo el círculo",
+      "description": "{{names}}"
+    },
+    "chip": {
+      "private": "Solo tú",
+      "members_one": "{{count}} miembro",
+      "members_other": "{{count}} miembros",
+      "everyone": "Todo el círculo"
+    },
+    "review": {
+      "title": "Revisa antes de guardar",
+      "back": "Volver",
+      "confirm": "Guardar cambio",
+      "you": "tú",
+      "audienceMembers": "Compartido con {{names}}",
+      "audienceMembersNone": "Aún no se comparte con nadie",
+      "loseAccess": "Perderán el acceso",
+      "loseAccessHint_one": "Ya no verán este proyecto ni su {{count}} tarea.",
+      "loseAccessHint_other": "Ya no verán este proyecto ni sus {{count}} tareas.",
+      "gainAccess": "Tendrán acceso",
+      "opensToCircle": "Todo el círculo verá el proyecto y sus tareas, incluso quienes se unan más adelante.",
+      "assignmentChanges_one": "{{count}} tarea cambia de manos",
+      "assignmentChanges_other": "{{count}} tareas cambian de manos",
+      "removedAssignees": "Ya no les toca: {{names}}.",
+      "addedAssignees": "Ahora también pueden hacerla: {{names}}.",
+      "nowAssigned": "Ahora le toca a {{name}}.",
+      "nowUnassigned": "Ahora nadie tiene el turno.",
+      "keepsHistory": "Se conservan las tareas, el historial y los puntos. Si vuelves a compartir el proyecto, tendrás que volver a asignar las tareas.",
+      "previewFailed": "No pudimos comprobar qué cambia. Inténtalo de nuevo."
+    }
   }
 }
