@@ -378,6 +378,8 @@
   "versionInfo": "V{{version}} (API {{apiVersion}})",
   "apiVersionUnavailable": "no disponible",
   "sync": {
+    "serverBanner": "Sin conexión con el servidor. Tus cambios se sincronizarán cuando vuelva a conectarse.",
+    "offlineBanner": "Sin conexión a internet. Es posible que algunas funciones no estén disponibles.",
     "aria": "Ver estado de la conexión y la sincronización",
     "allSynced": "Todo guardado",
     "willSync": "Se sincronizará al recuperar la conexión",

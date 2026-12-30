@@ -378,6 +378,8 @@
   "versionInfo": "V{{version}} (API: {{apiVersion}})",
   "apiVersionUnavailable": "nicht verfügbar",
   "sync": {
+    "serverBanner": "Der Server ist nicht erreichbar. Sobald die Verbindung wieder steht, werden deine Änderungen synchronisiert.",
+    "offlineBanner": "Keine Internetverbindung. Manche Funktionen sind möglicherweise nicht verfügbar.",
     "aria": "Verbindungsstatus öffnen",
     "allSynced": "Alle Änderungen synchronisiert",
     "willSync": "Wird synchronisiert, sobald du wieder online bist",
