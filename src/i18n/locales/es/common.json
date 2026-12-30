@@ -87,12 +87,12 @@
   "back": "Atrás",
   "actions": "Acciones",
   "backToCalendar": "Volver al Calendario",
-  "logout": "Cerrar Sesión",
+  "logout": "Cerrar sesión",
   "version": "Versión",
   "navigation": {
     "search": "Buscar",
     "allTasks": "Tareas",
-    "home": "Resumen",
+    "home": "Inicio",
     "tasks": "Tareas",
     "more": "Más",
     "mobileNavigation": "Navegación principal",
@@ -347,7 +347,7 @@
   "backFromSearch": "Volver de la búsqueda",
   "newVersionAvailable": "Nueva versión disponible",
   "notFound": {
-    "title": "Página No Encontrada",
+    "title": "Página no encontrada",
     "description": "La página que buscas no existe o ha sido movida.",
     "goToMyTasks": "Ir a mis tareas",
     "logIn": "Iniciar sesión"

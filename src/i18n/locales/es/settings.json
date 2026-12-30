@@ -127,11 +127,11 @@
         "description": "Elige la pantalla con la que se abre la app y qué accesos directos y paneles la rodean."
       },
       "theme": {
-        "title": "Preferencias de tema",
+        "title": "Apariencia",
         "description": "Colores y tema oscuro"
       },
       "localization": {
-        "title": "Localización",
+        "title": "Idioma y región",
         "description": "Personaliza el idioma, el formato de fecha y hora y las preferencias regionales."
       },
       "advanced": {
@@ -139,7 +139,7 @@
         "description": "Configura webhooks, actualizaciones en tiempo real y otras funciones avanzadas."
       },
       "privacy": {
-        "title": "Privacidad y Analítica",
+        "title": "Privacidad",
         "description": "Controla las analíticas anónimas de uso e informes de fallos."
       },
       "developer": {
@@ -227,7 +227,7 @@
     "leaveConfirmButton": "Salir",
     "leftCircle": "Saliste del círculo",
     "leaveFailed": "No pudimos salir del círculo",
-    "circleMembers": "Círculo Miembros",
+    "circleMembers": "Miembros",
     "you": "(Tú)",
     "pendingApproval": "Esperando acceso",
     "joinedOn": "Se unió el {{date}}",
@@ -236,7 +236,7 @@
       "member": "Miembro",
       "memberDescription": "Puede crear y hacer tareas",
       "manager": "Gestor",
-      "managerDescription": "Puede suplantar a otros usuarios y realizar acciones en su nombre",
+      "managerDescription": "También puede aprobar tareas y ver las tareas como otros miembros",
       "admin": "Administrador",
       "adminDescription": "Puede hacer todo, incluso gestionar a los miembros"
     },
@@ -250,7 +250,7 @@
     "refreshFailed": "No pudimos actualizar las solicitudes",
     "wantsToJoin": "{{name}} quiere unirse a tu círculo.",
     "noPendingRequests": "Por ahora no hay solicitudes.",
-    "accept": "Aceptar",
+    "accept": "Aprobar",
     "memberLimitReachedTitle": "Tu círculo está lleno",
     "capacity": "{{used}} de {{limit}} lugares ocupados.",
     "plusFull": "Libera un lugar antes de aprobar otra solicitud.",
@@ -281,7 +281,7 @@
     "declineRequestFailed": "No pudimos rechazar la solicitud",
     "or": "o",
     "joinOtherDescription": "¿Vas a unirte a otro círculo? Escribe el código que te dieron.",
-    "enterCircleCode": "Enter Círculo code:",
+    "enterCircleCode": "Código del círculo",
     "enterCodePlaceholder": "Introduce el código",
     "joinCircle": "Unirme al círculo",
     "joinedPending": "Solicitud enviada. Falta que la apruebe alguien que administre el círculo.",
@@ -1016,8 +1016,8 @@
       "description": "Elige con qué pantalla se abre la app.",
       "options": {
         "home": {
-          "name": "Resumen",
-          "description": "Un resumen de lo que necesita tu atención hoy, con captura rápida"
+          "name": "Inicio",
+          "description": "Las tareas que necesitan tu atención hoy"
         },
         "today": {
           "name": "Hoy",
@@ -1159,7 +1159,7 @@
     }
   },
   "privacyAnalytics": {
-    "title": "Privacidad y Analítica",
+    "title": "Privacidad",
     "description": "Donetick nunca envía nombres de tareas, descripciones, notas u otro contenido de las tareas. La grabación de sesiones nunca está activada.",
     "analyticsToggle": "Analítica anónima",
     "analyticsHelper": "Ayuda a mejorar Donetick compartiendo estadísticas de uso anónimas.",

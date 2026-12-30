@@ -460,7 +460,7 @@
     }
   },
   "group": {
-    "overdue": "Vencida",
+    "overdue": "Atrasadas",
     "dueToday": "Vencen hoy",
     "pendingApproval": "Por aprobar",
     "dueThisWeek": "Para esta semana",
@@ -1702,7 +1702,7 @@
     },
     "add": {
       "title": "Agregar a esta tarea",
-      "reminders": "Recordatorio",
+      "reminders": "Recordar",
       "priority": "Prioridad",
       "labels": "Etiquetas",
       "labelCount_one": "{{count}} etiqueta",

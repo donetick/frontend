@@ -4,8 +4,8 @@
     "completedDate": "Fecha de Finalización",
     "note": "Nota",
     "additionalNotes": "Notas Adicionales",
-    "deleteTitle": "Eliminar Historial",
-    "deleteMessage": "¿Estás seguro de que quieres eliminar este historial?"
+    "deleteTitle": "¿Eliminar el registro?",
+    "deleteMessage": "Esta acción no se puede deshacer."
   },
   "status": {
     "inProgress": "En curso",
@@ -36,7 +36,7 @@
     "points_other": "★ {{count}} pts"
   },
   "detail": {
-    "title": "Detalle de Actividad",
+    "title": "Detalles",
     "openTask": "Abrir Tarea",
     "editEntry": "Editar Entrada",
     "performedBy": "Realizado por",
@@ -120,7 +120,7 @@
     "points": "Puntos"
   },
   "activities": {
-    "title": "Actividades",
+    "title": "Historial",
     "subtitle": "Qué se hizo, qué se saltó y qué quedó pendiente",
     "emptyTitle": "Sin actividad en este rango",
     "emptyDescriptionEveryone": "Nadie ha completado nada en tu círculo {{period}}. Prueba con un rango de tiempo más amplio o un miembro diferente.",
@@ -137,29 +137,29 @@
     }
   },
   "title": {
-    "activity": "Actividad de Tareas"
+    "activity": "Historial"
   },
   "noResults": {
     "clear": "Limpiar filtros"
   },
   "toast": {
     "updateQueued": {
-      "title": "Actualización de Historial en Cola",
+      "title": "Guardado sin conexión",
       "message": "Estás sin conexión. La actualización del historial se sincronizará cuando se restablezca la conexión."
     },
     "updated": {
-      "title": "Historial Actualizado"
+      "title": "Registro actualizado"
     },
     "deleteQueued": {
-      "title": "Eliminación de Historial en Cola",
+      "title": "Eliminado sin conexión",
       "message": "Estás sin conexión. La eliminación del historial se sincronizará cuando se restablezca la conexión."
     },
     "deleted": {
-      "title": "Historial Eliminado"
+      "title": "Registro eliminado"
     }
   },
   "delete": {
-    "title": "Eliminar Registro del Historial",
+    "title": "¿Eliminar el registro?",
     "message": "¿Estás seguro de que quieres eliminar este registro del historial?"
   },
   "empty": {
