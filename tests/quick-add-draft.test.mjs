@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import vm from 'node:vm'
 
+import { transformSync } from '@swc/core'
 import moment from 'moment'
 
+import { sanitizeRemindersForPlan } from '../src/utils/entitlements.js'
+import * as quickAddDraft from '../src/utils/QuickAddDraft.js'
 import {
   applyParsedText,
   cardRepeatFields,
@@ -12,6 +17,7 @@ import {
   photoDueDay,
   voiceOverrideFields,
 } from '../src/utils/QuickAddDraft.js'
+import { boundsOf } from '../src/utils/RepeatBounds.js'
 import { newTask } from '../src/utils/TaskDraft.js'
 import { parseTaskText } from '../src/utils/taskParser/index.js'
 
@@ -293,4 +299,133 @@ test('taking back the typed date leaves a picked repeat one to start from', () =
     context,
   )
   assert.equal(day(task.nextDueDate), moment().format('YYYY-MM-DD 23:59:59'))
+})
+
+// The real parser of both Quick Add and voice, reading text at a fixed time.
+const now = new Date(2030, 4, 1, 10)
+const loadVoiceTask = () => {
+  const path = '../src/views/components/VoiceToTask/parseVoiceTask.js'
+  const { code } = transformSync(
+    readFileSync(new URL(path, import.meta.url), 'utf8'),
+    {
+      jsc: { parser: { syntax: 'ecmascript' }, target: 'es2022' },
+      module: { type: 'commonjs' },
+    },
+  )
+  const modules = {
+    '../../../utils/entitlements': { sanitizeRemindersForPlan },
+    '../../../utils/Helpers': { isPlusAccount: () => false },
+    '../../../utils/QuickAddDraft': quickAddDraft,
+    '../../../utils/taskParser': {
+      parseTaskText: (text, options) =>
+        parseTaskText(text, { ...options, now }),
+    },
+    '../../../utils/UUID': { generateUUID: () => 'id' },
+    moment: { __esModule: true, default: moment },
+  }
+  const exports = {}
+  vm.runInThisContext(`(exports, require) => {${code}\n}`)(
+    exports,
+    name => modules[name],
+  )
+  return exports
+}
+const { buildChorePayload, parseVoiceTask } = loadVoiceTask()
+const quickAdd = (raw, task = blank(), applied = {}) =>
+  applyParsedText(task, parseVoiceTask(raw), applied, context)
+const payload = (raw, overrides) =>
+  buildChorePayload(
+    { ...parseVoiceTask(raw), ...overrides },
+    { projectId: 'default', userProfile: { id: 1 } },
+  )
+const schedule = task => ({
+  ...boundsOf(task),
+  due: moment(task.nextDueDate).format('YYYY-MM-DD'),
+  type: task.frequencyType,
+})
+
+for (const [raw, expected] of [
+  [
+    'pills every day starting tomorrow for 10 days',
+    {
+      due: '2030-05-02',
+      season: null,
+      stop: { date: '2030-05-11' },
+      type: 'daily',
+    },
+  ],
+  [
+    'yoga every week starting tomorrow 6 times',
+    { due: '2030-05-02', season: null, stop: { limit: 6 }, type: 'weekly' },
+  ],
+  [
+    'yoga every friday until june',
+    {
+      due: '2030-05-03',
+      season: null,
+      stop: { date: '2030-05-31' },
+      type: 'days_of_the_week',
+    },
+  ],
+  [
+    'mow every 2 weeks from july to october',
+    {
+      due: '2030-07-01',
+      season: { end: '10-31', start: '07-01' },
+      stop: null,
+      type: 'interval',
+    },
+  ],
+  [
+    'clean every month from july to october',
+    {
+      due: '2030-07-01',
+      season: { end: '10-31', start: '07-01' },
+      stop: null,
+      type: 'monthly',
+    },
+  ],
+]) {
+  test(`limits reach the draft and the voice payload: ${raw}`, () => {
+    assert.deepEqual(schedule(quickAdd(raw).task), expected)
+    assert.deepEqual(schedule(payload(raw)), expected)
+  })
+}
+
+test('editing or deleting a limit in the text updates the draft', () => {
+  const start = 'pills every day starting tomorrow'
+  const ten = quickAdd(`${start} for 10 days`)
+  const five = quickAdd(`${start} for 5 days`, ten.task, ten.applied)
+  assert.deepEqual(boundsOf(five.task).stop, { date: '2030-05-06' })
+  const none = quickAdd(start, five.task, five.applied)
+  assert.equal(boundsOf(none.task).stop, null)
+  assert.equal(none.task.frequencyType, 'daily')
+})
+
+test('a length counts from a date that was picked before', () => {
+  const picked = {
+    ...blank(),
+    nextDueDate: moment('2030-06-10T23:59:59').toISOString(),
+  }
+  const { task } = quickAdd('pills every day for 10 days', picked)
+  assert.equal(day(task.nextDueDate), '2030-06-10 23:59:59')
+  assert.deepEqual(boundsOf(task).stop, { date: '2030-06-19' })
+})
+
+test('a limit in the text wins over one the draft had', () => {
+  const daily = quickAdd('pills every day starting tomorrow 3 times').task
+  const { task } = quickAdd('pills every day starting tomorrow 6 times', daily)
+  assert.deepEqual(boundsOf(task).stop, { limit: 6 })
+})
+
+test('a date picked on a voice card is not past the end', () => {
+  const chore = payload('pills every day until may 5', {
+    dueDate: '2030-05-20T23:59:59',
+  })
+  assert.deepEqual(boundsOf(chore).stop, { date: '2030-05-20' })
+})
+
+test('the repeat picker of a voice card keeps the limits', () => {
+  const card = cardRepeatValue(parseVoiceTask('pills every day 6 times'))
+  assert.deepEqual(boundsOf(card).stop, { limit: 6 })
 })

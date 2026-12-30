@@ -13,7 +13,7 @@ const DAYS = {
   Saturday: 'saturdays?|sat',
   Sunday: 'sundays?|sun',
 }
-const MONTHS = {
+export const MONTHS = {
   January: 'january|jan',
   February: 'february|feb',
   March: 'march|mar',
@@ -42,13 +42,13 @@ const anyOf = words => `(?:${Object.values(words).join('|')})`
 const listOf = item =>
   `${item}(?:(?:\\s*,\\s*(?:and\\s+|&\\s*)?|\\s+and\\s+|\\s*&\\s*|\\s+)${item})*`
 
-const DAY = anyOf(DAYS)
-const MONTH = anyOf(MONTHS)
+export const DAY = anyOf(DAYS)
+export const MONTH = anyOf(MONTHS)
 const ORDINAL = anyOf(ORDINALS)
 const DAY_NUMBER = '(3[01]|[12]\\d|0?[1-9])'
 
 // The canonical names of the words listed in `text`, in the order typed.
-const namesIn = (text, words) => {
+export const namesIn = (text, words) => {
   const names = text
     .toLowerCase()
     .split(/[\s,&]+/)

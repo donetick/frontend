@@ -80,6 +80,10 @@ export const isInSeason = (date, season) => {
     : day >= season.start || day <= season.end
 }
 
+/** The last day of a length like 10 days, which `first` is a part of. */
+export const lastDayOfLength = (first, { count, unit }) =>
+  moment(first).startOf('day').add(count, unit).subtract(1, 'day')
+
 const isAfterStop = (date, stop) =>
   Boolean(stop?.date) && moment(date).format(DAY_ONLY) > stop.date
 
