@@ -159,7 +159,7 @@
         "description": "Elige y ordena lo que aparece en Inicio"
       },
       "quick-add": {
-        "title": "Personalizar el agregado rápido",
+        "title": "Personalizar la creación rápida",
         "description": "Elige los campos que ves primero"
       },
       "widgets": {
@@ -996,7 +996,7 @@
       "sidepanelMenu": "Opciones del panel lateral"
     },
     "quickAddSettings": {
-      "title": "Personalizar el agregado rápido",
+      "title": "Personalizar la creación rápida",
       "description": "Elige qué ves primero al agregar una tarea.",
       "fieldsTitle": "Campos",
       "helper": "Los campos que desactives estarán en «Más».",
