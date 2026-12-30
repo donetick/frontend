@@ -48,7 +48,9 @@
     "points_other": "{{count}} points",
     "note": "Note",
     "reason": "Motif",
-    "notes": "Notes"
+    "notes": "Notes",
+    "previousDue": "Date prévue auparavant",
+    "when": "Quand"
   },
   "charts": {
     "noData": "Rien à afficher pour le moment",
@@ -83,7 +85,12 @@
     "assigneeBreakdown": {
       "title": "Personnes",
       "description": "Par personne"
-    }
+    },
+    "title": "Détail de l’historique",
+    "timing": {
+      "title": "Tâches terminées par rapport à la date prévue"
+    },
+    "early": "En avance"
   },
   "filter": {
     "status": "Statut",
@@ -187,5 +194,7 @@
     "allLockedTitle": "L'historique de cette tâche a plus de {{days}} jours",
     "lockedDescription": "Les entrées de plus de {{days}} jours peuvent être supprimées définitivement. Passe à Plus pour les conserver.",
     "unlock": "Passer à Plus"
-  }
+  },
+  "earned_one": "+{{count}} pt",
+  "earned_other": "+{{count}} pts"
 }
