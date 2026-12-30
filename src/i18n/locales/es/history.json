@@ -8,13 +8,13 @@
     "deleteMessage": "¿Estás seguro de que quieres eliminar este historial?"
   },
   "status": {
-    "inProgress": "En Progreso",
-    "completed": "Completada",
-    "skipped": "Omitida",
-    "pendingApproval": "Pendiente de Aprobación",
+    "inProgress": "En curso",
+    "completed": "Hecha",
+    "skipped": "Saltada",
+    "pendingApproval": "Por aprobar",
     "rejected": "Rechazada",
-    "missed": "No Realizada",
-    "rescheduled": "Reagendada",
+    "missed": "Sin hacer",
+    "rescheduled": "Fecha cambiada",
     "scheduled": "Programada"
   },
   "badge": {
@@ -31,7 +31,9 @@
     "hoursBeforeDue_other": "{{count}} h antes de la fecha límite",
     "hoursAfterDue_one": "{{count}} h después de la fecha límite",
     "hoursAfterDue_other": "{{count}} h después de la fecha límite",
-    "assignedTo": "Asignada a {{name}}"
+    "assignedTo": "Asignada a {{name}}",
+    "points_one": "★ {{count}} pt",
+    "points_other": "★ {{count}} pts"
   },
   "detail": {
     "title": "Detalle de Actividad",
@@ -42,9 +44,13 @@
     "lastUpdated": "Última actualización",
     "duration": "Duración",
     "pointsEarned": "Puntos ganados",
+    "points_one": "{{count}} pt",
+    "points_other": "{{count}} pts",
     "note": "Nota",
     "reason": "Motivo",
-    "notes": "Notas"
+    "notes": "Notas",
+    "previousDue": "Fecha prevista anterior",
+    "when": "Cuándo"
   },
   "charts": {
     "noData": "No hay datos disponibles",
@@ -54,7 +60,7 @@
     "late": "Con retraso",
     "status": {
       "title": "Estado",
-      "description": "Estado de tareas completadas"
+      "description": "Por estado"
     },
     "due": {
       "title": "Fecha de Vencimiento",
@@ -79,7 +85,12 @@
     "assigneeBreakdown": {
       "title": "Desglose por Asignado",
       "description": "Distribución de tareas por persona asignada"
-    }
+    },
+    "title": "Detalle del historial",
+    "timing": {
+      "title": "Cuándo se hicieron las tareas"
+    },
+    "early": "Antes de tiempo"
   },
   "filter": {
     "status": "Estado",
@@ -97,14 +108,33 @@
     "days_other": "{{count}} Días",
     "allTime": "Todo el Tiempo"
   },
+  "search": {
+    "placeholder": "Buscar en el historial…",
+    "clear": "Borrar búsqueda"
+  },
+  "sort": {
+    "date": "Fecha en que se hizo",
+    "updatedDate": "Último cambio",
+    "performer": "Quién la hizo",
+    "status": "Estado",
+    "points": "Puntos"
+  },
   "activities": {
     "title": "Actividades",
+    "subtitle": "Qué se hizo, qué se saltó y qué quedó pendiente",
     "emptyTitle": "Sin actividad en este rango",
     "emptyDescriptionEveryone": "Nadie ha completado nada en tu círculo {{period}}. Prueba con un rango de tiempo más amplio o un miembro diferente.",
     "emptyDescriptionMember": "{{name}} no ha completado nada {{period}}. Prueba con un rango de tiempo más amplio o un miembro diferente.",
     "periodSoFar": "hasta ahora",
     "periodLastDays": "en los últimos {{count}} días",
-    "unknownMember": "este miembro"
+    "unknownMember": "este miembro",
+    "searchPlaceholder": "Buscar en el historial",
+    "sort": {
+      "date": "Fecha",
+      "name": "Nombre de la tarea",
+      "status": "Estado",
+      "points": "Puntos"
+    }
   },
   "title": {
     "activity": "Actividad de Tareas"
@@ -139,6 +169,23 @@
     "noResultsTitle": "Ningún historial coincide con estos filtros",
     "noResultsDescription": "Hay historial aquí, pero nada se ajusta a los filtros activados actualmente."
   },
+  "summary": {
+    "done_one": "Hecha una vez",
+    "done_other": "Hecha {{count}} veces",
+    "doneRecently_one": "Hecha una vez en los últimos {{days}} días",
+    "doneRecently_other": "Hecha {{count}} veces en los últimos {{days}} días",
+    "notDoneRecently_one": "Sin hacer en el último día",
+    "notDoneRecently_other": "Sin hacer en los últimos {{count}} días",
+    "pace_one": "Más o menos cada día",
+    "pace_other": "Más o menos cada {{count}} días",
+    "onTime": "Por lo general a tiempo",
+    "late_one": "Por lo general un día tarde",
+    "late_other": "Por lo general {{count}} días tarde",
+    "early_one": "Por lo general un día antes",
+    "early_other": "Por lo general {{count}} días antes",
+    "recent_one": "Última vez",
+    "recent_other": "Últimas {{count}} veces"
+  },
   "noteViewer": {
     "updatedAt": "Actualizado el {{date}}"
   },
@@ -147,5 +194,7 @@
     "allLockedTitle": "El historial de esta tarea tiene más de {{days}} días",
     "lockedDescription": "Las entradas con más de {{days}} días pueden eliminarse de forma permanente. Actualiza a Plus para conservar todo tu historial.",
     "unlock": "Actualizar a Plus"
-  }
+  },
+  "earned_one": "+{{count}} pt",
+  "earned_other": "+{{count}} pts"
 }

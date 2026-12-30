@@ -1,13 +1,20 @@
 {
   "builder": {
-    "errorName": "Por favor, introduce un nombre para el filtro",
-    "errorConditions": "Por favor, configura al menos una condición de filtro",
+    "errorName": "Ponle un nombre al filtro",
+    "errorConditions": "Elige al menos una condición",
     "editTitle": "Editar Filtro",
     "newTitle": "Nuevo Filtro",
-    "addConditions": "Añade condiciones para la vista previa",
+    "addConditions": "Elige una condición para ver las tareas que coinciden",
     "save": "Guardar Filtro",
     "name": "Nombre del Filtro",
-    "namePlaceholder": "ej. Tareas vencidas de Alicia"
+    "namePlaceholder": "ej. Tareas vencidas de Alicia",
+    "color": "Color",
+    "sharing": "Visibilidad",
+    "shared": "Compartido con tu círculo",
+    "private": "Solo tú",
+    "conditions": "Mostrar tareas que coincidan con",
+    "conditionsHint": "En cada sección, la tarea debe cumplir al menos una de las opciones.",
+    "anyValue": "Cualquier valor"
   },
   "nameExists": "Ya existe un filtro con este nombre",
   "tasks_one": "{{count}} tarea",
@@ -50,5 +57,8 @@
     "unpinned": "No fijados"
   },
   "pin": "Fijar",
-  "unpin": "Desfijar"
+  "unpin": "Desfijar",
+  "selector": {
+    "createNew": "Nuevo filtro"
+  }
 }

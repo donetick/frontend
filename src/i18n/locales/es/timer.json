@@ -1,25 +1,30 @@
 {
   "toast": {
     "sessionUpdatedTitle": "Sesión actualizada",
-    "sessionUpdateFailTitle": "Error al actualizar la sesión",
-    "tryAgain": "Por favor, inténtalo de nuevo.",
-    "sessionUpdateErrorTitle": "Error al actualizar la sesión",
+    "sessionUpdateFailTitle": "No pudimos actualizar la sesión",
+    "tryAgain": "Inténtalo de nuevo.",
+    "sessionUpdateErrorTitle": "No pudimos actualizar la sesión",
     "sessionDeletedTitle": "Sesión eliminada",
-    "sessionDeleteErrorTitle": "Error al eliminar la sesión",
+    "sessionDeleteErrorTitle": "No pudimos eliminar la sesión",
     "deleteConfirmTitle": "Eliminar Sesión de Temporizador",
     "deleteConfirmMessage": "¿Estás seguro de que quieres eliminar esta sesión de temporizador?",
     "startedTitle": "Temporizador Iniciado",
     "startQueuedTitle": "Inicio en cola",
-    "startFailTitle": "Error al iniciar el temporizador",
+    "startFailTitle": "No pudimos iniciar el temporizador",
     "pausedTitle": "Temporizador Pausado",
     "pauseQueuedTitle": "Pausa en cola",
-    "pauseFailTitle": "Error al pausar el temporizador"
+    "pauseFailTitle": "No pudimos pausar el temporizador"
   },
   "loading": "Cargando datos del temporizador...",
   "noData": "No se encontraron datos de temporizador para esta tarea.",
   "activeWork": "Trabajo Activo",
   "breakTime": "Tiempo de Descanso",
   "workSessions": "Sesiones de Trabajo",
+  "duration": {
+    "seconds": "{{seconds}} s",
+    "minutesSeconds": "{{minutes}} min {{seconds}} s",
+    "hoursMinutes": "{{hours}} h {{minutes}} min"
+  },
   "timeline": {
     "started": "Iniciado: {{time}}",
     "ended": "Finalizado: {{time}}",
@@ -35,7 +40,7 @@
   "noActiveTime": "Aún no hay tiempo activo",
   "sessionBreakdown": "Desglose de Sesiones",
   "sessions": "Sesiones",
-  "addSession": "Añadir Sesión",
+  "addSession": "Agregar sesión",
   "startTime": "Hora de Inicio",
   "endTime": "Hora de Fin",
   "leaveEmpty": "Dejar vacío si la sesión está en curso",
