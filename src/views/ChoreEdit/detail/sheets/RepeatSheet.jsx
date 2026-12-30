@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 import ModalActions from '../../../../components/common/ModalActions'
 import { useLocalization } from '../../../../contexts/LocalizationContext'
 import { PAYWALL_REASON, usePaywall } from '../../../../contexts/PaywallContext'
+import { formatRepeatDay } from '../../../../utils/ChoreCardHelpers'
 import {
   fromRepeatForm,
   isSimpleFrequency,
@@ -388,7 +389,7 @@ const RepeatSheet = ({ onClose, onSave, showBounds = true, task }) => {
   const labels = {
     daily: t('taskPage.repeat.options.daily'),
     monthly: t('taskPage.repeat.presets.monthly', {
-      day: anchor.format('Do'),
+      day: formatRepeatDay(anchor.date()),
     }),
     once: t('taskPage.repeat.options.once'),
     weekdays: t('taskPage.repeat.options.weekdays'),
