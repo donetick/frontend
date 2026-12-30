@@ -14,6 +14,14 @@
 import { execFileSync } from 'node:child_process'
 import { basename } from 'node:path'
 
+import {
+  flatten,
+  formatProblem,
+  pluralBase,
+  pluralCategoriesFor,
+  pluralSuffix,
+} from './locale-files.mjs'
+
 const options = Object.fromEntries(
   process.argv.slice(2).map(arg => {
     const [key, value] = arg.replace(/^--/, '').split(/=(.*)/s)
@@ -61,39 +69,9 @@ const readJson = (rev, path, failures) => {
   }
 }
 
-const flatten = (value, prefix = '') => {
-  if (value !== null && typeof value === 'object' && !Array.isArray(value)) {
-    return Object.entries(value).flatMap(([key, child]) =>
-      flatten(child, prefix ? `${prefix}.${key}` : key),
-    )
-  }
-  return [[prefix, value]]
-}
-
-const placeholders = value =>
-  [...String(value ?? '').matchAll(/\{\{\s*([\w-]+)\s*\}\}/g)]
-    .map(match => match[1])
-    .sort()
-
-const tags = value =>
-  [...String(value ?? '').matchAll(/<\/?([a-zA-Z][\w-]*)\b[^>]*>/g)]
-    .map(match => match[0])
-    .sort()
-
-const sameList = (left, right) => JSON.stringify(left) === JSON.stringify(right)
-
-const pluralSuffix = key => key.match(/_(zero|one|two|few|many|other)$/)?.[1]
-const pluralBase = key => key.replace(/_(zero|one|two|few|many|other)$/, '')
-const pluralCategoriesFor = language => {
-  try {
-    return new Intl.PluralRules(language).resolvedOptions().pluralCategories
-  } catch {
-    return ['one', 'other']
-  }
-}
-
 const failures = []
 const warnings = []
+const incompletePlurals = new Set()
 
 if (isCrowdin) {
   try {
@@ -114,8 +92,8 @@ const changedFiles = git('diff', '--name-only', base, head)
 if (isCrowdin) {
   const unexpected = changedFiles.filter(
     path =>
-      !/^public\/locales\/[^/]+\/[^/]+\.json$/.test(path) ||
-      path.startsWith('public/locales/en/'),
+      !/^src\/i18n\/locales\/[^/]+\/[^/]+\.json$/.test(path) ||
+      path.startsWith('src/i18n/locales/en/'),
   )
   if (unexpected.length) {
     failures.push(
@@ -126,8 +104,8 @@ if (isCrowdin) {
 
 const localeFiles = changedFiles.filter(
   path =>
-    /^public\/locales\/[^/]+\/[^/]+\.json$/.test(path) &&
-    !path.startsWith('public/locales/en/'),
+    /^src\/i18n\/locales\/[^/]+\/[^/]+\.json$/.test(path) &&
+    !path.startsWith('src/i18n/locales/en/'),
 )
 
 for (const path of localeFiles) {
@@ -137,7 +115,7 @@ for (const path of localeFiles) {
 
   const oldValues = new Map(flatten(oldObject ?? {}))
   const newValues = new Map(flatten(newObject ?? {}))
-  const sourcePath = `public/locales/en/${basename(path)}`
+  const sourcePath = `src/i18n/locales/en/${basename(path)}`
   const baseSourceValues = new Map(
     flatten(readJson(base, sourcePath, failures) ?? {}),
   )
@@ -147,7 +125,7 @@ for (const path of localeFiles) {
   const sourceValues = headSourceValues.size
     ? headSourceValues
     : baseSourceValues
-  const language = path.split('/')[2]
+  const language = path.split('/')[3]
   const requiredPluralCategories = pluralCategoriesFor(language)
   const baseSourcePluralBases = new Set(
     [...baseSourceValues.keys()]
@@ -199,20 +177,34 @@ for (const path of localeFiles) {
     }
     if (typeof newValue !== 'string') continue
 
-    const sourceValue = sourceValues.get(key)
+    const base = pluralBase(key)
+    const sourceValue =
+      sourceValues.get(key) ??
+      (pluralSuffix(key) ? sourceValues.get(`${base}_other`) : undefined)
     if (typeof sourceValue !== 'string') continue
 
-    if (!sameList(placeholders(sourceValue), placeholders(newValue))) {
-      failures.push(`${path}: placeholder mismatch for ${key}`)
-    }
-    if (!sameList(tags(sourceValue), tags(newValue))) {
-      failures.push(`${path}: HTML tag mismatch for ${key}`)
-    }
+    const problem = formatProblem(key, sourceValue, newValue)
+    if (problem) failures.push(`${path}: ${key}: ${problem}`)
     if (newValue === sourceValue) {
       warnings.push(`${path}: target text equals English for ${key}`)
     }
+
+    // A half-translated plural mixes languages on screen: "1 zadanie" next to
+    // "5 tasks". Whoever touches one form has to complete the set.
+    if (pluralSuffix(key) && sourceValues.has(`${base}_other`)) {
+      const missing = requiredPluralCategories.filter(
+        category => !newValues.get(`${base}_${category}`),
+      )
+      if (missing.length) {
+        incompletePlurals.add(
+          `${path}: ${base} still needs these plural forms: ${missing.join(', ')}`,
+        )
+      }
+    }
   }
 }
+
+failures.push(...incompletePlurals)
 
 if (warnings.length) {
   console.warn(`i18n PR safety: ${warnings.length} warning(s)`)

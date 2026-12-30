@@ -25,6 +25,7 @@ export default function FilterConditionSection({
       icon={icon}
       section={`filter-${type}`}
       collapsible
+      keepSummaryVisible
       summary={
         summary
           ? hasValues
@@ -32,14 +33,22 @@ export default function FilterConditionSection({
             : summary
           : t('filters:builder.anyValue')
       }
-      sx={{ '&:last-child': { borderBottom: 0 } }}
+      sx={{
+        '&:last-child': { borderBottom: 0 },
+        '& .MuiChip-root': {
+          '--Chip-minHeight': '44px',
+          '--Chip-paddingInline': '0.875rem',
+          minWidth: 44,
+          maxWidth: '100%',
+          userSelect: 'none',
+        },
+      }}
     >
       {onOperatorChange && (
-        <Box sx={{ display: 'flex', gap: 0.75, mb: 1.5, flexWrap: 'wrap' }}>
+        <Box sx={{ display: 'flex', gap: 1, mb: 1.5, flexWrap: 'wrap' }}>
           {['is', 'isNot'].map((operator, index) => (
             <Chip
               key={operator}
-              size='sm'
               variant={excluded === (index === 1) ? 'solid' : 'soft'}
               color={
                 excluded === (index === 1)

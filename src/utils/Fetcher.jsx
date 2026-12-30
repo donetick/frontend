@@ -1,5 +1,4 @@
 import { apiClient } from './ApiClient'
-import { TASK_COMPLETED_EVENT } from './Onboarding'
 
 // Migration helpers to maintain compatibility with existing code
 const Fetch = async (endpoint, options = {}) => {
@@ -195,7 +194,6 @@ const MarkChoreComplete = (id, body, completedDate, performer) => {
       import('../analytics')
         .then(({ track }) => track('chore_completed'))
         .catch(() => {})
-      window.dispatchEvent(new CustomEvent(TASK_COMPLETED_EVENT))
     }
     return response
   })
@@ -360,6 +358,12 @@ const GetUserCircle = () => {
     headers: HEADERS(),
   })
 }
+
+export const PreviewCircleInvite = inviteCode =>
+  Fetch(`/circles/invite?invite_code=${encodeURIComponent(inviteCode)}`, {
+    method: 'GET',
+    headers: HEADERS(),
+  })
 
 const JoinCircle = inviteCode => {
   return Fetch(`/circles/join?invite_code=${encodeURIComponent(inviteCode)}`, {
@@ -679,6 +683,13 @@ const VerifyMFA = (sessionToken, code) => {
     }),
   })
 }
+
+export const UpdatePlannedFor = ({ id, nextDueDate, plannedFor, updatedAt }) =>
+  ActionFetch(`/chores/${id}/plannedFor`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ plannedFor, nextDueDate, updatedAt }),
+  })
 
 const UpdateDueDate = (id, dueDate) => {
   return Fetch(`/chores/${id}/dueDate`, {

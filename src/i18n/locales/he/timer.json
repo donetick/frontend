@@ -1,0 +1,12 @@
+{
+  "timeline": {
+    "started": "התחיל: {{time}}",
+    "ended": "הסתיים: {{time}}",
+    "now": "עכשיו: {{time}}",
+    "active": "פעיל: {{percent}}%",
+    "emptyState": "אין ציר זמן פעילות זמין. התחל לעבוד כדי לראות את דפוס הפעילות שלך.",
+    "sessionNumber": "מפגש מס' {{number}}",
+    "ongoing": "→ מתמשך",
+    "durationAutoCalculated": "משך (מחושב אוטומטית)"
+  }
+}

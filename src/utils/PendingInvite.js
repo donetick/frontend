@@ -6,10 +6,8 @@ import Cookies from 'js-cookie'
 const INVITE_KEY = 'pending_circle_invite'
 const REDIRECT_COOKIE = 'ca_redirect'
 
-// `auto=1` tells the join view this visit is the return leg of an auth
-// round-trip, so it can submit the request instead of asking a second time.
 export const joinCirclePath = code =>
-  `/circle/join?code=${encodeURIComponent(code)}&auto=1`
+  `/circle/join?code=${encodeURIComponent(code)}`
 
 export const setPendingInvite = code => {
   if (!code) return

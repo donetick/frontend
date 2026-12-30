@@ -31,6 +31,7 @@ const RichTextField = forwardRef(
       entityType,
       inline = false,
       onChange,
+      onUploadingChange,
       placeholder,
       value: rawValue,
     },
@@ -62,6 +63,10 @@ const RichTextField = forwardRef(
       },
       placeholder: placeholder ?? t('descriptionPlaceholder'),
     })
+
+    useEffect(() => {
+      onUploadingChange?.(uploading)
+    }, [onUploadingChange, uploading])
 
     useImperativeHandle(
       ref,

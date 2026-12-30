@@ -1,9 +1,4 @@
-import {
-  DeleteOutlineRounded,
-  LockOutlined,
-  WorkspacePremiumRounded,
-} from '@mui/icons-material'
-import { Box, Button, Chip, Sheet, Typography } from '@mui/joy'
+import { Box, Button } from '@mui/joy'
 import { Purchases } from '@revenuecat/purchases-capacitor'
 import { useQueryClient } from '@tanstack/react-query'
 import moment from 'moment'
@@ -27,13 +22,7 @@ import NativeCancelSubscriptionModal from '../Modals/Inputs/NativeCancelSubscrip
 import PassowrdChangeModal from '../Modals/Inputs/PasswordChangeModal'
 import UserDeletionModal from '../Modals/Inputs/UserDeletionModal'
 import SettingsLayout from './SettingsLayout'
-
-const surfaceSx = {
-  bgcolor: 'background.surface',
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: 'lg',
-}
+import SettingsRow, { SettingsRows } from './SettingsRow'
 
 const AccountSettings = () => {
   const { t } = useTranslation('settings')
@@ -54,9 +43,6 @@ const AccountSettings = () => {
   const subscriptionIsActive = userProfile.subscription === 'active'
   const subscriptionIsCancelled = userProfile.subscription === 'cancelled'
   const expirationIsFuture = moment(userProfile.expiration).isAfter(moment())
-  const hasPlusAccess =
-    subscriptionIsActive || (subscriptionIsCancelled && expirationIsFuture)
-
   const subscriptionStatus = subscriptionIsActive
     ? t('accountSettings.plus')
     : subscriptionIsCancelled && expirationIsFuture
@@ -178,100 +164,15 @@ const AccountSettings = () => {
 
   return (
     <SettingsLayout title={t('accountSettings.title')}>
-      <Box sx={{ maxWidth: 720, pb: 4 }}>
-        <Sheet
-          sx={{
-            ...surfaceSx,
-            overflow: 'hidden',
-            position: 'relative',
-            p: { xs: 2, sm: 2.5 },
-          }}
-        >
-          <Box
-            sx={{
-              alignItems: 'flex-start',
-              display: 'flex',
-              gap: 1.5,
-              mb: 2,
-              position: 'relative',
-              zIndex: 1,
-            }}
+      <Box sx={{ display: 'grid', gap: 2 }}>
+        <SettingsRows>
+          <SettingsRow
+            title={t('accountSettings.accountType', {
+              type: subscriptionStatus,
+            })}
+            hint={subscriptionDetails}
           >
-            <Box
-              sx={{
-                bgcolor: hasPlusAccess ? 'primary.softBg' : 'background.level2',
-                borderRadius: '50%',
-                color: hasPlusAccess ? 'primary.plainColor' : 'text.secondary',
-                display: 'grid',
-                flex: '0 0 auto',
-                height: 48,
-                placeItems: 'center',
-                width: 48,
-              }}
-            >
-              <WorkspacePremiumRounded />
-            </Box>
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Box
-                sx={{
-                  alignItems: 'center',
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  gap: 1,
-                  mb: 0.5,
-                }}
-              >
-                <Typography level='title-lg' sx={{ fontWeight: 650 }}>
-                  {t('accountSettings.accountType', {
-                    type: subscriptionStatus,
-                  })}
-                </Typography>
-                <Chip
-                  size='sm'
-                  variant='soft'
-                  color={
-                    subscriptionIsActive
-                      ? 'primary'
-                      : subscriptionIsCancelled && expirationIsFuture
-                        ? 'warning'
-                        : 'neutral'
-                  }
-                >
-                  {hasPlusAccess
-                    ? t('accountSettings.plus')
-                    : t('accountSettings.free')}
-                </Chip>
-              </Box>
-              <Typography
-                level='body-sm'
-                textColor='text.secondary'
-                sx={{ maxWidth: 540, textWrap: 'pretty' }}
-              >
-                {subscriptionDetails}
-              </Typography>
-            </Box>
-          </Box>
-
-          <Box
-            sx={{
-              display: 'flex',
-              flexDirection: { xs: 'column', sm: 'row' },
-              gap: 1,
-              position: 'relative',
-              zIndex: 1,
-            }}
-          >
-            {!subscriptionIsActive && (
-              <Button
-                loading={isPurchasing}
-                onClick={handleUpgrade}
-                startDecorator={<WorkspacePremiumRounded />}
-                sx={{ minWidth: 128 }}
-              >
-                {t('accountSettings.upgrade')}
-              </Button>
-            )}
-            {subscriptionIsActive && (
+            {subscriptionIsActive ? (
               <Button
                 variant='outlined'
                 color='neutral'
@@ -279,72 +180,36 @@ const AccountSettings = () => {
               >
                 {t('accountSettings.cancel')}
               </Button>
+            ) : (
+              <Button loading={isPurchasing} onClick={handleUpgrade}>
+                {t('accountSettings.upgrade')}
+              </Button>
             )}
-          </Box>
-        </Sheet>
-
-        <Box component='section' sx={{ mt: 2.5 }}>
-          <Typography
-            level='title-md'
-            sx={{ fontWeight: 650, letterSpacing: '-0.01em', mb: 1.25 }}
+          </SettingsRow>
+          <SettingsRow
+            title={
+              hasLocalPassword
+                ? t('accountSettings.password')
+                : t('accountSettings.passwordManagedBy', {
+                    provider: externalProviderName,
+                  })
+            }
+            hint={
+              !hasLocalPassword
+                ? t('accountSettings.passwordProviderDescription', {
+                    provider: externalProviderName,
+                  })
+                : isSelfHosted
+                  ? t('accountSettings.passwordLocalDescription')
+                  : canEmailReset
+                    ? t('accountSettings.passwordResetDescription')
+                    : t('accountSettings.passwordNoEmailDescription')
+            }
           >
-            {t('accountSettings.password')}
-          </Typography>
-          <Sheet
-            sx={{
-              ...surfaceSx,
-              alignItems: { xs: 'flex-start', sm: 'center' },
-              display: 'flex',
-              flexDirection: { xs: 'column', sm: 'row' },
-              gap: 1.5,
-              justifyContent: 'space-between',
-              p: 2,
-            }}
-          >
-            <Box sx={{ alignItems: 'center', display: 'flex', gap: 1.5 }}>
-              <Box
-                sx={{
-                  bgcolor: 'background.level2',
-                  borderRadius: '50%',
-                  color: 'text.secondary',
-                  display: 'grid',
-                  flex: '0 0 auto',
-                  height: 42,
-                  placeItems: 'center',
-                  width: 42,
-                }}
-              >
-                <LockOutlined />
-              </Box>
-              <Box>
-                <Typography level='body-md'>
-                  {hasLocalPassword
-                    ? '••••••••••••'
-                    : t('accountSettings.passwordManagedBy', {
-                        provider: externalProviderName,
-                      })}
-                </Typography>
-                <Typography
-                  level='body-sm'
-                  textColor='text.secondary'
-                  sx={{ maxWidth: 420, textWrap: 'pretty' }}
-                >
-                  {!hasLocalPassword
-                    ? t('accountSettings.passwordProviderDescription', {
-                        provider: externalProviderName,
-                      })
-                    : isSelfHosted
-                      ? t('accountSettings.passwordLocalDescription')
-                      : canEmailReset
-                        ? t('accountSettings.passwordResetDescription')
-                        : t('accountSettings.passwordNoEmailDescription')}
-                </Typography>
-              </Box>
-            </Box>
             {canChangePassword && (
               <Button
-                variant='soft'
-                startDecorator={<LockOutlined />}
+                variant='outlined'
+                color='neutral'
                 onClick={() => {
                   if (isSelfHosted) {
                     setChangePasswordModal(true)
@@ -357,62 +222,28 @@ const AccountSettings = () => {
                     },
                   })
                 }}
-                sx={{ flexShrink: 0, width: { xs: '100%', sm: 'auto' } }}
               >
                 {isSelfHosted
                   ? t('accountSettings.changePassword')
                   : t('accountSettings.resetPassword')}
               </Button>
             )}
-          </Sheet>
-        </Box>
-
-        <Box component='section' sx={{ mt: 2.5 }}>
-          <Sheet
-            variant='outlined'
-            color='danger'
-            sx={{
-              borderRadius: 'lg',
-              p: { xs: 2, sm: 2.5 },
-            }}
+          </SettingsRow>
+        </SettingsRows>
+        <SettingsRows>
+          <SettingsRow
+            title={t('accountSettings.dangerZone')}
+            hint={t('accountSettings.dangerZoneDescription')}
           >
-            <Box
-              sx={{
-                alignItems: { xs: 'stretch', sm: 'center' },
-                display: 'flex',
-                flexDirection: { xs: 'column', sm: 'row' },
-                gap: 2,
-                justifyContent: 'space-between',
-              }}
+            <Button
+              variant='outlined'
+              color='danger'
+              onClick={() => setUserDeletionModal(true)}
             >
-              <Box>
-                <Typography
-                  level='title-md'
-                  textColor='danger.plainColor'
-                  sx={{ fontWeight: 650, mb: 0.5 }}
-                >
-                  {t('accountSettings.dangerZone')}
-                </Typography>
-                <Typography
-                  level='body-sm'
-                  textColor='text.secondary'
-                  sx={{ maxWidth: 480, textWrap: 'pretty' }}
-                >
-                  {t('accountSettings.dangerZoneDescription')}
-                </Typography>
-              </Box>
-              <Button
-                variant='outlined'
-                color='danger'
-                startDecorator={<DeleteOutlineRounded />}
-                onClick={() => setUserDeletionModal(true)}
-                sx={{ flexShrink: 0 }}
-              >
-                {t('accountSettings.deleteAccount')}
-              </Button>
-            </Box>
-          </Sheet>
-        </Box>
+              {t('accountSettings.deleteAccount')}
+            </Button>
+          </SettingsRow>
+        </SettingsRows>
       </Box>
 
       <SubscriptionModal

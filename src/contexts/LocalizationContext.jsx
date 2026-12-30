@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 
 import useStickyState from '@/hooks/useStickyState'
 
+import { DEFAULT_LANGUAGE, LANGUAGE_KEY } from '../i18n/storedLanguage'
+
 const LocalizationContext = createContext()
 
 export const DATE_FORMATS = {
@@ -139,7 +141,10 @@ export const LocalizationProvider = ({ children }) => {
     0,
     'firstDayOfWeek',
   ) // 0 = Sunday, 1 = Monday
-  const [language, setLanguageRaw] = useStickyState('en', 'language')
+  const [language, setLanguageRaw] = useStickyState(
+    DEFAULT_LANGUAGE,
+    LANGUAGE_KEY,
+  )
 
   const setLanguage = code => {
     setLanguageRaw(code)

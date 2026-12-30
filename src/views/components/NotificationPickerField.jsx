@@ -14,15 +14,10 @@ const getDisplayLabel = (templates, t) => {
     const n = templates[0]
     const numericValue = Number(n.value)
     if (numericValue === 0) return t('remind.onDueDate')
-    const unitName =
-      n.unit === 'm'
-        ? t('remind.unitMin')
-        : n.unit === 'h'
-          ? t('remind.unitHr')
-          : t('remind.unitDay')
-    const absValue = Math.abs(numericValue)
-    const direction = numericValue < 0 ? t('remind.before') : t('remind.after')
-    return `${t('remind.duration', { count: absValue, unit: unitName })} ${direction}`
+    const direction = numericValue < 0 ? 'before' : 'after'
+    return t(`taskPage.reminders.offset.${direction}.${n.unit}`, {
+      count: Math.abs(numericValue),
+    })
   }
   return t('remind.reminder', { count })
 }

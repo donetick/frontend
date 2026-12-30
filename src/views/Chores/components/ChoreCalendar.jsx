@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useLocalization } from '../../../contexts/LocalizationContext'
 import { useResponsiveQuery } from '../../../hooks/useResponsiveQuery'
+import { formatIntl, MONTH_YEAR } from '../../../utils/IntlFormat'
 import CalendarDayCell, { WeekdayHeader } from './CalendarDayCell'
 import {
   dayKey,
@@ -228,7 +229,7 @@ const ChoreCalendar = ({
                 {index === 0 ? (
                   <MonthYearPicker
                     busyMonths={busyMonths}
-                    label={shownMonth.format('MMMM YYYY')}
+                    label={formatIntl(shownMonth, MONTH_YEAR)}
                     onPick={jumpTo}
                     shown={shownMonth}
                     today={today}
@@ -238,7 +239,7 @@ const ChoreCalendar = ({
                     level='title-lg'
                     sx={{ textTransform: 'capitalize' }}
                   >
-                    {shownMonth.format('MMMM YYYY')}
+                    {formatIntl(shownMonth, MONTH_YEAR)}
                   </Typography>
                 )}
               </Box>

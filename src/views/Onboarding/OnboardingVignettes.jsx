@@ -5,12 +5,8 @@ import {
   ContactlessRounded,
   HomeRounded,
   HourglassEmptyRounded,
-  KeyboardRounded,
-  MicNoneRounded,
   NotificationsActiveRounded,
   PeopleAltRounded,
-  PhoneIphoneRounded,
-  PhotoCameraOutlined,
   PlayArrowRounded,
   Repeat,
   SwitchAccessShortcutRounded,
@@ -24,6 +20,7 @@ import {
   getPriorityColor,
   getTextColorFromBackgroundColor,
 } from '../../utils/Colors.jsx'
+import { CheckCircle } from './OnboardingParts'
 
 /**
  * Small living previews of the real product, one per onboarding slide.
@@ -51,7 +48,7 @@ const reducedMotion = {
   },
 }
 
-const cardSx = {
+export const cardSx = {
   bgcolor: 'background.surface',
   border: '1px solid',
   borderColor: 'divider',
@@ -59,9 +56,13 @@ const cardSx = {
   boxShadow: 'sm',
 }
 
-const Stage = ({ children }) => (
+/**
+ * The soft glow every onboarding picture sits on. Decorative unless `isLive`,
+ * for the ones built from the person's own answers or that can be tapped.
+ */
+export const Stage = ({ children, isLive = false, sx }) => (
   <Box
-    aria-hidden='true'
+    aria-hidden={isLive ? undefined : 'true'}
     sx={{
       position: 'relative',
       width: '100%',
@@ -82,13 +83,14 @@ const Stage = ({ children }) => (
       },
       '& > *': { position: 'relative', zIndex: 1 },
       ...reducedMotion,
+      ...sx,
     }}
   >
     {children}
   </Box>
 )
 
-const Chip = ({ children, color = 'primary', icon, sx }) => (
+export const Chip = ({ children, color = 'primary', icon, sx }) => (
   <Box
     sx={{
       display: 'inline-flex',
@@ -114,7 +116,7 @@ const Chip = ({ children, color = 'primary', icon, sx }) => (
 
 // Mirrors CompactChoreCard's solid, label-coloured chip (not the soft-tinted
 // `Chip` above) so a MiniChoreCard can fake a real label instead of a generic tag.
-const LabelChip = ({ color, label, sx }) => (
+export const LabelChip = ({ color, label, sx }) => (
   <Box
     sx={{
       display: 'inline-flex',
@@ -149,7 +151,7 @@ const getName = name => {
  * ChoreCard in miniature: the chips ride on top of the card's edge exactly as
  * they do in the task list.
  */
-const MiniChoreCard = ({
+export const MiniChoreCard = ({
   due,
   dueColor = 'primary',
   footer,
@@ -160,7 +162,7 @@ const MiniChoreCard = ({
 }) => (
   <Box>
     <Box sx={{ display: 'flex', gap: 0.5, ml: 1.25, mb: -1.25, zIndex: 2 }}>
-      <Chip color={dueColor}>{due}</Chip>
+      {due && <Chip color={dueColor}>{due}</Chip>}
       {repeat && (
         <Chip color='neutral' icon={<Repeat />}>
           {repeat}
@@ -273,373 +275,6 @@ const Cycler = ({ children, cycleMs = CYCLE_MS, sx }) => {
         </Box>
       ))}
     </Box>
-  )
-}
-
-/* ------------------------------------------- slide 1: three ways to capture */
-
-// This vignette runs slower than the shared CYCLE_MS: each capture method
-// gets a full 3s on screen so the input-to-task morph has room to read.
-const CAPTURE_STEP_MS = 3000
-const CAPTURE_CYCLE_MS = CAPTURE_STEP_MS * 3
-
-const SOURCES = [
-  { icon: <MicNoneRounded />, key: 'speak' },
-  { icon: <PhotoCameraOutlined />, key: 'snap' },
-  { icon: <KeyboardRounded />, key: 'type' },
-]
-
-const SourcePill = ({ icon, index, label }) => (
-  <Box
-    sx={{
-      flex: 1,
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      gap: 0.375,
-      py: 1,
-      borderRadius: '14px',
-      border: '1px solid',
-      fontSize: '0.6875rem',
-      fontWeight: 600,
-      // Base state is the active one so reduced motion leaves the first
-      // pill lit rather than every pill lit.
-      borderColor: index === 0 ? 'primary.500' : 'divider',
-      bgcolor: index === 0 ? 'primary.softBg' : 'background.surface',
-      color: index === 0 ? 'primary.plainColor' : 'text.secondary',
-      // `forwards`, not `both`: a backwards fill would paint the lit 0%
-      // keyframe during each pill's delay, lighting all three at once.
-      animation: `sourcePulse ${CAPTURE_CYCLE_MS}ms ${EASE} ${index * CAPTURE_STEP_MS}ms infinite forwards`,
-      '@keyframes sourcePulse': {
-        '0%, 33%': {
-          borderColor: 'var(--joy-palette-primary-500)',
-          backgroundColor: 'var(--joy-palette-primary-softBg)',
-          color: 'var(--joy-palette-primary-plainColor)',
-          transform: 'translateY(-2px)',
-        },
-        '38%, 100%': {
-          borderColor: 'var(--joy-palette-divider)',
-          backgroundColor: 'var(--joy-palette-background-surface)',
-          color: 'var(--joy-palette-text-secondary)',
-          transform: 'none',
-        },
-      },
-      '& svg': { fontSize: '1.25rem' },
-    }}
-  >
-    {icon}
-    {label}
-  </Box>
-)
-
-/**
- * Each capture method gets its own caption rather than one blanket badge: the
- * on-device claim is only unambiguously true for the photo path (native OCR
- * plus a local model, nothing uploaded), while speech-to-text still goes
- * through the OS speech recognizer.
- */
-const CaptureVariant = ({ caption, card, icon }) => (
-  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-    {card}
-    <Chip icon={icon} sx={{ alignSelf: 'flex-start' }}>
-      {caption}
-    </Chip>
-  </Box>
-)
-
-// Crossfades a "capturing" moment into the task it produces. Both layers sit
-// in the same grid cell on one shared clock (delay = this variant's slot in
-// the outer Cycler) so the morph always lands while the variant is on screen:
-// ~0-38% holds the raw input, ~46-60% is the handoff, the rest holds the card.
-const CaptureMorph = ({ after, before, delay = 0 }) => (
-  <Box sx={{ display: 'grid' }}>
-    <Box
-      sx={{
-        gridArea: '1 / 1',
-        animation: `captureMorphOut ${CAPTURE_STEP_MS}ms ${EASE} ${delay}ms infinite both`,
-        '@keyframes captureMorphOut': {
-          '0%': { opacity: 0, transform: 'translateY(6px)' },
-          '10%': { opacity: 1, transform: 'none' },
-          '38%': { opacity: 1, transform: 'none' },
-          '48%': { opacity: 0, transform: 'translateY(-6px)' },
-          '100%': { opacity: 0, transform: 'translateY(-6px)' },
-        },
-      }}
-    >
-      {before}
-    </Box>
-    <Box
-      sx={{
-        gridArea: '1 / 1',
-        animation: `captureMorphIn ${CAPTURE_STEP_MS}ms ${EASE} ${delay}ms infinite both`,
-        '@keyframes captureMorphIn': {
-          '0%, 46%': { opacity: 0, transform: 'translateY(6px) scale(0.96)' },
-          '60%': { opacity: 1, transform: 'none' },
-          '100%': { opacity: 1, transform: 'none' },
-        },
-      }}
-    >
-      {after}
-    </Box>
-  </Box>
-)
-
-const WAVE_BARS = [10, 18, 24, 14, 20, 11, 16]
-
-/** The "before": a live waveform standing in for on-device speech capture. */
-const VoiceWave = ({ delay = 0 }) => {
-  const { t } = useTranslation('common')
-  return (
-    <Box
-      sx={{
-        ...cardSx,
-        height: 68,
-        px: 1.5,
-        display: 'flex',
-        alignItems: 'center',
-        gap: 1.25,
-      }}
-    >
-      <Box
-        sx={{
-          flex: '0 0 auto',
-          width: 8,
-          height: 8,
-          borderRadius: '50%',
-          bgcolor: 'danger.500',
-          animation: `recDotPulse 1000ms ease-in-out ${delay}ms infinite`,
-          '@keyframes recDotPulse': {
-            '0%, 100%': { opacity: 1 },
-            '50%': { opacity: 0.35 },
-          },
-        }}
-      />
-      <Box
-        sx={{ display: 'flex', alignItems: 'flex-end', gap: '3px', height: 24 }}
-      >
-        {WAVE_BARS.map((height, index) => (
-          <Box
-            key={index}
-            sx={{
-              width: 3,
-              height,
-              borderRadius: '2px',
-              bgcolor: 'primary.500',
-              transformOrigin: 'bottom',
-              animation: `waveBounce 900ms ease-in-out ${delay + index * 90}ms infinite`,
-              '@keyframes waveBounce': {
-                '0%, 100%': { transform: 'scaleY(0.4)' },
-                '50%': { transform: 'scaleY(1)' },
-              },
-            }}
-          />
-        ))}
-      </Box>
-      <Typography level='body-xs' sx={{ color: 'text.tertiary' }}>
-        {t('onboarding.voiceWave.listening')}
-      </Typography>
-    </Box>
-  )
-}
-
-const CORNER_MARKS = [
-  { top: 6, left: 6, borderWidth: '2px 0 0 2px' },
-  { top: 6, right: 6, borderWidth: '2px 2px 0 0' },
-  { bottom: 6, left: 6, borderWidth: '0 0 2px 2px' },
-  { bottom: 6, right: 6, borderWidth: '0 2px 2px 0' },
-]
-
-/** The "before": a viewfinder with a shutter flash timed to the handoff. */
-const CameraFrame = ({ delay = 0 }) => (
-  <Box
-    sx={{
-      ...cardSx,
-      height: 68,
-      position: 'relative',
-      overflow: 'hidden',
-      display: 'grid',
-      placeItems: 'center',
-    }}
-  >
-    {CORNER_MARKS.map((mark, index) => (
-      <Box
-        key={index}
-        sx={{
-          position: 'absolute',
-          width: 14,
-          height: 14,
-          borderStyle: 'solid',
-          borderColor: 'primary.500',
-          ...mark,
-        }}
-      />
-    ))}
-    <PhotoCameraOutlined sx={{ fontSize: 22, color: 'text.tertiary' }} />
-    <Box
-      aria-hidden='true'
-      sx={{
-        position: 'absolute',
-        inset: 0,
-        bgcolor: 'common.white',
-        animation: `shutterFlash ${CAPTURE_STEP_MS}ms ${EASE} ${delay}ms infinite`,
-        '@keyframes shutterFlash': {
-          '0%, 36%': { opacity: 0 },
-          '40%': { opacity: 0.9 },
-          '46%, 100%': { opacity: 0 },
-        },
-      }}
-    />
-  </Box>
-)
-
-const TYPE_TEXT = 'change ac filter friday @ryan'
-
-/** The "before": a live-typed line, revealed a character at a time. */
-const TypingField = ({ delay = 0 }) => (
-  <Box
-    sx={{
-      ...cardSx,
-      height: 68,
-      px: 1.5,
-      display: 'flex',
-      alignItems: 'center',
-      gap: 1,
-    }}
-  >
-    <KeyboardRounded
-      sx={{ fontSize: 18, color: 'text.tertiary', flex: '0 0 auto' }}
-    />
-    <Box sx={{ display: 'flex', alignItems: 'center', minWidth: 0 }}>
-      <Box
-        sx={{
-          overflow: 'hidden',
-          whiteSpace: 'nowrap',
-          width: 0,
-          // One pass per appearance, not a fast standalone loop: the reveal
-          // itself only takes the first 40% of the visible window (steps()
-          // applies to that first segment), then holds at full width for the
-          // rest so it doesn't replay mid-view before the morph hands off.
-          animation: `typeReveal ${CAPTURE_STEP_MS}ms ${EASE} ${delay}ms infinite`,
-          '@keyframes typeReveal': {
-            '0%': {
-              width: 0,
-              animationTimingFunction: `steps(${TYPE_TEXT.length}, end)`,
-            },
-            '40%': { width: `${TYPE_TEXT.length}ch` },
-            '100%': { width: `${TYPE_TEXT.length}ch` },
-          },
-        }}
-      >
-        <Typography
-          level='body-sm'
-          noWrap
-          sx={{
-            fontFamily:
-              'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-            fontSize: '0.8125rem',
-          }}
-        >
-          {TYPE_TEXT}
-        </Typography>
-      </Box>
-      <Box
-        sx={{
-          width: '2px',
-          height: '1.1em',
-          ml: 0.25,
-          bgcolor: 'primary.500',
-          animation: 'caretBlink 500ms step-end infinite',
-          '@keyframes caretBlink': {
-            '0%, 100%': { opacity: 1 },
-            '50%': { opacity: 0 },
-          },
-        }}
-      />
-    </Box>
-  </Box>
-)
-
-export const CaptureVignette = () => {
-  const { t } = useTranslation('common')
-  return (
-    <Stage>
-      <Box sx={{ display: 'flex', gap: 1 }}>
-        {SOURCES.map((source, index) => (
-          <SourcePill
-            key={source.key}
-            index={index}
-            icon={source.icon}
-            label={t(`onboarding.sources.${source.key}`)}
-          />
-        ))}
-      </Box>
-
-      <Cycler cycleMs={CAPTURE_CYCLE_MS}>
-        <CaptureVariant
-          icon={<MicNoneRounded />}
-          caption={t('onboarding.capture.voiceCaption')}
-          card={
-            <CaptureMorph
-              delay={0}
-              before={<VoiceWave delay={0} />}
-              after={
-                <MiniChoreCard
-                  title={t('onboarding.capture.trashTitle')}
-                  due={t('onboarding.capture.trashDue')}
-                  repeat={t('onboarding.capture.trashRepeat')}
-                  label={t('onboarding.capture.homeLabel')}
-                  labelColor='#26a69a'
-                />
-              }
-            />
-          }
-        />
-        <CaptureVariant
-          icon={<PhoneIphoneRounded />}
-          caption={t('onboarding.capture.deviceCaption')}
-          card={
-            <CaptureMorph
-              delay={CAPTURE_STEP_MS}
-              before={<CameraFrame delay={CAPTURE_STEP_MS} />}
-              after={
-                <MiniChoreCard
-                  title={t('onboarding.capture.vehicleTitle')}
-                  due={t('onboarding.capture.vehicleDue')}
-                  dueColor='warning'
-                  footer={
-                    <Cycler>
-                      <AssigneeChip key='amalie' name='Amalie' color='blue' />
-                    </Cycler>
-                  }
-                />
-              }
-            />
-          }
-        />
-        <CaptureVariant
-          icon={<KeyboardRounded />}
-          caption={t('onboarding.capture.typeCaption')}
-          card={
-            <CaptureMorph
-              delay={2 * CAPTURE_STEP_MS}
-              before={<TypingField delay={2 * CAPTURE_STEP_MS} />}
-              after={
-                <MiniChoreCard
-                  title={t('onboarding.capture.acTitle')}
-                  due={t('onboarding.capture.acDue')}
-                  repeat={t('onboarding.capture.acRepeat')}
-                  footer={
-                    <Cycler>
-                      <AssigneeChip key='ryan' name='Ryan' color='green' />
-                    </Cycler>
-                  }
-                />
-              }
-            />
-          }
-        />
-      </Cycler>
-    </Stage>
   )
 }
 
@@ -1106,7 +741,7 @@ export const NfcVignette = () => {
 
 /* ----------------------------------------------- slide 4: share the load */
 
-const MEMBERS = [
+export const MEMBERS = [
   { initial: 'M', name: 'Mo', color: 'primary' },
   { initial: 'A', name: 'Amalie', color: 'success' },
   { initial: 'S', name: 'Sam', color: 'warning' },
@@ -1199,104 +834,6 @@ export const CircleVignette = () => {
         <Chip icon={<PeopleAltRounded />} color='neutral'>
           {t('onboarding.circle.takesTurns')}
         </Chip>
-      </Box>
-    </Stage>
-  )
-}
-
-// One member's turn on the task, and one at a time. Slower than the shared
-// CYCLE_MS so each hand-off has room to read.
-const NAG_STEP_MS = 3000
-const NAG_CYCLE_MS = NAG_STEP_MS * MEMBERS.length
-
-// The history entry shown during any given member's turn is the *previous*
-// member's completion — that's the hand-off that put the task on the current
-// person's plate — so this is MEMBERS rotated back by one.
-const NAG_HISTORY_ORDER = [MEMBERS[MEMBERS.length - 1], ...MEMBERS.slice(0, -1)]
-
-// Each entry cycles through the same three depths — front, middle, back —
-// then drops out just before its next lap re-enters at the front. With
-// exactly one entry per member, "back" doubles as the cap on how many stay
-// visible: a 4th completion would simply be this same motion continuing.
-const historyStackKeyframes = {
-  '0%': { opacity: 0, transform: 'translateY(-14px) scale(0.94)', zIndex: 3 },
-  '6%': { opacity: 1, transform: 'translateY(0) scale(1)', zIndex: 3 },
-  '27%': { opacity: 1, transform: 'translateY(0) scale(1)', zIndex: 3 },
-  '33%': {
-    opacity: 0.75,
-    transform: 'translateY(10px) scale(0.94)',
-    zIndex: 2,
-  },
-  '54%': {
-    opacity: 0.75,
-    transform: 'translateY(10px) scale(0.94)',
-    zIndex: 2,
-  },
-  '60%': {
-    opacity: 0.45,
-    transform: 'translateY(20px) scale(0.88)',
-    zIndex: 1,
-  },
-  '88%': {
-    opacity: 0.45,
-    transform: 'translateY(20px) scale(0.88)',
-    zIndex: 1,
-  },
-  '100%': { opacity: 0, transform: 'translateY(30px) scale(0.82)', zIndex: 1 },
-}
-
-/**
- * A tighter cut of "share the load": just the task and whose turn it is.
- * The assignee chip and the history stack ride the same clock, offset by one
- * member, so each hand-off both moves the chip and drops that member's
- * completion onto the top of the stack — pushing the older ones back and
- * capping out at three before the oldest cycles away.
- */
-export const TakesTurnsVignette = () => {
-  const { t } = useTranslation('common')
-  return (
-    <Stage>
-      <MiniChoreCard
-        title={t('onboarding.turns.binsTitle')}
-        due={t('onboarding.turns.binsDue')}
-        repeat={t('onboarding.turns.binsRepeat')}
-        footer={
-          <Cycler cycleMs={NAG_CYCLE_MS}>
-            {MEMBERS.map(member => (
-              <AssigneeChip
-                key={member.name}
-                name={member.name}
-                color={member.color}
-              />
-            ))}
-          </Cycler>
-        }
-      />
-
-      <Box sx={{ position: 'relative', height: 88 }}>
-        {NAG_HISTORY_ORDER.map((member, index) => (
-          <Box
-            key={member.name}
-            sx={{
-              ...cardSx,
-              position: 'absolute',
-              inset: 0,
-              borderRadius: 14,
-              overflow: 'hidden',
-              animation: `historyStack ${NAG_CYCLE_MS}ms ${EASE} ${index * NAG_STEP_MS}ms infinite both`,
-              '@keyframes historyStack': historyStackKeyframes,
-            }}
-          >
-            <HistoryRow
-              status={t('onboarding.turns.completed')}
-              color='success'
-              icon={<CheckRounded />}
-              performer={member.name}
-              meta={t('onboarding.turns.metaJustNow')}
-              divider={false}
-            />
-          </Box>
-        ))}
       </Box>
     </Stage>
   )
@@ -1405,11 +942,12 @@ const TodayWidget = () => {
 
 /* ------------------- notification banners, stacked over the Today widget */
 
-const NotificationBanner = ({
+export const NotificationBanner = ({
   body,
   color = 'primary',
   delay,
   icon,
+  time,
   title,
 }) => (
   <Box
@@ -1444,7 +982,7 @@ const NotificationBanner = ({
     >
       {icon}
     </Box>
-    <Box sx={{ minWidth: 0 }}>
+    <Box sx={{ flex: 1, minWidth: 0 }}>
       <Typography level='title-sm' sx={{ fontWeight: 600, lineHeight: 1.3 }}>
         {title}
       </Typography>
@@ -1455,6 +993,11 @@ const NotificationBanner = ({
         {body}
       </Typography>
     </Box>
+    {time && (
+      <Typography level='body-xs' sx={{ flex: '0 0 auto' }}>
+        {time}
+      </Typography>
+    )}
   </Box>
 )
 
@@ -1602,16 +1145,148 @@ export const BridgeVignette = () => {
   )
 }
 
+/**
+ * The task card of the first slide, and of every list in setup, so what people
+ * add looks like what they were promised. Mirrors CompactChoreCard: a coloured
+ * bar on the leading edge, the complete button, the schedule and a label.
+ *
+ * With `onToggle` the whole card is a checkbox. `isMuted` is for one that was
+ * left out.
+ */
+export const TaskCard = ({
+  action,
+  barColor,
+  color,
+  component,
+  disabled,
+  enterDelay = 0,
+  enterFrom = '0px, 14px, 0deg',
+  isMuted = false,
+  isTicked = false,
+  label,
+  meta,
+  onToggle,
+  repeats = false,
+  title,
+}) => {
+  const [x, y, turn] = enterFrom.split(',')
+  return (
+    <Box
+      {...(onToggle
+        ? {
+            'aria-checked': isTicked,
+            component: 'button',
+            disabled,
+            onClick: onToggle,
+            role: 'checkbox',
+            type: 'button',
+          }
+        : { component })}
+      sx={{
+        ...cardSx,
+        position: 'relative',
+        overflow: 'hidden',
+        display: 'flex',
+        alignItems: 'center',
+        gap: 1.25,
+        width: '100%',
+        minHeight: 52,
+        pl: 1.75,
+        pr: action ? 0.5 : 1.25,
+        py: 1,
+        font: 'inherit',
+        textAlign: 'start',
+        ...(isMuted && { bgcolor: 'transparent', boxShadow: 'none' }),
+        ...(onToggle && {
+          cursor: 'pointer',
+          transition: `background-color 200ms ${EASE}, box-shadow 200ms ${EASE}, transform 200ms ${EASE}`,
+          '&:active': { transform: 'scale(0.985)' },
+          '&:focus-visible': {
+            outline: '2px solid',
+            outlineColor: 'primary.500',
+            outlineOffset: '2px',
+          },
+        }),
+        // Not `both`: a held last frame would override the pressed state.
+        animation: `thingLand 620ms ${EASE} ${enterDelay}ms backwards`,
+        '@keyframes thingLand': {
+          from: {
+            opacity: 0,
+            transform: `translate3d(var(--land-x), var(--land-y), 0) rotate(var(--land-turn))`,
+          },
+          to: { opacity: 1, transform: 'none' },
+        },
+        '&::before': {
+          content: '""',
+          position: 'absolute',
+          insetInlineStart: 0,
+          top: 0,
+          bottom: 0,
+          width: '4px',
+          bgcolor: barColor ?? color ?? 'primary.500',
+          opacity: isMuted ? 0.35 : 1,
+          transition: `opacity 200ms ${EASE}`,
+        },
+        ...reducedMotion,
+      }}
+      style={{
+        '--land-x': x.trim(),
+        '--land-y': y.trim(),
+        '--land-turn': turn.trim(),
+      }}
+    >
+      <CheckCircle isChecked={isTicked} />
+
+      <Box sx={{ flex: 1, minWidth: 0 }}>
+        <Typography
+          level='title-sm'
+          textColor={isMuted ? 'text.secondary' : 'text.primary'}
+          sx={{
+            fontWeight: 600,
+            fontSize: '0.8125rem',
+            overflowWrap: 'anywhere',
+          }}
+        >
+          {title}
+        </Typography>
+        {meta && (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.375 }}>
+            {repeats && (
+              <Repeat sx={{ fontSize: 12, color: 'text.tertiary' }} />
+            )}
+            <Typography
+              level='body-xs'
+              sx={{ color: 'text.tertiary', fontSize: '0.6875rem' }}
+            >
+              {meta}
+            </Typography>
+          </Box>
+        )}
+      </Box>
+
+      {label && (
+        <LabelChip
+          label={label}
+          color={color}
+          sx={{
+            flex: '0 0 auto',
+            alignSelf: 'center',
+            px: 0.875,
+            fontSize: '0.6875rem',
+            opacity: isMuted ? 0.55 : 1,
+          }}
+        />
+      )}
+      {action}
+    </Box>
+  )
+}
+
 /* -------------------------------------------- slide 1: the problem itself */
 
 // The mess in your head, in the order it usually arrives: each item flies in
 // from its own angle and lands in a tidy column. Base style is the landed
 // state, so with reduced motion it's simply a neat list.
-//
-// Each row now mirrors CompactChoreCard's own grammar: a priority bar on the
-// leading edge, an (unchecked, decorative) complete button, a frequency line,
-// and a trailing label chip — the same signals, just in a self-contained card
-// instead of a full-width list row.
 const LITTLE_THINGS = [
   {
     key: 'waterBill',
@@ -1659,87 +1334,29 @@ export const ProblemVignette = () => {
   const { t } = useTranslation('common')
   return (
     <Stage>
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 1,
+          // Three cards on a small phone, or the buttons below fall off screen.
+          '@media (max-height: 740px)': {
+            '& > :nth-of-type(n + 4)': { display: 'none' },
+          },
+        }}
+      >
         {LITTLE_THINGS.map((thing, index) => (
-          <Box
+          <TaskCard
             key={thing.key}
-            sx={{
-              ...cardSx,
-              position: 'relative',
-              overflow: 'hidden',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 1.25,
-              pl: 1.75,
-              pr: 1.25,
-              py: 1,
-              animation: `thingLand 620ms ${EASE} ${index * 130}ms both`,
-              '@keyframes thingLand': {
-                from: {
-                  opacity: 0,
-                  transform: `translate3d(${thing.from.split(',').slice(0, 2).join(',')}, 0) rotate(${thing.from.split(',')[2]})`,
-                },
-                to: { opacity: 1, transform: 'none' },
-              },
-              '&::before': {
-                content: '""',
-                position: 'absolute',
-                left: 0,
-                top: 0,
-                bottom: 0,
-                width: '4px',
-                bgcolor: getPriorityColor(thing.priority),
-              },
-            }}
-          >
-            <Box
-              aria-hidden='true'
-              sx={{
-                flex: '0 0 auto',
-                width: 22,
-                height: 22,
-                borderRadius: '50%',
-                border: '2px solid',
-                borderColor: 'neutral.outlinedBorder',
-              }}
-            />
-
-            <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography
-                level='title-sm'
-                noWrap
-                sx={{ fontWeight: 600, fontSize: '0.8125rem' }}
-              >
-                {t(`onboarding.things.${thing.key}`)}
-              </Typography>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.375 }}>
-                <Repeat sx={{ fontSize: 12, color: 'text.tertiary' }} />
-                <Typography
-                  level='body-xs'
-                  sx={{ color: 'text.tertiary', fontSize: '0.6875rem' }}
-                >
-                  {t(`onboarding.things.${thing.frequencyKey}`)}
-                </Typography>
-              </Box>
-            </Box>
-
-            <Box
-              sx={{
-                flex: '0 0 auto',
-                px: 0.875,
-                py: 0.125,
-                borderRadius: '999px',
-                fontSize: '0.6875rem',
-                fontWeight: 700,
-                lineHeight: 1.6,
-                whiteSpace: 'nowrap',
-                bgcolor: thing.tagColor,
-                color: getTextColorFromBackgroundColor(thing.tagColor),
-              }}
-            >
-              {t(`onboarding.things.${thing.tagKey}`)}
-            </Box>
-          </Box>
+            color={thing.tagColor}
+            barColor={getPriorityColor(thing.priority)}
+            enterDelay={index * 130}
+            enterFrom={thing.from}
+            label={t(`onboarding.things.${thing.tagKey}`)}
+            meta={t(`onboarding.things.${thing.frequencyKey}`)}
+            repeats
+            title={t(`onboarding.things.${thing.key}`)}
+          />
         ))}
       </Box>
     </Stage>

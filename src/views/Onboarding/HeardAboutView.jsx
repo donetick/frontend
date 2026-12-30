@@ -1,73 +1,47 @@
-import { CheckRounded } from '@mui/icons-material'
 import { Box, Button, Input, Link, Switch, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
 
 import { track } from '../../analytics'
 import { isOfficialDonetickInstance } from '../../utils/FeatureToggle'
 import {
   haptic,
-  markAcquisitionSurveyPending,
   recordAcquisitionSource,
   recordPrivacyPreferences,
 } from '../../utils/Onboarding'
 import { authButtonSx } from '../Authorization/authStyles'
-
-const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
-
-const enter = (delay = 0) => ({
-  animation: `heardAboutIn 520ms ${EASE} ${delay}ms both`,
-  '@keyframes heardAboutIn': {
-    from: { opacity: 0, transform: 'translateY(12px)' },
-    to: { opacity: 1, transform: 'none' },
-  },
-  '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
-})
+import {
+  CheckCircle,
+  EASE,
+  enter,
+  OnboardingShell,
+  reveal,
+} from './OnboardingParts'
+import { useScreenNavigate } from './screenMotion'
 
 // Keys, not labels: the selected value is recorded as the acquisition source,
 // so it has to stay stable across locales. Display copy lives in
 // `common:onboarding.heardAbout.sources.*`.
-const SOURCES = ['appStore', 'reddit', 'friend', 'video', 'search', 'other']
+const SOURCES = [
+  'appStore',
+  'search',
+  'aiAssistant',
+  'reddit',
+  'video',
+  'friend',
+  'other',
+]
 
 const OTHER = 'other'
-
-const Shell = ({ children }) => (
-  <Box
-    component='main'
-    sx={{
-      minHeight: 'calc(100dvh - var(--safe-area-inset-top, 0px))',
-      display: 'flex',
-      flexDirection: 'column',
-      alignItems: 'center',
-      px: 3,
-      pb: 3,
-      bgcolor: 'background.body',
-    }}
-  >
-    <Box
-      sx={{
-        width: '100%',
-        maxWidth: 420,
-        my: 'auto',
-        display: 'flex',
-        flexDirection: 'column',
-      }}
-    >
-      {children}
-    </Box>
-  </Box>
-)
 
 /**
  * A one-question attribution survey. Answering is optional: blocking a user on
  * a marketing question would cost more than the data is worth, so Continue is
- * always enabled. Shown only on the official donetick.com instance, after the
- * user's first completed task (AcquisitionSurveyPrompt): a self-hosted server
- * has no marketing funnel to attribute, so it gets the privacy prompt below
- * instead, during signup.
+ * always enabled. Shown only on the official donetick.com instance: a
+ * self-hosted server has no marketing funnel to attribute, so it gets the
+ * privacy prompt below instead.
  */
-export const AcquisitionSurvey = ({ onDone }) => {
+const AcquisitionSurvey = ({ onDone }) => {
   const { t } = useTranslation()
   const [selected, setSelected] = useState(null)
   const [detail, setDetail] = useState('')
@@ -90,7 +64,7 @@ export const AcquisitionSurvey = ({ onDone }) => {
   }
 
   return (
-    <>
+    <OnboardingShell onSwipeForward={finish}>
       <Box sx={{ textAlign: 'center', mb: 3, ...enter(0) }}>
         <Typography
           level='h1'
@@ -139,35 +113,22 @@ export const AcquisitionSurvey = ({ onDone }) => {
                 fontSize: '0.9rem',
                 textAlign: 'left',
                 cursor: 'pointer',
-                transition: `border-color 200ms ${EASE}, background-color 200ms ${EASE}`,
+                transition: `border-color 200ms ${EASE}, background-color 200ms ${EASE}, transform 200ms ${EASE}`,
+                '&:active': { transform: 'scale(0.985)' },
+                '@media (prefers-reduced-motion: reduce)': {
+                  '&:active': { transform: 'none' },
+                  transition: 'none',
+                },
               }}
             >
               {t(`onboarding.heardAbout.sources.${source}`)}
-              <Box
-                sx={{
-                  flex: '0 0 auto',
-                  width: 22,
-                  height: 22,
-                  borderRadius: '50%',
-                  display: 'grid',
-                  placeItems: 'center',
-                  border: '1.5px solid',
-                  borderColor: active
-                    ? 'primary.500'
-                    : 'neutral.outlinedBorder',
-                  bgcolor: active ? 'primary.500' : 'transparent',
-                  color: 'common.white',
-                  '& svg': { fontSize: '0.9rem' },
-                }}
-              >
-                {active && <CheckRounded />}
-              </Box>
+              <CheckCircle isChecked={active} />
             </Box>
           )
         })}
 
         {selected === OTHER && (
-          <Box sx={{ mt: 0.5, ...enter(0) }}>
+          <Box sx={{ mt: 0.5, ...reveal }}>
             <Input
               placeholder={t('onboarding.heardAbout.detailPlaceholder')}
               value={detail}
@@ -198,7 +159,7 @@ export const AcquisitionSurvey = ({ onDone }) => {
           {t('onboarding.heardAbout.skip')}
         </Link>
       </Box>
-    </>
+    </OnboardingShell>
   )
 }
 
@@ -230,7 +191,8 @@ const PrivacyPreferences = ({ onDone }) => {
   }
 
   return (
-    <>
+    // Consent takes a tap, so no swiping past it.
+    <OnboardingShell>
       <Box sx={{ textAlign: 'center', mb: 3, ...enter(0) }}>
         <Typography
           level='h1'
@@ -300,19 +262,17 @@ const PrivacyPreferences = ({ onDone }) => {
           {t('onboarding.heardAbout.continue')}
         </Button>
       </Box>
-    </>
+    </OnboardingShell>
   )
 }
 
 /**
- * The post-signup step between account creation and circle setup. Self-hosted
- * asks for privacy consent here, before anything is sent. The official
- * instance asks nothing: its attribution question waits for the first
- * completed task, so it is only flagged as owed and the user moves straight on
- * to circle setup.
+ * The post-signup step between account creation and circle setup. The official
+ * instance asks where the user heard about Donetick; self-hosted asks for
+ * privacy consent, before anything is sent.
  */
 const HeardAboutView = () => {
-  const navigate = useNavigate()
+  const navigate = useScreenNavigate()
   const [isOfficial, setIsOfficial] = useState(null)
 
   useEffect(() => {
@@ -326,25 +286,22 @@ const HeardAboutView = () => {
   }, [])
 
   useEffect(() => {
-    if (isOfficial === true) {
-      markAcquisitionSurveyPending()
-      navigate('/circle-setup', { replace: true })
-    } else if (isOfficial === false) {
-      track('onboarding_step_viewed', { step: 'privacy' })
-    }
-  }, [isOfficial, navigate])
+    if (isOfficial === null) return
+    track('onboarding_step_viewed', {
+      step: isOfficial ? 'heard_about' : 'privacy',
+    })
+  }, [isOfficial])
 
   const onDone = () => navigate('/circle-setup', { replace: true })
 
-  // Nothing to render mid-check, or while the official instance moves on: the
-  // read is a local preferences lookup, so this resolves before the entrance
-  // animation would even be noticed.
-  if (isOfficial !== false) return <Shell />
+  // Nothing to render mid-check: the read is a local preferences lookup, so
+  // this resolves before the entrance animation would even be noticed.
+  if (isOfficial === null) return <OnboardingShell />
 
-  return (
-    <Shell>
-      <PrivacyPreferences onDone={onDone} />
-    </Shell>
+  return isOfficial ? (
+    <AcquisitionSurvey onDone={onDone} />
+  ) : (
+    <PrivacyPreferences onDone={onDone} />
   )
 }
 

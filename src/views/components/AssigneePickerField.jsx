@@ -2,6 +2,7 @@ import { CheckCircle, Person } from '@mui/icons-material'
 import { useTranslation } from 'react-i18next'
 
 import BaseOptionPicker from './BaseOptionPicker'
+import InvitePeople from './InvitePeople'
 
 const ANYONE = 'anyone'
 
@@ -68,6 +69,7 @@ const AssigneePickerField = ({
         if (selectedItems.length === 1) return selectedItems[0].displayName
         return t('assignee.selectedCount', { count: selectedItems.length })
       }}
+      menuFooter={<InvitePeople />}
       menuMinWidth={220}
     />
   )

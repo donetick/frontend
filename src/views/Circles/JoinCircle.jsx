@@ -1,22 +1,22 @@
+import { GroupAddRounded } from '@mui/icons-material'
 import { Box, Button, CircularProgress, Input, Typography } from '@mui/joy'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 import useAcknowledgmentModal from '../../hooks/useAcknowledgmentModal'
+import { useCircleLimits } from '../../hooks/useCircleLimits'
 import { useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
-import { JoinCircle } from '../../utils/Fetcher'
-import { setJoinRequest } from '../../utils/JoinRequest'
-import {
-  clearPendingInvite,
-  getPendingInvite,
-  setPendingInvite,
-} from '../../utils/PendingInvite'
+import { JoinCircle, PreviewCircleInvite } from '../../utils/Fetcher'
+import { parseInviteCode, setJoinRequest } from '../../utils/JoinRequest'
+import { markOnboardingSeen } from '../../utils/Onboarding'
+import { clearPendingInvite, setPendingInvite } from '../../utils/PendingInvite'
 import { isFreshAccount } from '../../utils/PostAuth'
 import { authButtonSx } from '../Authorization/authStyles'
 import AcknowledgmentModal from '../Modals/Inputs/AcknowledgmentModal'
-import { CircleVignette } from '../Onboarding/OnboardingVignettes'
+import { QuietLink } from '../Onboarding/OnboardingParts'
 
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
 
@@ -31,6 +31,7 @@ const enter = (delay = 0) => ({
 
 const JoinCircleView = () => {
   const { t } = useTranslation()
+  const limits = useCircleLimits()
   const { data: userProfile, isLoading: isProfileLoading } = useUserProfile()
   // Read the token rather than useAuth(): the provider's copy only updates
   // through its own login(), so signup and the OAuth callback — which save
@@ -41,16 +42,25 @@ const JoinCircleView = () => {
   const { ackModalConfig, showAcknowledgment } = useAcknowledgmentModal()
   const [isJoining, setIsJoining] = useState(false)
 
-  const [searchParams] = useSearchParams()
+  const [typedCode, setTypedCode] = useState('')
+
+  const [searchParams, setSearchParams] = useSearchParams()
   const navigate = useNavigate()
+  const location = useLocation()
   const code = searchParams.get('code')
-  // `auto=1` is on the link we send the user back to after they authenticate,
-  // and only there — someone who opens an invite while already signed in gets
-  // asked, not auto-joined. The parked invite proves the round-trip really
-  // started here; a pasted or external `auto=1` link has none.
-  const isReturningFromAuth =
-    searchParams.get('auto') === '1' && getPendingInvite() === code
-  const autoJoinAttempted = useRef(false)
+  const fromSetup = location.state?.fromSetup
+  const preview = useQuery({
+    queryKey: ['circleInvite', code],
+    enabled: Boolean(code && isAuthenticated && userProfile),
+    retry: false,
+    gcTime: 0,
+    queryFn: async () => {
+      const response = await PreviewCircleInvite(code)
+      if (response.status === 400) return { invalid: true }
+      // Older servers only support submitting a request.
+      return response.ok ? response.json() : null
+    },
+  })
 
   const submitJoin = useCallback(() => {
     setIsJoining(true)
@@ -59,7 +69,7 @@ const JoinCircleView = () => {
         clearPendingInvite()
         // A brand-new account has nothing to go back to yet: it waits for the
         // admin on the onboarding screen, or starts onboarding if this failed.
-        const isNewUser = isFreshAccount(userProfile)
+        const isNewUser = fromSetup || isFreshAccount(userProfile)
         if (resp.ok && isNewUser) {
           setJoinRequest(code)
           navigate('/circle-waiting', { replace: true, state: { code } })
@@ -86,25 +96,21 @@ const JoinCircleView = () => {
         clearPendingInvite()
         showError(t('joinCircle.requestError'))
       })
-  }, [code, navigate, showAcknowledgment, showError, t, userProfile])
-
-  // Coming back from login/signup the user already said yes by opening the
-  // link, so send the request instead of asking a second time. This step used
-  // to be missing entirely: the login page was a dead end.
-  useEffect(() => {
-    if (autoJoinAttempted.current) return
-    if (!code || !isReturningFromAuth) return
-    if (!isAuthenticated || !userProfile) return
-
-    autoJoinAttempted.current = true
-    submitJoin()
-  }, [code, isReturningFromAuth, isAuthenticated, userProfile, submitJoin])
+  }, [code, fromSetup, navigate, showAcknowledgment, showError, t, userProfile])
 
   // Park the code so it survives the round-trip, including OAuth flows that
   // leave the app entirely.
   const goToAuth = destination => {
     setPendingInvite(code)
+    // Otherwise the first-launch gate sends them from here to the slides.
+    markOnboardingSeen()
     navigate(destination)
+  }
+
+  const submitTypedCode = event => {
+    event.preventDefault()
+    const parsed = parseInviteCode(typedCode)
+    if (parsed) setSearchParams({ code: parsed })
   }
 
   const inviteCodeField = (
@@ -120,7 +126,53 @@ const JoinCircleView = () => {
   let subtitle = null
   let body = null
 
-  if (!code) {
+  if (!code && !isAuthenticated) {
+    // Reached from "Join a circle" on the first onboarding screen, or from a
+    // link that lost its code. Either way the code can be typed here.
+    title = t('circleSetup.joinTitle')
+    subtitle = t('circleSetup.joinSubtitle')
+    body = (
+      <Box
+        component='form'
+        onSubmit={submitTypedCode}
+        sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}
+      >
+        <Input
+          placeholder={t('circleSetup.codePlaceholder')}
+          value={typedCode}
+          onChange={event => setTypedCode(event.target.value)}
+          size='lg'
+          fullWidth
+          slotProps={{
+            input: {
+              'aria-label': t('circleSetup.codePlaceholder'),
+              autoCapitalize: 'none',
+              autoComplete: 'off',
+              autoCorrect: 'off',
+              enterKeyHint: 'go',
+              spellCheck: false,
+            },
+          }}
+        />
+        <Button
+          type='submit'
+          fullWidth
+          size='lg'
+          disabled={!typedCode.trim()}
+          sx={authButtonSx}
+        >
+          {t('circleSetup.continue')}
+        </Button>
+        {location.state?.fromOnboarding && (
+          <Box sx={{ textAlign: 'center' }}>
+            <QuietLink onClick={() => navigate(-1)}>
+              {t('circleSetup.back')}
+            </QuietLink>
+          </Box>
+        )}
+      </Box>
+    )
+  } else if (!code) {
     title = t('joinCircle.incompleteTitle')
     subtitle = t('joinCircle.incompleteSubtitle')
     body = (
@@ -139,7 +191,6 @@ const JoinCircleView = () => {
     subtitle = t('joinCircle.signedOutSubtitle')
     body = (
       <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-        {inviteCodeField}
         <Button
           fullWidth
           size='lg'
@@ -160,8 +211,8 @@ const JoinCircleView = () => {
         </Button>
       </Box>
     )
-  } else if (isProfileLoading || isJoining) {
-    title = t('joinCircle.sendingTitle')
+  } else if (isProfileLoading || preview.isLoading || isJoining) {
+    if (isJoining) title = t('joinCircle.sendingTitle')
     subtitle = t('joinCircle.sendingSubtitle')
     body = (
       <Box sx={{ display: 'flex', justifyContent: 'center', py: 2 }}>
@@ -169,6 +220,8 @@ const JoinCircleView = () => {
       </Box>
     )
   } else {
+    if (preview.data?.name)
+      title = t('joinCircle.destination', { name: preview.data.name })
     subtitle = t('joinCircle.greetingSubtitle', {
       name: userProfile?.displayName || userProfile?.username,
     })
@@ -180,7 +233,23 @@ const JoinCircleView = () => {
         >
           {t('joinCircle.adminReviewNote')}
         </Typography>
-        <Button fullWidth size='lg' sx={authButtonSx} onClick={submitJoin}>
+        {!preview.data?.name && (
+          <>
+            <Typography level='body-sm' sx={{ textAlign: 'center' }}>
+              {preview.data?.invalid
+                ? t('circleSetup.codeNotFound')
+                : t('joinCircle.previewUnavailable')}
+            </Typography>
+            {inviteCodeField}
+          </>
+        )}
+        <Button
+          disabled={preview.data?.invalid}
+          fullWidth
+          size='lg'
+          sx={authButtonSx}
+          onClick={submitJoin}
+        >
           {t('joinCircle.sendRequest')}
         </Button>
         <Button
@@ -191,7 +260,14 @@ const JoinCircleView = () => {
           sx={authButtonSx}
           onClick={() => {
             clearPendingInvite()
-            navigate('/chores')
+            navigate(
+              fromSetup
+                ? '/circle-setup'
+                : isFreshAccount(userProfile)
+                  ? '/heard-about'
+                  : '/chores',
+              { replace: true },
+            )
           }}
         >
           {t('common:cancel')}
@@ -223,7 +299,14 @@ const JoinCircleView = () => {
         }}
       >
         <Box sx={{ mb: 2, ...enter(0) }}>
-          <CircleVignette />
+          <GroupAddRounded
+            sx={{
+              display: 'block',
+              mx: 'auto',
+              fontSize: 48,
+              color: 'text.secondary',
+            }}
+          />
         </Box>
 
         <Box
@@ -244,6 +327,7 @@ const JoinCircleView = () => {
               fontWeight: 700,
               letterSpacing: '-0.02em',
               textWrap: 'balance',
+              overflowWrap: 'anywhere',
             }}
           >
             {title}
@@ -262,6 +346,11 @@ const JoinCircleView = () => {
           )}
         </Box>
 
+        {limits && code && !isJoining && (
+          <Typography level='body-sm' sx={{ textAlign: 'center', mb: 2 }}>
+            {t('joinCircle.capacity', limits)}
+          </Typography>
+        )}
         <Box sx={{ ...enter(120) }}>{body}</Box>
       </Box>
 

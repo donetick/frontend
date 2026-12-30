@@ -6,6 +6,8 @@ import vm from 'node:vm'
 
 import { transformSync } from '@swc/core'
 
+import { summaryStatus } from '../src/views/Settings/notificationSummary.js'
+
 const read = path =>
   readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 const exports = {}
@@ -30,7 +32,7 @@ const visible = overrides =>
     ...overrides,
   })
 const ids = list => Array.from(list, section => section.id)
-const locale = JSON.parse(read('public/locales/en/settings.json'))
+const locale = JSON.parse(read('src/i18n/locales/en/settings.json'))
 const router = read('src/contexts/RouterContext.jsx')
 
 test('every destination has one home, a translated label, and a working route', () => {
@@ -214,4 +216,31 @@ test('custom notification setup is separate from device and reminder settings', 
   assert.ok(integrations.includes('UpdateNotificationTarget'))
   assert.ok(!integrations.includes('registerPushNotifications'))
   assert.ok(!integrations.includes('useDeviceTokens'))
+})
+
+test('both summary switches and their shared time are searchable', () => {
+  for (const title of ['Daily summary', 'Weekly summary', 'Summary time']) {
+    assert.deepEqual(find(title), [
+      { id: 'notifications', title, trail: 'Notifications' },
+    ])
+  }
+})
+
+test('summary status follows effective switches and preserves midnight in the preferred time format', () => {
+  const fmt = { time: date => String(date.getHours()).padStart(2, '0') + ':00' }
+  const t = (key, args) => translate(key).replace('{{time}}', args?.time)
+  const status = (daily, weekly, hour) =>
+    summaryStatus(
+      {
+        effective: { daily_digest: daily, weekly_digest: weekly },
+        digestHour: hour,
+      },
+      t,
+      fmt,
+    )
+  assert.equal(summaryStatus(undefined, t, fmt), null)
+  assert.equal(status(false, false), 'Summaries off')
+  assert.equal(status(true, false, 0), 'Daily at 00:00')
+  assert.equal(status(false, true, 19), 'Weekly at 19:00')
+  assert.equal(status(true, true), 'Daily and weekly at 08:00')
 })

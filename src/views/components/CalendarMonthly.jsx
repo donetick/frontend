@@ -16,7 +16,9 @@ const CalendarMonthly = ({ chores, onDateChange }) => {
     if (view === 'month') {
       const dayChores = chores.filter(chore => {
         if (!activeDueDate(chore)) return false
-        const choreDate = new Date(chore.nextDueDate).toLocaleDateString()
+        const choreDate = new Date(
+          chore.plannedFor ?? chore.nextDueDate,
+        ).toLocaleDateString()
         const tileDate = date.toLocaleDateString()
         return choreDate === tileDate
       })

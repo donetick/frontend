@@ -3,6 +3,7 @@ import {
   LabelOutlined,
   RadioButtonChecked,
   RadioButtonUnchecked,
+  Search,
 } from '@mui/icons-material'
 import {
   Autocomplete,
@@ -16,6 +17,7 @@ import {
 import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 
+import { searchInputSx } from '../../components/common/SearchInput'
 import { getTextColorFromBackgroundColor } from '../../utils/Colors.jsx'
 import { filterLabels, sortLabels } from '../../utils/LabelPickerOptions'
 import EditorSection from '../ChoreEdit/EditorSection'
@@ -42,6 +44,8 @@ export default function ImportLabelFields({
           {t('bulkImport.labelsHint')}
         </Typography>
         <Autocomplete
+          variant='soft'
+          startDecorator={<Search />}
           multiple
           disableCloseOnSelect
           disabled={disabled}
@@ -102,7 +106,7 @@ export default function ImportLabelFields({
               )
             })
           }
-          sx={{ minWidth: 0, width: '100%' }}
+          sx={{ ...searchInputSx, width: '100%' }}
         />
         <Button
           size='sm'

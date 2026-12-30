@@ -1,22 +1,17 @@
 import React, { useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { CssVarsProvider, CssBaseline, Button } from '@mui/joy'
-import i18next from 'i18next'
-import { initReactI18next } from 'react-i18next'
-import chores from '../../public/locales/en/chores.json'
-import common from '../../public/locales/en/common.json'
+import { Button } from '@mui/joy'
+import '../../src/i18n/config'
+import { LocalizationProvider } from '../../src/contexts/LocalizationContext'
+import ThemeContext from '../../src/contexts/ThemeContext'
+import { MemoryRouter } from 'react-router-dom'
 import TemplateLibraryModal from '../../src/views/components/TemplateLibraryModal'
 import { KeyboardShortcutScopeProvider } from '../../src/contexts/KeyboardShortcutScopeContext'
 import '../../src/index.css'
 
 localStorage.setItem('token', 'ux-review')
 localStorage.setItem('token_expiry', '2099-01-01T00:00:00Z')
-i18next.use(initReactI18next).init({
-  lng: 'en',
-  resources: { en: { chores, common } },
-  interpolation: { escapeValue: false },
-})
 const client = new QueryClient({
   defaultOptions: {
     queries: { staleTime: Infinity, retry: false, refetchOnWindowFocus: false },
@@ -33,6 +28,7 @@ client.setQueryData(['allCircleMembers'], {
   ],
 })
 client.setQueryData(['labels'], [])
+client.setQueryData(['away'], [])
 client.setQueryData(
   ['projects'],
   [
@@ -45,19 +41,28 @@ window.reviewClient = client
 function App() {
   const [open, setOpen] = useState(true)
   return (
-    <CssVarsProvider>
-      <CssBaseline />
-      <QueryClientProvider client={client}>
-        <KeyboardShortcutScopeProvider>
-          <div
-            style={{ padding: 32, minHeight: '100vh', background: '#eef1f5' }}
-          >
-            <Button onClick={() => setOpen(true)}>Open library</Button>
-            {open && <TemplateLibraryModal onClose={() => setOpen(false)} />}
-          </div>
-        </KeyboardShortcutScopeProvider>
-      </QueryClientProvider>
-    </CssVarsProvider>
+    <LocalizationProvider>
+      <ThemeContext>
+        <MemoryRouter>
+          <QueryClientProvider client={client}>
+            <KeyboardShortcutScopeProvider>
+              <div
+                style={{
+                  padding: 32,
+                  minHeight: '100vh',
+                  background: '#eef1f5',
+                }}
+              >
+                <Button onClick={() => setOpen(true)}>Open library</Button>
+                {open && (
+                  <TemplateLibraryModal onClose={() => setOpen(false)} />
+                )}
+              </div>
+            </KeyboardShortcutScopeProvider>
+          </QueryClientProvider>
+        </MemoryRouter>
+      </ThemeContext>
+    </LocalizationProvider>
   )
 }
 createRoot(document.getElementById('root')).render(<App />)

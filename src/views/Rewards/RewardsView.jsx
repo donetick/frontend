@@ -7,7 +7,6 @@ import {
   EditRounded,
   MoreVertRounded,
   RedeemRounded,
-  StarsRounded,
 } from '@mui/icons-material'
 import {
   Box,
@@ -62,53 +61,40 @@ const RewardCard = ({
   const canAfford = availablePoints >= reward.pointsCost
 
   return (
-    <Sheet
+    <Box
       component='article'
-      variant='soft'
-      color='neutral'
       sx={{
-        borderRadius: 'lg',
         display: 'flex',
-        flexDirection: 'column',
-        minWidth: 0,
-        p: 1.25,
+        alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: 1,
+        py: 1.5,
+        borderBottom: '1px solid',
+        borderColor: 'divider',
       }}
     >
-      <Box
-        sx={{
-          alignItems: 'center',
-          display: 'grid',
-          gap: 0.25,
-          gridTemplateColumns: isAdmin
-            ? '32px minmax(0, 1fr) 28px'
-            : '32px minmax(0, 1fr)',
-        }}
-      >
-        <Box
-          sx={{
-            alignItems: 'center',
-            alignSelf: 'center',
-            bgcolor: 'background.surface',
-            borderRadius: 'sm',
-            color: 'primary.plainColor',
-            display: 'flex',
-            gridRow: 'span 2',
-            height: 32,
-            justifyContent: 'center',
-            width: 32,
-          }}
-        >
-          <CardGiftcardRounded sx={{ fontSize: 18 }} />
-        </Box>
-        <Typography
-          level='body-sm'
-          fontWeight={650}
-          noWrap
-          textColor='text.primary'
-          sx={{ ml: 0.75, width: '100%' }}
-        >
-          {reward.name}
+      <Box sx={{ flex: '1 1 140px', minWidth: 0, overflowWrap: 'anywhere' }}>
+        <Typography level='title-sm'>{reward.name}</Typography>
+        <Typography level='body-sm' textColor='text.secondary'>
+          {t('pointsCost', { count: reward.pointsCost })}
         </Typography>
+        {reward.description && (
+          <Typography level='body-sm' sx={{ mt: 0.5 }}>
+            {reward.description}
+          </Typography>
+        )}
+      </Box>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+        <Button
+          variant='soft'
+          size='sm'
+          color={canAfford ? 'primary' : 'neutral'}
+          disabled={!canAfford}
+          onClick={() => onRedeem(reward)}
+          sx={{ minHeight: 44 }}
+        >
+          {canAfford ? t('redeem') : t('notEnoughPoints')}
+        </Button>
         {isAdmin && (
           <Dropdown>
             <MenuButton
@@ -117,7 +103,7 @@ const RewardCard = ({
                 root: { color: 'neutral', size: 'sm', variant: 'plain' },
               }}
               aria-label={t('actions.menu', { name: reward.name })}
-              sx={{ gridRow: 'span 2', minHeight: 28, minWidth: 28 }}
+              sx={{ minHeight: 44, minWidth: 44 }}
             >
               <MoreVertRounded sx={{ fontSize: 18 }} />
             </MenuButton>
@@ -134,41 +120,8 @@ const RewardCard = ({
             </Menu>
           </Dropdown>
         )}
-        <Typography
-          level='body-xs'
-          noWrap
-          textColor='text.secondary'
-          sx={{ alignItems: 'center', display: 'flex', gap: 0.375, ml: 0.75 }}
-        >
-          <StarsRounded
-            sx={{ color: 'warning.500', fontSize: 13 }}
-            aria-hidden='true'
-          />
-          {t('pointsCost', { count: reward.pointsCost })}
-        </Typography>
       </Box>
-
-      <Typography
-        level='body-xs'
-        noWrap
-        textColor='text.tertiary'
-        sx={{ mt: 1, minHeight: '1.25em' }}
-      >
-        {reward.description || t('view.rewardFallbackDescription')}
-      </Typography>
-
-      <Button
-        size='sm'
-        variant={canAfford ? 'solid' : 'soft'}
-        color={canAfford ? 'primary' : 'neutral'}
-        disabled={!canAfford}
-        onClick={() => onRedeem(reward)}
-        fullWidth
-        sx={{ mt: 1, minHeight: 30 }}
-      >
-        {canAfford ? t('redeem') : t('notEnoughPoints')}
-      </Button>
-    </Sheet>
+    </Box>
   )
 }
 
@@ -243,14 +196,21 @@ const RedemptionRow = ({ isAdmin, onApprove, onReject, redemption }) => {
           display: 'flex',
           gap: 0.75,
           justifyContent: 'space-between',
-          pl: { xs: 5.25, sm: 0 },
+          flexWrap: 'wrap',
         }}
       >
         <Chip size='sm' variant='soft' color={statusColor}>
           {statusLabel}
         </Chip>
         {isAdmin && redemption.status === 0 && (
-          <Box sx={{ display: 'flex', gap: 0.75 }}>
+          <Box
+            sx={{
+              display: 'flex',
+              gap: 0.75,
+              flexWrap: 'wrap',
+              '& button': { minHeight: 44 },
+            }}
+          >
             <Button
               size='sm'
               color='success'
@@ -419,74 +379,9 @@ const RewardsView = ({ embedded = false, view = 'store' }) => {
       )}
 
       {view === 'store' && (
-        <Sheet
-          sx={{
-            ...surfaceSx,
-            alignItems: 'center',
-            bgcolor: 'primary.softBg',
-            borderColor: 'primary.softColor',
-            display: 'flex',
-            gap: 2,
-            mb: 2.5,
-            overflow: 'hidden',
-            p: { xs: 2, sm: 2.5 },
-            position: 'relative',
-            '&::after': {
-              border: '18px solid',
-              borderColor: 'primary.softColor',
-              borderRadius: '50%',
-              content: '""',
-              height: 112,
-              opacity: 0.08,
-              position: 'absolute',
-              right: -38,
-              top: -46,
-              width: 112,
-            },
-          }}
-        >
-          <Box
-            sx={{
-              bgcolor: 'background.surface',
-              borderRadius: '50%',
-              color: 'warning.500',
-              display: 'grid',
-              flex: '0 0 auto',
-              height: 52,
-              placeItems: 'center',
-              width: 52,
-            }}
-          >
-            <StarsRounded />
-          </Box>
-          <Box sx={{ minWidth: 0, position: 'relative', zIndex: 1 }}>
-            <Typography
-              level='body-xs'
-              textColor='text.secondary'
-              sx={{ mb: 0.25 }}
-            >
-              {t('view.availableBalance')}
-            </Typography>
-            <Typography
-              level='h2'
-              sx={{
-                fontSize: '1.75rem',
-                letterSpacing: '-0.025em',
-                lineHeight: 1,
-              }}
-            >
-              {availablePoints.toLocaleString()}
-              <Typography
-                component='span'
-                level='title-sm'
-                textColor='text.secondary'
-                sx={{ ml: 0.75 }}
-              >
-                {t('view.pointsLabel')}
-              </Typography>
-            </Typography>
-          </Box>
-        </Sheet>
+        <Typography level='title-md' sx={{ mb: 1 }}>
+          {t('points:redeemModal.pointsAvailable', { count: availablePoints })}
+        </Typography>
       )}
 
       {view === 'store' ? (
@@ -508,16 +403,7 @@ const RewardsView = ({ embedded = false, view = 'store' }) => {
             />
           </Sheet>
         ) : (
-          <Box
-            sx={{
-              display: 'grid',
-              gap: 1,
-              gridTemplateColumns: {
-                xs: 'repeat(2, minmax(0, 1fr))',
-                md: 'repeat(3, minmax(0, 1fr))',
-              },
-            }}
-          >
+          <Box>
             {activeRewards.map(reward => (
               <RewardCard
                 key={reward.id}

@@ -1,0 +1,100 @@
+{
+  "save": "保存",
+  "cancel": "キャンセル",
+  "delete": "削除",
+  "edit": "編集",
+  "close": "閉じる",
+  "confirm": "確認",
+  "loading": "読み込み中...",
+  "error": "エラー",
+  "success": "成功",
+  "warning": "警告",
+  "refresh": "更新",
+  "copy": "コピー",
+  "copied": "コピーしました！",
+  "settings": "設定",
+  "yes": "はい",
+  "no": "いいえ",
+  "back": "戻る",
+  "backToCalendar": "カレンダーに戻る",
+  "logout": "ログアウト",
+  "version": "バージョン",
+  "navigation": {
+    "search": "検索",
+    "allTasks": "タスク",
+    "home": "概要",
+    "archived": "アーカイブ済み",
+    "labels": "ラベル",
+    "projects": "プロジェクト",
+    "filters": "フィルター",
+    "activities": "アクティビティ",
+    "points": "ポイント",
+    "settings": "設定",
+    "openMenu": "メニューを開く",
+    "collapseMenu": "メニューを折りたたむ",
+    "expandMenu": "メニューを展開する",
+    "primaryNavigation": "メインナビゲーション",
+    "profile": "プロフィール"
+  },
+  "search": {
+    "title": "検索",
+    "placeholder": "Donetick を検索",
+    "inputAriaLabel": "タスク、履歴、プロジェクト、ラベル、設定を検索",
+    "deviceNote": "このデバイスで利用できるコンテンツを検索しています",
+    "recent": "最近",
+    "empty": {
+      "title": "一致する項目はありません"
+    },
+    "groups": {
+      "tasks": "タスク",
+      "history": "ノート",
+      "projects": "プロジェクト",
+      "labels": "ラベル",
+      "people": "メンバー",
+      "settings": "設定",
+      "actions": "クイックアクション"
+    },
+    "actions": {
+      "quickAction": "クイックアクション",
+      "navigation": "ナビゲーション",
+      "createTask": "タスクを作成",
+      "viewAllTasks": "すべてのタスクを表示",
+      "viewArchivedTasks": "アーカイブ済みのタスクを表示",
+      "openSettings": "設定を開く",
+      "filterTasks": "「{{query}}」に一致するタスクを表示",
+      "filterTasksSubtitle": "タスク一覧を絞り込む"
+    },
+    "footer": {
+      "navigate": "移動",
+      "open": "開く",
+      "results_other": "{{count}} 件の結果",
+      "typeToSearch": "入力して検索"
+    }
+  },
+  "userMenu": {
+    "sidePanelSettingsDescription": "レイアウトとカードをカスタマイズ"
+  },
+  "logoAlt": "ロゴ",
+  "notification": {
+    "error": "エラー",
+    "success": "成功",
+    "undoneSuccessfully": "元に戻しました",
+    "warning": "警告",
+    "information": "情報",
+    "title": "通知",
+    "unknown": "不明な通知",
+    "undo": "元に戻す",
+    "dismiss": "閉じる"
+  },
+  "onboarding": {
+    "voiceWave": {
+      "listening": "聞き取り中…"
+    }
+  },
+  "calendar": {
+    "today": "今日",
+    "tomorrow": "明日",
+    "yesterday": "昨日",
+    "lastWeekday": "先週の{{day}}"
+  }
+}

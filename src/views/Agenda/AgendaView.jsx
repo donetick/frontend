@@ -18,6 +18,7 @@ import { buildAgenda } from '../../utils/Agenda'
 import { getSafeBottomPadding } from '../../utils/SafeAreaUtils'
 import ChoreModals from '../Chores/components/ChoreModals'
 import MultiSelectToolbar from '../Chores/components/MultiSelectToolbar'
+import { useCatchUp } from '../Chores/hooks/useCatchUp'
 import { useChoreActions } from '../Chores/hooks/useChoreActions'
 import { useChoreModals } from '../Chores/hooks/useChoreModals'
 import { useKeyboardShortcuts } from '../Chores/hooks/useKeyboardShortcuts'
@@ -32,6 +33,14 @@ import { useProjects } from '../Projects/ProjectQueries'
 
 // Room for the fixed capture bar below the last card.
 const CAPTURE_CLEARANCE = 11
+
+const sectionHeaderSx = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  gap: 1,
+  mb: 1,
+}
 
 /**
  * What the user themselves has to do, by day. Overview answers the same
@@ -137,6 +146,13 @@ const AgendaView = ({ days }) => {
     now,
     userId: impersonatedUser?.userId || userProfile?.id,
   })
+  const catchUp = useCatchUp({
+    chores,
+    disabled: isMultiSelectMode,
+    members: membersData?.res,
+    overdue: agenda.overdue,
+    userId: userProfile?.id,
+  })
   const dayTitle = ({ date, offset }) => {
     if (offset === 0) return t('agenda.today')
     if (offset === 1) return t('agenda.tomorrow')
@@ -222,15 +238,18 @@ const AgendaView = ({ days }) => {
       <PageHeader />
 
       {isToday && agenda.overdue.length > 0 && (
-        <Link
-          component={RouterLink}
-          to='/upcoming'
-          level='body-sm'
-          color='neutral'
-          sx={{ mb: 1, minHeight: 44 }}
-        >
-          {t('agenda.overdueEarlier', { count: agenda.overdue.length })}
-        </Link>
+        <Box sx={sectionHeaderSx}>
+          <Link
+            component={RouterLink}
+            to='/upcoming'
+            level='body-sm'
+            color='neutral'
+            sx={{ minHeight: 44 }}
+          >
+            {t('agenda.overdueEarlier', { count: agenda.overdue.length })}
+          </Link>
+          {catchUp.action}
+        </Box>
       )}
 
       {sections.length === 0 && (
@@ -254,19 +273,21 @@ const AgendaView = ({ days }) => {
 
       {sections.map(section => (
         <Box component='section' key={section.key} sx={{ mb: 2.5 }}>
-          <Typography
-            component='h2'
-            level='title-sm'
-            textColor={section.color}
-            endDecorator={
-              <Typography level='body-xs' textColor='text.tertiary'>
-                {section.chores.length}
-              </Typography>
-            }
-            sx={{ mb: 1 }}
-          >
-            {section.title}
-          </Typography>
+          <Box sx={sectionHeaderSx}>
+            <Typography
+              component='h2'
+              level='title-sm'
+              textColor={section.color}
+              endDecorator={
+                <Typography level='body-xs' textColor='text.tertiary'>
+                  {section.chores.length}
+                </Typography>
+              }
+            >
+              {section.title}
+            </Typography>
+            {section.key === 'overdue' && catchUp.action}
+          </Box>
           <HomeChoreList
             chores={section.chores}
             performers={membersData?.res || []}
@@ -286,6 +307,7 @@ const AgendaView = ({ days }) => {
         </Box>
       ))}
 
+      {catchUp.sheet}
       <MultiSelectToolbar
         isVisible={isMultiSelectMode}
         menuAnchor={bulkMenuAnchor}

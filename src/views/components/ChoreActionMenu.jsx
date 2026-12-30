@@ -46,8 +46,6 @@ import { getIconComponent } from '../../utils/ProjectIcons'
 import { useProjects } from '../Projects/ProjectQueries'
 import { ProjectAccessIcon } from '../Projects/ProjectVisibilityField'
 
-const NO_PRIORITY = { name: 'No priority', value: 0, color: 'neutral' }
-
 /**
  * The task action list. Owns which actions a chore permits and what each one
  * does; ActionMenu owns how that list is presented per viewport.
@@ -224,7 +222,10 @@ const ChoreActionMenu = ({
     },
   ]
 
-  const priorityItems = [...Priorities, NO_PRIORITY].map(priority => ({
+  const priorityItems = [
+    ...Priorities,
+    { name: t('taskEditor.noPriority'), value: 0, color: 'neutral' },
+  ].map(priority => ({
     key: `priority-${priority.value}`,
     icon: priority.icon || <Flag />,
     label: priority.name.trim(),

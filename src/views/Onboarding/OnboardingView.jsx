@@ -2,27 +2,23 @@ import { ArrowForwardRounded } from '@mui/icons-material'
 import { Box, Button, Typography } from '@mui/joy'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 
 import { track } from '../../analytics'
 import Logo from '../../Logo'
 import { haptic, markOnboardingSeen } from '../../utils/Onboarding'
+import { readSwipe } from '../../utils/screenSwipe'
 import { authButtonSx } from '../Authorization/authStyles'
-import {
-  CaptureVignette,
-  ProblemVignette,
-  RemindersVignette,
-  ScheduleVignette,
-  TakesTurnsVignette,
-} from './OnboardingVignettes'
-
-const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)'
-const SWIPE_THRESHOLD = 56
+import { CaptureVignette } from './CaptureVignette'
+import { EASE } from './OnboardingParts'
+import { ProblemVignette, ScheduleVignette } from './OnboardingVignettes'
+import { clearTravel, useScreenNavigate } from './screenMotion'
+import { TakesTurnsVignette } from './TakesTurnsVignette'
+import { ViewsVignette } from './ViewsVignette'
 
 /**
- * Five messages, in the order that sells: the problem first, then the two
- * things Donetick does better than a reminders app, then the reasons to come
- * back. Every title is an outcome — nobody buys "reschedule from completion
+ * In the order that sells: the problem first, then the things Donetick does
+ * better than a reminders app. Every title is an outcome — nobody buys "reschedule from completion
  * date", they buy never arguing about trash day again.
  */
 // Copy lives in `common:onboarding.slides.*` — this array is module-level and
@@ -31,11 +27,10 @@ const SLIDES = [
   { key: 'problem', Visual: ProblemVignette },
   { key: 'capture', Visual: CaptureVignette },
   // { key: 'schedule', Visual: ScheduleVignette },
+  { key: 'views', Visual: ViewsVignette },
   { key: 'circle', Visual: TakesTurnsVignette },
-  // No permission ask here any more: before an account and a single task
-  // exists there is nothing to remind about. The in-app prompt asks once the
-  // first task with a due date does (NotificationAccessSnackbar).
-  { key: 'reminders', Visual: RemindersVignette },
+  // No reminders slide: StarterRemindersStage shows the same thing after
+  // signup, with one of the person's own tasks.
 ]
 
 const Dots = ({ activeIndex, count, onSelect }) => {
@@ -80,16 +75,36 @@ const Dots = ({ activeIndex, count, onSelect }) => {
 const OnboardingView = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const [activeIndex, setActiveIndex] = useState(0)
+  const moveTo = useScreenNavigate()
+  // Swiped back to from the screen after the slides.
+  const isReturning = Boolean(useLocation().state?.atLastSlide)
+  const [activeIndex, setActiveIndex] = useState(
+    isReturning ? SLIDES.length - 1 : 0,
+  )
   const [drag, setDrag] = useState(0)
   const pointerRef = useRef(null)
   const viewportRef = useRef(null)
+  // How often each slide was arrived at. Remounting on that replays the
+  // entrance of the one coming in and leaves alone the one sliding out.
+  const [played, setPlayed] = useState({
+    index: activeIndex,
+    times: SLIDES.map((_, index) => (index === activeIndex ? 1 : 0)),
+  })
+  if (played.index !== activeIndex) {
+    setPlayed({
+      index: activeIndex,
+      times: played.times.map((count, index) =>
+        index === activeIndex ? count + 1 : count,
+      ),
+    })
+  }
 
+  const isFirst = activeIndex === 0
   const isLast = activeIndex === SLIDES.length - 1
 
   useEffect(() => {
-    track('onboarding_started')
-  }, [])
+    if (!isReturning) track('onboarding_started')
+  }, [isReturning])
 
   useEffect(() => {
     track('onboarding_step_viewed', {
@@ -104,8 +119,21 @@ const OnboardingView = () => {
 
   const finish = useCallback(() => {
     markOnboardingSeen()
-    navigate('/get-started', { replace: true })
-  }, [navigate])
+    moveTo('/get-started', { replace: true })
+  }, [moveTo])
+
+  // The two ways past the slides for someone who isn't starting from scratch.
+  // Pushed, not replaced, so Back returns here.
+  const leaveFor = (option, path, state) => {
+    haptic()
+    track('onboarding_option_selected', {
+      step: `slide_${SLIDES[activeIndex].key}`,
+      option,
+    })
+    markOnboardingSeen()
+    clearTravel()
+    navigate(path, { state })
+  }
 
   const goTo = useCallback(index => {
     setActiveIndex(current => {
@@ -124,19 +152,26 @@ const OnboardingView = () => {
     goTo(activeIndex + 1)
   }
 
+  // In right-to-left languages the next slide waits on the left.
+  const forward = document.documentElement.dir === 'rtl' ? -1 : 1
+
   // Arrow keys for keyboard/desktop parity with swiping.
   useEffect(() => {
     const onKeyDown = event => {
-      if (event.key === 'ArrowRight') goTo(activeIndex + 1)
-      if (event.key === 'ArrowLeft') goTo(activeIndex - 1)
+      if (event.key === 'ArrowRight') goTo(activeIndex + forward)
+      if (event.key === 'ArrowLeft') goTo(activeIndex - forward)
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [activeIndex, goTo])
+  }, [activeIndex, forward, goTo])
 
   const onPointerDown = event => {
     if (event.pointerType === 'mouse' && event.button !== 0) return
-    pointerRef.current = { id: event.pointerId, startX: event.clientX }
+    pointerRef.current = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startedAt: event.timeStamp,
+    }
   }
 
   const onPointerMove = event => {
@@ -144,7 +179,8 @@ const OnboardingView = () => {
     if (!pointer || pointer.id !== event.pointerId) return
 
     const delta = event.clientX - pointer.startX
-    const atEdge = (activeIndex === 0 && delta > 0) || (isLast && delta < 0)
+    const atEdge =
+      (isFirst && delta * forward > 0) || (isLast && delta * forward < 0)
     // Rubber-band past the first and last slide instead of hard-stopping.
     setDrag(atEdge ? delta * 0.35 : delta)
   }
@@ -153,12 +189,19 @@ const OnboardingView = () => {
     const pointer = pointerRef.current
     if (!pointer || pointer.id !== event.pointerId) return
 
-    const delta = event.clientX - pointer.startX
     pointerRef.current = null
     setDrag(0)
+    // The browser took the touch over, to scroll: not an answer.
+    if (event.type === 'pointercancel') return
 
-    if (delta <= -SWIPE_THRESHOLD) goTo(activeIndex + 1)
-    else if (delta >= SWIPE_THRESHOLD) goTo(activeIndex - 1)
+    const swipe = readSwipe({
+      dx: event.clientX - pointer.startX,
+      elapsed: event.timeStamp - pointer.startedAt,
+      isRtl: forward === -1,
+    })
+    // Past the last slide it carries on into setup, like the button.
+    if (swipe === 'forward') handleNext()
+    else if (swipe === 'back') goTo(activeIndex - 1)
   }
 
   const width = viewportRef.current?.offsetWidth || 1
@@ -176,6 +219,7 @@ const OnboardingView = () => {
       }}
     >
       <Box
+        data-screen-part='header'
         sx={{
           display: 'flex',
           alignItems: 'center',
@@ -199,17 +243,25 @@ const OnboardingView = () => {
 
         <Button
           variant='plain'
-          color='neutral'
+          color={isFirst ? 'primary' : 'neutral'}
           size='sm'
-          onClick={skip}
-          sx={{ fontWeight: 600, borderRadius: '999px' }}
+          onClick={
+            isFirst
+              ? () =>
+                  leaveFor('join_circle', '/circle/join', {
+                    fromOnboarding: true,
+                  })
+              : skip
+          }
+          sx={{ fontWeight: 600, borderRadius: '999px', minHeight: 44 }}
         >
-          {t('onboarding.carousel.skip')}
+          {isFirst ? t('circleSetup.joinTitle') : t('onboarding.carousel.skip')}
         </Button>
       </Box>
 
       <Box
         ref={viewportRef}
+        data-screen-part='content'
         role='group'
         aria-roledescription='carousel'
         aria-label={t('onboarding.carousel.ariaLabel')}
@@ -230,11 +282,11 @@ const OnboardingView = () => {
           sx={{
             flex: 1,
             display: 'flex',
-            // Without an explicit min-width the 300%-wide track would size to
+            // Without an explicit min-width the track would size to
             // its content and push the slides past the viewport.
             minWidth: 0,
             minHeight: 0,
-            transform: `translate3d(calc(${-activeIndex * 100}% + ${dragPercent}%), 0, 0)`,
+            transform: `translate3d(calc(${-activeIndex * 100 * forward}% + ${dragPercent}%), 0, 0)`,
             transition: pointerRef.current ? 'none' : `transform 360ms ${EASE}`,
             '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
           }}
@@ -272,13 +324,11 @@ const OnboardingView = () => {
                     justifyContent: 'center',
                   }}
                 >
-                  {/* Remounting on activation replays the vignette's
-                      entrance instead of it playing off-screen once. */}
-                  <Visual key={active ? 'active' : 'idle'} />
+                  <Visual key={played.times[index]} isActive={active} />
                 </Box>
 
                 <Box
-                  key={active ? 'copy-active' : 'copy-idle'}
+                  key={`copy-${played.times[index]}`}
                   sx={{
                     textAlign: 'center',
                     '@media (prefers-reduced-motion: reduce)': {
@@ -323,13 +373,13 @@ const OnboardingView = () => {
       </Box>
 
       <Box
+        data-screen-part='footer'
         sx={{
           px: 3,
           pt: 1,
-          pb: 3,
+          pb: isFirst ? 1.5 : 3,
           display: 'flex',
           flexDirection: 'column',
-          gap: 2.5,
         }}
       >
         <Dots count={SLIDES.length} activeIndex={activeIndex} onSelect={goTo} />
@@ -338,11 +388,27 @@ const OnboardingView = () => {
           size='lg'
           fullWidth
           onClick={handleNext}
-          endDecorator={!isLast ? <ArrowForwardRounded /> : null}
-          sx={authButtonSx}
+          endDecorator={isFirst || isLast ? null : <ArrowForwardRounded />}
+          sx={{ ...authButtonSx, mt: 2.5 }}
         >
-          {isLast ? t('getStarted') : t('onboarding.carousel.next')}
+          {isFirst
+            ? t('getStarted')
+            : isLast
+              ? t('circleSetup.continue')
+              : t('onboarding.carousel.next')}
         </Button>
+        {isFirst && (
+          <Button
+            size='lg'
+            fullWidth
+            variant='plain'
+            color='neutral'
+            onClick={() => leaveFor('have_account', '/login')}
+            sx={{ ...authButtonSx, mt: 0.5 }}
+          >
+            {t('onboarding.getStarted.alreadyHaveAccount')}
+          </Button>
+        )}
       </Box>
     </Box>
   )

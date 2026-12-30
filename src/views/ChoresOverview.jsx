@@ -1,12 +1,10 @@
 import {
   Adjust,
-  CancelRounded,
   CheckBox,
   Edit,
   HelpOutline,
   History,
   QueryBuilder,
-  SearchRounded,
   Warning,
 } from '@mui/icons-material'
 import {
@@ -17,7 +15,6 @@ import {
   Container,
   Grid,
   IconButton,
-  Input,
   Table,
   Tooltip,
   Typography,
@@ -27,6 +24,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
+import SearchInput from '../components/common/SearchInput'
 import { useNotification } from '../service/NotificationProvider'
 import { GetAllUsers, GetChores, MarkChoreComplete } from '../utils/Fetcher'
 import { activeDueDate } from '../utils/TaskDates'
@@ -137,7 +135,7 @@ const ChoresOverview = () => {
           display='flex'
           gap={2}
         >
-          <Input
+          <SearchInput
             placeholder={t('overview.search')}
             value={search}
             onChange={e => {
@@ -150,24 +148,11 @@ const ChoresOverview = () => {
               })
               setFilteredChores(newChores)
             }}
-            endDecorator={
-              search !== '' ? (
-                <Button
-                  variant='text'
-                  onClick={() => {
-                    setSearch('')
-                    setFilteredChores(chores)
-                  }}
-                >
-                  <CancelRounded />
-                </Button>
-              ) : (
-                <Button variant='text'>
-                  <SearchRounded />
-                </Button>
-              )
-            }
-          ></Input>
+            onClear={() => {
+              setSearch('')
+              setFilteredChores(chores)
+            }}
+          />
         </Grid>
         <Grid item sm={6} justifyContent={'flex-end'} display={'flex'} gap={2}>
           <Button

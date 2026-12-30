@@ -1,0 +1,76 @@
+{
+  "redeem": "Scade puncte",
+  "sections": {
+    "overview": "Prezentare generală"
+  },
+  "redeemModal": {
+    "redeemButton": "Scade",
+    "pointsAvailable": "{{count}} de puncte disponibile",
+    "pointsToRedeem": "Puncte de scăzut",
+    "placeholder": "Introdu numărul de puncte...",
+    "cannotExceed": "Numărul nu poate depăși punctele disponibile",
+    "quickAdd": "Adăugare rapidă:",
+    "aboutToRedeem": "Urmează să scazi",
+    "amount": "{{count}} de puncte",
+    "remaining": "Rămase: {{count}} de puncte"
+  },
+  "leaderboard": {
+    "titlePoints": "Clasament după puncte",
+    "titleTasks": "Clasament după sarcini",
+    "subtitlePoints": "Clasament bazat pe punctele câștigate în perioada selectată",
+    "subtitleTasks": "Clasament bazat pe sarcinile finalizate în perioada selectată",
+    "modePoints": "Puncte",
+    "modeTasks": "Sarcini",
+    "you": "Tu",
+    "tasksAndAvg": "{{tasks}} sarcini • în medie {{avg}} pe sarcină",
+    "available": "{{count}} disponibile",
+    "points_one": "{{count}} punct",
+    "points_few": "{{count}} puncte",
+    "points_other": "{{count}} de puncte"
+  },
+  "tabs": {
+    "short7d": "7Z",
+    "short6m": "6L",
+    "shortAll": "Tot",
+    "allTime": "Întreaga perioadă",
+    "short30d": "30Z"
+  },
+  "filter": {
+    "title": "Filtrează punctele",
+    "timePeriod": "Perioadă:"
+  },
+  "cards": {
+    "available": {
+      "title": "Disponibile",
+      "subtext": "Pot fi folosite"
+    },
+    "redeemed": {
+      "title": "Folosite",
+      "subtext": "Utilizate anterior"
+    },
+    "total": {
+      "title": "Total",
+      "subtext": "Câștigate în total"
+    },
+    "period": {
+      "title": "Puncte în această perioadă",
+      "allTime": "Întreaga perioadă",
+      "last6Months": "Ultimele 6 luni",
+      "lastDays_one": "Ultima {{count}} zi",
+      "lastDays_few": "Ultimele {{count}} zile",
+      "lastDays_other": "Ultimele {{count}} de zile"
+    }
+  },
+  "summary": {
+    "selectUser": "Selectează membrul ale cărui puncte vrei să le vezi",
+    "unknownUser": "Utilizator necunoscut",
+    "allTime": "întreaga perioadă",
+    "last6Months": "ultimele 6 luni",
+    "lastDays_one": "ultima {{count}} zi",
+    "lastDays_few": "ultimele {{count}} zile",
+    "lastDays_other": "ultimele {{count}} de zile"
+  },
+  "trend": {
+    "title": "Evoluția punctelor"
+  }
+}

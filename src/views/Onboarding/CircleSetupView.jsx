@@ -3,24 +3,20 @@ import {
   ChevronRightRounded,
   GroupAddRounded,
 } from '@mui/icons-material'
-import {
-  Box,
-  Button,
-  FormControl,
-  FormHelperText,
-  Input,
-  Typography,
-} from '@mui/joy'
+import { Box, Button, FormControl, Input, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 import { track } from '../../analytics'
 import { useResource } from '../../queries/ResourceQueries'
-import { JoinCircle } from '../../utils/Fetcher'
-import { parseInviteCode, setJoinRequest } from '../../utils/JoinRequest'
+import { parseInviteCode } from '../../utils/JoinRequest'
 import { haptic } from '../../utils/Onboarding'
-import { clearPendingInvite, getPendingInvite } from '../../utils/PendingInvite'
+import {
+  clearPendingInvite,
+  getPendingInvite,
+  joinCirclePath,
+} from '../../utils/PendingInvite'
 import { authButtonSx } from '../Authorization/authStyles'
 import {
   EASE,
@@ -31,6 +27,7 @@ import {
   QuietLink,
 } from './OnboardingParts'
 import { CircleVignette } from './OnboardingVignettes'
+import { moveScreen, useScreenNavigate } from './screenMotion'
 
 const PathOption = ({ body, icon, onClick, title }) => (
   <Box
@@ -52,11 +49,15 @@ const PathOption = ({ body, icon, onClick, title }) => (
       font: 'inherit',
       textAlign: 'start',
       cursor: 'pointer',
-      transition: `border-color 200ms ${EASE}, background-color 200ms ${EASE}`,
+      transition: `border-color 200ms ${EASE}, background-color 200ms ${EASE}, transform 200ms ${EASE}`,
       '@media (hover: hover)': {
         '&:hover': { borderColor: 'primary.500' },
       },
-      '&:active': { bgcolor: 'primary.softBg' },
+      '&:active': { bgcolor: 'primary.softBg', transform: 'scale(0.985)' },
+      '@media (prefers-reduced-motion: reduce)': {
+        '&:active': { transform: 'none' },
+        transition: 'none',
+      },
       '&:focus-visible': {
         outline: '2px solid',
         outlineColor: 'primary.500',
@@ -100,6 +101,7 @@ const PathOption = ({ body, icon, onClick, title }) => (
 const CircleSetupView = () => {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const moveTo = useScreenNavigate()
   const location = useLocation()
   const { data: resource } = useResource()
   const pendingInvite = getPendingInvite()
@@ -108,9 +110,6 @@ const CircleSetupView = () => {
     pendingInvite || location.state?.mode === 'join' ? 'join' : 'choose',
   )
   const [joinCode, setJoinCode] = useState(pendingInvite ?? '')
-  const [joinError, setJoinError] = useState(null)
-  const [isJoining, setIsJoining] = useState(false)
-
   // Everyone on such a server already shares its one circle: nothing to choose.
   const isSingleCircle = Boolean(resource?.single_circle_instance)
 
@@ -122,44 +121,32 @@ const CircleSetupView = () => {
   const choose = option => {
     haptic()
     track('onboarding_option_selected', { step: 'circle_setup', option })
-    if (option === 'join') setMode('join')
-    else navigate('/starter', { replace: true })
+    if (option === 'join') moveScreen(() => setMode('join'))
+    else moveTo('/starter', { replace: true })
   }
 
-  const joinCircle = async event => {
+  const backToChoice = () => {
+    clearPendingInvite()
+    moveScreen(
+      () => {
+        setJoinCode('')
+        setMode('choose')
+      },
+      { back: true },
+    )
+  }
+
+  const joinCircle = event => {
     event.preventDefault()
     const code = parseInviteCode(joinCode)
-    if (!code || isJoining) return
-    setIsJoining(true)
-    setJoinError(null)
-    haptic()
-    try {
-      const resp = await JoinCircle(code)
-      if (resp.ok) {
-        clearPendingInvite()
-        setJoinRequest(code)
-        navigate('/circle-waiting', { replace: true, state: { code } })
-        return
-      }
-      setJoinError(
-        resp.status === 409
-          ? t('circleSetup.alreadyMember')
-          : resp.status === 400
-            ? t('circleSetup.codeNotFound')
-            : t('circleSetup.joinFailed'),
-      )
-    } catch {
-      setJoinError(t('circleSetup.joinFailed'))
-    } finally {
-      setIsJoining(false)
-    }
+    if (code) moveTo(joinCirclePath(code), { state: { fromSetup: true } })
   }
 
   if (isSingleCircle) return null
 
   if (mode === 'join') {
     return (
-      <OnboardingShell key='join'>
+      <OnboardingShell key='join' onSwipeBack={backToChoice}>
         <IconHalo icon={<GroupAddRounded />} />
         <OnboardingHeading
           title={t('circleSetup.joinTitle')}
@@ -175,13 +162,12 @@ const CircleSetupView = () => {
             ...enter(120),
           }}
         >
-          <FormControl error={Boolean(joinError)}>
+          <FormControl>
             <Input
               placeholder={t('circleSetup.codePlaceholder')}
               value={joinCode}
               onChange={e => {
                 setJoinCode(e.target.value)
-                setJoinError(null)
               }}
               size='lg'
               fullWidth
@@ -197,30 +183,18 @@ const CircleSetupView = () => {
                 },
               }}
             />
-            {joinError && (
-              <FormHelperText role='alert'>{joinError}</FormHelperText>
-            )}
           </FormControl>
           <Button
             type='submit'
             size='lg'
             fullWidth
-            loading={isJoining}
             disabled={!joinCode.trim()}
             sx={authButtonSx}
           >
-            {t('circleSetup.joinButton')}
+            {t('circleSetup.continue')}
           </Button>
           <Box sx={{ textAlign: 'center' }}>
-            <QuietLink
-              disabled={isJoining}
-              onClick={() => {
-                clearPendingInvite()
-                setJoinCode('')
-                setJoinError(null)
-                setMode('choose')
-              }}
-            >
+            <QuietLink onClick={backToChoice}>
               {t('circleSetup.back')}
             </QuietLink>
           </Box>

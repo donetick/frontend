@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useState } from 'react'
 
 import { track } from '../analytics'
+import { useSSEContext } from '../contexts/SSEContext'
 import { networkManager } from '../hooks/NetworkManager'
 import { usePendingCommandsMap } from '../hooks/usePendingCommands'
 import { appendChoreToSection } from '../utils/BoardOrdering'
@@ -67,6 +68,18 @@ const buildOfflineChore = task => ({
   _pendingCreate: true,
 })
 
+// A foreground screen must catch up even when live updates are off or
+// disconnected. TanStack pauses interval fetches while the app is hidden.
+const useTaskRefresh = () => {
+  const { isConnected } = useSSEContext()
+  return {
+    staleTime: 15000,
+    refetchOnWindowFocus: 'always',
+    refetchOnReconnect: 'always',
+    refetchInterval: isConnected ? false : 60000,
+  }
+}
+
 export const useChores = (includeArchive = false, { enabled = true } = {}) => {
   const { data: pending } = usePendingCommandsMap()
   const select = useCallback(
@@ -82,7 +95,7 @@ export const useChores = (includeArchive = false, { enabled = true } = {}) => {
     select,
     queryKey: ['chores', includeArchive],
     networkMode: 'always',
-    refetchOnWindowFocus: true,
+    ...useTaskRefresh(),
     enabled,
     queryFn: async () => {
       if (isOfflineFeatureEnabled()) {
@@ -340,11 +353,10 @@ export const useUpdateChore = () => {
   })
 }
 
-export const useChoresHistory = (initialLimit, includeMembers) => {
-  const [limit, setLimit] = useState(initialLimit) // Initially, no limit is selected
-
-  const { data, error, isLoading } = useQuery({
-    queryKey: ['choresHistory', limit],
+export const useChoresHistory = (limit, includeMembers) => {
+  return useQuery({
+    queryKey: ['choresHistory', limit, includeMembers],
+    networkMode: 'always',
     queryFn: async () => {
       try {
         const resp = await GetChoresHistory(limit, includeMembers)
@@ -363,12 +375,6 @@ export const useChoresHistory = (initialLimit, includeMembers) => {
     },
     staleTime: 0,
   })
-
-  const handleLimitChange = newLimit => {
-    setLimit(newLimit)
-  }
-
-  return { data, error, isLoading, handleLimitChange }
 }
 
 // Local placeholders don't mark partial sync records as fresh or overwrite
@@ -420,7 +426,7 @@ export const useChore = choreId => {
     queryKey: ['chore', String(choreId)],
     enabled: !!choreId,
     placeholderData,
-    refetchOnWindowFocus: true,
+    ...useTaskRefresh(),
     queryFn: async () => {
       if (!choreId) {
         throw new Error('Chore ID is required to fetch chore details')
@@ -557,6 +563,13 @@ export const useUpdateChoreHistory = () => {
             ),
           }
         })
+        queryClient.setQueriesData({ queryKey: ['choresHistory'] }, entries =>
+          entries?.map(entry =>
+            entry.id === historyId && String(entry.choreId) === String(choreId)
+              ? { ...entry, ...historyData, _pendingUpdate: true }
+              : entry,
+          ),
+        )
         await offlineDB.updateHistoryEntry(choreId, historyId, {
           ...historyData,
           _pendingUpdate: true,
@@ -600,6 +613,7 @@ export const useUpdateChoreHistory = () => {
         queryClient.invalidateQueries({
           queryKey: ['choreHistory', String(choreId)],
         })
+        queryClient.invalidateQueries({ queryKey: ['choresHistory'] })
       }
       queryClient.invalidateQueries({ queryKey: ['pendingCommands'] })
     },

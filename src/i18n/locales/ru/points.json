@@ -1,0 +1,79 @@
+{
+  "redeem": "Потратить баллы",
+  "sections": {
+    "overview": "Обзор"
+  },
+  "redeemModal": {
+    "redeemButton": "Потратить",
+    "pointsAvailable": "доступно {{count}}",
+    "pointsToRedeem": "Сколько баллов потратить",
+    "placeholder": "Введите количество...",
+    "cannotExceed": "Больше, чем доступно",
+    "quickAdd": "Быстро добавить:",
+    "aboutToRedeem": "Вы собираетесь потратить",
+    "amount": "{{count}} баллов",
+    "remaining": "Останется: {{count}}"
+  },
+  "leaderboard": {
+    "titlePoints": "Рейтинг по баллам",
+    "titleTasks": "Рейтинг по делам",
+    "subtitlePoints": "Места по баллам, набранным за выбранный период",
+    "subtitleTasks": "Места по делам, закрытым за выбранный период",
+    "modePoints": "Баллы",
+    "modeTasks": "Дела",
+    "you": "Вы",
+    "tasksAndAvg": "дел: {{tasks}} • в среднем {{avg}} за дело",
+    "available": "доступно {{count}}",
+    "points_one": "{{count}} балл",
+    "points_few": "{{count}} балла",
+    "points_many": "{{count}} баллов",
+    "points_other": "{{count}} балла"
+  },
+  "tabs": {
+    "short7d": "7д",
+    "short6m": "6м",
+    "shortAll": "Всё",
+    "allTime": "Всё время",
+    "short30d": "30Д"
+  },
+  "filter": {
+    "title": "Фильтр баллов",
+    "timePeriod": "Период:"
+  },
+  "cards": {
+    "available": {
+      "title": "Доступно",
+      "subtext": "Можно потратить"
+    },
+    "redeemed": {
+      "title": "Потрачено",
+      "subtext": "Уже использовано"
+    },
+    "total": {
+      "title": "Всего",
+      "subtext": "Набрано за всё время"
+    },
+    "period": {
+      "title": "За период",
+      "allTime": "Всё время",
+      "last6Months": "Последние 6 месяцев",
+      "lastDays_one": "Последний {{count}} день",
+      "lastDays_few": "Последние {{count}} дня",
+      "lastDays_many": "Последние {{count}} дней",
+      "lastDays_other": "Последние {{count}} дня"
+    }
+  },
+  "summary": {
+    "selectUser": "Выберите участника, чтобы посмотреть его баллы",
+    "unknownUser": "Неизвестный участник",
+    "allTime": "всё время",
+    "last6Months": "последние 6 месяцев",
+    "lastDays_one": "последний {{count}} день",
+    "lastDays_few": "Последние {{count}} дня",
+    "lastDays_many": "Последние {{count}} дней",
+    "lastDays_other": "последние {{count}} дня"
+  },
+  "trend": {
+    "title": "Динамика баллов"
+  }
+}

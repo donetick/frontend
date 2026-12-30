@@ -4,6 +4,7 @@ import { Box, Button, Card, Chip, Divider, Typography } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
 
 import { networkManager } from '../../hooks/NetworkManager'
 import useConfirmationModal from '../../hooks/useConfirmationModal'
@@ -29,9 +30,20 @@ import BulkTaskImportModal from '../components/BulkTaskImportModal'
 import FeedbackModal from '../Modals/FeedbackModal'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import PolicyUpdateModal from '../Modals/PolicyUpdateModal'
+import SettingsLayout from './SettingsLayout'
 
 const DeveloperSettings = () => {
   const { t } = useTranslation('settings')
+  return (
+    <SettingsLayout title={t('overview.sections.developer.title')}>
+      <DeveloperTools />
+    </SettingsLayout>
+  )
+}
+
+const DeveloperTools = () => {
+  const { t } = useTranslation('settings')
+  const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { confirmModalConfig, showConfirmation } = useConfirmationModal()
   const { data: userProfile } = useUserProfile()
@@ -449,17 +461,11 @@ const DeveloperSettings = () => {
   }
 
   return (
-    <div className='grid gap-4 py-4' id='developer'>
+    <div className='grid gap-4' id='developer'>
       {bulkImportOpen && (
         <BulkTaskImportModal onClose={() => setBulkImportOpen(false)} />
       )}
-      <Typography level='h3'>Developer Settings</Typography>
-      <Divider />
-      <Typography level='body-md'>
-        {t('developer.intro')}
-        state. This information is useful for debugging and development
-        purposes.
-      </Typography>
+      <Typography level='body-sm'>{t('developer.intro')}</Typography>
 
       <Card variant='outlined'>
         <Typography level='title-lg'>{t('chores:bulkImport.title')}</Typography>
@@ -467,6 +473,18 @@ const DeveloperSettings = () => {
           {t('chores:bulkImport.title')}
         </Button>
       </Card>
+
+      {import.meta.env.DEV && (
+        <Card variant='outlined'>
+          <Typography level='title-lg'>Onboarding</Typography>
+          <Typography level='body-sm'>
+            Go through every onboarding screen. Nothing you do there is saved.
+          </Typography>
+          <Button onClick={() => navigate('/debug/onboarding')}>
+            Open onboarding preview
+          </Button>
+        </Card>
+      )}
 
       <Card variant='outlined'>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>

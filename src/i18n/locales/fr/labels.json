@@ -1,0 +1,75 @@
+{
+  "shared": "Partagée",
+  "hidden": "Masquée",
+  "hiddenDescription": "Cette étiquette est masquée sur tes tâches.",
+  "delete": {
+    "title": "Supprimer l'étiquette ?",
+    "message": "Elle sera retirée de toutes les tâches."
+  },
+  "loadError": "Impossible de charger les étiquettes. Réessaie.",
+  "search": {
+    "placeholder": "Rechercher des étiquettes",
+    "noResultsTitle": "Aucune étiquette correspondante",
+    "noResultsDescription": "Aucun résultat pour « {{searchTerm}} ».",
+    "noFilterResultsDescription": "Essaie d'afficher toutes les étiquettes.",
+    "clear": "Effacer la recherche",
+    "showAll": "Afficher toutes les étiquettes"
+  },
+  "detail": {
+    "taskCount_one": "{{count}} tâche",
+    "taskCount_other": "{{count}} tâches",
+    "labelActions": "Actions sur l'étiquette",
+    "filters": {
+      "all": "Toutes",
+      "overdue": "En retard",
+      "today": "Aujourd'hui",
+      "undated": "Sans date"
+    },
+    "noMatchingStatus": "Aucune tâche de ce type ici pour le moment.",
+    "clearFilters": "Afficher toutes les tâches",
+    "searchPlaceholder": "Rechercher des tâches portant cette étiquette",
+    "emptyTitle": "Aucune tâche portant cette étiquette",
+    "emptyDescription": "Ajoute « {{label}} » à une tâche et elle apparaîtra ici.",
+    "browseTasks": "Parcourir les tâches",
+    "noResultsTitle": "Aucune tâche correspondante",
+    "noResultsDescription": "Aucun résultat pour « {{searchTerm}} ».",
+    "notFoundTitle": "Étiquette introuvable",
+    "notFoundDescription": "Elle a peut-être été supprimée ou n'est plus partagée avec toi.",
+    "backToLabels": "Retour aux étiquettes"
+  },
+  "modal": {
+    "errorEmptyName": "Saisis un nom",
+    "errorDuplicate": "Tu as déjà une étiquette portant ce nom",
+    "errorNoColor": "Choisis une couleur",
+    "saveFailedTitle": "Impossible d'enregistrer l'étiquette",
+    "saveFailedMessage": "Réessaie.",
+    "name": "Nom",
+    "systemLabelHelper": "Les étiquettes dont le nom commence par _ sont masquées sur tes tâches. Tu peux toujours les utiliser dans la recherche et les filtres.",
+    "editTitle": "Modifier l'étiquette",
+    "addTitle": "Ajouter une étiquette",
+    "color": "Couleur",
+    "saveChanges": "Enregistrer",
+    "addLabel": "Ajouter une étiquette",
+    "colorAriaSelect": "Sélectionner {{color}}"
+  },
+  "selector": {
+    "createNew": "Nouvelle étiquette"
+  },
+  "picker": {
+    "label": "Étiquettes",
+    "createLabel": "Créer une étiquette",
+    "labelsCount_one": "{{count}} étiquette",
+    "labelsCount_other": "{{count}} étiquettes"
+  },
+  "view": {
+    "emptyTitle": "Aucune étiquette pour le moment",
+    "emptyDescription": "Regroupe les tâches avec des étiquettes comme « cuisine » ou « factures » et retrouve-les en un geste.",
+    "createLabel": "Créer une étiquette",
+    "filterTitle": "Afficher",
+    "sortName": "Nom",
+    "sortColor": "Couleur",
+    "sortRecent": "Créées récemment",
+    "filterAll": "Toutes les étiquettes",
+    "filterMine": "Créées par moi"
+  }
+}

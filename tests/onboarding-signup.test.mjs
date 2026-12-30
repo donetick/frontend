@@ -61,3 +61,24 @@ test('invite links point at the web app, never the WebView origin', () => {
   )
   assert.equal(inviteLink.buildInviteLink(''), '')
 })
+
+test('sharing without a share sheet copies the preview and link together', async () => {
+  let clipboard
+  const invite = load('../src/utils/InviteLink.js', {
+    Share: {
+      share: async () => {
+        throw new Error('unavailable')
+      },
+    },
+    copyText: async value => {
+      clipboard = value
+      return true
+    },
+  })
+  const url = 'https://example.com/circle/join?code=A'
+  assert.equal(
+    await invite.shareInviteLink({ text: 'Join our home', url }),
+    'copied',
+  )
+  assert.equal(clipboard, 'Join our home\n\n' + url)
+})

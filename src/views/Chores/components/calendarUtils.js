@@ -2,6 +2,7 @@ import { keyframes } from '@mui/system'
 import moment from 'moment'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
+import { formatIntl, MONTH_DAY } from '../../../utils/IntlFormat'
 import { activeDueDate } from '../../../utils/TaskDates'
 
 export const DAY_KEY = 'YYYY-MM-DD'
@@ -27,11 +28,7 @@ export const startOfWeek = (date, weekStart) =>
 export const normalizeWeekStart = firstDayOfWeek =>
   [0, 1, 6].includes(firstDayOfWeek) ? firstDayOfWeek : 0
 
-export const shortDate = day =>
-  day.toDate().toLocaleDateString(moment.locale(), {
-    day: 'numeric',
-    month: 'short',
-  })
+export const shortDate = day => formatIntl(day, MONTH_DAY)
 
 export const prefersReducedMotion = () =>
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -111,7 +108,7 @@ export const useChoresByDay = chores =>
     const map = new Map()
     for (const chore of chores) {
       if (!activeDueDate(chore)) continue
-      const key = dayKey(chore.nextDueDate)
+      const key = dayKey(activeDueDate(chore))
       if (!map.has(key)) map.set(key, [])
       map.get(key).push(chore)
     }
@@ -124,7 +121,7 @@ export const useBusyMonths = chores =>
     const months = new Set()
     for (const chore of chores) {
       if (activeDueDate(chore))
-        months.add(moment(chore.nextDueDate).format('YYYY-MM'))
+        months.add(moment(activeDueDate(chore)).format('YYYY-MM'))
     }
     return months
   }, [chores])

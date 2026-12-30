@@ -27,6 +27,7 @@ import { TaskSidePaneContext } from '../contexts/TaskSidePaneContext'
 import { usePageShortcuts } from '../hooks/usePageShortcuts'
 import { useResponsiveQuery } from '../hooks/useResponsiveQuery'
 import { useShortcutTips } from '../hooks/useShortcutTips'
+import { ONBOARDING_ROUTES } from '../utils/Onboarding'
 import { selectAllIn } from '../utils/textSelection'
 import PageTransition from './animations/PageTransition'
 import KeyboardShortcutHint from './common/KeyboardShortcutHint'
@@ -178,7 +179,10 @@ export default function TaskRouteLayout() {
           <LocationContext.Provider
             value={split ? snapshot.locationContext : locationContext}
           >
-            <PageTransition disabled={split || keepsOwnTransition}>
+            <PageTransition
+              disabled={split || keepsOwnTransition}
+              hasOwnEntrance={ONBOARDING_ROUTES.includes(location.pathname)}
+            >
               {/* Always here, so opening the pane doesn't remount the list. */}
               <ShortcutPane active={!split || activePane === 'list'}>
                 {split ? snapshot.outlet : outlet}

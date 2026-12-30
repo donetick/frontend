@@ -5,7 +5,7 @@
  * Findings are candidates (not every string is translatable); review and use
  * --allow=path:line to document intentional exceptions.
  *
- * Usage: node scripts/i18n-string-audit.mjs [--json] [--allow=path:line]
+ * Usage: node scripts/i18n/i18n-string-audit.mjs [--json] [--allow=path:line]
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'

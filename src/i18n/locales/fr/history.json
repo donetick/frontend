@@ -1,0 +1,191 @@
+{
+  "edit": {
+    "title": "Modifier l'entrée",
+    "completedDate": "Terminée le",
+    "note": "Note",
+    "additionalNotes": "Notes",
+    "deleteTitle": "Supprimer l'entrée ?",
+    "deleteMessage": "Cette action est irréversible."
+  },
+  "status": {
+    "inProgress": "En cours",
+    "completed": "Terminée",
+    "skipped": "Passée",
+    "pendingApproval": "En attente d'approbation",
+    "rejected": "Rejetée",
+    "missed": "Manquée",
+    "rescheduled": "Replanifiée",
+    "scheduled": "Planifiée"
+  },
+  "badge": {
+    "onTime": "À l'heure",
+    "onTimeLabel": "À l'heure"
+  },
+  "card": {
+    "wasDue": "Échéance prévue le {{date}}",
+    "daysBeforeDue_one": "{{count}} j avant l'échéance",
+    "daysBeforeDue_other": "{{count}} j avant l'échéance",
+    "daysAfterDue_one": "{{count}} j après l'échéance",
+    "daysAfterDue_other": "{{count}} j après l'échéance",
+    "hoursBeforeDue_one": "{{count}} h avant l'échéance",
+    "hoursBeforeDue_other": "{{count}} h avant l'échéance",
+    "hoursAfterDue_one": "{{count}} h après l'échéance",
+    "hoursAfterDue_other": "{{count}} h après l'échéance",
+    "assignedTo": "Assignée à {{name}}",
+    "points_one": "★ {{count}} point",
+    "points_other": "★ {{count}} points"
+  },
+  "detail": {
+    "title": "Détails",
+    "openTask": "Ouvrir la tâche",
+    "editEntry": "Modifier l'entrée",
+    "performedBy": "Effectuée par",
+    "assignedTo": "Assignée à",
+    "lastUpdated": "Dernière mise à jour",
+    "duration": "Durée",
+    "pointsEarned": "Points gagnés",
+    "points_one": "{{count}} point",
+    "points_other": "{{count}} points",
+    "note": "Note",
+    "reason": "Motif",
+    "notes": "Notes"
+  },
+  "charts": {
+    "noData": "Rien à afficher pour le moment",
+    "noLabels": "Sans étiquette",
+    "unassigned": "Non assignée",
+    "unknownTask": "Tâche inconnue",
+    "late": "En retard",
+    "status": {
+      "title": "Statut",
+      "description": "Par statut"
+    },
+    "due": {
+      "title": "Date d'échéance",
+      "description": "Par date d'échéance"
+    },
+    "priority": {
+      "title": "Priorité",
+      "description": "Par priorité"
+    },
+    "labels": {
+      "title": "Étiquettes",
+      "description": "Par étiquette"
+    },
+    "labelsDuration": {
+      "title": "Étiquettes (temps)",
+      "description": "Heures par étiquette"
+    },
+    "tasksTime": {
+      "title": "Tâches (temps)",
+      "description": "Heures par tâche"
+    },
+    "assigneeBreakdown": {
+      "title": "Personnes",
+      "description": "Par personne"
+    }
+  },
+  "filter": {
+    "status": "Statut",
+    "pending": "En attente",
+    "labels": "Étiquettes",
+    "hasNotes": "Avec des notes",
+    "hasPoints": "Avec des points",
+    "timePeriod": "Période",
+    "user": "Utilisateur",
+    "completedBy": "Terminée par",
+    "completedAt": "Terminée le"
+  },
+  "period": {
+    "days_one": "{{count}} jour",
+    "days_other": "{{count}} jours",
+    "allTime": "Toute la période"
+  },
+  "search": {
+    "placeholder": "Rechercher dans l'historique...",
+    "clear": "Effacer la recherche"
+  },
+  "sort": {
+    "date": "Date de fin",
+    "updatedDate": "Date de mise à jour",
+    "performer": "Terminée par",
+    "status": "Statut",
+    "points": "Points"
+  },
+  "activities": {
+    "title": "Historique",
+    "subtitle": "Les tâches terminées, passées ou manquées",
+    "emptyTitle": "Rien ici pour le moment",
+    "emptyDescriptionEveryone": "Aucune tâche terminée {{period}}. Essaie une période plus longue.",
+    "emptyDescriptionMember": "Aucune tâche terminée par {{name}} {{period}}. Essaie une période plus longue.",
+    "periodSoFar": "jusqu'à présent",
+    "periodLastDays": "au cours des {{count}} derniers jours",
+    "unknownMember": "ce membre",
+    "searchPlaceholder": "Rechercher dans l'historique",
+    "sort": {
+      "date": "Date",
+      "name": "Nom de la tâche",
+      "status": "Statut",
+      "points": "Points"
+    }
+  },
+  "title": {
+    "activity": "Historique"
+  },
+  "noResults": {
+    "clear": "Effacer les filtres"
+  },
+  "toast": {
+    "updateQueued": {
+      "title": "Entrée enregistrée hors ligne",
+      "message": "La synchronisation se fera plus tard."
+    },
+    "updated": {
+      "title": "Entrée mise à jour"
+    },
+    "deleteQueued": {
+      "title": "Entrée supprimée hors ligne",
+      "message": "La synchronisation se fera plus tard."
+    },
+    "deleted": {
+      "title": "Entrée supprimée"
+    }
+  },
+  "delete": {
+    "title": "Supprimer l'entrée ?",
+    "message": "Cette action est irréversible."
+  },
+  "empty": {
+    "title": "Aucun historique pour le moment",
+    "description": "Chaque fois que cette tâche est terminée ou passée, cela apparaît ici.",
+    "backToTasks": "Retour aux tâches",
+    "noResultsTitle": "Aucun historique correspondant",
+    "noResultsDescription": "Essaie de retirer un filtre."
+  },
+  "summary": {
+    "done_one": "Faite une fois",
+    "done_other": "Faite {{count}} fois",
+    "doneRecently_one": "Faite une fois au cours des {{days}} derniers jours",
+    "doneRecently_other": "Faite {{count}} fois au cours des {{days}} derniers jours",
+    "notDoneRecently_one": "Pas faite au cours du dernier jour",
+    "notDoneRecently_other": "Pas faite au cours des {{count}} derniers jours",
+    "pace_one": "Environ tous les jours",
+    "pace_other": "Environ tous les {{count}} jours",
+    "onTime": "D'habitude à l'heure",
+    "late_one": "D'habitude un jour de retard",
+    "late_other": "D'habitude {{count}} jours de retard",
+    "early_one": "D'habitude un jour d'avance",
+    "early_other": "D'habitude {{count}} jours d'avance",
+    "recent_one": "La dernière fois",
+    "recent_other": "Les {{count}} dernières fois"
+  },
+  "noteViewer": {
+    "updatedAt": "Mise à jour le {{date}}"
+  },
+  "plan": {
+    "lockedTitle": "La formule gratuite conserve {{days}} jours d'historique",
+    "allLockedTitle": "L'historique de cette tâche a plus de {{days}} jours",
+    "lockedDescription": "Les entrées de plus de {{days}} jours peuvent être supprimées définitivement. Passe à Plus pour les conserver.",
+    "unlock": "Passer à Plus"
+  }
+}

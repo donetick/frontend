@@ -1,13 +1,18 @@
 import { MoreVert } from '@mui/icons-material'
 import { Avatar, Box, IconButton, Typography } from '@mui/joy'
-import moment from 'moment'
+import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 
 import { useLocalization } from '../../contexts/LocalizationContext'
-import { ChoreHistoryStatus } from '../../utils/Chores'
-import { resolvePhotoURL, stripHtml } from '../../utils/Helpers'
+import { resolvePhotoURL } from '../../utils/Helpers'
+import ActivityNote from '../components/ActivityNote'
 import PendingBadge from '../components/PendingBadge'
-import { HISTORY_STATUS } from './historyStatus'
+import {
+  completionTiming,
+  historyStatus,
+  statusTextSx,
+  timingLabel,
+} from './historyStatus'
 
 const formatTime = seconds => {
   if (typeof seconds !== 'number' || isNaN(seconds) || seconds < 0) return null
@@ -27,7 +32,6 @@ const HistoryCard = ({
   historyEntry,
   onToggleActions,
   onViewDetails,
-  onViewNote,
   pendingCommands,
   performers,
 }) => {
@@ -35,17 +39,8 @@ const HistoryCard = ({
   const { fmt } = useLocalization()
   const performer = performers.find(p => p.userId === historyEntry.completedBy)
   const assignedTo = performers.find(p => p.userId === historyEntry.assignedTo)
-  const {
-    color,
-    icon: StatusIcon,
-    label,
-  } = HISTORY_STATUS[historyEntry.status] ||
-  HISTORY_STATUS[ChoreHistoryStatus.COMPLETED]
-  const statusText =
-    historyEntry.status === ChoreHistoryStatus.RESCHEDULED &&
-    !historyEntry.dueDate
-      ? t('status.scheduled')
-      : t(`status.${label}`)
+  const { color, icon: StatusIcon, label } = historyStatus(historyEntry)
+  const statusText = t(`status.${label}`)
 
   const getTimingLine = () => {
     const { dueDate, performedAt, status } = historyEntry
@@ -55,24 +50,12 @@ const HistoryCard = ({
       return t('card.wasDue', { date: fmt.date(dueDate) })
     }
     if ((status === 1 || status === 2 || status === 0) && performedAt) {
-      const diffHours = moment(performedAt).diff(dueDate, 'hours')
-      const abs = Math.abs(diffHours)
-      if (abs <= 6) return null // close enough to count as on time
-      const early = diffHours < 0
-      if (abs >= 48) {
-        const days = Math.floor(abs / 24)
-        return early
-          ? t('card.daysBeforeDue', { count: days })
-          : t('card.daysAfterDue', { count: days })
-      }
-      return early
-        ? t('card.hoursBeforeDue', { count: abs })
-        : t('card.hoursAfterDue', { count: abs })
+      const timing = completionTiming(historyEntry)
+      if (timing && timing.status !== 'onTime') return timingLabel(t, timing)
     }
     return null
   }
 
-  const note = stripHtml(historyEntry.notes || '').trim()
   const facts = [
     fmt.dateTime(historyEntry.performedAt || historyEntry.updatedAt),
     getTimingLine(),
@@ -83,7 +66,7 @@ const HistoryCard = ({
       ? `⏱\u00a0${formatTime(historyEntry.duration)}`
       : null,
     historyEntry.points > 0
-      ? t('card.points', { count: historyEntry.points })
+      ? t('earned', { count: historyEntry.points })
       : null,
   ].filter(Boolean)
 
@@ -143,10 +126,7 @@ const HistoryCard = ({
                 flexWrap: 'wrap',
               }}
             >
-              <Typography
-                level='body-sm'
-                sx={{ color: `${color}.plainColor`, fontWeight: 'lg' }}
-              >
+              <Typography level='body-sm' sx={statusTextSx(color)}>
                 {statusText}
               </Typography>
               {performer?.displayName && (
@@ -185,44 +165,12 @@ const HistoryCard = ({
           </Box>
         </Box>
 
-        {note && (
-          <Typography
-            component={onViewNote ? 'button' : 'div'}
-            type={onViewNote ? 'button' : undefined}
-            level='body-sm'
-            onClick={
-              onViewNote ? () => onViewNote(historyEntry.notes) : undefined
-            }
-            sx={{
-              bgcolor: 'background.level1',
-              border: 0,
-              borderRadius: 'sm',
-              color: 'text.secondary',
-              cursor: onViewNote ? 'pointer' : undefined,
-              display: 'block',
-              mb: 1,
-              minHeight: 44,
-              // Under the text: 16px edge + 24px icon + 12px gap.
-              marginInlineStart: '52px',
-              px: 1.25,
-              py: 0.75,
-              textAlign: 'start',
-              width: 'calc(100% - 60px)',
-            }}
-          >
-            <Box
-              component='span'
-              sx={{
-                display: '-webkit-box',
-                overflow: 'hidden',
-                overflowWrap: 'anywhere',
-                WebkitBoxOrient: 'vertical',
-                WebkitLineClamp: 3,
-              }}
-            >
-              {note}
-            </Box>
-          </Typography>
+        {historyEntry.notes && (
+          <ActivityNote
+            value={historyEntry.notes}
+            // Align with the status after the edge, icon and gap.
+            sx={{ marginInlineStart: '52px', marginInlineEnd: 1, mb: 1, mt: 0 }}
+          />
         )}
       </Box>
 
@@ -254,6 +202,15 @@ const HistoryCard = ({
       </Box>
     </Box>
   )
+}
+
+HistoryCard.propTypes = {
+  actionsOpen: PropTypes.bool,
+  historyEntry: PropTypes.object.isRequired,
+  onToggleActions: PropTypes.func,
+  onViewDetails: PropTypes.func,
+  pendingCommands: PropTypes.array,
+  performers: PropTypes.array.isRequired,
 }
 
 export default HistoryCard

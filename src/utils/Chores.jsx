@@ -1,7 +1,11 @@
+import i18n from 'i18next'
 import moment from 'moment'
 
 import { TASK_COLOR } from './Colors.jsx'
+import { formatIntl, MONTH_DAY } from './IntlFormat'
 import { activeDueDate, isOnHold } from './TaskDates.js'
+
+const LONG_DAY = { ...MONTH_DAY, weekday: 'long' }
 
 export const priorityOrder = [1, 2, 3, 4, 0]
 // ChoreGrouperOptions enum:
@@ -34,7 +38,7 @@ const getDateGroupKey = dueDate =>
   moment(dueDate).startOf('day').format('YYYY-MM-DD')
 
 const getDateGroupName = dateKey =>
-  moment(dateKey, 'YYYY-MM-DD').format('dddd, MMM D')
+  formatIntl(moment(dateKey, 'YYYY-MM-DD'), LONG_DAY)
 
 const getDateGroupColor = dateKey => {
   const today = moment().startOf('day')
@@ -62,9 +66,10 @@ const getDateGroupColor = dateKey => {
 const getPastDateGroupName = dateKey => {
   const today = moment().startOf('day')
   const groupDate = moment(dateKey, 'YYYY-MM-DD')
-  if (groupDate.isSame(today)) return 'Today'
-  if (groupDate.isSame(moment(today).subtract(1, 'day'))) return 'Yesterday'
-  return groupDate.format('dddd, MMM D')
+  if (groupDate.isSame(today)) return i18n.t('common:calendar.today')
+  if (groupDate.isSame(moment(today).subtract(1, 'day')))
+    return i18n.t('common:calendar.yesterday')
+  return formatIntl(groupDate, LONG_DAY)
 }
 
 const getPastDateGroupColor = dateKey => {
@@ -84,12 +89,14 @@ const buildPastDateGroups = (chores, dateField) => {
   const anytime = []
 
   chores.forEach(chore => {
-    if (!chore[dateField]) {
+    const date =
+      dateField === 'nextDueDate' ? activeDueDate(chore) : chore[dateField]
+    if (!date) {
       anytime.push(chore)
       return
     }
 
-    const dateKey = getDateGroupKey(chore[dateField])
+    const dateKey = getDateGroupKey(date)
     if (!groupedByDate[dateKey]) {
       groupedByDate[dateKey] = []
     }
@@ -112,7 +119,7 @@ const buildPastDateGroups = (chores, dateField) => {
 
 // Tasks on hold are not due on any day, so they never join a date's group.
 const onHoldGroup = chores => ({
-  name: 'On hold',
+  name: i18n.t('common:away.onHold'),
   content: chores,
   color: TASK_COLOR.ANYTIME,
   isOnHold: true,
@@ -128,12 +135,14 @@ const buildActualDateGroups = (chores, dateField = 'nextDueDate') => {
       onHold.push(chore)
       return
     }
-    if (!chore[dateField]) {
+    const date =
+      dateField === 'nextDueDate' ? activeDueDate(chore) : chore[dateField]
+    if (!date) {
       anytime.push(chore)
       return
     }
 
-    const dateKey = getDateGroupKey(chore[dateField])
+    const dateKey = getDateGroupKey(date)
     if (!groupedByDate[dateKey]) {
       groupedByDate[dateKey] = []
     }
@@ -188,28 +197,29 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
           groupRaw['OnHold'].push(chore)
         } else if (chore.nextDueDate === null) {
           groupRaw['Anytime'].push(chore)
-        } else if (new Date(chore.nextDueDate) < new Date()) {
+        } else if (new Date(activeDueDate(chore)) < new Date()) {
           groupRaw['Overdue'].push(chore)
         } else if (
-          new Date(chore.nextDueDate).toDateString() ===
+          new Date(activeDueDate(chore)).toDateString() ===
           new Date().toDateString()
         ) {
           groupRaw['Today'].push(chore)
         } else if (
-          new Date(chore.nextDueDate).toDateString() ===
+          new Date(activeDueDate(chore)).toDateString() ===
           new Date(Date.now() + 24 * 60 * 60 * 1000).toDateString()
         ) {
           groupRaw['Tomorrow'].push(chore)
         } else if (
-          new Date(chore.nextDueDate) <
+          new Date(activeDueDate(chore)) <
             new Date(Date.now() + 8 * 24 * 60 * 60 * 1000) &&
-          new Date(chore.nextDueDate) >
+          new Date(activeDueDate(chore)) >
             new Date(Date.now() + 24 * 60 * 60 * 1000)
         ) {
           groupRaw['Next 7 Days'].push(chore)
         } else if (
-          new Date(chore.nextDueDate).getMonth() === new Date().getMonth() &&
-          new Date(chore.nextDueDate).getFullYear() === new Date().getFullYear()
+          new Date(activeDueDate(chore)).getMonth() === new Date().getMonth() &&
+          new Date(activeDueDate(chore)).getFullYear() ===
+            new Date().getFullYear()
         ) {
           groupRaw['Later This Month'].push(chore)
         } else {
@@ -219,56 +229,57 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
       groups = []
       if (groupRaw['Started'].length > 0) {
         groups.push({
-          name: 'Started',
+          name: i18n.t('chores:group.started'),
           content: groupRaw['Started'],
           color: TASK_COLOR.STARTED,
         })
       }
       if (groupRaw['PendingApproval'].length > 0) {
         groups.push({
-          name: 'Pending Approval',
+          name: i18n.t('chores:group.pendingApproval'),
           content: groupRaw['PendingApproval'],
           color: TASK_COLOR.LATE,
         })
       }
       if (groupRaw['Overdue'].length > 0) {
         groups.push({
-          name: 'Overdue',
+          name: i18n.t('chores:group.overdue'),
           content: groupRaw['Overdue'],
+          isOverdueGroup: true,
           color: TASK_COLOR.OVERDUE,
         })
       }
       if (groupRaw['Today'].length > 0) {
         groups.push({
-          name: 'Today',
+          name: i18n.t('common:calendar.today'),
           content: groupRaw['Today'],
           color: TASK_COLOR.TODAY,
         })
       }
       if (groupRaw['Tomorrow'].length > 0) {
         groups.push({
-          name: 'Tomorrow',
+          name: i18n.t('common:calendar.tomorrow'),
           content: groupRaw['Tomorrow'],
           color: TASK_COLOR.TOMORROW,
         })
       }
       if (groupRaw['Next 7 Days'].length > 0) {
         groups.push({
-          name: 'Next 7 Days',
+          name: i18n.t('chores:group.next7Days'),
           content: groupRaw['Next 7 Days'],
           color: TASK_COLOR.NEXT_7_DAYS,
         })
       }
       if (groupRaw['Later This Month'].length > 0) {
         groups.push({
-          name: 'Later This Month',
+          name: i18n.t('chores:group.laterThisMonth'),
           content: groupRaw['Later This Month'],
           color: TASK_COLOR.LATER_THIS_MONTH,
         })
       }
       if (groupRaw['Future'].length > 0) {
         groups.push({
-          name: 'Future',
+          name: i18n.t('chores:group.later'),
           content: groupRaw['Future'],
           color: TASK_COLOR.FUTURE,
         })
@@ -278,7 +289,7 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
       }
       if (groupRaw['Anytime'].length > 0) {
         groups.push({
-          name: 'Anytime',
+          name: i18n.t('chores:group.noDueDate'),
           content: groupRaw['Anytime'],
           color: TASK_COLOR.ANYTIME,
         })
@@ -296,7 +307,7 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
       if (dueOnHold.length > 0) groups.push(onHoldGroup(dueOnHold))
       if (dueAnytime.length > 0) {
         groups.push({
-          name: 'Anytime',
+          name: i18n.t('chores:group.noDueDate'),
           content: dueAnytime,
           color: TASK_COLOR.ANYTIME,
         })
@@ -309,7 +320,7 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
       groups = [...createdDateGroups]
       if (createdAnytime.length > 0) {
         groups.push({
-          name: 'Unknown',
+          name: i18n.t('chores:group.noDate'),
           content: createdAnytime,
           color: TASK_COLOR.ANYTIME,
         })
@@ -322,7 +333,7 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
       groups = [...updatedDateGroups]
       if (updatedAnytime.length > 0) {
         groups.push({
-          name: 'Unknown',
+          name: i18n.t('chores:group.noDate'),
           content: updatedAnytime,
           color: TASK_COLOR.ANYTIME,
         })
@@ -358,27 +369,27 @@ export const ChoresGrouper = (groupBy, chores, filter, direction = 'asc') => {
       })
       groups = [
         {
-          name: 'Priority 1',
+          name: i18n.t('chores:group.priority', { level: 1 }),
           content: groupRaw['p1'],
           color: TASK_COLOR.PRIORITY_1,
         },
         {
-          name: 'Priority 2',
+          name: i18n.t('chores:group.priority', { level: 2 }),
           content: groupRaw['p2'],
           color: TASK_COLOR.PRIORITY_2,
         },
         {
-          name: 'Priority 3',
+          name: i18n.t('chores:group.priority', { level: 3 }),
           content: groupRaw['p3'],
           color: TASK_COLOR.PRIORITY_3,
         },
         {
-          name: 'Priority 4',
+          name: i18n.t('chores:group.priority', { level: 4 }),
           content: groupRaw['p4'],
           color: TASK_COLOR.PRIORITY_4,
         },
         {
-          name: 'No Priority',
+          name: i18n.t('chores:taskEditor.noPriority'),
           content: groupRaw['no_priority'],
           color: TASK_COLOR.NO_PRIORITY,
         },

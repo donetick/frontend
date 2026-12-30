@@ -1,0 +1,58 @@
+{
+  "redeem": "Échanger",
+  "notEnoughPoints": "Points insuffisants",
+  "approve": "Approuver",
+  "reject": "Rejeter",
+  "actions": {
+    "menu": "Actions pour {{name}}"
+  },
+  "pointsCost_one": "{{count}} point",
+  "pointsCost_other": "{{count}} points",
+  "tabs": {
+    "store": "Boutique",
+    "requests": "Demandes"
+  },
+  "status": {
+    "pending": "En attente",
+    "approved": "Approuvée",
+    "rejected": "Rejetée"
+  },
+  "delete": {
+    "title": "Supprimer la récompense ?",
+    "message": "Plus personne ne pourra l'obtenir."
+  },
+  "redeemConfirm": {
+    "title": "Obtenir cette récompense ?",
+    "message": "Échanger {{cost}} points contre « {{name}} » ? Un administrateur devra approuver la demande.",
+    "autoApproveMessage": "Échanger {{cost}} points contre « {{name}} » ?"
+  },
+  "requests": {
+    "emptyTitle": "Aucune demande pour l'instant",
+    "emptyDescription": "Quand quelqu'un demande une récompense, sa demande apparaît ici."
+  },
+  "modal": {
+    "errorEmptyName": "Saisis un nom",
+    "errorInvalidCost": "Saisis un nombre supérieur à 0",
+    "saveFailedTitle": "Impossible d'enregistrer la récompense",
+    "saveFailedMessage": "Réessaie.",
+    "name": "Nom",
+    "description": "Description",
+    "pointsCost": "Coût en points",
+    "active": "Disponible",
+    "autoApprove": "Sans approbation",
+    "autoApproveDescription": "Les points sont utilisés immédiatement.",
+    "editTitle": "Modifier la récompense",
+    "addTitle": "Ajouter une récompense",
+    "saveChanges": "Enregistrer",
+    "addReward": "Ajouter une récompense"
+  },
+  "view": {
+    "subtitle": "Échange tes points contre quelque chose de spécial.",
+    "availableBalance": "Tes points",
+    "pointsLabel": "points",
+    "rewardFallbackDescription": "Un petit plaisir en perspective.",
+    "emptyTitle": "Aucune récompense pour l'instant",
+    "emptyDescription": "Ajoute de quoi motiver le cercle à économiser des points, comme une soirée cinéma ou une gourmandise.",
+    "createReward": "Créer une récompense"
+  }
+}

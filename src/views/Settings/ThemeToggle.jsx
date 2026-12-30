@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import useStickyState from '@/hooks/useStickyState'
 
 import SettingsRow, { SettingsRows } from './SettingsRow'
-import SettingsSection from './SettingsSection'
+import { SettingsGroup } from './SettingsSection'
 import SettingsSegmented from './SettingsSegmented'
 import ThemeSkinPicker from './ThemeSkinPicker'
 
@@ -32,9 +32,9 @@ const ThemeToggle = () => {
           />
         </SettingsRow>
       </SettingsRows>
-      <SettingsSection title={t('theme.skin')}>
+      <SettingsGroup title={t('theme.skin')}>
         <ThemeSkinPicker />
-      </SettingsSection>
+      </SettingsGroup>
     </Box>
   )
 }

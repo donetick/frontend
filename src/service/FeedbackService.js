@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core'
 import { Preferences } from '@capacitor/preferences'
 import { InAppReview } from '@capacitor-community/in-app-review'
 
+import { getStoredLanguage } from '../i18n/storedLanguage'
 import { getAppVersion, getDeviceContext } from '../utils/DeviceInfo'
 import { isOfficialDonetickInstance } from '../utils/FeatureToggle'
 
@@ -177,8 +178,7 @@ export const collectFeedbackContext = async ({ feature, userProfile } = {}) => {
     isNative: Capacitor.isNativePlatform(),
     deviceModel: device.deviceModel,
     osVersion: device.osVersion,
-    locale:
-      localStorage.getItem('i18nextLng') || navigator.language || 'unknown',
+    locale: getStoredLanguage(),
     hosting: isCloud ? 'cloud' : 'self-hosted',
     feature: feature || 'unknown',
     tasksCompleted: state.completions,

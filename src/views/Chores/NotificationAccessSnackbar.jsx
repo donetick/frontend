@@ -1,11 +1,14 @@
 import { Capacitor } from '@capacitor/core'
-import { LocalNotifications } from '@capacitor/local-notifications'
 import { Preferences } from '@capacitor/preferences'
 import { Button, Snackbar, Stack, Typography } from '@mui/joy'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { registerPushNotifications } from '../../CapacitorListener'
+import {
+  requestNotificationPermission,
+  wasAskedForNotifications,
+} from '../../utils/NotificationPermission'
 
 /**
  * `hasDueTask` holds the ask back until there is something to be reminded
@@ -63,6 +66,7 @@ const NotificationAccessSnackbar = ({ hasDueTask = true }) => {
 
       // if optOut is true then don't show the snackbar
       if (localPrefs?.optOut === true || localPrefs?.granted === true) return
+      if (wasAskedForNotifications()) return
       setEligible(true)
     }
 
@@ -99,28 +103,7 @@ const NotificationAccessSnackbar = ({ hasDueTask = true }) => {
             variant='solid'
             color='primary'
             onClick={async () => {
-              const notificationPreferences = { optOut: false }
-              try {
-                const resp = await LocalNotifications.requestPermissions()
-                if (resp.display === 'granted') {
-                  notificationPreferences['granted'] = true
-                  // Register for push notifications after local permission is
-                  // granted. `force` owns the push preference key — it writes
-                  // the opt-in and clears it again if the push prompt itself
-                  // is denied, so this must not write that key directly:
-                  // `resp.display` only covers *local* notifications, and
-                  // recording push as granted off the back of it made the
-                  // Settings toggle read "on" with nothing registered.
-                  await registerPushNotifications({ force: true })
-                }
-              } catch (error) {
-                console.error('Error setting up notifications:', error)
-              }
-
-              await Preferences.set({
-                key: 'notificationPreferences',
-                value: JSON.stringify(notificationPreferences),
-              })
+              await requestNotificationPermission()
               setDismissed(true)
             }}
           >

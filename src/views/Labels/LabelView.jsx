@@ -4,14 +4,12 @@ import { SwipeableList, Type as ListType } from '@meauxt/react-swipeable-list'
 import {
   Add,
   AllInclusive,
-  Close,
   Group,
   Lock,
   MoreVert,
   Palette,
   Person,
   Schedule,
-  Search,
   SearchOff,
   Sort,
   Style,
@@ -24,7 +22,6 @@ import {
   CircularProgress,
   Container,
   IconButton,
-  Input,
   Typography,
 } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
@@ -35,6 +32,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import EmptyState from '../../components/common/EmptyState'
 import ItemAudience from '../../components/common/ItemAudience'
+import SearchInput from '../../components/common/SearchInput'
 import SortAndFilterPageActions from '../../components/common/SortAndFilterPageActions'
 import SwipeActionButton from '../../components/common/SwipeActionButton'
 import { TrailingSwipeActions as TrailingActions } from '../../components/common/SwipeActionTray'
@@ -346,31 +344,14 @@ const LabelView = () => {
         <Box
           sx={{ px: 2, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}
         >
-          <Input
+          <SearchInput
             slotProps={{ input: { ref: searchInputRef } }}
             placeholder={t('search.placeholder')}
             value={searchTerm}
             fullWidth
-            sx={{
-              borderRadius: 24,
-              height: 24,
-              borderColor: 'text.disabled',
-              padding: 1,
-            }}
+            sx={{ flex: 1 }}
             onChange={handleSearchChange}
-            startDecorator={<Search />}
-            endDecorator={
-              searchTerm && (
-                <IconButton
-                  variant='plain'
-                  size='sm'
-                  onClick={handleSearchClose}
-                  sx={{ borderRadius: '50%' }}
-                >
-                  <Close />
-                </IconButton>
-              )
-            }
+            onClear={handleSearchClose}
           />
           <SortAndFilterPageActions
             sortOptions={[

@@ -46,7 +46,7 @@ import SubscriptionModal from './SubscriptionModal'
 const UserProfileAvatar = ({ showDetails = false }) => {
   const { t } = useTranslation('common')
   const navigate = useNavigate()
-  const { mode, setMode } = useColorScheme()
+  const { mode, setMode, systemMode } = useColorScheme()
   const { data: userProfile } = useUserProfile()
   const {
     canImpersonate,
@@ -95,7 +95,8 @@ const UserProfileAvatar = ({ showDetails = false }) => {
     window.location.href = 'mailto:support@donetick.com'
   }
 
-  const isDarkMode = themeMode === 'dark'
+  const isDarkMode =
+    (themeMode === 'system' ? systemMode : themeMode) === 'dark'
 
   const handleThemeToggle = () => {
     const newThemeMode = isDarkMode ? 'light' : 'dark'

@@ -1,0 +1,11 @@
+{
+  "history": {
+    "timeBefore": "{{time}} לפני",
+    "loading": "טוען...",
+    "noMoreHistory": "אין עוד היסטוריה",
+    "loadMore": "טען עוד"
+  },
+  "view": {
+    "title": "דברים"
+  }
+}

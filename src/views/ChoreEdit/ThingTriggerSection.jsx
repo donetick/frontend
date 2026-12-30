@@ -2,7 +2,6 @@ import {
   Numbers,
   RadioButtonChecked,
   RadioButtonUnchecked,
-  Search,
   TextFields,
   ToggleOn,
   Widgets,
@@ -23,6 +22,7 @@ import { useTranslation } from 'react-i18next'
 
 import EmptyState from '../../components/common/EmptyState'
 import NumberInput from '../../components/common/NumberInput'
+import SearchInput from '../../components/common/SearchInput'
 import { MOTION } from '../../constants/motion'
 import { startingTrigger, THING_CONDITIONS } from '../../utils/ThingTrigger'
 import { Reveal } from './detail/sheets/FormParts'
@@ -208,14 +208,12 @@ const ThingTriggerSection = ({ onChange, things = [], value }) => {
   return (
     <Box>
       {things.length >= SEARCH_FROM && (
-        <Input
-          aria-label={t('taskPage.trigger.search')}
+        <SearchInput
+          onClear={() => setSearch('')}
           placeholder={t('taskPage.trigger.search')}
-          startDecorator={<Search />}
           value={search}
-          variant='soft'
           onChange={event => setSearch(event.target.value)}
-          sx={{ ...fieldSx, mb: 1 }}
+          sx={{ mb: 1 }}
         />
       )}
       <List

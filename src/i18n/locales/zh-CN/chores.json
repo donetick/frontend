@@ -1,0 +1,137 @@
+{
+  "title": "家务",
+  "createSuggestion": "创建“{{value}}”",
+  "allChores": "所有家务",
+  "deleteChore": "删除家务",
+  "completeChore": "完成任务",
+  "dueDate": "截止日期",
+  "assignedTo": "分配给",
+  "priority": "优先级",
+  "status": "状态",
+  "description": "描述",
+  "choreView": {
+    "notFoundTitle": "任务不可用",
+    "notFoundDescription": "此任务可能已被删除，或不再与您共享。",
+    "assignment": "分配",
+    "assigned": "已分配",
+    "last": "上次",
+    "schedule": "日程",
+    "due": "截止",
+    "statistics": "统计",
+    "completed": "已完成",
+    "times": "次",
+    "details": "详情",
+    "createdBy": "创建者",
+    "taskCompleted": "任务已完成",
+    "undoSuccessful": "撤销成功",
+    "undoFailed": "撤销失败",
+    "undoFailedMessage": "无法撤销该操作。请重试。",
+    "resetTimer": "重置计时器",
+    "clearAllTimeRecords": "清除所有时间记录",
+    "clearAllTimeConfirmation": "这将永久删除此任务的所有计时器，并将其重置为“未开始”。",
+    "description": "描述：",
+    "addNote": "添加备注",
+    "additionalNotes": "附加备注：",
+    "notePlaceholder": "添加关于完成的备注...",
+    "markAsDone": "标记为已完成",
+    "edit": "编辑",
+    "archive": "归档",
+    "unarchive": "取消归档",
+    "viewHistory": "查看历史",
+    "history": "历史",
+    "startTimer": "开始计时",
+    "start": "开始",
+    "pauseTimer": "暂停计时",
+    "approve": "批准",
+    "reject": "拒绝",
+    "pendingApproval": "待批准",
+    "undo": "撤销",
+    "skip": "跳过",
+    "cancel": "取消",
+    "noPriority": "无优先级",
+    "subtasks": "子任务",
+    "timer": {
+      "active": "计时中",
+      "paused": "已暂停",
+      "reset": "重置计时器",
+      "delete": "删除会话"
+    }
+  },
+  "toolbar": {
+    "moreSaveOptions": "更多保存选项",
+    "showCount": "显示 {{count}} 个",
+    "done": "完成",
+    "savedFilters": "已保存的筛选器"
+  },
+  "thing": {
+    "boolTrue": "True",
+    "boolFalse": "False"
+  },
+  "archived": {
+    "backToTasks": "返回任务列表"
+  },
+  "subTask": {
+    "actions": "子任务操作",
+    "edit": "编辑",
+    "moveUpLevel": "上移一级",
+    "delete": "删除",
+    "editTitle": "编辑子任务",
+    "addTitle": "添加子任务"
+  },
+  "photoTask": {
+    "tapToScanHint": "点击“扫描文档”以打开扫描仪",
+    "dueDate": "截止日期：{{date}}",
+    "cameraUnavailableUseUpload": "相机不可用 — 请改用上传",
+    "scannerError": "扫描器错误：{{error}}",
+    "scanFailed": "扫描失败。",
+    "failedTitle": "未找到任务"
+  },
+  "addTask": {
+    "findingDetails": "正在从您的照片中查找任务详情…",
+    "detailsFound": "我们找到了任务详情",
+    "useSuggestion": "使用建议",
+    "noDetailsFound": "未找到任务详情",
+    "analysisFailed": "我们无法分析此照片",
+    "continueManually": "您可以继续手动创建任务。"
+  },
+  "repeat": {
+    "freqType": {
+      "always": "始终"
+    },
+    "freqMessage": {
+      "always": "此任务没有截止日期，随时保持可完成状态。完成后不会被归档。"
+    }
+  },
+  "dueChip": {
+    "noDueDate": "无截止日期",
+    "days_other": "{{count}} 天"
+  },
+  "repeatChip": {
+    "once": "一次",
+    "always": "始终",
+    "trigger": "触发",
+    "daily": "每天",
+    "adaptive": "自适应",
+    "weekly": "每周",
+    "monthly": "每月",
+    "yearly": "每年",
+    "dailyExcept": "每天（{{days}}除外）",
+    "monthlyOn": "每月{{day}}日",
+    "monthlyOnExcept": "每月{{day}}日（{{months}}除外）",
+    "dayOfMonths": "{{months}}的{{day}}日",
+    "everyUnit": {
+      "hours": "每小时",
+      "days": "每天",
+      "weeks": "每周",
+      "months": "每月",
+      "years": "每年"
+    },
+    "every": {
+      "hours_other": "每 {{count}} 小时",
+      "days_other": "每 {{count}} 天",
+      "weeks_other": "每 {{count}} 周",
+      "months_other": "每 {{count}} 个月",
+      "years_other": "每 {{count}} 年"
+    }
+  }
+}

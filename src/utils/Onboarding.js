@@ -52,40 +52,6 @@ export const resetOnboarding = () => {
 }
 
 const ACQUISITION_SOURCE_KEY = 'acquisitionSource'
-const ACQUISITION_SURVEY_PENDING_KEY = 'acquisitionSurveyPending'
-
-/**
- * The "where did you hear about us" question waits for the user's first
- * completed task instead of sitting between signup and any value. These flag
- * a fresh signup as still owing it (see AcquisitionSurveyPrompt).
- */
-export const markAcquisitionSurveyPending = () => {
-  try {
-    localStorage.setItem(ACQUISITION_SURVEY_PENDING_KEY, '1')
-  } catch {
-    // ignore, worst case the question is never asked
-  }
-}
-
-export const isAcquisitionSurveyPending = () => {
-  try {
-    return localStorage.getItem(ACQUISITION_SURVEY_PENDING_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-export const clearAcquisitionSurveyPending = () => {
-  try {
-    localStorage.removeItem(ACQUISITION_SURVEY_PENDING_KEY)
-  } catch {
-    // ignore
-  }
-}
-
-// Fired from the completion choke point (MarkChoreComplete in Fetcher) once
-// the server has accepted a completion.
-export const TASK_COMPLETED_EVENT = 'donetick:task-completed'
 
 /**
  * Stashes the "where'd you hear about us" answer locally for now. No

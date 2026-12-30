@@ -201,7 +201,7 @@ const HandOffControls = ({ onChange, size, value }) => {
   )
 }
 
-const RotationSummary = ({ strategy, value }) => {
+export const RotationSummary = ({ strategy, value }) => {
   const { t } = useTranslation('chores')
   const mode = value?.mode ?? 'default'
   const dayOfMonth = normalizeRotationMonthDay(value?.dayOfMonth)

@@ -13,6 +13,7 @@ import { resolvePhotoURL } from '../../../../utils/Helpers'
 import { useAwayText } from '../../../Away/useAwayText'
 import AssigneeRoster from '../../../components/AssigneeRoster'
 import AssignmentRotationFields from '../../../components/AssignmentRotationFields'
+import InvitePeople from '../../../components/InvitePeople'
 import ChoiceSheet from './ChoiceSheet'
 import FormSheet from './FormSheet'
 import Pills from './Pills'
@@ -132,12 +133,15 @@ const WhoSheet = ({
   onSave,
   people,
   projectIsPrivate,
+  startShared = false,
   task,
 }) => {
   const { t } = useTranslation('chores')
   const { awayNow } = useAwayPeriods()
   const { status } = useAwayText()
-  const [several, setSeveral] = useState(task.assignees?.length > 1)
+  const [several, setSeveral] = useState(
+    startShared || task.assignees?.length > 1,
+  )
 
   if (several) {
     return (
@@ -181,6 +185,16 @@ const WhoSheet = ({
     <ChoiceSheet
       title={t('taskPage.who.title')}
       value={current}
+      footer={
+        <>
+          {people.length > 1 && (
+            <Typography level='body-sm' sx={{ mb: 1 }}>
+              {t('taskPage.who.singleHint')}
+            </Typography>
+          )}
+          {!projectIsPrivate && <InvitePeople />}
+        </>
+      }
       onClose={onClose}
       onSelect={select}
       options={[

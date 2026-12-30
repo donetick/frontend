@@ -15,6 +15,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link as RouterLink } from 'react-router-dom'
 
+import { useLocalization } from '../../contexts/LocalizationContext'
 import { networkManager } from '../../hooks/NetworkManager'
 import {
   getApiFailures,
@@ -37,13 +38,7 @@ import {
 } from '../../utils/ServerInfo'
 import { syncEngine } from '../../utils/SyncEngine'
 import SettingsLayout from './SettingsLayout'
-
-const surfaceSx = {
-  bgcolor: 'background.surface',
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: 'xl',
-}
+import { surfaceSx } from './settingsStyles'
 
 const heroBackground = color =>
   `linear-gradient(145deg, var(--joy-palette-background-surface) 30%, var(--joy-palette-${color}-softBg) 140%)`
@@ -63,6 +58,7 @@ const STATE_META = {
 
 const ConnectionSettings = () => {
   const { t } = useTranslation('settings')
+  const { fmt } = useLocalization()
   const { t: tCommon } = useTranslation('common')
   const { showNotification } = useNotification()
 
@@ -110,7 +106,7 @@ const ConnectionSettings = () => {
     if (minutes < 60) return tCommon('sync.minutesAgo', { count: minutes })
     const hours = Math.floor(minutes / 60)
     if (hours < 24) return tCommon('sync.hoursAgo', { count: hours })
-    return new Date(timestamp).toLocaleString()
+    return fmt.dateTime(timestamp)
   }
 
   const handleCheck = async () => {
@@ -144,7 +140,7 @@ const ConnectionSettings = () => {
 
   return (
     <SettingsLayout title={t('connection.title')}>
-      <Box id='connection' sx={{ maxWidth: 760, pb: 4 }}>
+      <Box id='connection' sx={{ pb: 4 }}>
         <Sheet
           sx={{
             ...surfaceSx,

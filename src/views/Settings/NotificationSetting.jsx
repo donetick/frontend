@@ -3,27 +3,20 @@ import { Device } from '@capacitor/device'
 import { LocalNotifications } from '@capacitor/local-notifications'
 import { Preferences } from '@capacitor/preferences'
 import { PushNotifications } from '@capacitor/push-notifications'
-import {
-  Android,
-  Apple,
-  ExpandMoreRounded,
-  LockOutlined,
-  SendRounded,
-} from '@mui/icons-material'
+import { Android, Apple, LockOutlined, SendRounded } from '@mui/icons-material'
 import {
   Box,
   Button,
   Chip,
-  Divider,
   FormControl,
   FormHelperText,
   FormLabel,
   Option,
   Select,
-  Sheet,
   Switch,
   Typography,
 } from '@mui/joy'
+import { useQuery } from '@tanstack/react-query'
 import PropTypes from 'prop-types'
 import { useEffect, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -34,37 +27,26 @@ import {
 } from '../../CapacitorListener'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
+import { useResource } from '../../queries/ResourceQueries'
 import {
   useDeviceTokens,
   useNotificationPreferences,
+  useUserProfile,
 } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
 import { getAppVersion, getStableDeviceId } from '../../utils/DeviceInfo'
-import { isOfficialDonetickInstanceSync } from '../../utils/FeatureToggle'
+import { isOfficialDonetickInstance } from '../../utils/FeatureToggle'
 import {
   UnregisterDeviceToken,
   UpdateNotificationPreferences,
 } from '../../utils/Fetcher'
+import { digestTime } from './notificationSummary'
+import SettingsDisclosure from './SettingsDisclosure'
 import SettingsLayout from './SettingsLayout'
 import SettingsLinks from './SettingsLinks'
 import SettingsRow, { SettingsRows } from './SettingsRow'
+import { SettingsGroup } from './SettingsSection'
 
-const surfaceSx = {
-  bgcolor: 'background.surface',
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: 'lg',
-  overflow: 'hidden',
-}
-const rowSx = {
-  alignItems: 'center',
-  display: 'flex',
-  justifyContent: 'space-between',
-  gap: 2,
-  minHeight: 52,
-  px: { xs: 2, sm: 2.5 },
-  py: 1,
-}
 const freeProfiles = new Set(['quiet', 'just_in_time'])
 const freeEvents = new Set([
   'due',
@@ -83,7 +65,7 @@ const profiles = {
 // Adding an event type means adding it to the group it belongs to, and nowhere
 // else: the toggle list, the `events` label map and the profile summary line
 // are all derived from this.
-const eventGroups = [
+const taskGroups = [
   {
     label: 'taskReminders',
     events: [
@@ -102,62 +84,61 @@ const eventGroups = [
       ['on_redemption_request', 'eventOnRedemptionRequest'],
     ],
   },
-  {
-    label: 'summaries',
-    events: [
-      ['daily_digest', 'eventDailyDigest'],
-      ['weekly_digest', 'eventWeeklyDigest'],
-    ],
-  },
 ]
-const events = Object.fromEntries(eventGroups.flatMap(group => group.events))
-// The send-hour only means something while one of these is on.
-const digestEvents = ['daily_digest', 'weekly_digest']
+const summaries = [
+  ['daily_digest', 'eventDailyDigest'],
+  ['weekly_digest', 'eventWeeklyDigest'],
+]
+const events = Object.fromEntries([
+  ...summaries,
+  ...taskGroups.flatMap(group => group.events),
+])
 
-const ToggleRow = ({ checked, disabled, hint, onChange, title }) => (
-  <SettingsRow title={title} hint={hint}>
-    <Switch
-      checked={checked}
-      disabled={disabled}
-      onChange={onChange}
-      color={checked ? 'primary' : 'neutral'}
-      slotProps={{ input: { 'aria-label': title } }}
-    />
-  </SettingsRow>
-)
+const ToggleRow = ({ checked, disabled, hint, locked, onChange, title }) => {
+  const id = useId()
+  const { t } = useTranslation('settings')
+  return (
+    <SettingsRow
+      title={title}
+      hint={hint}
+      id={id}
+      htmlFor={id + '-switch'}
+      badge={
+        locked && (
+          <Chip
+            size='sm'
+            variant='soft'
+            startDecorator={<LockOutlined />}
+            id={id + '-plus'}
+          >
+            {t('accountSettings.plus')}
+          </Chip>
+        )
+      }
+    >
+      <Switch
+        checked={checked}
+        disabled={disabled}
+        onChange={onChange}
+        color={checked ? 'primary' : 'neutral'}
+        slotProps={{
+          input: {
+            id: id + '-switch',
+            'aria-labelledby': locked ? id + ' ' + id + '-plus' : id,
+            'aria-describedby': hint ? id + '-hint' : undefined,
+          },
+        }}
+      />
+    </SettingsRow>
+  )
+}
 ToggleRow.propTypes = {
   checked: PropTypes.bool.isRequired,
   disabled: PropTypes.bool,
   hint: PropTypes.string,
+  locked: PropTypes.bool,
   onChange: PropTypes.func.isRequired,
   title: PropTypes.string.isRequired,
-}
-
-const SectionHeading = ({ title }) => (
-  <Typography component='h2' level='title-sm' sx={{ mb: 1 }}>
-    {title}
-  </Typography>
-)
-SectionHeading.propTypes = { title: PropTypes.string.isRequired }
-
-// A labelled run of toggles. The label is what ties the rows together, so it is
-// wired to the group for screen readers instead of being visual-only.
-const EventGroup = ({ children, label }) => {
-  const labelId = useId()
-  return (
-    <Box role='group' aria-labelledby={labelId}>
-      <Box sx={{ px: { xs: 2, sm: 2.5 }, pt: 1.25 }}>
-        <Typography id={labelId} level='body-xs' textColor='text.secondary'>
-          {label}
-        </Typography>
-      </Box>
-      {children}
-    </Box>
-  )
-}
-EventGroup.propTypes = {
-  children: PropTypes.node.isRequired,
-  label: PropTypes.string.isRequired,
 }
 
 const readPreference = async key => {
@@ -168,7 +149,7 @@ const readPreference = async key => {
 const NotificationSetting = () => {
   const { i18n, t } = useTranslation('settings')
   const { fmt } = useLocalization()
-  const { isPlus, showPaywall } = usePaywall()
+  const { isPlanKnown, isPlus, showPaywall } = usePaywall()
   const { showError, showSuccess, showWarning } = useNotification()
   const { data: deviceTokens, refetch: refetchDevices } = useDeviceTokens()
   const {
@@ -176,28 +157,25 @@ const NotificationSetting = () => {
     refetch: refetchNotificationPreference,
   } = useNotificationPreferences()
   const native = Capacitor.isNativePlatform()
-  const [official] = useState(() => {
-    try {
-      return isOfficialDonetickInstanceSync()
-    } catch {
-      return false
-    }
+  const { data: userProfile } = useUserProfile()
+  const { data: resource } = useResource()
+  const { data: official } = useQuery({
+    queryKey: ['settings', 'cloud-instance'],
+    queryFn: isOfficialDonetickInstance,
+    staleTime: 5 * 60 * 1000,
   })
+  // A self-hosted server can also deliver push via Bridge.
+  const supportsPush = official || resource?.bridge_enabled
   const [local, setLocal] = useState({ granted: false })
-  const [push, setPush] = useState(false)
   const [currentDevice, setCurrentDevice] = useState(null)
   const [savingPreference, setSavingPreference] = useState(false)
   const [deviceBusy, setDeviceBusy] = useState(false)
   const [removingDevice, setRemovingDevice] = useState(null)
   const [testing, setTesting] = useState(false)
-  const [fineTuneToggled, setFineTuneToggled] = useState(null)
 
   useEffect(() => {
     readPreference('notificationPreferences')
       .then(value => setLocal(previous => ({ ...previous, ...value })))
-      .catch(console.error)
-    readPreference('pushNotificationPreferences')
-      .then(value => setPush(Boolean(value.granted)))
       .catch(console.error)
     if (native) {
       // Must be the same helper the registration path uses, or "this
@@ -247,15 +225,14 @@ const NotificationSetting = () => {
   const overrideCount = Object.keys(
     notificationPreference?.overrides ?? {},
   ).length
-  // Custom *is* the per-event set, so the toggles are the whole point of it and
-  // the disclosure starts open there. Derived rather than an effect so an
-  // explicit open/close still wins afterwards.
-  const fineTuneOpen = fineTuneToggled ?? profile === 'custom'
-
-  const digestOn = digestEvents.some(eventType => effective?.[eventType])
-  // The hour is stored as a plain 0-23 local hour; render it through the user's
-  // own 12h/24h preference rather than hardcoding "HH:00".
-  const digestHourLabel = hour => fmt.time(new Date(2000, 0, 1, hour))
+  const digestOn = summaries.some(([eventType]) => effective?.[eventType])
+  const digestHourLabel = hour => digestTime(hour, fmt)
+  const noDelivery =
+    digestOn &&
+    userProfile &&
+    !Number(userProfile.notification_target?.type) &&
+    deviceTokens?.length === 0 &&
+    official !== undefined
   // Profiles differ in ways a single helper line can't convey, so say what the
   // current mix actually turns on instead of describing the concept.
   const enabledSummary = () => {
@@ -288,9 +265,6 @@ const NotificationSetting = () => {
     setLocal(next)
   }
 
-  // Resolves to whether this device ended up opted in, so the combined switch
-  // can tell "the user declined push" apart from "push broke" — a refusal is
-  // the user's answer and must not read as a failure.
   const enablePush = async () => {
     if (
       (deviceTokens?.length ?? 0) >= 5 &&
@@ -317,7 +291,6 @@ const NotificationSetting = () => {
       key: 'pushNotificationPreferences',
       value: JSON.stringify({ granted: true }),
     })
-    setPush(true)
     return true
   }
 
@@ -336,40 +309,25 @@ const NotificationSetting = () => {
       key: 'pushNotificationPreferences',
       value: JSON.stringify({ granted: false }),
     })
-    setPush(false)
   }
 
-  const changePush = async (enabled = !push) => {
+  const retryPush = async () => {
     setDeviceBusy(true)
     try {
-      if (enabled) {
-        await enablePush()
-      } else {
-        await disablePush()
-      }
+      await enablePush()
     } catch {
-      showError({
-        message: t(
-          enabled
-            ? 'notifications.registerDeviceFailed'
-            : 'notifications.unregisterFailed',
-        ),
-      })
+      showError({ message: t('notifications.registerDeviceFailed') })
     } finally {
       setDeviceBusy(false)
     }
   }
 
-  // One switch for both transports: on-device reminders and (on the official
-  // instance) push are the same promise to a user — "tell me about my tasks" —
-  // and two toggles only ever asked them to understand our delivery plumbing.
-  // The local grant is the master, so push failing or being declined leaves
-  // reminders working rather than silently rolling the whole switch back.
+  // If push is declined or fails, local reminders can still work.
   const toggleNotifications = async () => {
     setDeviceBusy(true)
     try {
       if (local.granted) {
-        if (official) await disablePush()
+        if (supportsPush || registered) await disablePush()
         await updateLocal({ granted: false })
         return
       }
@@ -384,7 +342,7 @@ const NotificationSetting = () => {
       // optOut clears the launch-time snackbar too: having answered here is
       // answering the same question it asks.
       await updateLocal({ granted: true, optOut: false })
-      if (official) {
+      if (supportsPush) {
         try {
           await enablePush()
         } catch {
@@ -451,7 +409,6 @@ const NotificationSetting = () => {
         ? await unregisterPushNotifications()
         : (await UnregisterDeviceToken(device.deviceId, null)).ok
       if (!removed) throw new Error('Unable to unregister device')
-      if (isCurrentDevice) setPush(false)
       await refetchDevices()
     } catch {
       showError({ message: t('notifications.unregisterFailed') })
@@ -460,16 +417,29 @@ const NotificationSetting = () => {
     }
   }
 
-  const renderEvent = eventType => (
+  const renderEvent = (eventType, isSummary = false) => (
     <ToggleRow
       key={eventType}
       title={t(`notifications.${events[eventType]}Title`)}
+      hint={
+        isSummary ? t(`notifications.${events[eventType]}Label`) : undefined
+      }
+      locked={
+        isPlanKnown &&
+        !isPlus &&
+        !freeEvents.has(eventType) &&
+        !effective?.[eventType]
+      }
       checked={Boolean(effective?.[eventType])}
       disabled={savingPreference || !notificationPreference}
       onChange={() => {
         const enabled = !effective?.[eventType]
         if (enabled && !isPlus && !freeEvents.has(eventType)) {
-          showPaywall(PAYWALL_REASON.ADVANCED_REMINDERS)
+          showPaywall(
+            isSummary
+              ? PAYWALL_REASON.TASK_SUMMARIES
+              : PAYWALL_REASON.ADVANCED_REMINDERS,
+          )
           return
         }
         savePreference({
@@ -491,59 +461,236 @@ const NotificationSetting = () => {
         id='notifications'
         sx={{ display: 'grid', gap: 2, gridTemplateColumns: 'minmax(0, 1fr)' }}
       >
-        {/* The gate comes before the detail: tuning a profile above a switch
-            that is off is how a user ends up with carefully chosen silence.
-            It stays its own card because it is the only device-scoped control
-            here — the preferences below are account-wide and still govern
-            Telegram, Pushover and webhooks with this device switched off. */}
-        <SettingsRows>
-          <ToggleRow
-            title={t('notifications.enableLabel')}
-            hint={native ? undefined : t('notifications.mobileOnly')}
-            checked={Boolean(local.granted)}
-            disabled={!native || deviceBusy}
-            onChange={toggleNotifications}
-          />
-          {native && local.granted && (
-            <SettingsRow title={t('notifications.testNotification')}>
-              <Button
-                variant='outlined'
-                color='neutral'
-                size='sm'
-                aria-label={t('notifications.testNotification')}
-                loading={testing}
-                onClick={async () => {
-                  setTesting(true)
-                  try {
-                    await LocalNotifications.schedule({
-                      notifications: [
-                        {
-                          title: t('notifications.testNotification'),
-                          body: t('notifications.testNotificationBody'),
-                          id: 1,
-                          schedule: { at: new Date(Date.now() + 2000) },
-                        },
-                      ],
-                    })
-                  } catch {
-                    showError({ message: t('notifications.testFailed') })
-                  } finally {
-                    setTesting(false)
-                  }
-                }}
-              >
-                <SendRounded />
-              </Button>
-            </SettingsRow>
-          )}
-          {/* No push toggle: the master switch above owns it. When it is on
-              but this device isn't reachable, the registered-devices section
-              below is the one place that says so and offers the fix. */}
-        </SettingsRows>
+        {native && (
+          <SettingsRows>
+            <ToggleRow
+              title={t('notifications.onDevice')}
+              checked={Boolean(local.granted)}
+              disabled={deviceBusy || official === undefined}
+              onChange={toggleNotifications}
+            />
+            {local.granted && (
+              <SettingsRow title={t('notifications.testNotification')}>
+                <Button
+                  variant='outlined'
+                  color='neutral'
+                  size='sm'
+                  aria-label={t('notifications.testNotification')}
+                  loading={testing}
+                  onClick={async () => {
+                    setTesting(true)
+                    try {
+                      await LocalNotifications.schedule({
+                        notifications: [
+                          {
+                            title: t('notifications.testNotification'),
+                            body: t('notifications.testNotificationBody'),
+                            id: 1,
+                            schedule: { at: new Date(Date.now() + 2000) },
+                          },
+                        ],
+                      })
+                    } catch {
+                      showError({ message: t('notifications.testFailed') })
+                    } finally {
+                      setTesting(false)
+                    }
+                  }}
+                >
+                  <SendRounded />
+                </Button>
+              </SettingsRow>
+            )}
+          </SettingsRows>
+        )}
 
-        <Box component='section'>
-          <Sheet sx={surfaceSx}>
-            <Box sx={{ px: { xs: 2, sm: 2.5 }, py: 1.5 }}>
+        <SettingsGroup title={t('notifications.summaries')}>
+          <SettingsRows>
+            {summaries.map(([key]) => renderEvent(key, true))}
+            {digestOn && (
+              <SettingsRow
+                id='digest-time-label'
+                title={t('notifications.digestHourLabel')}
+                hint={
+                  userProfile?.timezone?.replace(/_/g, ' ') ||
+                  t('notifications.digestHourHelper')
+                }
+              >
+                <Select
+                  slotProps={{
+                    button: {
+                      'aria-labelledby': 'digest-time-label',
+                      'aria-describedby': 'digest-time-label-hint',
+                    },
+                  }}
+                  value={notificationPreference.digestHour ?? 8}
+                  disabled={savingPreference}
+                  onChange={(_, hour) =>
+                    hour !== null &&
+                    savePreference({ digestHour: Number(hour) })
+                  }
+                  sx={{ minWidth: 112, minHeight: 44 }}
+                >
+                  {Array.from({ length: 24 }, (_, hour) => (
+                    <Option key={hour} value={hour} sx={{ minHeight: 44 }}>
+                      {digestHourLabel(hour)}
+                    </Option>
+                  ))}
+                </Select>
+              </SettingsRow>
+            )}
+          </SettingsRows>
+          {noDelivery && (
+            <Typography
+              role='status'
+              level='body-sm'
+              textColor='text.secondary'
+              sx={{ mt: 1, px: 0.5 }}
+            >
+              {t(
+                supportsPush
+                  ? 'notifications.noDelivery'
+                  : 'notifications.noDeliveryApps',
+              )}
+            </Typography>
+          )}
+        </SettingsGroup>
+
+        <SettingsGroup title={t('notifications.taskAlerts')}>
+          <SettingsRows>
+            {taskGroups.map(group => {
+              const count = group.events.filter(
+                ([key]) => effective?.[key],
+              ).length
+              return (
+                <SettingsDisclosure
+                  key={group.label}
+                  title={t(`notifications.${group.label}`)}
+                  value={
+                    effective &&
+                    (count
+                      ? t('notifications.enabledCount', { count })
+                      : t('common.off'))
+                  }
+                >
+                  <SettingsRows flush>
+                    {group.events.map(([key]) => renderEvent(key))}
+                  </SettingsRows>
+                </SettingsDisclosure>
+              )
+            })}
+          </SettingsRows>
+        </SettingsGroup>
+
+        <SettingsGroup title={t('notifications.deliveryTitle')}>
+          <SettingsRows>
+            {supportsPush &&
+              native &&
+              local.granted &&
+              currentDevice &&
+              deviceTokens &&
+              !registered && (
+                <SettingsRow
+                  title={t('notifications.currentDevice', {
+                    platform:
+                      currentDevice.platform === 'ios' ? 'iOS' : 'Android',
+                    model: currentDevice.model,
+                  })}
+                  hint={t('notifications.currentDeviceNotRegistered')}
+                >
+                  <Button
+                    size='sm'
+                    loading={deviceBusy}
+                    disabled={deviceTokens.length >= 5}
+                    onClick={retryPush}
+                  >
+                    {t(
+                      deviceTokens.length >= 5
+                        ? 'notifications.limitReached'
+                        : 'notifications.registerDevice',
+                    )}
+                  </Button>
+                </SettingsRow>
+              )}
+            {deviceTokens?.length > 0 && (
+              <SettingsDisclosure
+                title={t('notifications.registeredDevices', {
+                  count: deviceTokens.length,
+                })}
+              >
+                <SettingsRows flush>
+                  {deviceTokens.map(device => {
+                    const name =
+                      device.deviceModel ||
+                      `${device.platform === 'ios' ? 'iOS' : 'Android'} ${t('notifications.unknownDevice')}`
+                    return (
+                      <SettingsRow
+                        key={device.id}
+                        title={
+                          <Box
+                            component='span'
+                            sx={{
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: 1,
+                            }}
+                          >
+                            {device.platform === 'ios' ? (
+                              <Apple />
+                            ) : (
+                              <Android />
+                            )}
+                            {name}
+                          </Box>
+                        }
+                        badge={
+                          device.deviceId === currentDevice?.id && (
+                            <Chip size='sm'>
+                              {t('notifications.thisDevice')}
+                            </Chip>
+                          )
+                        }
+                        hint={
+                          device.createdAt &&
+                          t('notifications.deviceCreatedAt', {
+                            date: fmt.date(device.createdAt),
+                          })
+                        }
+                      >
+                        <Button
+                          variant='plain'
+                          color='danger'
+                          size='sm'
+                          loading={removingDevice === device.deviceId}
+                          disabled={removingDevice !== null}
+                          onClick={() => removeDevice(device)}
+                          aria-label={`${t('common.remove')} ${name}`}
+                        >
+                          {t('common.remove')}
+                        </Button>
+                      </SettingsRow>
+                    )
+                  })}
+                </SettingsRows>
+              </SettingsDisclosure>
+            )}
+            <SettingsLinks ids={['notification-integrations']} flush />
+          </SettingsRows>
+        </SettingsGroup>
+
+        <SettingsRows>
+          <SettingsDisclosure
+            title={t('notifications.preset')}
+            value={
+              notificationPreference &&
+              (overrideCount > 0 && profile !== 'custom'
+                ? t('notifications.modifiedPreset', {
+                    preset: t(`notifications.${profiles[profile]}`),
+                  })
+                : t(`notifications.${profiles[profile]}`))
+            }
+          >
+            <Box sx={{ py: 1.5 }}>
               <FormControl
                 disabled={savingPreference || !notificationPreference}
               >
@@ -570,6 +717,8 @@ const NotificationSetting = () => {
                 </Select>
                 <FormHelperText sx={{ mt: 1, display: 'block' }}>
                   {enabledSummary()}
+                  <br />
+                  {t('notifications.presetHint')}
                 </FormHelperText>
               </FormControl>
               {/* Overrides live alongside the profile rather than switching it
@@ -603,221 +752,8 @@ const NotificationSetting = () => {
                 </Box>
               )}
             </Box>
-            <Divider />
-            {/* Nine toggles is the rare case, not the default one: the profile
-                above is the answer for most people. */}
-            <Button
-              variant='plain'
-              color='neutral'
-              onClick={() => setFineTuneToggled(!fineTuneOpen)}
-              aria-expanded={fineTuneOpen}
-              aria-controls='notification-fine-tune'
-              endDecorator={
-                <ExpandMoreRounded
-                  sx={{
-                    transform: fineTuneOpen ? 'rotate(180deg)' : 'none',
-                    transition: 'transform 180ms cubic-bezier(0.22,1,0.36,1)',
-                    '@media (prefers-reduced-motion: reduce)': {
-                      transition: 'none',
-                    },
-                  }}
-                />
-              }
-              sx={{
-                borderRadius: 0,
-                justifyContent: 'space-between',
-                px: { xs: 2, sm: 2.5 },
-                py: 1.75,
-                width: '100%',
-              }}
-            >
-              {t('notifications.fineTune')}
-            </Button>
-            {fineTuneOpen && (
-              <Box id='notification-fine-tune'>
-                {eventGroups.map(group => (
-                  <Box key={group.label}>
-                    <Divider />
-                    {/* Approvals only ever fire for admins and managers, but
-                        the preference is per-user and roles change, so the
-                        toggles don't appear and disappear with a role. */}
-                    <EventGroup label={t(`notifications.${group.label}`)}>
-                      {group.events.map(([eventType], index) => (
-                        <Box key={eventType}>
-                          {index > 0 && (
-                            <Divider sx={{ mx: { xs: 2, sm: 2.5 } }} />
-                          )}
-                          {renderEvent(eventType)}
-                        </Box>
-                      ))}
-                    </EventGroup>
-                  </Box>
-                ))}
-              </Box>
-            )}
-            {digestOn && (
-              <>
-                <Divider />
-                <Box
-                  sx={{
-                    ...rowSx,
-                    flexWrap: 'wrap',
-                  }}
-                >
-                  <Typography level='title-sm' id='digest-time-label'>
-                    {t('notifications.digestHourLabel')}
-                  </Typography>
-                  <Select
-                    aria-labelledby='digest-time-label'
-                    value={notificationPreference?.digestHour ?? 8}
-                    disabled={savingPreference || !notificationPreference}
-                    onChange={(_, hour) =>
-                      hour !== null &&
-                      savePreference({ digestHour: Number(hour) })
-                    }
-                    sx={{ minWidth: 112 }}
-                  >
-                    {Array.from({ length: 24 }, (_, hour) => (
-                      <Option key={hour} value={hour}>
-                        {digestHourLabel(hour)}
-                      </Option>
-                    ))}
-                  </Select>
-                </Box>
-              </>
-            )}
-          </Sheet>
-        </Box>
-
-        <SettingsLinks ids={['notification-integrations']} />
-
-        {official && (
-          <Box component='section'>
-            <SectionHeading
-              title={t('notifications.registeredDevices', {
-                count: deviceTokens?.length ?? 0,
-              })}
-            />
-            <Sheet sx={surfaceSx}>
-              {native && currentDevice && deviceTokens && !registered && (
-                <Box
-                  sx={{ ...rowSx, bgcolor: 'primary.softBg', flexWrap: 'wrap' }}
-                >
-                  <Box sx={{ flex: '1 1 200px' }}>
-                    <Typography level='title-sm'>
-                      {t('notifications.currentDevice', {
-                        platform:
-                          currentDevice.platform === 'ios' ? 'iOS' : 'Android',
-                        model: currentDevice.model,
-                      })}
-                    </Typography>
-                    <Typography
-                      level='body-sm'
-                      textColor='text.secondary'
-                      sx={{ mt: 0.5 }}
-                    >
-                      {t('notifications.currentDeviceNotRegistered')}
-                    </Typography>
-                  </Box>
-                  <Button
-                    size='sm'
-                    loading={deviceBusy}
-                    disabled={deviceTokens.length >= 5}
-                    onClick={() => changePush(true)}
-                  >
-                    {t(
-                      deviceTokens.length >= 5
-                        ? 'notifications.limitReached'
-                        : 'notifications.registerDevice',
-                    )}
-                  </Button>
-                </Box>
-              )}
-              {deviceTokens?.length ? (
-                deviceTokens.map((device, index) => (
-                  <Box key={device.id}>
-                    {index > 0 && <Divider sx={{ mx: { xs: 2, sm: 2.5 } }} />}
-                    <Box sx={{ ...rowSx, flexWrap: 'wrap' }}>
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: 1.5,
-                          minWidth: 0,
-                          flex: '1 1 200px',
-                        }}
-                      >
-                        <Box
-                          sx={{
-                            display: 'grid',
-                            placeItems: 'center',
-                            width: 40,
-                            height: 40,
-                            flexShrink: 0,
-                            borderRadius: 'lg',
-                            bgcolor: 'background.level1',
-                            color: 'text.secondary',
-                          }}
-                        >
-                          {device.platform === 'ios' ? <Apple /> : <Android />}
-                        </Box>
-                        <Box sx={{ minWidth: 0 }}>
-                          <Typography
-                            level='title-sm'
-                            sx={{ overflowWrap: 'anywhere' }}
-                          >
-                            {device.deviceModel ||
-                              `${device.platform === 'ios' ? 'iOS' : 'Android'} ${t('notifications.unknownDevice')}`}
-                          </Typography>
-                          {device.deviceId === currentDevice?.id && (
-                            <Chip
-                              size='sm'
-                              variant='soft'
-                              color='primary'
-                              sx={{ mt: 0.5 }}
-                            >
-                              {t('notifications.thisDevice')}
-                            </Chip>
-                          )}
-                          {device.createdAt && (
-                            <Typography
-                              level='body-xs'
-                              textColor='text.tertiary'
-                              sx={{ mt: 0.5 }}
-                            >
-                              {t('notifications.deviceCreatedAt', {
-                                date: fmt.date(device.createdAt),
-                              })}
-                            </Typography>
-                          )}
-                        </Box>
-                      </Box>
-                      <Button
-                        variant='plain'
-                        color='danger'
-                        size='sm'
-                        loading={removingDevice === device.deviceId}
-                        disabled={removingDevice !== null}
-                        onClick={() => removeDevice(device)}
-                        aria-label={`${t('common.remove')} ${device.deviceModel || device.platform}`}
-                      >
-                        {t('common.remove')}
-                      </Button>
-                    </Box>
-                  </Box>
-                ))
-              ) : (
-                <Typography
-                  level='body-sm'
-                  textColor='text.secondary'
-                  sx={{ px: { xs: 2, sm: 2.5 }, py: 1.5 }}
-                >
-                  {t('notifications.noDevices')}
-                </Typography>
-              )}
-            </Sheet>
-          </Box>
-        )}
+          </SettingsDisclosure>
+        </SettingsRows>
       </Box>
     </SettingsLayout>
   )

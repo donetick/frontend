@@ -1,0 +1,76 @@
+{
+  "redeem": "Utiliser des points",
+  "sections": {
+    "overview": "Aperçu"
+  },
+  "redeemModal": {
+    "redeemButton": "Utiliser",
+    "pointsAvailable_one": "{{count}} point disponible",
+    "pointsAvailable_other": "{{count}} points disponibles",
+    "pointsToRedeem": "Combien ?",
+    "placeholder": "Points",
+    "cannotExceed": "C'est plus que les points disponibles",
+    "quickAdd": "Ajout rapide",
+    "aboutToRedeem": "Tu vas utiliser",
+    "amount_one": "{{count}} point",
+    "amount_other": "{{count}} points",
+    "remaining_one": "{{count}} point restant",
+    "remaining_other": "{{count}} points restants"
+  },
+  "leaderboard": {
+    "titlePoints": "Qui a le plus de points",
+    "titleTasks": "Qui a terminé le plus de tâches",
+    "subtitlePoints": "Points gagnés sur cette période",
+    "subtitleTasks": "Tâches terminées sur cette période",
+    "modePoints": "Points",
+    "modeTasks": "Tâches",
+    "you": "Toi",
+    "tasksAndAvg": "{{tasks}} tâches • environ {{avg}} par tâche",
+    "available": "Disponibles : {{count}}",
+    "points_one": "{{count}} point",
+    "points_other": "{{count}} points"
+  },
+  "tabs": {
+    "short7d": "7 j",
+    "short6m": "6 mois",
+    "shortAll": "Tout",
+    "allTime": "Toute la période",
+    "short30d": "30 j"
+  },
+  "filter": {
+    "title": "Filtrer les points",
+    "timePeriod": "Période :"
+  },
+  "cards": {
+    "available": {
+      "title": "Disponibles",
+      "subtext": "Prêts à être utilisés"
+    },
+    "redeemed": {
+      "title": "Utilisés",
+      "subtext": "Utilisés précédemment"
+    },
+    "total": {
+      "title": "Total",
+      "subtext": "Gagnés sur toute la période"
+    },
+    "period": {
+      "title": "Cette période",
+      "allTime": "Toute la période",
+      "last6Months": "6 derniers mois",
+      "lastDays_one": "{{count}} dernier jour",
+      "lastDays_other": "{{count}} derniers jours"
+    }
+  },
+  "summary": {
+    "selectUser": "Choisir le membre dont tu veux voir les points",
+    "unknownUser": "Utilisateur inconnu",
+    "allTime": "toute la période",
+    "last6Months": "les 6 derniers mois",
+    "lastDays_one": "{{count}} jour",
+    "lastDays_other": "{{count}} jours"
+  },
+  "trend": {
+    "title": "Évolution des points"
+  }
+}

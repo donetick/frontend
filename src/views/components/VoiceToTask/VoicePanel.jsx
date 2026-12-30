@@ -13,6 +13,7 @@ import moment from 'moment'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useLocalization } from '../../../contexts/LocalizationContext'
 import { cardRepeatFields, cardRepeatValue } from '../../../utils/QuickAddDraft'
 import AssigneePickerField from '../AssigneePickerField'
 import DueDatePickerField from '../DueDatePickerField'
@@ -70,6 +71,7 @@ const TaskPreviewCard = ({
   segment,
 }) => {
   const { t } = useTranslation()
+  const { fmt } = useLocalization()
   const [expanded, setExpanded] = useState(false)
   const [draft, setDraft] = useState(segment.text)
   const dueEditRef = useRef(null)
@@ -97,8 +99,14 @@ const TaskPreviewCard = ({
       ? describeFrequency(effective.frequency, t)
       : parsed.frequencyName
   const chips = useMemo(
-    () => buildChips(effective, frequencyLabel, parseCtx, t),
-    [effective, frequencyLabel, parseCtx, t],
+    () =>
+      buildChips(
+        effective,
+        frequencyLabel,
+        { ...parseCtx, formatTime: fmt.time },
+        t,
+      ),
+    [effective, frequencyLabel, parseCtx, fmt.time, t],
   )
 
   const repeatValue = useMemo(() => cardRepeatValue(effective), [effective])

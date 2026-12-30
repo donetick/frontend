@@ -12,9 +12,9 @@ import { useTranslation } from 'react-i18next'
 
 import { TASK_COLOR } from '../../utils/Colors'
 import { activeDueDate, isOverdue } from '../../utils/TaskDates'
-import { homeOverdueFilter } from '../../utils/TaskScope'
+import { HOME_FILTERS, homeTaskFilter } from '../../utils/TaskScope'
 
-// Legacy insights use available-to-me scope. Home overdue links below carry
+// Legacy insights use available-to-me scope. Home links below carry
 // Home's explicit mine/everyone scope instead.
 const MINE_NOT_PENDING_APPROVAL = [
   { type: 'assignee', operator: 'is', value: 'available_for_me' },
@@ -77,7 +77,7 @@ export const INSIGHT_FILTER_DEFS = {
       operator: 'AND',
     },
   },
-  // What Home's "Coming up" triage tile links back into: due tomorrow.
+  // Keep the original unscoped URL available for older links.
   'coming-up': {
     name: 'Coming Up',
     filter: {
@@ -121,9 +121,11 @@ export const INSIGHT_FILTER_DEFS = {
 
 // Home links carry their own scope instead of inheriting the list's last filters.
 for (const scope of ['mine', 'everyone']) {
-  INSIGHT_FILTER_DEFS[`home-overdue-${scope}`] = {
-    name: 'Overdue',
-    filter: homeOverdueFilter(scope),
+  for (const key of Object.keys(HOME_FILTERS)) {
+    INSIGHT_FILTER_DEFS[`home-${key}-${scope}`] = {
+      name: INSIGHT_FILTER_DEFS[key].name,
+      filter: homeTaskFilter(key, scope),
+    }
   }
 }
 
