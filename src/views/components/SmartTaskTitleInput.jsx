@@ -4,6 +4,20 @@ import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import AutocompleteDropdown from '../TestView/AutocompleteDropdown'
+import MatchAction from './quickAdd/MatchAction'
+
+// Keys that only move the caret.
+const CARET_KEYS = [
+  'ArrowDown',
+  'ArrowLeft',
+  'ArrowRight',
+  'ArrowUp',
+  'End',
+  'Home',
+]
+// Lines are a little taller than the boxes of the words on them.
+const TAP_SLOP = 4
+
 const renderHighlightedText = (text, cursorPosition) => {
   const parts = []
   let lastIndex = 0
@@ -50,9 +64,11 @@ const SmartTaskTitleInput = ({
   autoFocus,
   customRenderer,
   inputRef,
+  matches = [],
   onChange,
   onEnterPressed,
   onShiftEnterPressed,
+  onToggleMatch,
   placeholder,
   suggestions,
   value,
@@ -66,6 +82,14 @@ const SmartTaskTitleInput = ({
   const [suggestionTrigger, setSuggestionTrigger] = useState('P')
   const [showSuggestions, setShowSuggestions] = useState(false)
   const [selectedSuggestionIndex, setSelectedSuggestionIndex] = useState(0)
+  const containerRef = useRef(null)
+  // The match whose action is open. It belongs to this exact text, so it never
+  // outlives a change made from outside.
+  const [opened, setOpened] = useState(null)
+  const openMatch =
+    !showSuggestions && opened?.text === value
+      ? matches.find(({ start }) => start === opened.start)
+      : undefined
 
   useEffect(() => {
     // set focus on the input when the component is mounted:
@@ -93,19 +117,20 @@ const SmartTaskTitleInput = ({
     const { selectionStart, value: nextValue } = e.target
     // Only the word at the caret can complete, also when editing mid-text.
     handleSuggestionChange(nextValue.slice(0, selectionStart))
-    onChange(nextValue)
+    onChange(nextValue, selectionStart)
     setCursorPosition(selectionStart)
+    setOpened(null)
   }
 
   const selectSuggestionText = suggestionValue => {
     const newValue = `${value.slice(0, cursorPosition - lastWord.length)}${suggestionValue} ${value.slice(cursorPosition)}`
-    onChange(newValue)
+    const newCursorPosition =
+      cursorPosition - lastWord.length + suggestionValue.length + 1
+    onChange(newValue, newCursorPosition)
     titleInputRef.current.value = newValue
 
     setShowSuggestions(false)
 
-    const newCursorPosition =
-      cursorPosition - lastWord.length + suggestionValue.length + 1
     setCursorPosition(newCursorPosition)
     titleInputRef.current.setSelectionRange(
       newCursorPosition,
@@ -114,6 +139,7 @@ const SmartTaskTitleInput = ({
   }
 
   const handleTextareaKeyDown = e => {
+    if (openMatch) handleActionEscape(e)
     if (showSuggestions) {
       const activeSuggestions = suggestions[suggestionTrigger]
       const currentSuggestions = activeSuggestions.options.filter(option => {
@@ -189,9 +215,62 @@ const SmartTaskTitleInput = ({
     setCursorPosition(currentPos)
   }
 
+  const showAction = match =>
+    setOpened(match ? { start: match.start, text: value } : null)
+
+  // Phones move the caret to the edge of a tapped word, so it doesn't tell
+  // which word that was.
+  const findTappedMatch = ({ clientX, clientY }) =>
+    matches.find(({ start }) =>
+      [
+        ...(dropdownRef.current
+          .querySelector(`[data-start="${start}"]`)
+          ?.getClientRects() || []),
+      ].some(
+        ({ bottom, left, right, top }) =>
+          clientX >= left &&
+          clientX <= right &&
+          clientY >= top - TAP_SLOP &&
+          clientY <= bottom + TAP_SLOP,
+      ),
+    )
+
   const handleTextareaClick = e => {
     const currentPos = e.target.selectionStart
     setCursorPosition(currentPos)
+    const match = findTappedMatch(e)
+    if (match) setShowSuggestions(false)
+    showAction(match)
+  }
+
+  const handleTextareaKeyUp = e => {
+    if (!CARET_KEYS.includes(e.key) || e.nativeEvent.isComposing) return
+    if (showSuggestions) return
+    const { selectionEnd, selectionStart: caret } = e.target
+    setCursorPosition(caret)
+    showAction(
+      caret === selectionEnd &&
+        matches.find(({ end, start }) => start <= caret && caret <= end),
+    )
+  }
+
+  const handleActionEscape = e => {
+    if (e.key !== 'Escape') return
+    // Only the action closes, not the dialog around it.
+    e.preventDefault()
+    e.stopPropagation()
+    titleInputRef.current.focus()
+    setOpened(null)
+  }
+
+  const handleActionClick = () => {
+    titleInputRef.current.focus()
+    setOpened(null)
+    onToggleMatch(openMatch)
+  }
+
+  const handleBlur = e => {
+    if (!e.currentTarget.contains(e.relatedTarget)) setOpened(null)
   }
 
   const handleDisplayClick = e => {
@@ -208,7 +287,11 @@ const SmartTaskTitleInput = ({
   }
 
   return (
-    <div>
+    <div
+      ref={containerRef}
+      style={{ position: 'relative' }}
+      onBlur={handleBlur}
+    >
       <div className='task-input'>
         <textarea
           ref={titleInputRef}
@@ -218,6 +301,7 @@ const SmartTaskTitleInput = ({
           value={value}
           onChange={handleTextareaChange}
           onKeyDown={handleTextareaKeyDown}
+          onKeyUp={handleTextareaKeyUp}
           onClick={handleTextareaClick}
           style={{
             position: 'absolute',
@@ -275,6 +359,18 @@ const SmartTaskTitleInput = ({
           {/* Zero-width space to maintain consistent height */}
           &#8203;
         </div>
+      </div>
+      {/* Outside the input, which clips what sticks out of it. */}
+      <div role='status'>
+        {openMatch && (
+          <MatchAction
+            containerRef={containerRef}
+            match={openMatch}
+            word={value.slice(openMatch.start, openMatch.end)}
+            onClick={handleActionClick}
+            onKeyDown={handleActionEscape}
+          />
+        )}
       </div>
       {showSuggestions && (
         <AutocompleteDropdown

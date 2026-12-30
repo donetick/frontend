@@ -6,6 +6,7 @@ import {
   formatProblem,
   pluralCategoriesFor,
 } from '../scripts/i18n/locale-files.mjs'
+import { getStoredLanguage } from '../src/i18n/storedLanguage.js'
 
 const read = path =>
   readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
@@ -20,9 +21,28 @@ test('the languages in Settings are exactly the ones with files', () => {
   assert.deepEqual([...offered].sort(), folders.sort())
 })
 
+test('saved Spanish (Spain) preferences use the shared Spanish catalog', t => {
+  const previous = globalThis.window
+  t.after(() => {
+    if (previous === undefined) delete globalThis.window
+    else globalThis.window = previous
+  })
+  for (const [saved, expected] of [
+    ['es-ES', 'es'],
+    ['es', 'es'],
+    ['zh-CN', 'zh-CN'],
+    [null, 'en'],
+  ]) {
+    globalThis.window = {
+      localStorage: { getItem: () => JSON.stringify(saved) },
+    }
+    assert.equal(getStoredLanguage(), expected)
+  }
+})
+
 test('every offered language has its dates translated', () => {
   const config = read('src/i18n/config.js')
-  const momentNames = { pt: 'pt-br', 'es-ES': 'es', 'zh-CN': 'zh-cn' }
+  const momentNames = { pt: 'pt-br', 'zh-CN': 'zh-cn' }
   for (const language of offered.filter(code => code !== 'en')) {
     const name = momentNames[language] ?? language
     assert.ok(config.includes(`'moment/dist/locale/${name}'`), language)

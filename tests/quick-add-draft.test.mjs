@@ -301,6 +301,96 @@ test('taking back the typed date leaves a picked repeat one to start from', () =
   assert.equal(day(task.nextDueDate), moment().format('YYYY-MM-DD 23:59:59'))
 })
 
+const NOW = new Date(2030, 4, 1, 8)
+const read = (raw, ...ignored) => {
+  const parsed = parseTaskText(raw, {
+    ignored: ignored.map(word => ({
+      end: raw.indexOf(word) + word.length,
+      start: raw.indexOf(word),
+    })),
+    labels: context.labels,
+    now: NOW,
+  })
+  return {
+    ...parsed,
+    frequency: parsed.repeat?.value ?? null,
+    labelIds: parsed.labels.map(({ id }) => id),
+    raw,
+  }
+}
+const apply = (raw, start = blank()) =>
+  applyParsedText(start, read(raw), {}, context)
+const dismiss = ({ applied, task }, raw, ...words) =>
+  applyParsedText(task, read(raw, ...words), applied, {
+    ...context,
+    keepPicked: true,
+  }).task
+
+test('dismissing a word undoes what it set and keeps it in the name', () => {
+  const task = dismiss(apply('Call April !p2'), 'Call April !p2', 'April')
+  assert.equal(task.name, 'Call April')
+  assert.equal(task.nextDueDate, null)
+  assert.deepEqual(task.notificationMetadata.templates, [])
+  assert.equal(task.priority, 2)
+})
+
+test('dismissing a date brings out the next one, unless one was picked', () => {
+  const text = 'Call April on Monday'
+  const first = apply(text)
+  const withDate = nextDueDate => ({
+    ...first,
+    task: { ...first.task, nextDueDate },
+  })
+  const monday = '2030-05-06 23:59:59'
+  assert.equal(day(dismiss(first, text, 'April').nextDueDate), monday)
+  // Clearing the date came before finding out the word can be dismissed.
+  assert.equal(day(dismiss(withDate(null), text, 'April').nextDueDate), monday)
+
+  const picked = '2030-06-01T10:00:00.000Z'
+  const kept = dismiss(withDate(picked), text, 'April')
+  assert.equal(kept.nextDueDate, picked)
+  assert.equal(kept.name, 'Call April')
+})
+
+test('a picked date keeps its reminders when the typed one goes', () => {
+  const first = apply('Call April')
+  assert.equal(first.task.notificationMetadata.templates.length, 1)
+  const nextDueDate = '2030-06-01T10:00:00.000Z'
+  const task = dismiss(
+    { ...first, task: { ...first.task, nextDueDate } },
+    'Call April',
+    'April',
+  )
+  assert.equal(task.nextDueDate, nextDueDate)
+  assert.equal(task.notification, true)
+  assert.equal(task.notificationMetadata.templates.length, 1)
+})
+
+test('a picked priority stays when another word would set one', () => {
+  const text = '!p1 urgent !p3'
+  const first = apply(text)
+  const task = dismiss(
+    { ...first, task: { ...first.task, priority: 4 } },
+    text,
+    '!p1',
+  )
+  assert.equal(task.priority, 4)
+})
+
+test('dismissing a label leaves the ones added by hand', () => {
+  const text = 'Mop #Home #Bills'
+  const first = apply(text)
+  const byHand = { id: 9, name: 'Mine' }
+  const labelsV2 = [...first.task.labelsV2, byHand]
+  const task = dismiss(
+    { ...first, task: { ...first.task, labelsV2 } },
+    text,
+    '#Home',
+  )
+  assert.deepEqual(task.labelsV2.map(({ id }) => id).sort(), [6, 9])
+  assert.equal(task.name, 'Mop #Home')
+})
+
 // The real parser of both Quick Add and voice, reading text at a fixed time.
 const now = new Date(2030, 4, 1, 10)
 const loadVoiceTask = () => {
@@ -429,3 +519,34 @@ test('the repeat picker of a voice card keeps the limits', () => {
   const card = cardRepeatValue(parseVoiceTask('pills every day 6 times'))
   assert.deepEqual(boundsOf(card).stop, { limit: 6 })
 })
+
+for (const limit of [
+  '6 times',
+  'until june',
+  'for 10 days',
+  'from july to october',
+]) {
+  test(`dismissing "${limit}" keeps the daily repeat and restores the words`, () => {
+    const raw = `water every day starting tomorrow ${limit}`
+    const parsed = parseVoiceTask(raw)
+    const match = parsed.highlights.find(
+      ({ start, end }) => raw.slice(start, end) === limit,
+    )
+    assert.equal(match.type, 'repeat')
+    const first = quickAdd(raw)
+    const ignored = parseVoiceTask(raw, { ignored: [match] })
+    const next = applyParsedText(first.task, ignored, first.applied, {
+      ...context,
+      keepPicked: true,
+    })
+    assert.equal(next.task.name, `water ${limit}`)
+    assert.deepEqual(schedule(next.task), {
+      due: '2030-05-02',
+      season: null,
+      stop: null,
+      type: 'daily',
+    })
+    const restored = quickAdd(raw, next.task, next.applied)
+    assert.deepEqual(schedule(restored.task), schedule(first.task))
+  })
+}

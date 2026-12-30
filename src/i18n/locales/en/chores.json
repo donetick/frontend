@@ -1022,7 +1022,25 @@
     "viewPhoto": "View photo",
     "noDetailsFound": "Nothing found in the photo",
     "analysisFailed": "Couldn't read this photo",
-    "continueManually": "You can fill in the task yourself."
+    "continueManually": "You can fill in the task yourself.",
+    "match": {
+      "dismiss": {
+        "assignee": "Not an assignee",
+        "dueDate": "Not a date",
+        "label": "Not a label",
+        "points": "Not points",
+        "priority": "Not a priority",
+        "repeat": "Not a repeat"
+      },
+      "use": {
+        "assignee": "Use as assignee",
+        "dueDate": "Use as date",
+        "label": "Use as label",
+        "points": "Use as points",
+        "priority": "Use as priority",
+        "repeat": "Use as repeat"
+      }
+    }
   },
   "repeat": {
     "days": {

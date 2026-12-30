@@ -1022,7 +1022,25 @@
     "viewPhoto": "Voir la photo",
     "noDetailsFound": "Rien trouvé dans la photo",
     "analysisFailed": "Impossible de lire cette photo",
-    "continueManually": "Tu peux remplir la tâche toi-même."
+    "continueManually": "Tu peux remplir la tâche toi-même.",
+    "match": {
+      "dismiss": {
+        "assignee": "Ne pas assigner",
+        "dueDate": "Ce n’est pas une date",
+        "label": "Ce n’est pas une étiquette",
+        "points": "Ce ne sont pas des points",
+        "priority": "Ce n’est pas une priorité",
+        "repeat": "Ce n’est pas une répétition"
+      },
+      "use": {
+        "assignee": "Assigner à cette personne",
+        "dueDate": "Utiliser comme date",
+        "label": "Utiliser comme étiquette",
+        "points": "Utiliser comme points",
+        "priority": "Utiliser comme priorité",
+        "repeat": "Utiliser comme répétition"
+      }
+    }
   },
   "repeat": {
     "days": {

@@ -36,11 +36,17 @@ const findRepeat = (text, language, now, ends = []) => {
 /**
  * Reads one line of text as a task. Each finder says which ranges of the text
  * it recognized; those exact ranges are highlighted and left out of the title,
- * so the two always agree.
+ * so the two always agree. Nothing is recognized in the `ignored` ranges.
  */
 export const parseTaskText = (
   text,
-  { labels = [], language = en, members = [], now = new Date() } = {},
+  {
+    ignored = [],
+    labels = [],
+    language = en,
+    members = [],
+    now = new Date(),
+  } = {},
 ) => {
   const highlights = []
   const claim = (type, spans) =>
@@ -50,15 +56,16 @@ export const parseTaskText = (
         .map(span => ({ ...span, type })),
     )
 
-  const label = findLabels(text, labels)
-  const assignee = findAssignees(text, members)
-  const points = findPoints(text, language)
+  const readable = maskSpans(text, ignored)
+  const label = findLabels(readable, labels)
+  const assignee = findAssignees(readable, members)
+  const points = findPoints(readable, language)
   claim('label', label.spans)
   claim('assignee', assignee.spans)
   claim('points', points.spans)
 
   // A label called "daily" or a person called May is not a schedule.
-  const words = maskSpans(text, highlights)
+  const words = maskSpans(readable, highlights)
   const priority = findPriority(words, language)
   const schedule = maskSpans(words, priority.spans)
   const { ends, repeat } = findRepeat(schedule, language, now)

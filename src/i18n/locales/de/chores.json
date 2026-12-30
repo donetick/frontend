@@ -1026,7 +1026,25 @@
     "viewPhoto": "Foto ansehen",
     "noDetailsFound": "Keine Aufgabendetails gefunden",
     "analysisFailed": "Dieses Foto konnte nicht analysiert werden",
-    "continueManually": "Du kannst die Aufgabe weiterhin manuell erstellen."
+    "continueManually": "Du kannst die Aufgabe weiterhin manuell erstellen.",
+    "match": {
+      "dismiss": {
+        "assignee": "Dieser Person nicht zuweisen",
+        "dueDate": "Kein Datum",
+        "label": "Keine Beschriftung",
+        "points": "Keine Punkte",
+        "priority": "Keine Priorität",
+        "repeat": "Keine Wiederholung"
+      },
+      "use": {
+        "assignee": "Dieser Person zuweisen",
+        "dueDate": "Als Datum verwenden",
+        "label": "Als Beschriftung verwenden",
+        "points": "Als Punktzahl verwenden",
+        "priority": "Als Priorität verwenden",
+        "repeat": "Als Wiederholung verwenden"
+      }
+    }
   },
   "repeat": {
     "days": {
