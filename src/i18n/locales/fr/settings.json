@@ -1182,6 +1182,7 @@
     "featureApiTokens": "Connexion à d'autres applications",
     "featureCircle": "Jusqu’à {{plus}} personnes dans ton cercle",
     "featureAutomation": "Plus de façons d'automatiser les tâches",
+    "yearlyPrice": "{{price}} par an",
     "planYearly": "Annuel",
     "reasonAdvancedReminders": "Tu peux programmer un rappel à l’échéance gratuitement. Les rappels avant ou après l’échéance nécessitent Plus.",
     "reasonTaskSummaries": "Avec Donetick Plus, programme des récapitulatifs quotidiens ou hebdomadaires de tes tâches.",

@@ -171,7 +171,7 @@ const TimerDetails = () => {
   const { choreId } = useParams()
   const { data: choreData } = useChore(choreId)
   const permissions = useChorePermissions(choreData?.res)
-  const { fmt } = useLocalization()
+  const { fmt, isRTL } = useLocalization()
   const [timerData, setTimerData] = useState(null)
   const [loading, setLoading] = useState(false)
   const [editingSessions, setEditingSessions] = useState({})
@@ -987,10 +987,15 @@ const TimerDetails = () => {
                                     fontWeight: 550,
                                   }}
                                 >
-                                  {fmt.time(pause.start)}
-                                  {pause.end
-                                    ? ` → ${fmt.time(pause.end)}`
-                                    : ` ${t('timeline.ongoing')}`}
+                                  <bdi>{fmt.time(pause.start)}</bdi>
+                                  {pause.end ? (
+                                    <>
+                                      {isRTL ? ' ← ' : ' → '}
+                                      <bdi>{fmt.time(pause.end)}</bdi>
+                                    </>
+                                  ) : (
+                                    ` ${t('timeline.ongoing')}`
+                                  )}
                                 </Typography>
                                 <Box
                                   sx={{

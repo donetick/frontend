@@ -1186,6 +1186,7 @@
     "featureApiTokens": "חיבור אפליקציות אחרות",
     "featureCircle": "עד ⁨{{plus}}⁩ אנשים במעגל שלך",
     "featureAutomation": "עוד דרכים להפוך משימות לאוטומטיות",
+    "yearlyPrice": "{{price}} לשנה",
     "planYearly": "שנתי",
     "reasonAdvancedReminders": "עם Plus אפשר להגדיר תזכורות לפני המועד ואחריו. עם מסלול חינמי אפשר להגדיר תזכורת במועד המשימה.",
     "reasonTaskSummaries": "עם Plus אפשר לתזמן סיכום יומי ושבועי של המשימות.",

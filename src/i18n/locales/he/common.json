@@ -380,6 +380,8 @@
   "versionInfo": "גרסה ⁨{{version}}⁩ (API: ⁨{{apiVersion}}⁩)",
   "apiVersionUnavailable": "לא זמין",
   "sync": {
+    "serverBanner": "אין חיבור לשרת. השינויים יסונכרנו כשהחיבור יחזור.",
+    "offlineBanner": "אין חיבור לאינטרנט. ייתכן שחלק מהאפשרויות לא יהיו זמינות.",
     "aria": "פתיחת מצב הסנכרון והחיבור",
     "allSynced": "הכול נשמר",
     "willSync": "יסתנכרן כשהחיבור יחזור",

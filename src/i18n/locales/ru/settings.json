@@ -1190,6 +1190,7 @@
     "featureApiTokens": "API-токены для интеграций",
     "featureCircle": "До {{plus}} человек в группе",
     "featureAutomation": "Расширенная автоматизация задач",
+    "yearlyPrice": "{{price}} в год",
     "planYearly": "На год",
     "reasonAdvancedReminders": "Бесплатно можно запланировать напоминание на срок выполнения. Для напоминаний до или после него нужен Plus.",
     "reasonTaskSummaries": "В Plus можно настроить ежедневные и еженедельные сводки по задачам.",
