@@ -5,9 +5,11 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { track } from '../analytics'
+import { useCircleLimits } from '../hooks/useCircleLimits'
 import { useNotification } from '../service/NotificationProvider'
+import { rememberCircleCheckout } from '../utils/CheckoutReturn'
 import {
-  FREE_CIRCLE_MEMBER_LIMIT,
+  DEFAULT_CIRCLE_LIMITS,
   FREE_PROJECT_LIMIT,
   FREE_QUICK_FILTER_LIMIT,
 } from '../utils/entitlements'
@@ -19,6 +21,7 @@ import ModalActions from './common/ModalActions'
 // pitch when the modal is opened from Settings rather than from a blocked action.
 const REASON_KEYS = {
   advanced_reminders: 'subscription.reasonAdvancedReminders',
+  task_summaries: 'subscription.reasonTaskSummaries',
   reminder_channels: 'subscription.reasonReminderChannels',
   history_window: 'subscription.reasonHistoryWindow',
   thing_triggers: 'subscription.reasonThingTriggers',
@@ -31,6 +34,7 @@ const REASON_KEYS = {
 
 const SubscriptionModal = ({ invoker, onClose, open, reason }) => {
   const { t } = useTranslation('settings')
+  const limits = useCircleLimits() ?? DEFAULT_CIRCLE_LIMITS
   const [selectedPlan, setSelectedPlan] = useState('yearly')
   const [isLoading, setIsLoading] = useState(false)
   const { showError } = useNotification()
@@ -46,8 +50,7 @@ const SubscriptionModal = ({ invoker, onClose, open, reason }) => {
   const plans = {
     yearly: {
       price: '$39.00',
-      period: 'year',
-      total: '$39.00/year',
+      priceKey: 'subscription.yearlyPrice',
       // savings: 'Save $20.88',
       // popular: true,
     },
@@ -64,7 +67,7 @@ const SubscriptionModal = ({ invoker, onClose, open, reason }) => {
     t('subscription.featureRichText'),
     t('subscription.featureThingTriggers'),
     t('subscription.featureApiTokens'),
-    t('subscription.featureImageUploads'),
+    t('subscription.featureCircle', { plus: limits.plus }),
     t('subscription.featureAutomation'),
     // 'Unlimited task history',
     // 'Unlimited things history',
@@ -84,6 +87,7 @@ const SubscriptionModal = ({ invoker, onClose, open, reason }) => {
 
       // Redirect to Stripe
       if (data.sessionURL) {
+        rememberCircleCheckout(reason === 'circle_member_limit')
         window.location.href = data.sessionURL
       } else {
         throw new Error('No session URL received')
@@ -108,7 +112,8 @@ const SubscriptionModal = ({ invoker, onClose, open, reason }) => {
         // So the limit copy can never drift from the limits themselves.
         projectLimit: FREE_PROJECT_LIMIT,
         filterLimit: FREE_QUICK_FILTER_LIMIT,
-        memberLimit: FREE_CIRCLE_MEMBER_LIMIT,
+        memberLimit: limits.free,
+        plus: limits.plus,
       })}
       size='lg'
       closeOnBackdrop={!isLoading}
@@ -197,11 +202,7 @@ const SubscriptionModal = ({ invoker, onClose, open, reason }) => {
                 )}
               </Typography>
               <Typography level='body-sm' sx={{ fontWeight: 500, ml: 1 }}>
-                {plan.price}
-                <span style={{ color: '#888', fontWeight: 400 }}>
-                  {' '}
-                  / {plan.period}
-                </span>
+                {t(plan.priceKey, { price: `\u2068${plan.price}\u2069` })}
               </Typography>
             </Box>
             <Box

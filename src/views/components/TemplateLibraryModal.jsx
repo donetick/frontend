@@ -26,20 +26,17 @@ export default function TemplateLibraryModal({
   const [category, setCategory] = useState(
     isTemplateCategory(initialCategory) ? initialCategory : 'all',
   )
-  const [browsingMore, setBrowsingMore] = useState(false)
   const [selected, setSelected] = useState(null)
   // Kept per template, so going back to look at another one loses nothing.
   const [setups, setSetups] = useState({})
-  // Who, where and reminders, shared by every template. Null until something is changed.
-  const [target, setTarget] = useState(null)
   // The row to put people back on when they return from a template.
   const [openedFrom, setOpenedFrom] = useState(null)
   const [busy, setBusy] = useState(false)
   const [footerContainer, setFooterContainer] = useState(null)
   const browserRef = useRef(null)
   useEffect(() => {
-    browserRef.current?.focus({ preventScroll: true })
-  }, [])
+    if (!openedFrom) browserRef.current?.focus({ preventScroll: true })
+  }, [openedFrom])
   // Which surface sent people here is the whole question behind the library's
   // placement, so it is recorded once per opening and carried onto the
   // selection and creation events for a per-entry-point funnel.
@@ -82,6 +79,15 @@ export default function TemplateLibraryModal({
           entryPoint={entryPoint}
           footerContainer={footerContainer}
           initialProjectId={initialProjectId}
+          onAddAnother={() => {
+            // A new routine shouldn't silently inherit the previous
+            // routine's reminders or assignees. Keep other unfinished drafts.
+            setSetups(previous => ({ ...previous, [selected.id]: undefined }))
+            setQuery('')
+            setCategory('all')
+            setOpenedFrom(null)
+            setSelected(null)
+          }}
           onBack={() => setSelected(null)}
           onBusyChange={setBusy}
           onChange={change =>
@@ -91,17 +97,14 @@ export default function TemplateLibraryModal({
             }))
           }
           onClose={onClose}
-          onTargetChange={setTarget}
           onViewTasks={onViewTasks}
           setup={setups[selected.id]}
-          target={target}
           template={selected}
           workspace={workspace}
         />
       ) : (
         <Box ref={browserRef} tabIndex={-1} sx={{ outline: 'none' }}>
           <TemplateBrowser
-            browsingMore={browsingMore}
             category={category}
             entryPoint={entryPoint}
             query={query}
@@ -109,7 +112,6 @@ export default function TemplateLibraryModal({
             onCategoryChange={setCategory}
             onQueryChange={setQuery}
             onSelect={openTemplate}
-            onToggleBrowse={() => setBrowsingMore(value => !value)}
           />
         </Box>
       )}

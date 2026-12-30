@@ -5,8 +5,16 @@ import {
   visibleTaskIndexes,
 } from '../../data/taskTemplates.js'
 import { DEFAULT_TIME, firstMatchingDay } from '../TaskDraft.js'
+import { DAYS, sortWeekdays } from '../WeekdayUtils.js'
 import { resolveTaskImport } from './parseTaskImport.js'
+import {
+  applySeasonDates,
+  intervalStart,
+  seasonalRepeat,
+  taskSeason,
+} from './templateSeason.js'
 
+const localTime = date => moment(date).locale('en').format('HH:mm:ss')
 const defaultName = template => template.document.inputs[0].default
 
 // What someone has changed about one template. Plain data, so the library can
@@ -16,7 +24,15 @@ export function createTemplateSetup(template) {
     names: [defaultName(template)],
     enabled: [],
     selected: visibleTaskIndexes(template),
+    days: template.week?.days,
     repeats: {},
+    season: null,
+    timings: {},
+    spread: template.rotation === 'split',
+    times: {},
+    subtasks: {},
+    withDueDates: true,
+    start: null,
     customTasks: [],
     nameAsLabel: false,
   }
@@ -38,21 +54,63 @@ export function hasNameConflict({ names }) {
 export const templateTaskCount = ({ customTasks, names, selected }) =>
   (selected.length + customTasks.length) * names.length
 
-// Returns `{ tasks, errors }`, ready to create. Custom tasks are named like the
-// template's own, so two cars never produce two identical tasks.
+// School bags and bins go out the evening before the chosen days.
+// A per-task edit takes precedence over the routine's shared days.
+function repeatOnDays(days, offset) {
+  if (days.length === 7) return 'every day'
+  const shifted = days.map(day => DAYS[(DAYS.indexOf(day) + offset + 7) % 7])
+  return 'every ' + sortWeekdays(shifted).join(', ')
+}
+
+// Keep authoring metadata out of the portable task document. Row IDs also
+// keep edits attached when optional groups are added or removed.
+export function templateRows(template, setup) {
+  const rows = visibleTaskIndexes(template, setup.enabled, setup.season).map(
+    index => {
+      const { capability, dayOffset, seasonOnly, time, timing, ...task } =
+        template.document.tasks[index]
+      return {
+        id: `task-${index}`,
+        index,
+        dayOffset,
+        timing,
+        time,
+        checked: setup.selected.includes(index),
+        task: {
+          ...task,
+          title: templateTaskTitle(task),
+          subtasks: setup.subtasks[index] ?? task.subtasks,
+          repeat:
+            setup.repeats[index] ??
+            (dayOffset === undefined
+              ? task.repeat
+              : repeatOnDays(setup.days, dayOffset)),
+        },
+      }
+    },
+  )
+  for (const { id, repeat, title } of setup.customTasks)
+    rows.push({ id, checked: true, task: { repeat, title } })
+
+  const startTime = setup.start ? localTime(setup.start) : null
+  return rows.map(row => ({
+    ...row,
+    timing: setup.season
+      ? (setup.timings[row.id] ?? row.timing ?? 'during')
+      : null,
+    time:
+      setup.times[row.id] ??
+      startTime ??
+      row.time ??
+      template.time ??
+      DEFAULT_TIME,
+  }))
+}
+
 export function resolveTemplateSetup(template, setup) {
-  const chosen = [
-    ...template.document.tasks
-      .map(({ capability, ...task }, index) => ({
-        ...task,
-        title: templateTaskTitle(task),
-        repeat: setup.repeats[index] ?? task.repeat,
-      }))
-      .filter((_, index) => setup.selected.includes(index)),
-    ...setup.customTasks.map(({ repeat, title }) => ({ repeat, title })),
-  ]
+  const chosen = templateRows(template, setup).filter(row => row.checked)
   const named = isTemplateNamed(template, setup)
-  return resolveTaskImport({
+  const resolved = resolveTaskImport({
     inputs: [],
     globalLabels: [],
     // Titles are final here; text people typed is never treated as a template.
@@ -60,52 +118,92 @@ export function resolveTemplateSetup(template, setup) {
     errors: [],
     rows: setup.names.flatMap(value => {
       const name = value.trim()
-      if (!named) return chosen
-      return chosen.map(task =>
-        setup.nameAsLabel
+      return chosen.map(({ task }) => {
+        if (!named) return task
+        return setup.nameAsLabel
           ? { ...task, labels: [name] }
-          : { ...task, title: `${task.title} — ${name}` },
-      )
+          : { ...task, title: `${task.title} — ${name}` }
+      })
     }),
+  })
+  // Only a complete resolution has a one-to-one mapping back to the rows.
+  if (!resolved.errors.length) {
+    resolved.tasks.forEach((task, index) => {
+      const row = chosen[index % chosen.length]
+      task.rowId = row.id
+      task.time = row.time
+      if (row.timing) {
+        const season =
+          row.timing === 'during'
+            ? taskSeason(setup.season, row.dayOffset)
+            : setup.season
+        task.repeat = seasonalRepeat(task.repeat, season, row.timing)
+      }
+    })
+  }
+  return resolved
+}
+
+const atTime = (day, time) => {
+  const [hour, minute, second = 0] = time.split(':').map(Number)
+  return moment(day).set({ hour, minute, second, millisecond: 0 }).toISOString()
+}
+
+// A chosen date starts the whole list, aligned to any specified weekdays.
+// Otherwise daily and weekday tasks start at the next available local time.
+// Longer intervals start one interval out, so a year's upkeep isn't due today.
+export function scheduleTasks(
+  tasks,
+  { now = new Date(), start = null, times = {}, withDueDates = false } = {},
+) {
+  return tasks.map(task => {
+    if (task.dueDate || !task.repeat) return task
+    const { frequency, frequencyMetadata, frequencyType } = task.repeat
+    const time =
+      times[task.rowId] ??
+      (start ? localTime(start) : (task.time ?? DEFAULT_TIME))
+    if (!start && !withDueDates) {
+      return {
+        ...task,
+        repeat: {
+          ...task.repeat,
+          frequencyMetadata: { ...frequencyMetadata, time: atTime(now, time) },
+        },
+      }
+    }
+    const interval = frequencyType === 'interval'
+    const earliest = moment(start ?? now)
+    if (!start && moment(atTime(earliest, time)).isSameOrBefore(now))
+      earliest.add(1, 'day')
+    const wait =
+      !start &&
+      interval &&
+      (frequency !== 1 || frequencyMetadata.unit !== 'days')
+    const day = interval
+      ? intervalStart(
+          task.repeat,
+          earliest,
+          wait ? moment(now).add(frequency, frequencyMetadata.unit) : earliest,
+        )
+      : firstMatchingDay(task.repeat, earliest)
+    return { ...task, dueDate: atTime(day, time) }
   })
 }
 
-const atTime = (day, time) =>
-  moment(`${moment(day).format('YYYY-MM-DD')}T${time}`).toISOString()
-
-/**
- * Dates a template's tasks. With `start` they all begin then, weekday tasks on
- * the first of their days from there on. Without it they have no due date,
- * unless `withDueDates` asks for one: reminders count from a due date and the
- * server sends none without it. Those begin at their next repeat, as if just
- * done, so a template is not all due the day it is added.
- */
-export const scheduleTasks = (
-  tasks,
-  { now = new Date(), start = null, withDueDates = false } = {},
-) =>
-  tasks.map(task => {
-    if (task.dueDate || !task.repeat) return task
-    const { frequency, frequencyMetadata, frequencyType } = task.repeat
-    const isInterval = frequencyType === 'interval'
-    if (start) {
-      const day = isInterval ? start : firstMatchingDay(task.repeat, start)
-      const time = moment(start).format('HH:mm:ss')
-      return { ...task, dueDate: atTime(day, time) }
-    }
-    if (withDueDates) {
-      const day = isInterval
-        ? moment(now).add(frequency, frequencyMetadata.unit)
-        : firstMatchingDay(task.repeat, moment(now).add(1, 'day'))
-      return { ...task, dueDate: atTime(day, DEFAULT_TIME) }
-    }
-    // Later repeats would otherwise land at whatever time it is right now.
-    const time = atTime(now, DEFAULT_TIME)
-    return {
-      ...task,
-      repeat: {
-        ...task.repeat,
-        frequencyMetadata: { ...frequencyMetadata, time },
-      },
-    }
+// Preview and creation use the same first occurrences, including overrides.
+// A reminder always needs a date, even if the routine was initially undated.
+export function prepareTemplateSetup(
+  template,
+  setup,
+  { now, reminders = [] } = {},
+) {
+  const resolved = resolveTemplateSetup(template, setup)
+  const scheduled = scheduleTasks(resolved.tasks, {
+    now,
+    start: setup.start,
+    times: setup.times,
+    withDueDates:
+      setup.withDueDates || Boolean(setup.season) || reminders.length > 0,
   })
+  return { ...resolved, tasks: applySeasonDates(scheduled, resolved.errors) }
+}

@@ -8,53 +8,62 @@ const CLASS_NAMES = {
 }
 
 /**
- * The text as strings and spans, one span per recognized piece. `seen` holds
- * the pieces already shown, so only new ones animate.
+ * The recognized pieces of the text and the ones the user ignored, in order.
+ * `seen` holds the pieces already shown, so only new ones animate.
  */
-export const highlightText = (text, highlights, seen) => {
-  const parts = []
+export const markMatches = (text, highlights, ignored, seen) => {
   const keys = new Set()
-  let last = 0
-  for (const { end, start, type } of highlights) {
-    if (start > last) parts.push(text.slice(last, start))
-    const content = text.slice(start, end)
-    const key = `${type}:${content.toLowerCase()}`
+  const found = highlights.map(highlight => {
+    const { end, start, type } = highlight
+    const key = `${type}:${text.slice(start, end).toLowerCase()}`
     keys.add(key)
+    return { ...highlight, isNew: !seen.has(key) }
+  })
+  const matches = [
+    ...found,
+    ...ignored.map(span => ({ ...span, isIgnored: true })),
+  ].sort((a, b) => a.start - b.start)
+  return { keys, matches }
+}
+
+/**
+ * The matches that still hold while newer text waits to be read: the ones
+ * before the edit, so their colors don't flicker away on every keystroke.
+ */
+export const keepMatches = ({ matches, text }, nextText) => {
+  if (text === nextText) return matches
+  let common = 0
+  while (common < text.length && text[common] === nextText[common]) common++
+  return matches.filter(({ end }) => end <= common)
+}
+
+/**
+ * The text as strings and spans, one span per match. Ignored ones look like
+ * any other text, but can still be found by their `data-start`.
+ */
+export const highlightText = (text, matches) => {
+  const parts = []
+  let last = 0
+  for (const { end, isIgnored, isNew, start, type } of matches) {
+    if (start > last) parts.push(text.slice(last, start))
     parts.push(
       <span
         key={start}
-        className={`${CLASS_NAMES[type]}${seen.has(key) ? '' : ' highlight-appear'}`}
-        style={{
-          textDecoration: 'underline',
-          textDecorationStyle: 'dashed',
-          textDecorationThickness: '2px',
-        }}
+        data-start={start}
+        {...(!isIgnored && {
+          className: `${CLASS_NAMES[type]}${isNew ? ' highlight-appear' : ''}`,
+          style: {
+            textDecoration: 'underline',
+            textDecorationStyle: 'dashed',
+            textDecorationThickness: '2px',
+          },
+        })}
       >
-        {content}
+        {text.slice(start, end)}
       </span>,
     )
     last = end
   }
   if (last < text.length) parts.push(text.slice(last))
-  return { keys, parts }
-}
-
-/**
- * The same parts while newer text waits to be read: spans before the edit stay,
- * so existing colors don't flicker away on every keystroke.
- */
-export const keepHighlights = ({ parts, text }, nextText) => {
-  if (text === nextText) return parts
-  let common = 0
-  while (common < text.length && text[common] === nextText[common]) common++
-
-  const kept = []
-  let length = 0
-  for (const part of parts) {
-    const content = typeof part === 'string' ? part : part.props.children
-    if (length + content.length > common) break
-    kept.push(part)
-    length += content.length
-  }
-  return [...kept, nextText.slice(length)]
+  return parts
 }

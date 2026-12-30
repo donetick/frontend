@@ -1,5 +1,6 @@
 import { generateUUID } from '../UUID.js'
 import { resolveImportAssignment } from './importAssignment.js'
+import { importMessage } from './importMessage.js'
 
 // Descriptions in the portable format are plain text, not executable HTML.
 const escapeHtml = text =>
@@ -31,8 +32,7 @@ export function buildImportPayload(
     who,
   },
 ) {
-  if (!userId)
-    throw new Error('Your profile must finish loading before importing.')
+  if (!userId) throw new Error(importMessage('profile'))
   return {
     name: task.title,
     description:
@@ -48,8 +48,10 @@ export function buildImportPayload(
           ...(task.dueDate ? { time: task.dueDate } : {}),
         }
       : {},
-    // `who` is already in task fields; `assignment` is the importer's own form.
-    ...(who ?? resolveImportAssignment(assignment, userId)),
+    // A shared routine can give each task a different first assignee.
+    ...(typeof who === 'function'
+      ? who(task)
+      : (who ?? resolveImportAssignment(assignment, userId))),
     labelsV2: labelIds.map(id => ({ id: Number(id) })),
     projectId: projectId === 'default' ? null : projectId,
     sectionId: projectId === 'default' ? null : (sectionId ?? null),

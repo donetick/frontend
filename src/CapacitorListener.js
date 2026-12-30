@@ -100,9 +100,7 @@ const handleUrlOpen = (url, isColdStart = false) => {
     setPendingInvite(code)
     const needsOnboarding =
       !hasSeenOnboarding() && !localStorage.getItem('token')
-    // Only the code is carried over. `auto=1` belongs to our own post-auth
-    // redirect (PendingInvite.joinCirclePath); coming from an external link it
-    // would submit the join request without asking.
+    // Carry only the invite code to the confirmation screen.
     const joinPath = code
       ? `/circle/join?code=${encodeURIComponent(code)}`
       : '/circle/join'

@@ -1,4 +1,5 @@
 import { normalizeAssignStrategy } from '../AssignmentRotation.js'
+import { importMessage } from './importMessage.js'
 
 export const IMPORT_ASSIGN_STRATEGIES = [
   'keep_last_assigned',
@@ -20,13 +21,13 @@ export function resolveImportAssignment(assignment, userId) {
     return { assignees: [], assignedTo: null, assignStrategy: 'no_assignee' }
   }
   const userIds = [...new Set(assignment.userIds)]
-  if (!userIds.length) throw new Error('Select at least one assignee.')
+  if (!userIds.length) throw new Error(importMessage('assigneeRequired'))
   const strategy = normalizeAssignStrategy(assignment.strategy)
   if (!IMPORT_ASSIGN_STRATEGIES.includes(strategy))
-    throw new Error('Unsupported assignment strategy.')
+    throw new Error(importMessage('strategy'))
   const assignedTo = assignment.assignedTo ?? userIds[0]
   if (!userIds.includes(assignedTo))
-    throw new Error('Initial assignee must be one of the selected assignees.')
+    throw new Error(importMessage('initialAssignee'))
   return {
     assignees: userIds.map(userId => ({ userId })),
     assignedTo,

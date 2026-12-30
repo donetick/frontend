@@ -20,6 +20,7 @@ import {
   saveDefaultView,
 } from '../../utils/DefaultViewConfig'
 import SettingsLayout from './SettingsLayout'
+import { SettingsSubpages } from './SettingsLinks'
 import SettingsReorderList from './SettingsReorderList'
 import SettingsRow, { SettingsRows } from './SettingsRow'
 import SettingsSection from './SettingsSection'
@@ -92,6 +93,8 @@ const LayoutSettings = () => {
             </Select>
           </SettingsRow>
         </SettingsRows>
+
+        <SettingsSubpages parent='layout' />
 
         {/* No preview: the real bar is on screen and updates as you edit. */}
         {bottomNavEligible && (

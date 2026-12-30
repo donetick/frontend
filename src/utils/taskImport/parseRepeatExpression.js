@@ -1,4 +1,5 @@
 import { findRepeat } from '../taskParser/locales/en/repeat.js'
+import { importMessage } from './importMessage.js'
 
 const WEEKDAY =
   '(?:monday|mon|tuesday|tue|wednesday|wed|thursday|thu|friday|fri|saturday|sat|sunday|sun)'
@@ -21,7 +22,7 @@ export function parseRepeatExpression(
   { referenceDate = new Date() } = {},
 ) {
   if (typeof value !== 'string' || !value.trim()) {
-    throw new Error('Repeat must be a nonempty recurrence phrase.')
+    throw new Error(importMessage('repeatRequired'))
   }
   const expression = value.trim().toLowerCase().replace(/\s+/g, ' ')
   const interval = expression.match(INTERVAL)
@@ -37,9 +38,7 @@ export function parseRepeatExpression(
     (interval && !Number.isSafeInteger(Number(interval[1]))) ||
     (monthDay && (Number(monthDay[1]) < 1 || Number(monthDay[1]) > 31))
   ) {
-    throw new Error(
-      `Unsupported recurrence: "${value}". Use a supported complete phrase, such as "every 2 weeks".`,
-    )
+    throw new Error(importMessage('unsupportedRepeat', { value }))
   }
   const parsed = findRepeat(expression, new Date(referenceDate))
   if (
@@ -47,7 +46,7 @@ export function parseRepeatExpression(
     parsed.span.start !== 0 ||
     parsed.span.end !== expression.length
   ) {
-    throw new Error(`Could not fully parse recurrence: "${value}".`)
+    throw new Error(importMessage('incompleteRepeat', { value }))
   }
   // Keep the same reference-time default as quick add. The payload builder
   // overrides it when the template supplies a first due date.

@@ -5,7 +5,6 @@ import {
   CalendarMonth,
   Check,
   Checklist,
-  Close,
   EventBusy,
   EventNote,
   FilterList,
@@ -23,17 +22,7 @@ import {
 } from '@mui/icons-material'
 import DeleteIcon from '@mui/icons-material/Delete'
 import EditIcon from '@mui/icons-material/Edit'
-import {
-  Box,
-  Button,
-  Card,
-  Chip,
-  Container,
-  IconButton,
-  Input,
-  Sheet,
-  Typography,
-} from '@mui/joy'
+import { Box, Button, Card, Chip, Container, Sheet, Typography } from '@mui/joy'
 import Fuse from 'fuse.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -42,6 +31,7 @@ import { useParams } from 'react-router-dom'
 import EmptyState from '../../components/common/EmptyState'
 import FilterBar from '../../components/common/FilterBar'
 import PermissionDeniedModal from '../../components/common/PermissionDeniedModal'
+import SearchInput from '../../components/common/SearchInput'
 import SwipeActionButton from '../../components/common/SwipeActionButton'
 import { TrailingSwipeActions as TrailingActions } from '../../components/common/SwipeActionTray'
 import SwipeListItem, {
@@ -50,7 +40,6 @@ import SwipeListItem, {
 import { useSortPanelItems } from '../../components/common/useSortPanelItems'
 import PageActions from '../../components/PageActions'
 import PageHeader from '../../components/PageHeader'
-import { useLocalization } from '../../contexts/LocalizationContext'
 import { PAYWALL_REASON, usePaywall } from '../../contexts/PaywallContext'
 import useConfirmationModal from '../../hooks/useConfirmationModal'
 import { useFilter } from '../../hooks/useFilter'
@@ -59,10 +48,8 @@ import {
   useChore,
   useChoreHistory,
   useDeleteChoreHistory,
-  useUpdateChoreHistory,
 } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
-import { useNotification } from '../../service/NotificationProvider'
 import {
   canDeleteChoreHistory,
   canEditChoreHistory,
@@ -77,17 +64,14 @@ import LoadingComponent from '../components/Loading'
 import EditHistoryModal from '../Modals/EditHistoryModal'
 import HistoryDetailModal from '../Modals/HistoryDetailModal'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
-import NoteViewerModal from '../Modals/Inputs/NoteViewerModal'
 import HistoryCard from './HistoryCard'
 import HistorySummary from './HistorySummary'
 
 const ChoreHistory = () => {
   const { t } = useTranslation(['history', 'chores'])
   const { choreId } = useParams()
-  const [isEditModalOpen, setIsEditModalOpen] = useState(false)
   const [editHistory, setEditHistory] = useState(null)
   const { confirmModalConfig, showConfirmation } = useConfirmationModal()
-  const { fmt } = useLocalization()
   const { isPlanKnown, isPlus, showPaywall } = usePaywall()
   // Don't clamp until the plan is actually known — flashing an upgrade card at
   // a paying subscriber is worse than briefly showing a free user everything.
@@ -100,9 +84,7 @@ const ChoreHistory = () => {
       delete: 'historyDelete',
       manage: 'historyManage',
     }[permissionDeniedAction] || 'historyManage'
-  const [noteViewerConfig, setNoteViewerConfig] = useState({ isOpen: false })
   const [detailModalConfig, setDetailModalConfig] = useState({ isOpen: false })
-  const { showError, showSuccess } = useNotification()
   const [searchTerm, setSearchTerm] = useState('')
   const [sortBy, setSortBy] = useState(
     () => localStorage.getItem('choreHistorySortBy') || 'date',
@@ -142,7 +124,6 @@ const ChoreHistory = () => {
   const { data: userProfile, isLoading: isUserLoading } = useUserProfile()
   const { data: circleMembersData, isLoading: isMembersLoading } =
     useCircleMembers()
-  const updateChoreHistory = useUpdateChoreHistory()
   const deleteChoreHistory = useDeleteChoreHistory()
   const { data: pendingCmds } = usePendingCommands(choreId)
 
@@ -380,7 +361,7 @@ const ChoreHistory = () => {
       denyHistoryAction('edit')
       return
     }
-    setIsEditModalOpen(true)
+    setShowMoreInfoId(null)
     setEditHistory(historyEntry)
   }
 
@@ -439,31 +420,14 @@ const ChoreHistory = () => {
 
       <Box sx={{ px: 2 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 2 }}>
-          <Input
+          <SearchInput
             slotProps={{ input: { ref: searchInputRef } }}
             placeholder={t('search.placeholder')}
             value={searchTerm}
             fullWidth
-            sx={{
-              borderRadius: 24,
-              height: 24,
-              borderColor: 'text.disabled',
-              padding: 1,
-            }}
+            sx={{ flex: 1 }}
             onChange={handleSearchChange}
-            startDecorator={<Search />}
-            endDecorator={
-              searchTerm && (
-                <IconButton
-                  variant='plain'
-                  size='sm'
-                  onClick={handleSearchClose}
-                  sx={{ borderRadius: '50%' }}
-                >
-                  <Close />
-                </IconButton>
-              )
-            }
+            onClear={handleSearchClose}
           />
           <PageActions
             count={activeFilterCount}
@@ -581,16 +545,6 @@ const ChoreHistory = () => {
                     })
                   }}
                   pendingCommands={pendingByHistoryId[historyEntry.id] || []}
-                  onViewNote={notes => {
-                    setNoteViewerConfig({
-                      isOpen: true,
-                      title: t('noteViewer.updatedAt', {
-                        date: fmt.dateTime(historyEntry.updatedAt),
-                      }),
-                      content: notes,
-                      onClose: () => setNoteViewerConfig({ isOpen: false }),
-                    })
-                  }}
                   onToggleActions={() => {
                     const id = historyEntry.id || index
                     if (showMoreInfoId === id) {
@@ -646,76 +600,15 @@ const ChoreHistory = () => {
           `common:permissionDenied.${permissionDeniedContext}Description`,
         )}
       />
-      <EditHistoryModal
-        config={{
-          isOpen: isEditModalOpen,
-          onClose: () => {
-            setIsEditModalOpen(false)
-            setEditHistory(null)
-          },
-          onSave: updated => {
-            if (!editHistory?.id) return
-            updateChoreHistory.mutate(
-              {
-                choreId,
-                historyId: editHistory.id,
-                historyData: {
-                  performedAt: updated.performedAt,
-                  dueDate: updated.dueDate,
-                  notes: updated.notes,
-                },
-              },
-              {
-                onSuccess: data => {
-                  setIsEditModalOpen(false)
-                  setEditHistory(null)
-                  if (data?.queued) {
-                    showSuccess({
-                      title: t('toast.updateQueued.title'),
-                      message: t('toast.updateQueued.message'),
-                    })
-                  } else {
-                    showSuccess({
-                      title: t('toast.updated.title'),
-                    })
-                  }
-                },
-                onError: error => {
-                  console.error('Failed to update chore history:', error)
-                },
-              },
-            )
-          },
-          onDelete: () => {
-            if (!editHistory?.id) return
-            deleteChoreHistory.mutate(
-              {
-                choreId,
-                historyId: editHistory.id,
-              },
-              {
-                onSuccess: data => {
-                  setIsEditModalOpen(false)
-                  setEditHistory(null)
-                  if (data?.queued) {
-                    showSuccess({
-                      title: t('toast.deleteQueued.title'),
-                      message: t('toast.deleteQueued.message'),
-                    })
-                  } else {
-                    showSuccess({
-                      title: t('toast.deleted.title'),
-                    })
-                  }
-                },
-              },
-            )
-          },
-        }}
-        historyRecord={editHistory}
-      />
+      {editHistory && (
+        <EditHistoryModal
+          choreId={choreId}
+          choreName={choreData?.res?.name}
+          historyRecord={editHistory}
+          onClose={() => setEditHistory(null)}
+        />
+      )}
       <ConfirmationModal config={confirmModalConfig} />
-      <NoteViewerModal config={noteViewerConfig} />
       <HistoryDetailModal config={detailModalConfig} />
     </Container>
   )

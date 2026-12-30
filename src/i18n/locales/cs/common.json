@@ -502,7 +502,7 @@
   },
   "circleSetup": {
     "inviteTitle": "Přiveďte svou partu",
-    "inviteSubtitle": "Každý, kdo se připojí k vašemu kruhu, vidí stejné úkoly, střídá se na řadě a vše se automaticky synchronizuje.",
+    "inviteSubtitle": "Pozvi ostatní ke sdílení úkolů a schval jejich žádosti na hlavní stránce.",
     "joinTitle": "Připojit se ke kruhu",
     "joinSubtitle": "Zadejte kód, který jste dostali, a my odešleme žádost o připojení — vlastník kruhu ji jen musí schválit.",
     "continue": "Pokračovat",
@@ -510,7 +510,7 @@
     "joinButton": "Připojit se ke kruhu",
     "back": "Zpět",
     "codeCopied": "Kód zkopírován do schránky",
-    "linkCopied": "Odkaz zkopírován do schránky",
+    "linkCopied": "Pozvánka a odkaz zkopírovány",
     "alreadyMember": "Už jste členem tohoto kruhu",
     "joinFailed": "Připojení ke kruhu se nezdařilo"
   },
@@ -519,7 +519,7 @@
     "incompleteTitle": "Odkaz s pozvánkou je neúplný",
     "incompleteSubtitle": "V tomto odkazu s pozvánkou chybí kód. Požádejte osobu, která vás pozvala, o nový odkaz.",
     "goToDonetick": "Přejít na Donetick",
-    "signedOutSubtitle": "Pro pokračování se přihlaste nebo si vytvořte účet Donetick. Po přihlášení odešleme vaši žádost o připojení.",
+    "signedOutSubtitle": "Přihlas se nebo si vytvoř účet a zkontroluj pozvánku. Žádost musí schválit správce kruhu.",
     "signIn": "Přihlásit se",
     "createAccount": "Vytvořit účet",
     "sendingTitle": "Odesíláme vaši žádost",

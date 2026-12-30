@@ -1,12 +1,10 @@
 import {
   Adjust,
-  CancelRounded,
   CheckBox,
   Edit,
   HelpOutline,
   History,
   QueryBuilder,
-  SearchRounded,
   Warning,
 } from '@mui/icons-material'
 import {
@@ -17,7 +15,6 @@ import {
   Container,
   Grid,
   IconButton,
-  Input,
   Table,
   Tooltip,
   Typography,
@@ -27,6 +24,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
+import SearchInput from '../components/common/SearchInput'
 import { useNotification } from '../service/NotificationProvider'
 import { GetAllUsers, GetChores, MarkChoreComplete } from '../utils/Fetcher'
 import { activeDueDate } from '../utils/TaskDates'
@@ -35,10 +33,10 @@ import DateModal from './Modals/Inputs/DateModal'
 
 // enum for chore status:
 const CHORE_STATUS = {
-  NO_DUE_DATE: 'No due date',
-  DUE_SOON: 'Soon',
-  DUE_NOW: 'Due',
-  OVER_DUE: 'Overdue',
+  NO_DUE_DATE: 'group.noDueDate',
+  DUE_SOON: 'overview.soon',
+  DUE_NOW: 'overview.due',
+  OVER_DUE: 'group.overdue',
 }
 
 const ChoresOverview = () => {
@@ -137,7 +135,7 @@ const ChoresOverview = () => {
           display='flex'
           gap={2}
         >
-          <Input
+          <SearchInput
             placeholder={t('overview.search')}
             value={search}
             onChange={e => {
@@ -150,24 +148,11 @@ const ChoresOverview = () => {
               })
               setFilteredChores(newChores)
             }}
-            endDecorator={
-              search !== '' ? (
-                <Button
-                  variant='text'
-                  onClick={() => {
-                    setSearch('')
-                    setFilteredChores(chores)
-                  }}
-                >
-                  <CancelRounded />
-                </Button>
-              ) : (
-                <Button variant='text'>
-                  <SearchRounded />
-                </Button>
-              )
-            }
-          ></Input>
+            onClear={() => {
+              setSearch('')
+              setFilteredChores(chores)
+            }}
+          />
         </Grid>
         <Grid item sm={6} justifyContent={'flex-end'} display={'flex'} gap={2}>
           <Button
@@ -197,7 +182,7 @@ const ChoresOverview = () => {
               {/* cirular icon if the chore is due will be red else yellow: */}
               <td>
                 <Chip color={getChoreStatusColor(chore)}>
-                  {getChoreStatus(chore)}
+                  {t(getChoreStatus(chore))}
                 </Chip>
               </td>
               <td
@@ -327,7 +312,7 @@ const ChoresOverview = () => {
         }}
         onSave={date => {
           if (activeUserId === null) {
-            alert('Please select a performer')
+            alert(t('overview.choosePerformer'))
             return
           }
           MarkChoreComplete(choreId, null, date, activeUserId)

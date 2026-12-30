@@ -67,6 +67,7 @@ const ChoreModals = ({
               permissions.edit ||
               modalChore.assignees?.some(a => a.userId === member.userId),
           )}
+          canEdit={permissions.edit}
           assignedTo={modalChore.assignedTo}
           title={t('modals.delegate')}
           onClose={onClose}

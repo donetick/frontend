@@ -1,7 +1,7 @@
 {
   "name": "donetick",
   "private": true,
-  "version": "1.2.86",
+  "version": "1.2.89",
   "type": "module",
   "engines": {
     "node": ">=20.0.0",
@@ -38,6 +38,9 @@
     "android": "npm run build && npx cap sync android",
     "ios": "npm run build && npx cap sync ios",
     "android:dev": "npx cap run android --live-reload",
+    "android:apk": "bash scripts/dev-apk.sh",
+    "android:apk:lan": "bash scripts/dev-apk.sh --lan",
+    "android:apk:usb": "bash scripts/dev-apk.sh --usb",
     "cap": "npm run build && npx cap sync",
     "bump": "node bump-version.js patch",
     "bump:minor": "node bump-version.js minor",
@@ -94,6 +97,7 @@
     "browser-image-compression": "^2.0.2",
     "capacitor-plugin-safe-area": "^5.0.0",
     "chrono-node": "^2.7.7",
+    "dompurify": "^3.4.13",
     "dotenv": "^16.4.5",
     "esm": "^3.2.25",
     "event-source-polyfill": "^1.0.31",

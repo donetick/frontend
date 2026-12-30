@@ -1,6 +1,7 @@
 import i18n from 'i18next'
 import moment from 'moment'
 
+import { formatIntl, WEEKDAY_MONTH_DAY } from './IntlFormat'
 import { DAYS, sortWeekdays } from './WeekdayUtils'
 
 // These helpers are plain functions shared by several cards, so they read
@@ -108,9 +109,12 @@ export const formatDueDate = (date, timeFormat = 'h:mm A') => {
   const due = moment(date)
   const isDateOnly = due.format('HH:mm:ss') === '23:59:59'
   const literal = key => `[${i18n.t(key, { ns: 'common' }).replace(/]/g, '')}]`
-  const absolute = due.isSame(moment(), 'year')
-    ? 'ddd, MMM D'
-    : 'ddd, MMM D, YYYY'
+  // Moment reads its calendar results as tokens. Escape the localized date.
+  const absolute = () =>
+    `[${formatIntl(due.toDate(), {
+      ...WEEKDAY_MONTH_DAY,
+      year: due.isSame(moment(), 'year') ? undefined : 'numeric',
+    })}]`
   const day = due.calendar(null, {
     sameDay: literal('calendar.today'),
     nextDay: literal('calendar.tomorrow'),
@@ -143,6 +147,12 @@ export const getDueDateChipColor = (nextDueDate, chore) => {
   return 'neutral'
 }
 
+// Spanish calendar dates use the cardinal number (el 30, not el 30º).
+export const formatRepeatDay = day =>
+  moment.locale().split('-')[0] === 'es'
+    ? String(day)
+    : moment.localeData().ordinal(day)
+
 export const getRecurrentChipText = chore => {
   // if chore.frequencyMetadata is type string then parse it otherwise assigned to the metadata:
   const metadata =
@@ -152,7 +162,6 @@ export const getRecurrentChipText = chore => {
 
   const shortWeekday = day => moment().day(weekdayIndex(day)).format('ddd')
   const shortMonth = month => moment().month(monthIndex(month)).format('MMM')
-  const ordinal = n => moment.localeData().ordinal(n)
 
   switch (chore.frequencyType) {
     case 'once':
@@ -177,7 +186,7 @@ export const getRecurrentChipText = chore => {
       return days.map(shortWeekday).join(', ')
     }
     case 'day_of_the_month': {
-      const day = ordinal(chore.frequency)
+      const day = formatRepeatDay(chore.frequency)
       const months = (metadata?.months || MONTHS)
         .filter(m => monthIndex(m) >= 0)
         .sort((a, b) => monthIndex(a) - monthIndex(b))

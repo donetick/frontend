@@ -56,6 +56,7 @@ import {
   newTask,
   toTaskRequest,
 } from '../../utils/TaskDraft'
+import { moveSpans, restoreSpan } from '../../utils/taskParser/ignored'
 import { generateUUID } from '../../utils/UUID'
 import DraftDescription from '../ChoreEdit/detail/DraftDescription'
 import TaskFiles from '../ChoreEdit/detail/TaskFiles'
@@ -65,7 +66,11 @@ import { useTaskDraft } from '../ChoreEdit/detail/useTaskDraft'
 import { useTaskFiles } from '../ChoreEdit/detail/useTaskFiles'
 import { useLabels } from '../Labels/LabelQueries'
 import { useProjects, useProjectSections } from '../Projects/ProjectQueries'
-import { highlightText, keepHighlights } from './quickAdd/highlightText'
+import {
+  highlightText,
+  keepMatches,
+  markMatches,
+} from './quickAdd/highlightText'
 import PhotoAnalysis, { PhotoProgress } from './quickAdd/PhotoAnalysis'
 import QuickAddChips from './quickAdd/QuickAddChips'
 import ScanPanel from './ScanToTask/ScanPanel'
@@ -191,9 +196,14 @@ const QuickAddForm = ({
       ),
   })
 
-  const [text, setText] = useState(initialText)
+  // `ignored` are the ranges of this exact text that are just words, so the two
+  // only ever change together.
+  const [{ ignored, text }, setTitle] = useState({
+    ignored: [],
+    text: initialText,
+  })
   // Lags behind `text` while typing, see READ_DELAY_MS.
-  const [highlighted, setHighlighted] = useState({ parts: [], text: '' })
+  const [highlighted, setHighlighted] = useState({ matches: [], text: '' })
   const [sheet, setSheet] = useState(null)
   const descriptionRef = useRef(null)
   const [showSubTasks, setShowSubTasks] = useState(false)
@@ -242,44 +252,63 @@ const QuickAddForm = ({
     [members, project],
   )
 
-  const readText = value => {
-    const context = { isPlus, labels, project }
-    const parsed = parseVoiceTask(value, {
+  const parseTitle = (value, ignoredSpans) =>
+    parseVoiceTask(value, {
+      ignored: ignoredSpans,
       members: people,
       userLabels: labels,
     })
-    const next = applyParsedText(
-      latest.current,
-      parsed,
-      applied.current,
-      context,
-    )
+
+  const readText = (value, ignoredSpans, { keepPicked = false } = {}) => {
+    const context = { isPlus, labels, project }
+    const parsed = parseTitle(value, ignoredSpans)
+    const next = applyParsedText(latest.current, parsed, applied.current, {
+      ...context,
+      keepPicked,
+    })
     applied.current = next.applied
     replace(next.task)
-    const { keys, parts } = highlightText(
+    const { keys, matches } = markMatches(
       value,
       parsed.highlights,
+      ignoredSpans,
       seenHighlights.current,
     )
     seenHighlights.current = keys
-    setHighlighted({ parts, text: value })
+    setHighlighted({ matches, text: value })
     return context
   }
 
   /** Puts text in the title and reads it right away. */
   const fillText = value => {
-    setText(value)
-    return readText(value)
+    setTitle({ ignored: [], text: value })
+    return readText(value, [])
+  }
+
+  const editText = (value, caret) =>
+    setTitle(current => ({
+      ignored: moveSpans(current.ignored, current.text, value, caret),
+      text: value,
+    }))
+
+  /** Makes a match just a word, or the other way around. */
+  const toggleMatch = ({ end, isIgnored, repeatPart, start, type }) => {
+    const span = { end, repeatPart, start, type }
+    const next = isIgnored
+      ? restoreSpan(ignored, span, spans => parseTitle(text, spans).highlights)
+      : [...ignored, span]
+    setTitle({ ignored: next, text })
+    readText(text, next, { keepPicked: !isIgnored })
   }
 
   const handlers = useRef({})
   useEffect(() => {
     const timer = setTimeout(
-      () => handlers.current.readText(text),
+      () => handlers.current.readText(text, ignored),
       READ_DELAY_MS,
     )
     return () => clearTimeout(timer)
-  }, [text, labels, people])
+  }, [text, ignored, labels, people])
 
   const setDueDay = date =>
     save(current =>
@@ -462,8 +491,8 @@ const QuickAddForm = ({
     applied.current = {}
     seenHighlights.current = new Set()
     source.current = 'quick_add'
-    setText('')
-    setHighlighted({ parts: [], text: '' })
+    setTitle({ ignored: [], text: '' })
+    setHighlighted({ matches: [], text: '' })
     setAttachments([])
     setDraftId(generateUUID())
     setShowSubTasks(false)
@@ -473,7 +502,7 @@ const QuickAddForm = ({
 
   /** The draft as it stands, including anything still being typed. */
   const finishDraft = () => {
-    readText(text)
+    readText(text, ignored)
     flushSubTask.current?.()
     return {
       attachments,
@@ -684,6 +713,7 @@ const QuickAddForm = ({
     [labels, people, queryClient, t],
   )
 
+  const matches = keepMatches(highlighted, text)
   const showForm = !showVoice && !scan
   const canScan = isNativeScanner && aiAvailable
   const openScan = () => setScan({ standalone: false })
@@ -907,9 +937,11 @@ const QuickAddForm = ({
               inputRef={titleRef}
               value={text}
               placeholder={t('taskEditor.whatNeedsToBeDone')}
-              customRenderer={keepHighlights(highlighted, text)}
+              customRenderer={highlightText(text, matches)}
+              matches={matches}
               suggestions={suggestions}
-              onChange={setText}
+              onChange={editText}
+              onToggleMatch={toggleMatch}
               // The fast way to add several tasks in a row.
               onEnterPressed={() => submit(true)}
               onShiftEnterPressed={() => descriptionRef.current?.focus()}

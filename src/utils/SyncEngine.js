@@ -16,6 +16,7 @@ import {
   UnArchiveChore,
   UpdateChoreHistory,
   UpdateDueDate,
+  UpdatePlannedFor,
 } from './Fetcher'
 import { syncOfflineImages } from './ImageCache'
 import { offlineDB } from './OfflineDB'
@@ -290,6 +291,10 @@ class SyncEngine {
         response = await DeleteChoreHistory(choreId, historyId)
         break
       }
+
+      case CommandType.PLAN_CHORE:
+        response = await UpdatePlannedFor(cmd.payload)
+        break
 
       case CommandType.RESCHEDULE_CHORE: {
         const { dueDate, id } = cmd.payload

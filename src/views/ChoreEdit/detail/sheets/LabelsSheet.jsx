@@ -1,8 +1,9 @@
-import { Add, Search } from '@mui/icons-material'
-import { Box, Button, Checkbox, Input, List, ListItem } from '@mui/joy'
+import { Add } from '@mui/icons-material'
+import { Box, Button, Checkbox, List, ListItem } from '@mui/joy'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import SearchInput from '../../../../components/common/SearchInput'
 import { filterLabels, sortLabels } from '../../../../utils/LabelPickerOptions'
 import { isSystemLabel } from '../../../../utils/Labels'
 import HiddenLabelIndicator from '../../../components/HiddenLabelIndicator'
@@ -50,12 +51,11 @@ const LabelsSheet = ({ onClose, onSave, task }) => {
         }}
       >
         {known.size >= SEARCH_FROM && (
-          <Input
+          <SearchInput
+            onClear={() => setQuery('')}
             placeholder={t('search.placeholder')}
-            startDecorator={<Search />}
             value={query}
             onChange={event => setQuery(event.target.value)}
-            slotProps={{ input: { 'aria-label': t('search.placeholder') } }}
             sx={{ mb: 1 }}
           />
         )}

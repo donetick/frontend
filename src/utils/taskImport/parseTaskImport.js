@@ -1,3 +1,4 @@
+import { importMessage } from './importMessage.js'
 import { parseRepeatExpression } from './parseRepeatExpression.js'
 import {
   missingInputValues,
@@ -32,18 +33,15 @@ const object = value =>
   value && typeof value === 'object' && !Array.isArray(value)
 const assertFields = (value, fields) => {
   for (const field of Object.keys(value)) {
-    if (!fields.has(field)) throw new Error(`Unknown field: ${field}.`)
+    if (!fields.has(field))
+      throw new Error(importMessage('unknownField', { field }))
   }
 }
 
 function parseDue(value) {
-  if (typeof value !== 'string')
-    throw new Error('Due must be a quoted date or ISO timestamp.')
+  if (typeof value !== 'string') throw new Error(importMessage('dueQuoted'))
   const day = value.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T)/)
-  if (!day)
-    throw new Error(
-      'Due must use YYYY-MM-DD or an ISO timestamp with an offset.',
-    )
+  if (!day) throw new Error(importMessage('dueFormat'))
   const [, year, month, date] = day.map(Number)
   const check = new Date(0)
   check.setUTCFullYear(year, month - 1, date)
@@ -52,7 +50,7 @@ function parseDue(value) {
     check.getUTCMonth() !== month - 1 ||
     check.getUTCDate() !== date
   ) {
-    throw new Error('Due contains an invalid calendar date.')
+    throw new Error(importMessage('invalidDate'))
   }
   if (value.length === 10) {
     const local = new Date(`${value}T23:59:59`)
@@ -64,9 +62,7 @@ function parseDue(value) {
     ) ||
     !Number.isFinite(Date.parse(value))
   ) {
-    throw new Error(
-      'Timed due dates must include Z or an explicit timezone offset.',
-    )
+    throw new Error(importMessage('timeZone'))
   }
   return new Date(value).toISOString()
 }
@@ -76,38 +72,37 @@ function parsePriority(value) {
   if (typeof value === 'string' && /^p[1-4]$/i.test(value.trim()))
     return Number(value.trim().slice(1))
   if (Number.isInteger(value) && value >= 0 && value <= 4) return value
-  throw new Error('Priority must be an integer from 0 to 4 or P1, P2, P3, P4.')
+  throw new Error(importMessage('priority'))
 }
 
 function parseSubtasks(task) {
   const fields = ['subtasks', 'subTasks', 'checklist'].filter(field =>
     Object.hasOwn(task, field),
   )
-  if (fields.length > 1)
-    throw new Error('Use only one of subtasks, subTasks, or checklist.')
+  if (fields.length > 1) throw new Error(importMessage('subtaskFields'))
   const value = task[fields[0]]
   if (absent(value)) return []
   if (
     !Array.isArray(value) ||
     value.some(name => typeof name !== 'string' || !name.trim())
   )
-    throw new Error('Subtasks/checklist must be a list of nonempty titles.')
+    throw new Error(importMessage('subtaskList'))
   return value.map(name => name.trim())
 }
 
 function parseTask(task, key, referenceDate) {
-  if (!object(task)) throw new Error('Each task must be an object.')
+  if (!object(task)) throw new Error(importMessage('taskObject'))
   assertFields(task, TASK_FIELDS)
   if (typeof task.title !== 'string' || !task.title.trim())
-    throw new Error('Title is required.')
+    throw new Error(importMessage('titleRequired'))
   if (!absent(task.description) && typeof task.description !== 'string')
-    throw new Error('Description must be text.')
+    throw new Error(importMessage('descriptionText'))
   if (
     !absent(task.labels) &&
     (!Array.isArray(task.labels) ||
       task.labels.some(label => typeof label !== 'string' || !label.trim()))
   ) {
-    throw new Error('Labels must be a list of nonempty names.')
+    throw new Error(importMessage('labels'))
   }
   const repeat = absent(task.repeat)
     ? null
@@ -118,9 +113,7 @@ function parseTask(task, key, referenceDate) {
   if (!dueDate && repeat?.dueDate) {
     const day = task.repeat.match(/^\s*(\d+)/)?.[1]
     if (day && new Date(repeat.dueDate).getDate() !== Number(day)) {
-      throw new Error(
-        'This month has no such day. Supply an explicit first due date.',
-      )
+      throw new Error(importMessage('monthDay'))
     }
   }
   if (
@@ -131,9 +124,7 @@ function parseTask(task, key, referenceDate) {
     if (
       new Date(dueDate).getDate() !== Number(task.repeat.match(/^\s*(\d+)/)[1])
     ) {
-      throw new Error(
-        'First due date must match the day in the monthly repeat.',
-      )
+      throw new Error(importMessage('monthlyMismatch'))
     }
   }
   if (dueDate && repeat?.result.frequencyType === 'days_of_the_week') {
@@ -146,7 +137,7 @@ function parseTask(task, key, referenceDate) {
         day => day.toLowerCase() === weekday,
       )
     ) {
-      throw new Error('First due date must match a weekday in the repeat.')
+      throw new Error(importMessage('weekdayMismatch'))
     }
     const occurrences = repeat.result.frequencyMetadata.occurrences
     if (occurrences) {
@@ -157,9 +148,7 @@ function parseTask(task, key, referenceDate) {
         !occurrences.includes(nth) &&
         !(occurrences.includes(-1) && nextWeek.getMonth() !== first.getMonth())
       ) {
-        throw new Error(
-          'First due date must match the occurrence in the repeat.',
-        )
+        throw new Error(importMessage('occurrenceMismatch'))
       }
     }
   }
@@ -190,7 +179,7 @@ export function parseTaskImportDocument(text, { format = 'template' } = {}) {
   }
   try {
     if (new TextEncoder().encode(text).length > MAX_IMPORT_BYTES)
-      throw new Error('Import is too large (maximum 256 KB).')
+      throw new Error(importMessage('tooLarge'))
     if (format === 'lines') {
       document.rows = text
         .split(/\r?\n/)
@@ -201,14 +190,14 @@ export function parseTaskImportDocument(text, { format = 'template' } = {}) {
         .map(title => ({ title }))
     } else if (format === 'template') {
       const parsed = JSON.parse(text)
-      if (!object(parsed)) throw new Error('Expected a DoneTick JSON document.')
+      if (!object(parsed)) throw new Error(importMessage('document'))
       assertFields(parsed, DOCUMENT_FIELDS)
       if (parsed.format !== 'donetick' || ![1, 2].includes(parsed.version))
-        throw new Error('Expected format: donetick and version: 1 or 2.')
+        throw new Error(importMessage('format'))
       if (parsed.version === 1 && !absent(parsed.inputs))
-        throw new Error('Inputs require version: 2.')
+        throw new Error(importMessage('inputVersion'))
       if (!absent(parsed.title) && typeof parsed.title !== 'string')
-        throw new Error('Template title must be text.')
+        throw new Error(importMessage('templateTitle'))
       document.title = parsed.title?.trim() || ''
       document.interpolate = parsed.version === 2
       document.inputs = parseInputs(parsed.inputs)
@@ -219,20 +208,27 @@ export function parseTaskImportDocument(text, { format = 'template' } = {}) {
             label => typeof label !== 'string' || !label.trim(),
           )
         )
-          throw new Error('Global labels must be a list of nonempty names.')
+          throw new Error(importMessage('globalLabels'))
         document.globalLabels = parsed.labels.map(label => label.trim())
       }
       document.rows = parsed.tasks
     } else {
-      throw new Error('Unknown import format.')
+      throw new Error(importMessage('unknownFormat'))
     }
     if (!Array.isArray(document.rows) || !document.rows.length)
-      throw new Error('Add at least one task.')
+      throw new Error(importMessage('empty'))
     if (document.rows.length > MAX_IMPORT_TASKS)
-      throw new Error(`Import at most ${MAX_IMPORT_TASKS} tasks at a time.`)
+      throw new Error(importMessage('taskLimit', { limit: MAX_IMPORT_TASKS }))
   } catch (error) {
     document.rows = []
-    document.errors.push({ row: null, instance: null, message: error.message })
+    document.errors.push({
+      row: null,
+      instance: null,
+      message:
+        error instanceof SyntaxError
+          ? importMessage('invalidJson')
+          : error.message,
+    })
   }
   return document
 }
@@ -252,7 +248,7 @@ export function resolveTaskImport(
     errors.push({
       row: null,
       instance: null,
-      message: `Import at most ${MAX_IMPORT_TASKS} tasks at a time.`,
+      message: importMessage('taskLimit', { limit: MAX_IMPORT_TASKS }),
     })
     return { tasks, errors, warnings: [] }
   }
@@ -262,7 +258,7 @@ export function resolveTaskImport(
       errors.push({
         row: null,
         instance,
-        message: `Provide a value for: ${missing.join(', ')}.`,
+        message: importMessage('missingValues', { names: missing.join(', ') }),
       })
       return
     }
@@ -314,9 +310,7 @@ export function resolveImportLabels(tasks, labels) {
       label => label.name.trim().toLowerCase() === name.toLowerCase(),
     )
     if (matches.length > 1)
-      throw new Error(
-        `Multiple labels match "${name}". Rename the label in your template.`,
-      )
+      throw new Error(importMessage('ambiguousLabel', { name }))
     if (matches.length) resolved.set(name, matches[0].id)
     else missing.add(name)
   }

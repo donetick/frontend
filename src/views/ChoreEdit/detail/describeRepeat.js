@@ -1,6 +1,7 @@
-import moment from 'moment'
-
-import { getRecurrentChipText } from '../../../utils/ChoreCardHelpers'
+import {
+  formatRepeatDay,
+  getRecurrentChipText,
+} from '../../../utils/ChoreCardHelpers'
 import { getTaskKind, TASK_KIND } from '../../../utils/TaskDetail'
 import { DAYS, sortWeekdays } from '../../../utils/WeekdayUtils'
 
@@ -46,7 +47,7 @@ export const describeRepeat = (chore, t) => {
   }
   if (type === 'day_of_the_month' && metadata?.months?.length === 12) {
     return t('taskPage.repeat.presets.monthly', {
-      day: moment.localeData().ordinal(chore.frequency),
+      day: formatRepeatDay(chore.frequency),
     })
   }
   return getRecurrentChipText(chore)

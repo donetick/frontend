@@ -20,6 +20,11 @@
   "activeWork": "Active",
   "breakTime": "Breaks",
   "workSessions": "Sessions",
+  "duration": {
+    "seconds": "{{seconds}}s",
+    "minutesSeconds": "{{minutes}}m {{seconds}}s",
+    "hoursMinutes": "{{hours}}h {{minutes}}m"
+  },
   "timeline": {
     "started": "Started: {{time}}",
     "ended": "Ended: {{time}}",

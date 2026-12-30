@@ -275,13 +275,13 @@ function App() {
 
       <AuthProvider>
         <SSEProvider>
-          <GlobalSearchProvider>
-            <KeyboardShortcutScopeProvider>
+          <KeyboardShortcutScopeProvider>
+            <GlobalSearchProvider>
               <PaywallProvider>
                 <AppContent />
               </PaywallProvider>
-            </KeyboardShortcutScopeProvider>
-          </GlobalSearchProvider>
+            </GlobalSearchProvider>
+          </KeyboardShortcutScopeProvider>
         </SSEProvider>
       </AuthProvider>
     </div>

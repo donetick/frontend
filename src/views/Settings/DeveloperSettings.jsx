@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
+import { useLocalization } from '../../contexts/LocalizationContext'
 import { networkManager } from '../../hooks/NetworkManager'
 import useConfirmationModal from '../../hooks/useConfirmationModal'
 import { useSSEContext } from '../../hooks/useSSEContext'
@@ -30,9 +31,22 @@ import BulkTaskImportModal from '../components/BulkTaskImportModal'
 import FeedbackModal from '../Modals/FeedbackModal'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import PolicyUpdateModal from '../Modals/PolicyUpdateModal'
+import SettingsLayout from './SettingsLayout'
 
 const DeveloperSettings = () => {
   const { t } = useTranslation('settings')
+  return (
+    <SettingsLayout title={t('overview.sections.developer.title')}>
+      <DeveloperTools />
+    </SettingsLayout>
+  )
+}
+
+const DeveloperTools = () => {
+  const { t } = useTranslation('settings')
+  const { fmt } = useLocalization()
+  const diagnostic = (key, options) =>
+    t(`developer.diagnostics.${key}`, options)
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const { confirmModalConfig, showConfirmation } = useConfirmationModal()
@@ -213,8 +227,8 @@ const DeveloperSettings = () => {
   }, [accessTokenExpiry, refreshTokenExpiry, getDebugInfo])
 
   const formatTimeLeft = milliseconds => {
-    if (milliseconds === null) return 'N/A'
-    if (milliseconds === 0) return 'Expired'
+    if (milliseconds === null) return diagnostic('unavailable')
+    if (milliseconds === 0) return diagnostic('expired')
 
     const totalSeconds = Math.floor(milliseconds / 1000)
     const days = Math.floor(totalSeconds / 86400)
@@ -223,10 +237,12 @@ const DeveloperSettings = () => {
     const seconds = totalSeconds % 60
 
     const parts = []
-    if (days > 0) parts.push(`${days}d`)
-    if (hours > 0) parts.push(`${hours}h`)
-    if (minutes > 0) parts.push(`${minutes}m`)
-    if (seconds > 0 || parts.length === 0) parts.push(`${seconds}s`)
+    if (days > 0) parts.push(diagnostic('duration.days', { count: days }))
+    if (hours > 0) parts.push(diagnostic('duration.hours', { count: hours }))
+    if (minutes > 0)
+      parts.push(diagnostic('duration.minutes', { count: minutes }))
+    if (seconds > 0 || parts.length === 0)
+      parts.push(diagnostic('duration.seconds', { count: seconds }))
 
     return parts.join(' ')
   }
@@ -260,13 +276,13 @@ const DeveloperSettings = () => {
       } else {
         showNotification({
           type: 'error',
-          message: `Token refresh failed: ${result.error}`,
+          message: diagnostic('tokenRefreshFailed', { error: result.error }),
         })
       }
     } catch (error) {
       showNotification({
         type: 'error',
-        message: `Token refresh error: ${error.message}`,
+        message: diagnostic('tokenRefreshFailed', { error: error.message }),
       })
     } finally {
       setIsRefreshing(false)
@@ -299,13 +315,16 @@ const DeveloperSettings = () => {
         const error = await response.text()
         showNotification({
           type: 'error',
-          message: `Refresh token endpoint failed: ${response.status} ${error}`,
+          message: diagnostic('endpointFailed', {
+            status: response.status,
+            error,
+          }),
         })
       }
     } catch (error) {
       showNotification({
         type: 'error',
-        message: `Refresh token endpoint error: ${error.message}`,
+        message: diagnostic('endpointError', { error: error.message }),
       })
     } finally {
       setIsRefreshingDirect(false)
@@ -327,13 +346,13 @@ const DeveloperSettings = () => {
       setScheduledNotifications(sorted)
       showNotification({
         type: 'success',
-        message: `Loaded ${sorted.length} scheduled notifications`,
+        message: diagnostic('notificationsLoaded', { count: sorted.length }),
       })
     } catch (error) {
       console.error('Error loading scheduled notifications:', error)
       showNotification({
         type: 'error',
-        message: `Error loading notifications: ${error.message}`,
+        message: diagnostic('notificationsFailed', { error: error.message }),
       })
     } finally {
       setIsLoadingNotifications(false)
@@ -342,8 +361,8 @@ const DeveloperSettings = () => {
 
   const handleResetDatabaseAndResync = async () => {
     showConfirmation(
-      'This will clear local offline data and pending commands, then start a full sync from the beginning. Continue?',
-      'Clear Local DB & Re-Sync',
+      diagnostic('resetConfirm'),
+      diagnostic('resetTitle'),
       async () => {
         setIsResettingSync(true)
         try {
@@ -364,23 +383,22 @@ const DeveloperSettings = () => {
           } else {
             showNotification({
               type: 'warning',
-              message:
-                'Database cleared. Full sync did not run (likely offline or already syncing).',
+              message: diagnostic('resetIncomplete'),
             })
           }
         } catch (error) {
           console.error('Failed to reset database and resync:', error)
           showNotification({
             type: 'error',
-            message: `Reset/resync failed: ${error.message}`,
+            message: diagnostic('resetFailed', { error: error.message }),
           })
         } finally {
           await refreshSyncDiagnostics()
           setIsResettingSync(false)
         }
       },
-      'Clear & Re-Sync',
-      'Cancel',
+      diagnostic('resetAction'),
+      t('common:cancel'),
       'danger',
     )
   }
@@ -400,7 +418,7 @@ const DeveloperSettings = () => {
     await refreshFeedbackEligibility()
     showNotification({
       type: 'success',
-      message: 'Next visit to Tasks will show the prompt after ~4s',
+      message: diagnostic('feedbackNext'),
     })
   }
 
@@ -408,7 +426,7 @@ const DeveloperSettings = () => {
     await resetPolicyUpdate()
     showNotification({
       type: 'success',
-      message: 'Next visit to Tasks will show the policy notice after ~1.5s',
+      message: diagnostic('policyNext'),
     })
   }
 
@@ -417,7 +435,7 @@ const DeveloperSettings = () => {
     await refreshFeedbackEligibility()
     showNotification({
       type: 'success',
-      message: 'Feedback state cleared (completions, cooldown, opt-out)',
+      message: diagnostic('feedbackReset'),
     })
   }
 
@@ -427,8 +445,8 @@ const DeveloperSettings = () => {
     showNotification({
       type: requested ? 'success' : 'warning',
       message: requested
-        ? 'Review requested. The OS decides whether to actually show it.'
-        : 'Not available — native platform only.',
+        ? diagnostic('reviewRequested')
+        : diagnostic('reviewNativeOnly'),
     })
   }
 
@@ -446,22 +464,16 @@ const DeveloperSettings = () => {
   }
 
   const formatDateTime = timestamp => {
-    if (!timestamp) return 'N/A'
-    return new Date(timestamp).toLocaleString()
+    if (!timestamp) return diagnostic('unavailable')
+    return fmt.dateTime(timestamp)
   }
 
   return (
-    <div className='grid gap-4 py-4' id='developer'>
+    <div className='grid gap-4' id='developer'>
       {bulkImportOpen && (
         <BulkTaskImportModal onClose={() => setBulkImportOpen(false)} />
       )}
-      <Typography level='h3'>Developer Settings</Typography>
-      <Divider />
-      <Typography level='body-md'>
-        {t('developer.intro')}
-        state. This information is useful for debugging and development
-        purposes.
-      </Typography>
+      <Typography level='body-sm'>{t('developer.intro')}</Typography>
 
       <Card variant='outlined'>
         <Typography level='title-lg'>{t('chores:bulkImport.title')}</Typography>
@@ -472,12 +484,12 @@ const DeveloperSettings = () => {
 
       {import.meta.env.DEV && (
         <Card variant='outlined'>
-          <Typography level='title-lg'>Onboarding</Typography>
+          <Typography level='title-lg'>{diagnostic('previewTitle')}</Typography>
           <Typography level='body-sm'>
-            Go through every onboarding screen. Nothing you do there is saved.
+            {diagnostic('previewDescription')}
           </Typography>
           <Button onClick={() => navigate('/debug/onboarding')}>
-            Open onboarding preview
+            {diagnostic('previewOpen')}
           </Button>
         </Card>
       )}
@@ -493,7 +505,7 @@ const DeveloperSettings = () => {
               gap: 1,
             }}
           >
-            <Typography level='title-lg'>Authentication Tokens</Typography>
+            <Typography level='title-lg'>{diagnostic('authTokens')}</Typography>
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
               <Button
                 size='sm'
@@ -503,7 +515,7 @@ const DeveloperSettings = () => {
                 loading={isRefreshing}
                 disabled={isRefreshing || isRefreshingDirect}
               >
-                Refresh Token
+                {diagnostic('refreshToken')}
               </Button>
               <Button
                 size='sm'
@@ -514,14 +526,14 @@ const DeveloperSettings = () => {
                 loading={isRefreshingDirect}
                 disabled={isRefreshing || isRefreshingDirect}
               >
-                Call Refresh Endpoint
+                {diagnostic('refreshEndpoint')}
               </Button>
             </Box>
           </Box>
 
           <Box>
             <Typography level='title-sm' mb={1}>
-              Access Token
+              {diagnostic('accessToken')}
             </Typography>
             <Box
               sx={{
@@ -531,14 +543,16 @@ const DeveloperSettings = () => {
                 flexWrap: 'wrap',
               }}
             >
-              <Typography level='body-sm'>Time Left:</Typography>
+              <Typography level='body-sm'>{diagnostic('timeLeft')}</Typography>
               <Chip color={getExpiryStatus(timeLeft.access)} variant='soft'>
                 {formatTimeLeft(timeLeft.access)}
               </Chip>
             </Box>
             {accessTokenExpiry && (
               <Typography level='body-xs' sx={{ mt: 0.5 }} color='neutral'>
-                Expires: {new Date(accessTokenExpiry).toLocaleString()}
+                {diagnostic('expires', {
+                  time: fmt.dateTime(accessTokenExpiry),
+                })}
               </Typography>
             )}
           </Box>
@@ -547,7 +561,7 @@ const DeveloperSettings = () => {
 
           <Box>
             <Typography level='title-sm' mb={1}>
-              Refresh Token
+              {diagnostic('refreshTokenLabel')}
             </Typography>
             {isNativePlatform ? (
               <>
@@ -559,7 +573,9 @@ const DeveloperSettings = () => {
                     flexWrap: 'wrap',
                   }}
                 >
-                  <Typography level='body-sm'>Time Left:</Typography>
+                  <Typography level='body-sm'>
+                    {diagnostic('timeLeft')}
+                  </Typography>
                   <Chip
                     color={getExpiryStatus(timeLeft.refresh)}
                     variant='soft'
@@ -569,7 +585,9 @@ const DeveloperSettings = () => {
                 </Box>
                 {refreshTokenExpiry && (
                   <Typography level='body-xs' sx={{ mt: 0.5 }} color='neutral'>
-                    Expires: {new Date(refreshTokenExpiry).toLocaleString()}
+                    {diagnostic('expires', {
+                      time: fmt.dateTime(refreshTokenExpiry),
+                    })}
                   </Typography>
                 )}
               </>
@@ -584,13 +602,14 @@ const DeveloperSettings = () => {
 
       <Card variant='outlined'>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <Typography level='title-lg'>Platform Information</Typography>
+          <Typography level='title-lg'>{diagnostic('platformInfo')}</Typography>
 
           <Box>
             <Typography level='body-sm'>
-              Platform:{' '}
+              {diagnostic('platform')}
+              {': '}
               <Chip variant='soft' size='sm'>
-                {isNativePlatform ? 'Native' : 'Web'}
+                {isNativePlatform ? diagnostic('native') : diagnostic('web')}
               </Chip>
             </Typography>
           </Box>
@@ -608,33 +627,41 @@ const DeveloperSettings = () => {
               gap: 1,
             }}
           >
-            <Typography level='title-lg'>Sync & Network Diagnostics</Typography>
+            <Typography level='title-lg'>
+              {diagnostic('syncNetwork')}
+            </Typography>
             <Button
               size='sm'
               variant='soft'
               startDecorator={<Refresh />}
               onClick={refreshSyncDiagnostics}
             >
-              Refresh
+              {t('common:refresh')}
             </Button>
           </Box>
 
           <Divider />
 
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-            <Typography level='title-sm'>Network Status</Typography>
+            <Typography level='title-sm'>
+              {diagnostic('networkStatus')}
+            </Typography>
             <Typography level='body-sm'>
-              Connection:{' '}
+              {diagnostic('connection')}
+              {': '}
               <Chip
                 size='sm'
                 variant='soft'
                 color={syncDiagnostics.isOnline ? 'success' : 'danger'}
               >
-                {syncDiagnostics.isOnline ? 'Online' : 'Offline'}
+                {syncDiagnostics.isOnline
+                  ? diagnostic('online')
+                  : diagnostic('offline')}
               </Chip>
             </Typography>
             <Typography level='body-sm'>
-              Device Network:{' '}
+              {diagnostic('deviceNetwork')}
+              {': '}
               <Chip
                 size='sm'
                 variant='soft'
@@ -647,54 +674,65 @@ const DeveloperSettings = () => {
                 }
               >
                 {syncDiagnostics.isNetworkOn === false
-                  ? 'Disconnected'
+                  ? t('advanced.realtime.status.disconnected')
                   : syncDiagnostics.isNetworkOn === true
-                    ? 'Connected'
-                    : 'Unknown'}
+                    ? t('advanced.realtime.status.connected')
+                    : diagnostic('unknown')}
               </Chip>
             </Typography>
             <Typography level='body-xs' color='neutral'>
-              Offline Since: {formatDateTime(syncDiagnostics.offlineSince)}
+              {diagnostic('offlineSince', {
+                time: formatDateTime(syncDiagnostics.offlineSince),
+              })}
             </Typography>
             <Typography level='body-xs' color='neutral'>
-              Last Network Check: {formatDateTime(syncDiagnostics.lastChecked)}
+              {diagnostic('lastNetworkCheck', {
+                time: formatDateTime(syncDiagnostics.lastChecked),
+              })}
             </Typography>
           </Box>
 
           <Divider />
 
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-            <Typography level='title-sm'>Sync Offset Information</Typography>
+            <Typography level='title-sm'>{diagnostic('syncOffset')}</Typography>
             <Typography level='body-sm'>
-              Sync Cursor:{' '}
+              {diagnostic('syncCursor')}
+              {': '}
               <Chip size='sm' variant='soft'>
-                {syncDiagnostics.cursor ?? 'N/A'}
+                {syncDiagnostics.cursor ?? diagnostic('unavailable')}
               </Chip>
             </Typography>
             <Typography level='body-sm'>
-              Last Sync:{' '}
+              {diagnostic('lastSync')}
+              {': '}
               <Chip size='sm' variant='soft' color='primary'>
                 {formatDateTime(syncDiagnostics.lastSync)}
               </Chip>
             </Typography>
             <Typography level='body-sm'>
-              Sync State:{' '}
+              {diagnostic('syncState')}
+              {': '}
               <Chip
                 size='sm'
                 variant='soft'
                 color={syncDiagnostics.syncing ? 'warning' : 'success'}
               >
-                {syncDiagnostics.syncing ? 'Syncing' : 'Idle'}
+                {syncDiagnostics.syncing
+                  ? t('common:sync.syncing')
+                  : diagnostic('idle')}
               </Chip>
             </Typography>
             <Typography level='body-sm'>
-              Pending Commands:{' '}
+              {diagnostic('pendingCommands')}
+              {': '}
               <Chip size='sm' variant='soft' color='warning'>
                 {syncDiagnostics.pendingCount}
               </Chip>
             </Typography>
             <Typography level='body-sm'>
-              Failed Commands:{' '}
+              {diagnostic('failedCommands')}
+              {': '}
               <Chip
                 size='sm'
                 variant='soft'
@@ -705,7 +743,7 @@ const DeveloperSettings = () => {
             </Typography>
             {syncDiagnostics.syncError && (
               <Typography level='body-sm' color='danger'>
-                Sync Error: {syncDiagnostics.syncError}
+                {diagnostic('syncError', { error: syncDiagnostics.syncError })}
               </Typography>
             )}
           </Box>
@@ -713,10 +751,9 @@ const DeveloperSettings = () => {
           <Divider />
 
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-            <Typography level='title-sm'>Recovery Actions</Typography>
+            <Typography level='title-sm'>{diagnostic('recovery')}</Typography>
             <Typography level='body-xs' color='warning'>
-              Clears local offline cache, sync cursor, and queued commands, then
-              re-syncs from the beginning.
+              {diagnostic('recoveryHint')}
             </Typography>
             <Box>
               <Button
@@ -727,7 +764,7 @@ const DeveloperSettings = () => {
                 loading={isResettingSync}
                 disabled={isResettingSync || syncDiagnostics.syncing}
               >
-                Clear DB & Full Re-Sync
+                {diagnostic('resetAction')}
               </Button>
             </Box>
           </Box>
@@ -745,33 +782,38 @@ const DeveloperSettings = () => {
               gap: 1,
             }}
           >
-            <Typography level='title-lg'>Feedback & Review Prompt</Typography>
+            <Typography level='title-lg'>{diagnostic('feedback')}</Typography>
             <Button
               size='sm'
               variant='soft'
               startDecorator={<Refresh />}
               onClick={refreshFeedbackEligibility}
             >
-              Refresh
+              {t('common:refresh')}
             </Button>
           </Box>
 
           <Divider />
 
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-            <Typography level='title-sm'>Prompt Eligibility</Typography>
+            <Typography level='title-sm'>
+              {diagnostic('promptEligibility')}
+            </Typography>
             <Typography level='body-sm'>
-              Would auto-show:{' '}
+              {diagnostic('autoShow')}
+              {': '}
               <Chip
                 size='sm'
                 variant='soft'
                 color={feedbackEligibility?.eligible ? 'success' : 'neutral'}
               >
-                {feedbackEligibility?.eligible ? 'Yes' : 'No'}
+                {feedbackEligibility?.eligible
+                  ? t('common:yes')
+                  : t('common:no')}
               </Chip>
               {feedbackEligibility?.forced && (
                 <Chip size='sm' variant='soft' color='warning' sx={{ ml: 1 }}>
-                  Forced
+                  {diagnostic('forced')}
                 </Chip>
               )}
             </Typography>
@@ -789,27 +831,33 @@ const DeveloperSettings = () => {
           <Divider />
 
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-            <Typography level='title-sm'>State</Typography>
+            <Typography level='title-sm'>{diagnostic('state')}</Typography>
             <Typography level='body-sm'>
-              Completions counted:{' '}
+              {diagnostic('completions')}
+              {': '}
               <Chip size='sm' variant='soft'>
-                {feedbackEligibility?.state?.completions ?? 'N/A'}
+                {feedbackEligibility?.state?.completions ??
+                  diagnostic('unavailable')}
               </Chip>
             </Typography>
             <Typography level='body-sm'>
-              Last sentiment:{' '}
+              {diagnostic('lastSentiment')}
+              {': '}
               <Chip size='sm' variant='soft'>
-                {feedbackEligibility?.state?.lastSentiment ?? 'None'}
+                {feedbackEligibility?.state?.lastSentiment ??
+                  diagnostic('none')}
               </Chip>
             </Typography>
             <Typography level='body-sm'>
-              Dismissals:{' '}
+              {diagnostic('dismissals')}
+              {': '}
               <Chip size='sm' variant='soft'>
                 {feedbackEligibility?.state?.dismissCount ?? 0}
               </Chip>
             </Typography>
             <Typography level='body-sm'>
-              Opted out:{' '}
+              {diagnostic('optedOut')}
+              {': '}
               <Chip
                 size='sm'
                 variant='soft'
@@ -817,32 +865,42 @@ const DeveloperSettings = () => {
                   feedbackEligibility?.state?.optedOut ? 'danger' : 'success'
                 }
               >
-                {feedbackEligibility?.state?.optedOut ? 'Yes' : 'No'}
+                {feedbackEligibility?.state?.optedOut
+                  ? t('common:yes')
+                  : t('common:no')}
               </Chip>
             </Typography>
             <Typography level='body-xs' color='neutral'>
-              Last prompted:{' '}
-              {formatDateTime(feedbackEligibility?.state?.lastPromptedAt)}
+              {diagnostic('lastPrompted', {
+                time: formatDateTime(
+                  feedbackEligibility?.state?.lastPromptedAt,
+                ),
+              })}{' '}
               {feedbackEligibility?.state?.lastPromptedVersion
-                ? ` on ${feedbackEligibility.state.lastPromptedVersion}`
+                ? diagnostic('onVersion', {
+                    version: feedbackEligibility.state.lastPromptedVersion,
+                  })
                 : ''}
             </Typography>
             <Typography level='body-xs' color='neutral'>
-              Review requested:{' '}
-              {formatDateTime(feedbackEligibility?.state?.reviewRequestedAt)}
+              {diagnostic('reviewAt', {
+                time: formatDateTime(
+                  feedbackEligibility?.state?.reviewRequestedAt,
+                ),
+              })}
             </Typography>
             <Typography level='body-xs' color='neutral'>
-              Current version: {feedbackEligibility?.version ?? 'N/A'} · Webhook{' '}
-              {isFeedbackSubmissionConfigured()
-                ? 'configured'
-                : 'NOT configured (submissions log to console)'}
+              {diagnostic(
+                isFeedbackSubmissionConfigured() ? 'webhookOn' : 'webhookOff',
+                {
+                  version:
+                    feedbackEligibility?.version ?? diagnostic('unavailable'),
+                },
+              )}
             </Typography>
             {isRawChatWebhookConfigured() && (
               <Typography level='body-xs' color='danger'>
-                VITE_FEEDBACK_WEBHOOK_URL points straight at a Discord/Slack
-                webhook. Discord rejects that with 50006, and the URL ships
-                inside the public bundle — deploy workers/feedback and point the
-                variable at the Worker.
+                {diagnostic('webhookWarning')}
               </Typography>
             )}
           </Box>
@@ -850,10 +908,9 @@ const DeveloperSettings = () => {
           <Divider />
 
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-            <Typography level='title-sm'>Actions</Typography>
+            <Typography level='title-sm'>{t('common:actions')}</Typography>
             <Typography level='body-xs' color='neutral'>
-              &quot;Force next prompt&quot; bypasses every gate, then open My
-              Chores to see the automatic trigger.
+              {diagnostic('forceHint')}
             </Typography>
             <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
               <Button
@@ -861,7 +918,7 @@ const DeveloperSettings = () => {
                 variant='soft'
                 onClick={() => setFeedbackModalOpen(true)}
               >
-                Open Flow
+                {diagnostic('openFeedback')}
               </Button>
               <Button
                 size='sm'
@@ -869,7 +926,7 @@ const DeveloperSettings = () => {
                 color='neutral'
                 onClick={handleForceFeedbackPrompt}
               >
-                Force Next Prompt
+                {diagnostic('forcePrompt')}
               </Button>
               <Button
                 size='sm'
@@ -879,7 +936,7 @@ const DeveloperSettings = () => {
                 onClick={handleRequestStoreReview}
                 disabled={!isNativePlatform}
               >
-                Request Store Review
+                {diagnostic('requestReview')}
               </Button>
               <Button
                 size='sm'
@@ -887,7 +944,7 @@ const DeveloperSettings = () => {
                 color='danger'
                 onClick={handleResetFeedbackState}
               >
-                Reset State
+                {diagnostic('resetFeedback')}
               </Button>
             </Box>
           </Box>
@@ -896,12 +953,10 @@ const DeveloperSettings = () => {
 
       <Card variant='outlined'>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <Typography level='title-lg'>Policy Update Notice</Typography>
+          <Typography level='title-lg'>{diagnostic('policyTitle')}</Typography>
           <Divider />
           <Typography level='body-sm' color='neutral'>
-            Shown once per POLICY_VERSION to accounts created before the policy
-            effective date. &quot;Force Next Prompt&quot; clears the
-            acknowledgement, then open My Chores to see the automatic trigger.
+            {diagnostic('policyHint')}
           </Typography>
           <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
             <Button
@@ -909,7 +964,7 @@ const DeveloperSettings = () => {
               variant='soft'
               onClick={() => setPolicyModalOpen(true)}
             >
-              Open Notice
+              {diagnostic('openNotice')}
             </Button>
             <Button
               size='sm'
@@ -917,7 +972,7 @@ const DeveloperSettings = () => {
               color='neutral'
               onClick={handleForcePolicyUpdate}
             >
-              Force Next Prompt
+              {diagnostic('forcePrompt')}
             </Button>
           </Box>
         </Box>
@@ -936,7 +991,7 @@ const DeveloperSettings = () => {
               }}
             >
               <Typography level='title-lg'>
-                Scheduled Local Notifications
+                {diagnostic('scheduledNotifications')}
               </Typography>
               <Button
                 size='sm'
@@ -946,7 +1001,7 @@ const DeveloperSettings = () => {
                 loading={isLoadingNotifications}
                 disabled={isLoadingNotifications}
               >
-                Refresh
+                {t('common:refresh')}
               </Button>
             </Box>
 
@@ -954,12 +1009,13 @@ const DeveloperSettings = () => {
 
             {scheduledNotifications.length === 0 ? (
               <Typography level='body-sm' color='neutral'>
-                No scheduled notifications
+                {diagnostic('noNotifications')}
               </Typography>
             ) : (
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                 <Typography level='body-sm'>
-                  Total scheduled:{' '}
+                  {diagnostic('totalScheduled')}
+                  {': '}
                   <Chip variant='soft' size='sm'>
                     {scheduledNotifications.length}
                   </Chip>
@@ -998,10 +1054,10 @@ const DeveloperSettings = () => {
                           }}
                         >
                           <Typography level='title-sm'>
-                            {notification.title || 'No title'}
+                            {notification.title || diagnostic('untitled')}
                           </Typography>
                           <Typography level='body-xs' color='neutral'>
-                            {notification.body || 'No body'}
+                            {notification.body || diagnostic('noBody')}
                           </Typography>
 
                           <Box
@@ -1024,16 +1080,18 @@ const DeveloperSettings = () => {
                                 >
                                   {timeUntil && timeUntil > 0
                                     ? formatTimeLeft(timeUntil)
-                                    : 'Past due'}
+                                    : diagnostic('pastDue')}
                                 </Chip>
                                 <Typography level='body-xs' color='neutral'>
-                                  {scheduledDate.toLocaleString()}
+                                  {fmt.dateTime(scheduledDate)}
                                 </Typography>
                               </>
                             )}
                             {notification.extra?.choreId && (
                               <Chip size='sm' variant='outlined'>
-                                Chore ID: {notification.extra.choreId}
+                                {diagnostic('taskId', {
+                                  id: notification.extra.choreId,
+                                })}
                               </Chip>
                             )}
                           </Box>
@@ -1050,11 +1108,11 @@ const DeveloperSettings = () => {
 
       <Card variant='outlined'>
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <Typography level='title-lg'>Server-Sent Events (SSE)</Typography>
+          <Typography level='title-lg'>{diagnostic('sse')}</Typography>
 
           <Box>
             <Typography level='title-sm' mb={1}>
-              Connection Status
+              {diagnostic('connectionStatus')}
             </Typography>
             <Box
               sx={{
@@ -1071,13 +1129,13 @@ const DeveloperSettings = () => {
                 variant='soft'
               >
                 {getConnectionStatus
-                  ? getConnectionStatus().toUpperCase()
-                  : 'Unknown'}
+                  ? t(`advanced.realtime.status.${getConnectionStatus()}`)
+                  : diagnostic('unknown')}
               </Chip>
             </Box>
             {sseError && (
               <Typography level='body-sm' color='danger' sx={{ mt: 0.5 }}>
-                Error: {sseError}
+                {diagnostic('error', { error: sseError })}
               </Typography>
             )}
           </Box>
@@ -1086,26 +1144,26 @@ const DeveloperSettings = () => {
 
           <Box>
             <Typography level='title-sm' mb={1}>
-              Last Event Received
+              {diagnostic('lastEvent')}
             </Typography>
             {lastEvent ? (
               <>
                 <Typography level='body-sm'>
-                  Type:{' '}
+                  {diagnostic('eventType')}
+                  {': '}
                   <Chip variant='soft' size='sm'>
                     {lastEvent.type}
                   </Chip>
                 </Typography>
                 <Typography level='body-xs' color='neutral' sx={{ mt: 0.5 }}>
-                  Received:{' '}
-                  {lastEvent.timestamp
-                    ? new Date(lastEvent.timestamp).toLocaleString()
-                    : 'N/A'}
+                  {diagnostic('received', {
+                    time: formatDateTime(lastEvent.timestamp),
+                  })}
                 </Typography>
               </>
             ) : (
               <Typography level='body-sm' color='neutral'>
-                No events received yet
+                {diagnostic('noEvents')}
               </Typography>
             )}
           </Box>
@@ -1114,16 +1172,18 @@ const DeveloperSettings = () => {
 
           <Box>
             <Typography level='title-sm' mb={1}>
-              Heartbeat Status
+              {diagnostic('heartbeatStatus')}
             </Typography>
             {sseDebugInfo?.lastHeartbeat ? (
               <>
                 <Typography level='body-sm'>
-                  Last Heartbeat:{' '}
-                  {new Date(sseDebugInfo.lastHeartbeat).toLocaleString()}
+                  {diagnostic('lastHeartbeat', {
+                    time: fmt.dateTime(sseDebugInfo.lastHeartbeat),
+                  })}
                 </Typography>
                 <Typography level='body-sm' sx={{ mt: 0.5 }}>
-                  Time Since Last Heartbeat:{' '}
+                  {diagnostic('sinceHeartbeat')}
+                  {': '}
                   <Chip
                     variant='soft'
                     size='sm'
@@ -1137,7 +1197,7 @@ const DeveloperSettings = () => {
               </>
             ) : (
               <Typography level='body-sm' color='neutral'>
-                No heartbeat received yet
+                {diagnostic('noHeartbeat')}
               </Typography>
             )}
           </Box>
@@ -1146,26 +1206,27 @@ const DeveloperSettings = () => {
 
           <Box>
             <Typography level='title-sm' mb={1}>
-              Reconnection Schedule
+              {diagnostic('reconnection')}
             </Typography>
             {sseDebugInfo ? (
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
                 {sseDebugInfo.nextReconnectTime ? (
                   <>
                     <Typography level='body-sm'>
-                      Next Reconnect:{' '}
-                      {new Date(
-                        sseDebugInfo.nextReconnectTime,
-                      ).toLocaleString()}
+                      {diagnostic('nextReconnect', {
+                        time: fmt.dateTime(sseDebugInfo.nextReconnectTime),
+                      })}
                     </Typography>
                     <Typography level='body-sm'>
-                      Time Until Reconnect:{' '}
+                      {diagnostic('untilReconnect')}
+                      {': '}
                       <Chip variant='soft' size='sm' color='warning'>
                         {formatTimeLeft(sseDebugInfo.timeUntilReconnect)}
                       </Chip>
                     </Typography>
                     <Typography level='body-sm'>
-                      Current Delay:{' '}
+                      {diagnostic('reconnectDelay')}
+                      {': '}
                       <Chip variant='soft' size='sm'>
                         {formatTimeLeft(sseDebugInfo.currentReconnectDelay)}
                       </Chip>
@@ -1173,7 +1234,7 @@ const DeveloperSettings = () => {
                   </>
                 ) : (
                   <Typography level='body-sm' color='neutral'>
-                    No reconnection scheduled
+                    {diagnostic('noReconnect')}
                   </Typography>
                 )}
               </Box>
@@ -1188,30 +1249,34 @@ const DeveloperSettings = () => {
 
           <Box>
             <Typography level='title-sm' mb={1}>
-              Timeout Configuration
+              {diagnostic('timeouts')}
             </Typography>
             {sseDebugInfo ? (
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
                 <Typography level='body-sm'>
-                  Heartbeat Timeout:{' '}
+                  {diagnostic('heartbeatTimeout')}
+                  {': '}
                   <Chip variant='soft' size='sm'>
                     {formatTimeLeft(sseDebugInfo.heartbeatTimeout)}
                   </Chip>
                 </Typography>
                 <Typography level='body-sm'>
-                  Monitor Interval:{' '}
+                  {diagnostic('monitorInterval')}
+                  {': '}
                   <Chip variant='soft' size='sm'>
                     {formatTimeLeft(sseDebugInfo.heartbeatMonitorInterval)}
                   </Chip>
                 </Typography>
                 <Typography level='body-sm'>
-                  Monitor Timeout:{' '}
+                  {diagnostic('monitorTimeout')}
+                  {': '}
                   <Chip variant='soft' size='sm'>
                     {formatTimeLeft(sseDebugInfo.heartbeatMonitorTimeout)}
                   </Chip>
                 </Typography>
                 <Typography level='body-sm'>
-                  Circuit Breaker Reset:{' '}
+                  {diagnostic('breakerReset')}
+                  {': '}
                   <Chip variant='soft' size='sm'>
                     {formatTimeLeft(sseDebugInfo.circuitBreakerResetTime)}
                   </Chip>
@@ -1228,19 +1293,21 @@ const DeveloperSettings = () => {
 
           <Box>
             <Typography level='title-sm' mb={1}>
-              Debug Information
+              {diagnostic('debugInfo')}
             </Typography>
             {sseDebugInfo ? (
               <Box sx={{ display: 'flex', flexDirection: 'column', gap: 0.5 }}>
                 <Typography level='body-sm'>
-                  Reconnect Attempts:{' '}
+                  {diagnostic('reconnectAttempts')}
+                  {': '}
                   <Chip variant='soft' size='sm'>
                     {sseDebugInfo.reconnectAttempts} /{' '}
                     {sseDebugInfo.maxReconnectAttempts}
                   </Chip>
                 </Typography>
                 <Typography level='body-sm'>
-                  Circuit Breaker:{' '}
+                  {diagnostic('circuitBreaker')}
+                  {': '}
                   <Chip
                     variant='soft'
                     size='sm'
@@ -1252,7 +1319,8 @@ const DeveloperSettings = () => {
                   </Chip>
                 </Typography>
                 <Typography level='body-sm'>
-                  Connection State:{' '}
+                  {diagnostic('connectionState')}
+                  {': '}
                   <Chip variant='soft' size='sm'>
                     {sseDebugInfo.connectionState === 0
                       ? 'CONNECTING'

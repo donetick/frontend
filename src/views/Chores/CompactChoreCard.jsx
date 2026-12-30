@@ -114,7 +114,7 @@ const CompactChoreCard = ({
 
     // Points
     if (chore.points > 0) {
-      parts.push(`${chore.points}pts`)
+      parts.push(t('activitiesCard.pointsShort', { count: chore.points }))
     }
 
     return parts.join(' • ')

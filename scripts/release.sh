@@ -4,6 +4,10 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$REPO_ROOT"
 
+# Non-interactive shells (VS Code tasks, etc.) may not source rbenv's init,
+# so `bundle` can resolve to system Ruby instead of the Gemfile.lock version.
+export PATH="$HOME/.rbenv/shims:$PATH"
+
 PLATFORM="both"
 BUMP="patch"
 SKIP_BUMP=false

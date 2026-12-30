@@ -1,3 +1,5 @@
+import i18n from 'i18next'
+
 import { apiClient } from './ApiClient'
 
 // Migration helpers to maintain compatibility with existing code
@@ -21,7 +23,7 @@ const Fetch = async (endpoint, options = {}) => {
 const ActionFetch = async (endpoint, options) => {
   const response = await Fetch(endpoint, options)
   if (!response?.ok) {
-    let message = 'Unable to perform this action. Please try again.'
+    let message = i18n.t('common:actionFailed')
     try {
       const data = await response.clone().json()
       message = data.error || data.message || message
@@ -359,6 +361,12 @@ const GetUserCircle = () => {
   })
 }
 
+export const PreviewCircleInvite = inviteCode =>
+  Fetch(`/circles/invite?invite_code=${encodeURIComponent(inviteCode)}`, {
+    method: 'GET',
+    headers: HEADERS(),
+  })
+
 const JoinCircle = inviteCode => {
   return Fetch(`/circles/join?invite_code=${encodeURIComponent(inviteCode)}`, {
     method: 'POST',
@@ -677,6 +685,13 @@ const VerifyMFA = (sessionToken, code) => {
     }),
   })
 }
+
+export const UpdatePlannedFor = ({ id, nextDueDate, plannedFor, updatedAt }) =>
+  ActionFetch(`/chores/${id}/plannedFor`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ plannedFor, nextDueDate, updatedAt }),
+  })
 
 const UpdateDueDate = (id, dueDate) => {
   return Fetch(`/chores/${id}/dueDate`, {

@@ -1,8 +1,8 @@
 export const DEFAULT_HOME_SECTIONS_CONFIG = [
   {
     id: 'greeting',
-    name: 'Greeting',
-    description: 'The headline that sums up your day',
+    name: 'Daily progress',
+    description: 'Completed and remaining tasks for today',
     iconName: 'WavingHand',
     enabled: true,
     order: 0,
@@ -16,20 +16,12 @@ export const DEFAULT_HOME_SECTIONS_CONFIG = [
     order: 1,
   },
   {
-    id: 'circle',
-    name: 'Your Circle',
-    description: 'Shows what everyone in your circle is carrying this week',
-    iconName: 'Groups',
-    enabled: true,
-    order: 2,
-  },
-  {
     id: 'review',
     name: 'Needs Review',
     description: 'Finished tasks waiting to be signed off',
     iconName: 'FactCheck',
     enabled: true,
-    order: 3,
+    order: 2,
   },
   {
     id: 'overdue',
@@ -37,13 +29,21 @@ export const DEFAULT_HOME_SECTIONS_CONFIG = [
     description: 'Tasks that have slipped past their due date',
     iconName: 'ErrorOutline',
     enabled: true,
-    order: 4,
+    order: 3,
   },
   {
     id: 'nextUp',
     name: 'Coming Up',
     description: "What's due today and tomorrow",
     iconName: 'Upcoming',
+    enabled: true,
+    order: 4,
+  },
+  {
+    id: 'circle',
+    name: 'Your Circle',
+    description: 'Daily progress and overdue tasks for each person',
+    iconName: 'Groups',
     enabled: true,
     order: 5,
   },
@@ -88,6 +88,10 @@ export const getHomeSectionsConfig = () => {
       return DEFAULT_HOME_SECTIONS_CONFIG
     }
   }
+
+  savedConfig = savedConfig.filter(
+    item => !['suggestion', 'today'].includes(item.id),
+  )
 
   // Merge saved config with default config
   // This ensures new sections added to DEFAULT_HOME_SECTIONS_CONFIG show up for

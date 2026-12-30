@@ -15,13 +15,32 @@ import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
+import { SETTINGS_SECTIONS } from '../../constants/settingsSections'
 import { useLocalization } from '../../contexts/LocalizationContext'
-import { useUserProfile } from '../../queries/UserQueries'
+import {
+  useNotificationPreferences,
+  useUserProfile,
+} from '../../queries/UserQueries'
+import { getDefaultView } from '../../utils/DefaultViewConfig'
 import { isPlusAccount } from '../../utils/Helpers'
+import { summaryStatus } from './notificationSummary'
+import { surfaceSx } from './settingsStyles'
 import { useVisibleSettings } from './useVisibleSettings'
 
+const NotificationStatus = () => {
+  const { t } = useTranslation('settings')
+  const { fmt } = useLocalization()
+  const { data } = useNotificationPreferences()
+  return summaryStatus(data, t, fmt)
+}
+
 // `label` is shown as the heading of the group it names.
-export const SettingsList = ({ children, label, sidebar = false }) => {
+export const SettingsList = ({
+  children,
+  flush = false,
+  label,
+  sidebar = false,
+}) => {
   const headingId = useId()
   const list = (
     <List
@@ -35,10 +54,7 @@ export const SettingsList = ({ children, label, sidebar = false }) => {
         minWidth: 0,
         p: 0,
         ...(!sidebar && {
-          bgcolor: 'background.surface',
-          border: '1px solid',
-          borderColor: 'divider',
-          borderRadius: 'lg',
+          ...(!flush && surfaceSx),
           overflow: 'hidden',
           '& > li + li': { borderTop: '1px solid', borderColor: 'divider' },
         }),
@@ -66,6 +82,7 @@ export const SettingsList = ({ children, label, sidebar = false }) => {
 SettingsList.propTypes = {
   children: PropTypes.node,
   label: PropTypes.string,
+  flush: PropTypes.bool,
   sidebar: PropTypes.bool,
 }
 
@@ -99,10 +116,13 @@ export const SettingsListItem = ({
       sx={{
         borderRadius: sidebar ? 'md' : 0,
         gap: 1.5,
+        ...(selected && {
+          '&&[aria-current="page"]': { bgcolor: 'primary.softBg' },
+        }),
         m: 0,
         minHeight: sidebar ? 38 : 44,
         minWidth: 0,
-        px: sidebar ? 1 : 2,
+        px: sidebar ? 1 : { xs: 2, sm: 2.5 },
         py: 0.5,
         textAlign: 'start',
         width: '100%',
@@ -124,7 +144,9 @@ export const SettingsListItem = ({
       <ListItemContent sx={{ minWidth: 0 }}>
         <Typography
           level='title-sm'
-          textColor={accent ? 'inherit' : 'text.primary'}
+          textColor={
+            selected ? 'primary.softColor' : accent ? 'inherit' : 'text.primary'
+          }
           sx={{ overflowWrap: 'anywhere' }}
         >
           {title}
@@ -163,7 +185,7 @@ SettingsListItem.propTypes = {
   onClick: PropTypes.func,
   selected: PropTypes.bool,
   sidebar: PropTypes.bool,
-  subtitle: PropTypes.string,
+  subtitle: PropTypes.node,
   title: PropTypes.string.isRequired,
   to: PropTypes.string,
   value: PropTypes.string,
@@ -177,7 +199,13 @@ const NOTIFICATION_SERVICES = {
 
 // Settings pages by name, with what each is currently set to where one word
 // says it.
-const SettingsLinks = ({ activeId, ids, label, sidebar = false }) => {
+const SettingsLinks = ({
+  activeId,
+  flush = false,
+  ids,
+  label,
+  sidebar = false,
+}) => {
   const { t } = useTranslation('settings')
   const { mode } = useColorScheme()
   const { availableLanguages, language } = useLocalization()
@@ -185,20 +213,24 @@ const SettingsLinks = ({ activeId, ids, label, sidebar = false }) => {
   const service =
     NOTIFICATION_SERVICES[String(userProfile?.notification_target?.type ?? 0)]
   const values = {
+    layout:
+      ids.includes('layout') &&
+      t(`layout.defaultView.options.${getDefaultView()}.name`),
     account:
       userProfile &&
       t(`accountSettings.${isPlusAccount(userProfile) ? 'plus' : 'free'}`),
     theme: ['light', 'dark', 'system'].includes(mode) && t(`theme.${mode}`),
     localization: availableLanguages.find(({ code }) => code === language)
       ?.nativeName,
-    'notification-integrations': service && t(`notifications.${service}`),
+    'notification-integrations':
+      userProfile && t(`notifications.${service ?? 'targetNone'}`),
   }
   const sections = useVisibleSettings().filter(section =>
     ids.includes(section.id),
   )
   if (!sections.length) return null
   return (
-    <SettingsList label={label} sidebar={sidebar}>
+    <SettingsList label={label} sidebar={sidebar} flush={flush}>
       {sections.map(({ icon, id, isBeta, to }) => (
         <SettingsListItem
           key={id}
@@ -215,6 +247,11 @@ const SettingsLinks = ({ activeId, ids, label, sidebar = false }) => {
           icon={icon}
           selected={id === activeId}
           sidebar={sidebar}
+          subtitle={
+            !sidebar && id === 'notifications' ? (
+              <NotificationStatus />
+            ) : undefined
+          }
           title={t(`overview.sections.${id}.title`)}
           // Most rows are settings pages; a section may override `to` to
           // point somewhere else in the app.
@@ -229,6 +266,16 @@ SettingsLinks.propTypes = {
   activeId: PropTypes.string,
   ids: PropTypes.arrayOf(PropTypes.string).isRequired,
   label: PropTypes.string,
+  flush: PropTypes.bool,
   sidebar: PropTypes.bool,
 }
+export const SettingsSubpages = ({ parent }) => (
+  <SettingsLinks
+    ids={SETTINGS_SECTIONS.filter(item => item.parent === parent).map(
+      item => item.id,
+    )}
+  />
+)
+SettingsSubpages.propTypes = { parent: PropTypes.string.isRequired }
+
 export default SettingsLinks

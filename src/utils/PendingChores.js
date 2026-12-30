@@ -6,12 +6,26 @@ import { commandQueue, CommandType } from './CommandQueue'
 export const applyPendingChoreCommands = (chore, commands = []) => {
   if (!chore) return chore
   let status = chore.status
+  let plannedFor = chore.plannedFor
   for (const command of commands) {
     if (String(command.entityId) !== String(chore.id)) continue
+    if (
+      command.commandType === CommandType.PLAN_CHORE &&
+      command.payload?.nextDueDate === chore.nextDueDate
+    )
+      plannedFor = command.payload.plannedFor
+    if (
+      command.commandType === CommandType.RESCHEDULE_CHORE ||
+      command.commandType === CommandType.SKIP_CHORE ||
+      command.commandType === CommandType.COMPLETE_CHORE
+    )
+      plannedFor = null
     if (command.commandType === CommandType.START_CHORE) status = 1
     if (command.commandType === CommandType.PAUSE_CHORE) status = 2
   }
-  return status === chore.status ? chore : { ...chore, status }
+  return status === chore.status && plannedFor === chore.plannedFor
+    ? chore
+    : { ...chore, status, plannedFor }
 }
 
 // Chores created while offline only exist in the command queue until they are

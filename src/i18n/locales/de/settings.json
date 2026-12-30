@@ -48,7 +48,8 @@
       "preferences": "Präferenzen",
       "connections": "Verbindungen",
       "data": "Daten & Privatsphäre",
-      "advanced": "Erweitert"
+      "advanced": "Erweitert",
+      "apps": "Apps und Daten"
     },
     "upgrade": {
       "title": "Auf Plus upgraden",
@@ -73,12 +74,17 @@
         "description": "Erlaube Claude, Cursor und anderen KI-Assistenten, deine Aufgaben einzusehen und zu verwalten."
       },
       "notification-integrations": {
-        "title": "Benachrichtigungsintegrationen",
+        "title": "Benachrichtigungs-Apps",
         "description": "Verbinde Telegram, Pushover oder Webhooks für Aufgabenbenachrichtigungen."
       },
       "profile": {
         "title": "Profileinstellungen",
         "description": "Aktualisiere deine Profildaten, dein Foto, deinen Anzeigenamen und deine Zeitzone."
+      },
+      "away": {
+        "title": "Abwesenheit",
+        "description": "Aufgaben während deiner Abwesenheit pausieren",
+        "keywords": "urlaub ferien reise krank auszeit pause abwesend"
       },
       "circle": {
         "title": "Kreiseinstellungen",
@@ -89,8 +95,8 @@
         "description": "Verwalte dein Abonnement, ändere dein Passwort und lösche dein Konto."
       },
       "subaccounts": {
-        "title": "Verwaltete Konten",
-        "description": "Erstelle und verwalte Unterkonten, um sich anzumelden und zugewiesene Aufgaben zu erledigen."
+        "title": "Verknüpfte Konten",
+        "description": "Konten erstellen und verwalten, die sich anmelden und Aufgaben übernehmen können"
       },
       "notifications": {
         "title": "Benachrichtigungen",
@@ -117,6 +123,7 @@
         "description": "Sichere und stelle deine Daten wieder her, verwalte lokalen Speicher und Sync-Einstellungen."
       },
       "layout": {
+        "title": "Layout und Navigation",
         "description": "Lege fest, mit welchem Bildschirm die App startet und welche Verknüpfungen und Panels ihn umgeben."
       },
       "theme": {
@@ -124,7 +131,7 @@
         "description": "Wähle dein bevorzugtes Design und konfiguriere den Hell-/Dunkelmodus."
       },
       "localization": {
-        "title": "Lokalisierung",
+        "title": "Sprache und Region",
         "description": "Passe Sprache, Datumsformat, Zeitformat und regionale Einstellungen an."
       },
       "advanced": {
@@ -162,8 +169,15 @@
       "connection": {
         "title": "Verbindung & Server",
         "description": "Prüfe, ob Donetick seinen Server erreicht, und sieh nach, welchen Server diese App nutzt."
+      },
+      "things": {
+        "title": "Dinge",
+        "description": "Verfolge Zustände, Zähler und Schalter. Sie können Aufgaben auslösen und von anderen Apps aktualisiert werden."
       }
-    }
+    },
+    "search": "Einstellungen durchsuchen",
+    "clearSearch": "Suche leeren",
+    "noResults": "Keine passenden Einstellungen für „{{query}}“"
   },
   "profile": {
     "title": "Profileinstellungen",
@@ -188,7 +202,7 @@
     "description": "Dein Konto wird automatisch mit einem Kreis verbunden, wenn du einen erstellst oder beitrittst. Lade Freunde ein, indem du den unten stehenden Kreiscode oder Link teilst. Du erhältst unten eine Benachrichtigung, wenn jemand deinem Kreis beitreten möchte.",
     "memberOf": "Du bist Teil von {{name}}",
     "yourCircleCode": "Dein Kreiscode lautet:",
-    "pendingApprovalMessage": "Deine Anfrage, {{name}} beizutreten, wartet auf die Genehmigung durch einen Kreis-Administrator.",
+    "pendingApprovalMessage": "Deine Beitrittsanfrage für „{{name}}“ wartet auf Bestätigung.",
     "cancelRequest": "Anfrage zurückziehen",
     "cancelRequestTitle": "Beitrittsanfrage zurückziehen",
     "cancelRequestMessage": "Möchtest du deine Anfrage, diesem Kreis beizutreten, wirklich zurückziehen?",
@@ -197,11 +211,15 @@
     "cancelRequestFailed": "Anfrage konnte nicht zurückgezogen werden",
     "copyCode": "Code kopieren",
     "shareInvite": "Einladung teilen",
+    "inviteHint": "Wer diesen Link hat, kann einen Beitritt zu „{{name}}“ anfragen. Sobald ein Admin die Anfrage bestätigt, kannst du der Person Aufgaben zuweisen.",
+    "openEmailDraft": "E-Mail-Entwurf öffnen",
+    "shareFailed": "Einladungslink konnte nicht geteilt werden. Versuch’s noch mal.",
     "codeCopied": "Code in die Zwischenablage kopiert",
     "linkCopied": "Einladungslink in die Zwischenablage kopiert",
+    "inviteCopied": "Einladung und Link kopiert",
     "myCircle": "meinem Kreis",
     "shareTitle": "Tritt {{name}} auf Donetick bei",
-    "shareText": "Ich möchte dich einladen, {{name}} auf Donetick beizutreten.",
+    "shareText": "Komm zu {{name}} auf Donetick. Öffne den Link und bitte den Kreisadmin um Freigabe.",
     "shareDialogTitle": "Kreiseinladung teilen",
     "leave": "Kreis verlassen",
     "leaveConfirmTitle": "Kreis verlassen",
@@ -234,10 +252,27 @@
     "noPendingRequests": "Gerade wartet niemand auf den Beitritt.",
     "accept": "Annehmen",
     "memberLimitReachedTitle": "Dein Kreis ist voll",
-    "memberLimitReachedMessage": "Dein aktueller Tarif umfasst {{memberLimit}} aktive Kreismitglieder. Wechsle zu Plus, um weitere aufzunehmen.",
+    "capacity": "{{used}} von {{limit}} Plätzen belegt.",
+    "plusFull": "Mach einen Platz frei, bevor du eine weitere Anfrage annimmst.",
+    "freeFull": "Neue Anfragen bleiben offen, bis ein Platz frei ist. Mit Donetick Plus sind bis zu {{plus}} Personen möglich.",
+    "full": "Voll",
+    "upgrade": "Upgrade",
+    "requestPending": "Anfragen bleiben offen, bis du Platz hast und sie annimmst.",
+    "acceptFailed": "Anfrage konnte nicht bestätigt werden. Prüfe, ob ein Platz frei ist, und versuch’s noch mal.",
     "acceptRequestTitle": "Beitrittsanfrage annehmen",
     "acceptRequestMessage": "Möchtest du {{name}} (Benutzername: {{username}}) wirklich in deinen Kreis aufnehmen?",
     "requestAccepted": "Anfrage erfolgreich angenommen",
+    "memberJoined": "{{name}} ist deinem Kreis beigetreten",
+    "chooseTasks": "Wähle die Aufgaben, die du abgeben möchtest.",
+    "assign": "Aufgaben zuweisen",
+    "searchTasks": "Aufgaben suchen",
+    "firstTask": "Möchtest du eine Aufgabe für {{name}} erstellen?",
+    "createTask": "Aufgabe erstellen",
+    "notNow": "Jetzt nicht",
+    "assignTasks_one": "{{count}} Aufgabe zuweisen",
+    "assignTasks_other": "{{count}} Aufgaben zuweisen",
+    "assignFailed_one": "{{count}} Aufgabe konnte nicht zugewiesen werden. Versuch’s noch mal.",
+    "assignFailed_other": "{{count}} Aufgaben konnten nicht zugewiesen werden. Versuch’s noch mal.",
     "decline": "Ablehnen",
     "declineRequestTitle": "Beitrittsanfrage ablehnen",
     "declineRequestMessage": "Möchtest du die Beitrittsanfrage von {{name}} (Benutzername: {{username}}) wirklich ablehnen?",
@@ -256,31 +291,31 @@
   },
   "accountSettings": {
     "title": "Kontoeinstellungen",
-    "description": "Ändere deine Kontoeinstellungen, deinen Kontotyp oder dein Passwort",
+    "description": "Verwalte dein Konto und ändere dein Passwort.",
     "accountType": "Kontotyp: {{type}}",
     "free": "Kostenlos",
-    "plus": "Plus",
-    "plusUntil": "Plus (bis {{date}})",
-    "activeDescription": "Du hast derzeit den Plus-Tarif abonniert. Dein Abonnement verlängert sich am {{date}}.",
-    "cancelledDescription": "Du hast dein Abonnement gekündigt. Dein Konto wird am {{date}} auf den kostenlosen Tarif zurückgestuft.",
-    "freeDescription": "Du nutzt derzeit den kostenlosen Tarif. Wechsle zu Plus, um mehr Funktionen freizuschalten.",
-    "upgrade": "Upgraden",
+    "plus": "Donetick Plus",
+    "plusUntil": "Donetick Plus (bis {{date}})",
+    "activeDescription": "Dein Donetick-Plus-Abo verlängert sich am {{date}}.",
+    "cancelledDescription": "Dein Abo endet am {{date}}. Danach nutzt du den kostenlosen Tarif.",
+    "freeDescription": "Du nutzt den kostenlosen Tarif. Mit Donetick Plus bekommst du weitere Funktionen.",
+    "upgrade": "Tarif wechseln",
     "cancel": "Kündigen",
     "password": "Passwort:",
     "changePassword": "Passwort ändern",
     "resetPassword": "Passwort zurücksetzen",
-    "passwordLocalDescription": "Lege ein neues Passwort für dieses Konto fest.",
-    "passwordResetDescription": "Wir schicken dir per E-Mail einen sicheren Link, mit dem du ein neues Passwort festlegen kannst.",
-    "passwordNoEmailDescription": "Für dieses Konto ist keine E-Mail-Adresse hinterlegt, deshalb kann kein Link zum Zurücksetzen gesendet werden. Bitte die Person, die dein Konto verwaltet, ein neues Passwort für dich festzulegen.",
+    "passwordLocalDescription": "Lege ein neues Passwort fest.",
+    "passwordResetDescription": "Wir schicken dir einen Link, mit dem du ein neues Passwort festlegen kannst.",
+    "passwordNoEmailDescription": "Für dieses Konto ist keine E-Mail-Adresse hinterlegt. Bitte die Person, die dein Konto verwaltet, um ein neues Passwort.",
     "passwordManagedBy": "Verwaltet über {{provider}}",
-    "passwordProviderDescription": "Du hast dich mit {{provider}} angemeldet, daher gibt es kein Donetick-Passwort, das du ändern könntest. Dein Passwort verwaltest du bei {{provider}}.",
+    "passwordProviderDescription": "Du meldest dich mit {{provider}} an. Ändere dein Passwort dort.",
     "providerGoogle": "Google",
     "providerApple": "Apple",
     "providerSso": "deinen Single-Sign-on-Anbieter",
     "passwordChanged": "Passwort erfolgreich geändert",
     "passwordChangeFailed": "Passwortänderung fehlgeschlagen",
-    "dangerZone": "Gefahrenzone",
-    "dangerZoneDescription": "Sobald du dein Konto löschst, gibt es kein Zurück. Bitte sei dir sicher.",
+    "dangerZone": "Konto löschen",
+    "dangerZoneDescription": "Das Löschen lässt sich nicht rückgängig machen.",
     "deleteAccount": "Konto löschen",
     "accountDeleted": "Konto erfolgreich gelöscht",
     "subscriptionCancelled": "Abonnement gekündigt",
@@ -300,42 +335,54 @@
     }
   },
   "subaccounts": {
-    "title": "Verwaltete Konten",
-    "description": "Verwalte Unterkonten. Nutzerinnen und Nutzer von Unterkonten können sich anmelden und zugewiesene Aufgaben erledigen.",
-    "notParentTitle": "Verwaltung von Unterkonten",
-    "notParentMessage": "Nur Hauptkonten können Unterkonten verwalten.",
-    "count": "Unterkonten ({{count}})",
-    "add": "Unterkonto hinzufügen",
-    "loading": "Unterkonten werden geladen …",
-    "emptyTitle": "Keine Unterkonten",
-    "emptyDescription": "Erstelle Unterkonten, damit Teammitglieder sich anmelden und ihre Aufgaben erledigen können.",
-    "addFirst": "Erstes Unterkonto hinzufügen",
+    "title": "Verknüpfte Konten",
+    "description": "Erstelle und verwalte Konten für Personen, mit denen du Aufgaben teilst.",
+    "notParentTitle": "Verknüpfte Konten verwalten",
+    "notParentMessage": "Verknüpfte Konten lassen sich nur vom Hauptkonto verwalten.",
+    "count": "Konten ({{count}})",
+    "add": "Konto hinzufügen",
+    "loading": "Konten werden geladen …",
+    "emptyTitle": "Noch keine verknüpften Konten",
+    "emptyDescription": "Erstelle Konten, damit andere sich anmelden und ihre Aufgaben erledigen können.",
+    "addFirst": "Erstes Konto hinzufügen",
     "username": "Benutzername: {{username}}",
     "created": "Erstellt: {{date}}",
     "changePassword": "Passwort ändern",
     "deleteAccount": "Konto löschen",
-    "createdSuccess": "Unterkonto „{{name}}“ wurde erfolgreich erstellt!",
-    "createFailed": "Unterkonto konnte nicht erstellt werden: {{error}}",
-    "createFailedGeneric": "Unterkonto konnte nicht erstellt werden",
-    "passwordUpdated": "Passwort des Unterkontos erfolgreich aktualisiert",
+    "createdSuccess": "Konto „{{name}}“ erstellt",
+    "createFailed": "Konto konnte nicht erstellt werden: {{error}}",
+    "createFailedGeneric": "Konto konnte nicht erstellt werden",
+    "passwordUpdated": "Passwort geändert",
     "passwordUpdateFailed": "Passwort konnte nicht aktualisiert werden: {{error}}",
     "passwordUpdateFailedGeneric": "Passwort konnte nicht aktualisiert werden",
-    "deleteConfirmTitle": "Unterkonto löschen",
-    "deleteConfirmMessage": "Möchtest du das Unterkonto „{{name}}“ wirklich löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
-    "deleted": "Unterkonto „{{name}}“ erfolgreich gelöscht",
-    "deleteFailed": "Unterkonto konnte nicht gelöscht werden: {{error}}",
-    "deleteFailedGeneric": "Unterkonto konnte nicht gelöscht werden",
-    "howItWorksTitle": "So funktionieren verwaltete Konten",
-    "howItWorks1": "Verwaltete Konten werden vom Hauptkonto erstellt – für Personen, deren Konto du löschen und deren Passwort du zurücksetzen können möchtest.",
-    "howItWorks2": "Unterkonten können sich mit eigenem Benutzernamen und Passwort anmelden.",
-    "howItWorks3": "Verwaltete Konten können Aufgaben erledigen, haben aber eingeschränkte Verwaltungsrechte",
-    "howItWorks4": "Verwaltete Konten werden automatisch deinem Kreis hinzugefügt"
+    "deleteConfirmTitle": "Verknüpftes Konto löschen?",
+    "deleteConfirmMessage": "„{{name}}“ wird dauerhaft gelöscht.",
+    "deleted": "Konto „{{name}}“ gelöscht",
+    "deleteFailed": "Konto konnte nicht gelöscht werden: {{error}}",
+    "deleteFailedGeneric": "Konto konnte nicht gelöscht werden",
+    "howItWorksTitle": "So funktionieren verknüpfte Konten",
+    "howItWorks1": "Vom Hauptkonto aus kannst du verknüpfte Konten erstellen, ihre Passwörter zurücksetzen und sie löschen.",
+    "howItWorks2": "Jedes verknüpfte Konto hat einen eigenen Benutzernamen und ein Passwort.",
+    "howItWorks3": "Mit einem verknüpften Konto kannst du Aufgaben erledigen. Die Verwaltungsrechte sind eingeschränkt.",
+    "howItWorks4": "Verknüpfte Konten kommen automatisch in deinen Kreis."
   },
   "notifications": {
+    "dailyAt": "Täglich um {{time}} Uhr",
+    "weeklyAt": "Wöchentlich um {{time}} Uhr",
+    "bothAt": "Täglich und wöchentlich um {{time}} Uhr",
+    "summariesOff": "Zusammenfassungen aus",
+    "onDevice": "Auf diesem Gerät",
+    "taskAlerts": "Aufgabenhinweise",
+    "enabledCount": "{{count}} aktiv",
+    "preset": "Voreinstellung",
+    "modifiedPreset": "{{preset}} (angepasst)",
+    "presetHint": "Wenn du eine Voreinstellung wählst, ersetzt sie deine Aufgabenhinweise und Zusammenfassungen.",
+    "noDelivery": "Verbinde eine Benachrichtigungs-App oder aktiviere Push-Benachrichtigungen auf einem Handy, um Zusammenfassungen zu bekommen.",
+    "noDeliveryApps": "Verbinde eine Benachrichtigungs-App, um Zusammenfassungen zu bekommen.",
     "title": "Benachrichtigungseinstellungen",
     "description": "Ein kleiner Anstoß, ganz nach deinen Wünschen. Wähle, worüber du informiert wirst und wo deine Erinnerungen ankommen.",
     "taskReminders": "Aufgabenerinnerungen",
-    "approvals": "Genehmigungen & Anfragen",
+    "approvals": "Freigaben und Anfragen",
     "summaries": "Zusammenfassungen",
     "deliveryTitle": "Wo du benachrichtigt wirst",
     "deliveryDescription": "Verwalte Erinnerungen auf diesem Gerät und Push-Benachrichtigungen für dein Konto.",
@@ -421,9 +468,9 @@
     "eventOnAssignmentTitle": "Bei Zuweisung",
     "eventOnAssignmentLabel": "Benachrichtige mich, wenn mir eine neue oder bestehende Aufgabe zugewiesen wird",
     "eventOnAssignmentShort": "neue Zuweisungen",
-    "eventOnPendingApprovalTitle": "Genehmigung erforderlich",
-    "eventOnPendingApprovalLabel": "Sag mir Bescheid, wenn eine abgeschlossene Aufgabe auf meine Genehmigung wartet",
-    "eventOnPendingApprovalShort": "Genehmigungen, die auf dich warten",
+    "eventOnPendingApprovalTitle": "Freigabe nötig",
+    "eventOnPendingApprovalLabel": "Wenn eine erledigte Aufgabe auf deine Freigabe wartet",
+    "eventOnPendingApprovalShort": "offene Freigaben",
     "eventOnRedemptionRequestTitle": "Einlöseanfrage",
     "eventOnRedemptionRequestLabel": "Sag mir Bescheid, wenn jemand eine Belohnung einlösen möchte",
     "eventOnRedemptionRequestShort": "Einlöseanfragen",
@@ -558,6 +605,7 @@
     "editPermissions": "Berechtigungen bearbeiten",
     "savePermissions": "Berechtigungen speichern",
     "expiresAt": "Läuft ab am (Ortszeit)",
+    "neverExpires": "Läuft nie ab",
     "mfaCode": "MFA- oder Backup-Code",
     "legacy": "Alter Zugriff",
     "legacyHelp": "Dieses Token funktioniert weiter mit seinen bisherigen Berechtigungen, solange dein Server alten Zugriff erlaubt. Du kannst es umstellen, ohne sein Geheimnis zu ersetzen.",
@@ -776,6 +824,8 @@
     "serverTitle": "Serverspeichernutzung",
     "usagePlaceholder": "-- MB belegt / -- MB gesamt (--)",
     "usage": "{{used}} MB belegt / {{total}} MB gesamt ({{percent}} %)",
+    "usageWithoutQuota": "{{used}} MB belegt · unbegrenzt",
+    "loadFailed": "Speicherinformationen konnten nicht geladen werden.",
     "localTitleApp": "Lokaler App-Speicher & Cache",
     "localTitleBrowser": "Lokaler Browser-Speicher & Cache",
     "localDescription": "Das sind Daten, die für schnelleren Zugriff lokal in deinem Browser gespeichert werden. Das Löschen wirkt sich nicht auf deine Serverdaten aus, meldet dich aber möglicherweise ab.",
@@ -791,22 +841,22 @@
     "clearPreferencesMessage": "Möchtest du wirklich alle App-Einstellungen löschen? Dadurch werden deine App-Einstellungen zurückgesetzt und du musst dich möglicherweise erneut anmelden."
   },
   "connection": {
-    "title": "Verbindung & Server",
+    "title": "Verbindung und Server",
     "states": {
       "healthy": {
         "badge": "Verbunden",
-        "title": "Donetick kommuniziert mit dem Server",
-        "description": "Anfragen werden normal verarbeitet. Wenn trotzdem etwas veraltet aussieht, prüfe erneut, um eine neue Anfrage zu erzwingen."
+        "title": "Du bist verbunden",
+        "description": "Wenn etwas nicht aktuell aussieht, prüfe die Verbindung erneut."
       },
       "degraded": {
         "badge": "Serverfehler",
-        "title": "Der Server antwortet mit Fehlern",
-        "description": "Der Server ist erreichbar, aber Anfragen schlagen fehl. Manche Aktionen werden eventuell erst gespeichert, wenn er wieder läuft."
+        "title": "Donetick hat gerade Probleme",
+        "description": "Manche Änderungen werden möglicherweise erst gespeichert, wenn die Verbindung wieder funktioniert."
       },
       "unreachable": {
         "badge": "Server nicht erreichbar",
-        "title": "Donetick erreicht den Server nicht",
-        "description": "Vom Server kam keine Antwort. Er ist vielleicht ausgefallen, startet gerade neu oder wird von diesem Netzwerk blockiert."
+        "title": "Donetick ist nicht erreichbar",
+        "description": "Der Server ist möglicherweise ausgefallen oder wird vom Netzwerk blockiert."
       },
       "deviceOffline": {
         "badge": "Kein Internet",
@@ -849,6 +899,10 @@
     "title": "Seitenleisten-Anpassung",
     "description": "Lege fest, welche Karten in der Seitenleiste erscheinen und in welcher Reihenfolge. Ziehe die Karten zum Sortieren oder schalte ihre Sichtbarkeit um.",
     "resetToDefaults": "Auf Standard zurücksetzen",
+    "hidden": {
+      "title": "Seitenleiste anzeigen",
+      "description": "Nur am Computer."
+    },
     "cards": {
       "welcome": {
         "name": "Benutzerwechsel",
@@ -877,54 +931,77 @@
     }
   },
   "homeSections": {
-    "title": "Übersicht Anpassung",
-    "description": "Lege fest, welche Abschnitte in welcher Reihenfolge auf dem Startbildschirm erscheinen. Ziehen und Ablegen um die Abschnitte neu anzuordnen oder wechsle ihre Sichtbarkeit.",
+    "title": "Startseite anpassen",
+    "description": "Wähle die Abschnitte deiner Startseite und bring Wichtiges nach oben.",
+    "taskScope": {
+      "title": "Wessen Aufgaben?",
+      "label": "Anzeigen",
+      "description": "Unter „Dein Kreis“ siehst du immer alle Personen.",
+      "myTasks": "Meine Aufgaben",
+      "allCircleTasks": "Aufgaben von allen"
+    },
+    "sectionsTitle": "Abschnitte",
     "resetToDefaults": "Auf Standard zurücksetzen",
     "sections": {
       "greeting": {
-        "name": "Willkommen",
-        "description": "Die Überschrift an der Oberseite, die deinen Tag zusammenfasst"
+        "name": "Fortschritt heute",
+        "description": "Heute erledigte und noch offene Aufgaben"
       },
       "glance": {
         "name": "Auf einen Blick",
-        "description": "Verspätet / heute fällig / benötigt Überprüfung / ungeplante Anzahl"
+        "description": "Überfällig, heute fällig, Freigabe offen oder ohne Termin"
       },
       "circle": {
         "name": "Dein Kreis",
-        "description": "Zeigt was alle in deinem Kreis diese Woche ausführen"
+        "description": "Fortschritt heute und überfällige Aufgaben pro Person"
       },
       "review": {
-        "name": "Benötigt Überprüfung",
-        "description": "Beendete Aufgaben warten auf Freigabe"
+        "name": "Freigabe offen",
+        "description": "Erledigte Aufgaben, die auf Freigabe warten"
       },
       "overdue": {
         "name": "Überfällig",
-        "description": "Aufgaben, deren Fälligkeitsdatum abgelaufen sind"
+        "description": "Aufgaben mit verstrichenem Termin"
       },
       "nextUp": {
         "name": "Demnächst",
-        "description": "Was ist heute und morgen fällig"
+        "description": "Heute und morgen"
       },
       "filters": {
         "name": "Filter",
-        "description": "Schnellzugriff auf deine angehefteten und nützlichsten Filter"
+        "description": "Deine angehefteten und meistgenutzten Filter"
       },
       "projects": {
         "name": "Projekte",
-        "description": "Wo die Arbeit sich aufgehäuft, nach Projekt geordnet"
+        "description": "Offene Aufgaben je Projekt"
       }
     },
-    "detailedDescription": "Layout und Sichtbarkeit von Abschnitten auf dem Startbildschirm anpassen."
+    "detailedDescription": "Wähle, was deine Startseite zeigt."
   },
   "layout": {
+    "title": "Layout und Navigation",
     "detailedDescription": "Wähle den Bildschirm, mit dem die App startet, und welche Verknüpfungen und Panels ihn umgeben.",
+    "preview": "Vorschau",
+    "reorderItem": "{{name}} verschieben",
+    "inline": {
+      "done": "Fertig",
+      "add": "Eintrag hinzufügen",
+      "remove": "{{name}} aus dem Layout entfernen",
+      "show": "{{name}} anzeigen",
+      "hide": "{{name}} ausblenden",
+      "noPreview": "Gerade gibt es hier nichts zu sehen.",
+      "reset": "Standard wiederherstellen",
+      "editSidepanel": "Layout bearbeiten",
+      "hideSidepanel": "Seitenleiste ausblenden",
+      "sidepanelMenu": "Optionen der Seitenleiste"
+    },
     "quickAddSettings": {
       "title": "Schnellerfassung anpassen",
       "description": "Wähle, welche Aufgabenfelder in der Schnellerfassung sichtbar bleiben und welche unter „Mehr“ liegen. Diese Einstellung wird auf diesem Gerät gespeichert.",
       "fieldsTitle": "Felder der Schnellerfassung",
       "helper": "Schalte ein Feld ein, damit es in der Schnellerfassung sichtbar bleibt. Schalte es aus, um es unter „Mehr“ zu verschieben.",
       "fields": {
-        "dueDate": "Fälligkeitsdatum",
+        "dueDate": "Termin",
         "repeat": "Wiederholung",
         "priority": "Priorität",
         "assignee": "Zugewiesene Person",
@@ -939,8 +1016,16 @@
       "description": "Wähle, mit welchem Bildschirm die App startet.",
       "options": {
         "home": {
-          "name": "Übersicht",
-          "description": "Eine Zusammenfassung dessen, was heute ansteht – mit Schnellerfassung"
+          "name": "Startseite",
+          "description": "Was heute ansteht, mit Schnellerfassung"
+        },
+        "today": {
+          "name": "Heute",
+          "description": "Deine heute fälligen Aufgaben"
+        },
+        "upcoming": {
+          "name": "Nächste 7 Tage",
+          "description": "Deine Aufgaben für die kommende Woche"
         },
         "tasks": {
           "name": "Aufgabenliste",
@@ -950,6 +1035,8 @@
     },
     "bottomNav": {
       "title": "Untere Navigation",
+      "selectedCount": "{{count}} von {{max}} ausgewählt",
+      "limitHint": "Schalte einen Eintrag aus, um einen anderen zu wählen.",
       "description": "Wähle bis zu {{max}} Verknüpfungen für die untere Navigationsleiste auf dem Handy und ordne sie per Drag-and-drop. „Mehr“ bleibt immer der letzte Eintrag und öffnet das vollständige Menü.",
       "resetToDefaults": "Auf Standard zurücksetzen",
       "hideLabels": {
@@ -964,7 +1051,23 @@
   "theme": {
     "title": "Design-Einstellungen",
     "description": "Lege fest, wie die Seite für dich aussieht. Wähle ein festes Design oder synchronisiere mit deinem System, um automatisch zwischen hellem und dunklem Design zu wechseln.",
+    "skin": "Farbschema",
+    "skinDescription": "Alle Farben sind im hellen und dunklen Modus verfügbar.",
+    "skins": {
+      "default": "Standard",
+      "forest": "Waldgrün",
+      "lavender": "Lavendel",
+      "sand": "Sand",
+      "ocean": "Ozeanblau",
+      "rose": "Rosé",
+      "sunset": "Sonnenuntergang",
+      "bubblegum": "Pink",
+      "mint": "Minze",
+      "graphite": "Graphit"
+    },
     "themeMode": "Designmodus",
+    "modeDescription": "Wähle hell, dunkel oder die Einstellung deines Geräts.",
+    "systemHint": "Richtet sich nach deinem Gerät.",
     "light": "Hell",
     "dark": "Dunkel",
     "system": "System"
@@ -990,7 +1093,7 @@
     }
   },
   "localization": {
-    "title": "Lokalisierung",
+    "title": "Sprache und Region",
     "description": "Passe Sprache, Datumsformat und regionale Einstellungen für dein Konto an.",
     "language": "Sprache",
     "languageDescription": "Wähle deine bevorzugte Sprache",
@@ -1077,35 +1180,37 @@
     "featureRichText": "Formatierte Beschreibungen mit Bild-Uploads",
     "featureThingTriggers": "Aufgabenauslöser basierend auf Dingen",
     "featureApiTokens": "API-Tokens für Integrationen",
-    "featureImageUploads": "Bild-Uploads in Beschreibungen",
+    "featureCircle": "Bis zu {{plus}} Personen in deinem Kreis",
     "featureAutomation": "Erweiterte Aufgabenautomatisierung",
+    "yearlyPrice": "{{price}} pro Jahr",
     "planYearly": "Jährlich",
-    "reasonAdvancedReminders": "Erinnerungen vor Fälligkeit und Nachfass‑Erinnerungen sind eine Plus‑Funktion. Dein aktueller Tarif erinnert dich am Fälligkeitstag.",
+    "reasonAdvancedReminders": "Kostenlos kannst du eine Erinnerung zum Fälligkeitstermin einstellen. Erinnerungen davor oder danach gibt es mit Plus.",
+    "reasonTaskSummaries": "Mit Donetick Plus kannst du tägliche und wöchentliche Aufgabenzusammenfassungen planen.",
     "reasonReminderChannels": "Das Senden von Aufgaben‑Erinnerungen an eine Telegram‑Gruppe ist eine Plus‑Funktion.",
     "reasonHistoryWindow": "Dein aktueller Tarif zeigt die letzten 30 Tage. Upgrade auf Plus für die vollständige Historie und langfristige Trends.",
     "reasonThingTriggers": "Automatisches Auslösen von Aufgaben, wenn sich der Zustand eines Dings ändert, ist eine Plus‑Funktion.",
     "reasonProjectLimit": "Dein aktueller Tarif umfasst {{projectLimit}} Projekte. Upgrade auf Plus, um beliebig viele Projekte zu erstellen.",
     "reasonQuickFilterLimit": "Dein aktueller Tarif enthält {{filterLimit}} gespeicherte Schnellfilter. Upgrade auf Plus für unbegrenzte Filter.",
-    "reasonCircleMemberLimit": "Dein aktueller Tarif umfasst {{memberLimit}} aktive Kreismitglieder. Wechsle zu Plus, um weitere hinzuzufügen.",
+    "reasonCircleMemberLimit": "Kostenlos für bis zu {{memberLimit}} Personen. Mit Plus sind es bis zu {{plus}}, dich eingeschlossen. Kehre nach dem Upgrade hierher zurück, um die Anfrage anzunehmen.",
     "reasonFileUpload": "Anhängen von Dateien und Bildern ist eine Plus‑Funktion. Upgrade auf Plus, um Fotos, Scans und Dokumente zu Aufgaben hinzuzufügen.",
     "reasonCalendarSync": "Deine Aufgaben in Apple Kalender, Google Kalender, Outlook oder einer anderen Kalender-App zu abonnieren, ist eine Plus-Funktion."
   },
   "childUsers": {
-    "errNameRequired": "Name des Unterkontos ist erforderlich",
-    "errNameMin": "Der Name des Unterkontos muss mindestens 2 Zeichen lang sein",
-    "errNameMax": "Der Name des Unterkontos muss kürzer als 20 Zeichen sein",
-    "errNameChars": "Der Name des Unterkontos darf nur Kleinbuchstaben, Punkt und Bindestrich enthalten",
+    "errNameRequired": "Gib einen Benutzernamen ein",
+    "errNameMin": "Verwende mindestens 2 Zeichen für den Benutzernamen.",
+    "errNameMax": "Der Benutzername darf höchstens 20 Zeichen lang sein.",
+    "errNameChars": "Verwende Kleinbuchstaben, Punkte oder Bindestriche.",
     "errPasswordRequired": "Passwort ist erforderlich",
     "errPasswordLength": "Das Passwort muss zwischen 8 und 64 Zeichen lang sein",
     "errPasswordMatch": "Die Passwörter stimmen nicht überein",
     "errDisplayNameMax": "Der Anzeigename muss kürzer als 50 Zeichen sein",
-    "createTitle": "Unterkonto erstellen",
+    "createTitle": "Verknüpftes Konto erstellen",
     "createDescription": "Erstelle einen Zugang, mit dem diesem Konto zugewiesene Aufgaben erledigt werden können.",
     "createButton": "Konto erstellen",
-    "nameLabel": "Name des Unterkontos *",
-    "namePlaceholder": "Name des Unterkontos eingeben (z. B. sarah)",
+    "nameLabel": "Benutzername *",
+    "namePlaceholder": "z. B. sarah",
     "displayNameLabel": "Anzeigename",
-    "displayNamePlaceholder": "Anzeigename (optional; standardmäßig der Name des Unterkontos)",
+    "displayNamePlaceholder": "Optional, sonst erscheint der Benutzername",
     "passwordLabel": "Passwort *",
     "passwordPlaceholder": "Passwort eingeben (8–64 Zeichen)",
     "confirmPasswordLabel": "Passwort bestätigen *",
@@ -1124,6 +1229,7 @@
   "payment": {
     "cancelledTitle": "Zahlung wurde abgebrochen",
     "cancelledRedirect": "Du wirst in Kürze zur Hauptseite weitergeleitet.",
+    "circleRedirect": "Du kehrst zu deinem Kreis zurück, um offene Anfragen anzusehen …",
     "successTitle": "Zahlung erfolgreich!",
     "successRedirect": "Du wirst in Kürze zur Einstellungsseite weitergeleitet."
   },
@@ -1136,7 +1242,134 @@
     "refreshCookieNote": "Aktualisierungstokens werden auf der Webplattform über HTTP-only-Cookies verwaltet",
     "noReconnectInfo": "Keine Informationen zur Wiederverbindung verfügbar",
     "noTimeoutInfo": "Keine Informationen zur Zeitüberschreitung verfügbar",
-    "noDebugInfo": "Keine Debug-Informationen verfügbar"
+    "noDebugInfo": "Keine Debug-Informationen verfügbar",
+    "diagnostics": {
+      "tokenRefreshFailed": "Token konnte nicht erneuert werden: {{error}}",
+      "endpointFailed": "Der Endpunkt zur Token-Erneuerung meldet {{status}}: {{error}}",
+      "endpointError": "Endpunkt zur Token-Erneuerung nicht erreichbar: {{error}}",
+      "notificationsLoaded": "Geplante Benachrichtigungen geladen: {{count}}",
+      "notificationsFailed": "Geplante Benachrichtigungen konnten nicht geladen werden: {{error}}",
+      "resetConfirm": "Offline-Daten und ausstehende Befehle werden gelöscht. Danach beginnt die Synchronisierung von vorn. Fortfahren?",
+      "resetTitle": "Lokale Daten löschen und neu synchronisieren",
+      "resetAction": "Löschen und neu synchronisieren",
+      "resetIncomplete": "Lokale Daten gelöscht. Die Synchronisierung ist nicht gestartet. Vielleicht bist du offline oder die App synchronisiert schon.",
+      "resetFailed": "Löschen und erneutes Synchronisieren hat nicht geklappt: {{error}}",
+      "feedbackNext": "Die Bewertungsabfrage erscheint etwa 4 Sekunden, nachdem du die Aufgaben geöffnet hast.",
+      "policyNext": "Der Hinweis zur Richtlinie erscheint etwa 1,5 Sekunden, nachdem du die Aufgaben geöffnet hast.",
+      "feedbackReset": "Feedbackstatus zurückgesetzt.",
+      "reviewRequested": "Bewertung angefragt. Dein Gerät entscheidet, ob die Abfrage erscheint.",
+      "reviewNativeOnly": "Nur in der Handy-App verfügbar.",
+      "previewTitle": "Erste Schritte",
+      "previewDescription": "Sieh dir die ersten Schritte mit Beispieldaten an.",
+      "previewOpen": "Vorschau öffnen",
+      "authTokens": "Anmelde-Token",
+      "refreshToken": "Token erneuern",
+      "refreshEndpoint": "Endpunkt zur Erneuerung aufrufen",
+      "accessToken": "Zugriffs-Token",
+      "refreshTokenLabel": "Erneuerungs-Token",
+      "timeLeft": "Verbleibende Zeit",
+      "expires": "Läuft ab: {{time}}",
+      "expired": "Abgelaufen",
+      "unavailable": "Nicht verfügbar",
+      "duration": {
+        "days": "{{count}} T.",
+        "hours": "{{count}} Std.",
+        "minutes": "{{count}} Min.",
+        "seconds": "{{count}} Sek."
+      },
+      "platformInfo": "Plattforminformationen",
+      "platform": "Plattform",
+      "native": "Handy-App",
+      "web": "Web",
+      "syncNetwork": "Synchronisierung und Netzwerk prüfen",
+      "networkStatus": "Netzwerkstatus",
+      "connection": "Verbindung",
+      "online": "Online",
+      "offline": "Offline",
+      "deviceNetwork": "Gerätenetzwerk",
+      "unknown": "Unbekannt",
+      "offlineSince": "Offline seit: {{time}}",
+      "lastNetworkCheck": "Zuletzt geprüft: {{time}}",
+      "syncOffset": "Synchronisierungsstand",
+      "syncCursor": "Synchronisierungszeiger",
+      "lastSync": "Letzte Synchronisierung",
+      "syncState": "Synchronisierungsstatus",
+      "idle": "Inaktiv",
+      "pendingCommands": "Ausstehende Befehle",
+      "failedCommands": "Fehlgeschlagene Befehle",
+      "syncError": "Synchronisierungsfehler: {{error}}",
+      "recovery": "Wiederherstellung",
+      "recoveryHint": "Löscht Offline-Daten, die letzte Synchronisierungsposition und ausstehende Befehle und startet dann eine vollständige Synchronisierung.",
+      "feedback": "Feedback und Bewertungsabfrage",
+      "promptEligibility": "Voraussetzungen für die Abfrage",
+      "autoShow": "Erscheint automatisch",
+      "forced": "Erzwungen",
+      "state": "Status",
+      "completions": "Erfasste Erledigungen",
+      "lastSentiment": "Letzte Rückmeldung",
+      "none": "Keine",
+      "dismissals": "Geschlossene Abfragen",
+      "optedOut": "Abgewählt",
+      "lastPrompted": "Letzte Abfrage: {{time}}",
+      "onVersion": "in Version {{version}}",
+      "reviewAt": "Bewertung angefragt: {{time}}",
+      "webhookOn": "Version {{version}} · Webhook eingerichtet",
+      "webhookOff": "Version {{version}} · kein Webhook. Antworten werden in der Konsole protokolliert.",
+      "webhookWarning": "VITE_FEEDBACK_WEBHOOK_URL verweist direkt auf einen Webhook in Discord oder Slack. Discord meldet 50006, und die URL ist im öffentlichen App-Paket enthalten. Verwende workers/feedback als Endpunkt.",
+      "forceHint": "Erzwinge die nächste Abfrage und öffne die Aufgaben, um die automatische Anzeige zu testen.",
+      "openFeedback": "Feedback öffnen",
+      "forcePrompt": "Nächste Abfrage erzwingen",
+      "requestReview": "Bewertung im Store anfragen",
+      "resetFeedback": "Feedbackstatus zurücksetzen",
+      "policyTitle": "Hinweis zur Richtlinienänderung",
+      "policyHint": "Erscheint einmal pro POLICY_VERSION für Konten, die vor dem Inkrafttreten erstellt wurden. Beim Erzwingen der nächsten Anzeige wird die Bestätigung gelöscht. Öffne anschließend die Aufgaben, um den Hinweis zu testen.",
+      "openNotice": "Hinweis öffnen",
+      "scheduledNotifications": "Geplante lokale Benachrichtigungen",
+      "noNotifications": "Keine geplanten Benachrichtigungen",
+      "totalScheduled": "Insgesamt geplant",
+      "untitled": "Ohne Titel",
+      "noBody": "Ohne Nachricht",
+      "pastDue": "Überfällig",
+      "taskId": "Aufgaben-ID: {{id}}",
+      "sse": "Server-Sent Events (SSE)",
+      "connectionStatus": "Verbindungsstatus",
+      "error": "Fehler: {{error}}",
+      "lastEvent": "Letztes empfangenes Ereignis",
+      "eventType": "Typ",
+      "received": "Empfangen: {{time}}",
+      "noEvents": "Noch keine Ereignisse empfangen",
+      "heartbeatStatus": "Heartbeat-Status",
+      "lastHeartbeat": "Letzter Heartbeat: {{time}}",
+      "sinceHeartbeat": "Zeit seit dem letzten Heartbeat",
+      "noHeartbeat": "Noch kein Heartbeat empfangen",
+      "reconnection": "Zeitplan für den Neuaufbau",
+      "nextReconnect": "Nächster Versuch: {{time}}",
+      "untilReconnect": "Zeit bis zum nächsten Versuch",
+      "reconnectDelay": "Aktuelle Wartezeit",
+      "noReconnect": "Kein neuer Verbindungsversuch geplant",
+      "timeouts": "Zeitlimit-Einstellungen",
+      "heartbeatTimeout": "Heartbeat-Zeitlimit",
+      "monitorInterval": "Überwachungsintervall",
+      "monitorTimeout": "Zeitlimit der Überwachung",
+      "breakerReset": "Circuit Breaker zurücksetzen",
+      "debugInfo": "Debug-Informationen",
+      "reconnectAttempts": "Verbindungsversuche",
+      "circuitBreaker": "Circuit Breaker",
+      "connectionState": "Verbindungszustand",
+      "optOutReason": {
+        "dismissed": "Die Abfrage wurde dreimal geschlossen.",
+        "reviewed": "Eine Bewertung im Store wurde schon angefragt.",
+        "explicit": "Die Abfrage wurde ausgeschaltet."
+      },
+      "optedOutBecause": "Abfrage aus. {{reason}}",
+      "optOutPermanent": "Abfrage dauerhaft aus. {{reason}}",
+      "optOutTemporary": "Abfrage bleibt aus. Verbleibende Tage: {{days}}. {{reason}}",
+      "tooFewCompletions": "Erledigte Aufgaben: {{current}} von {{required}} nötig",
+      "recentError": "In den letzten 10 Minuten ist ein Fehler aufgetreten.",
+      "newAccount": "Kontoalter in Tagen: {{current}} von {{required}} nötig",
+      "cooldown": "Tage bis zur nächsten Abfrage: {{days}}",
+      "sameVersion": "Die Abfrage ist in Version {{version}} schon erschienen."
+    }
   },
   "backup": {
     "keyRequired": "Verschlüsselungsschlüssel ist erforderlich",
@@ -1165,6 +1398,7 @@
     "selectedFile": "Ausgewählt: {{name}}"
   },
   "deletion": {
+    "checkFailed": "Es konnte nicht geprüft werden, ob du dein Konto löschen kannst. Versuch’s noch mal.",
     "passwordResetHelp": "Wenn du dich mit Apple oder Google angemeldet hast, musst du zuerst ein Passwort festlegen. Gib dieses Passwort dann hier ein, um deine Identität zu bestätigen.",
     "sendPasswordReset": "E-Mail zum Zurücksetzen des Passworts senden",
     "passwordResetSent": "Wir haben einen Link zum Zurücksetzen des Passworts an {{email}} gesendet. Folge dem Link, um dein Passwort festzulegen, und komm dann hierher zurück, um deine Identität zu bestätigen und dein Konto weiter zu löschen.",
@@ -1190,7 +1424,24 @@
     "newOwner": "Neuer Besitzer",
     "logoutNotice": "Nach erfolgreicher Löschung wirst du abgemeldet und zur Anmeldeseite weitergeleitet.",
     "passwordLabel": "Passwort",
-    "typeToConfirm": "Tippe „{{word}}“ zur Bestätigung"
+    "typeToConfirm": "Tippe „{{word}}“ zur Bestätigung",
+    "linkTitle": "Konto löschen",
+    "linkIntro": "Zur Bestätigung schicken wir einen Link an {{email}}. Das Konto wird erst gelöscht, wenn du den Link öffnest und den Vorgang bestätigst.",
+    "linkIntroNoAddress": "Zur Bestätigung schicken wir dir einen Link per E-Mail. Das Konto wird erst gelöscht, wenn du den Link öffnest und den Vorgang bestätigst.",
+    "linkSend": "Link per E-Mail senden",
+    "linkSentTitle": "Schau in dein Postfach",
+    "linkSent": "Wir haben einen Link an {{email}} gesendet.",
+    "linkSentHelp": "Öffne den Link innerhalb von 30 Minuten, um dein Konto zu löschen. Wenn du einen neuen anforderst, funktioniert nur der neueste Link.",
+    "linkResend": "Erneut senden",
+    "linkResent": "Wir haben einen neuen Link gesendet.",
+    "linkDone": "Fertig",
+    "linkCooldown": "Wir haben dir gerade einen Link gesendet. Warte eine Minute, bevor du einen weiteren anforderst.",
+    "linkRateLimited": "Zu viele Versuche. Warte eine Minute und versuch’s noch mal.",
+    "linkNoEmail": "Für dieses Konto ist keine E-Mail-Adresse hinterlegt. Wir können keinen Link senden.",
+    "linkNeedsOwner": "Dir gehört ein Kreis, der zuerst übertragen werden muss: {{circles}}. Wende dich dazu an den Support.",
+    "linkNeedsOwnerGeneric": "Dir gehört ein Kreis, der zuerst übertragen werden muss. Wende dich dazu an den Support.",
+    "linkUnsupported": "Dein Server braucht ein Update, bevor er Links zum Löschen von Konten per E-Mail senden kann.",
+    "linkFailed": "Der Link konnte nicht gesendet werden. Versuch’s noch mal."
   },
   "realtime": {
     "titleSse": "Echtzeit-Aktualisierungen (SSE)",

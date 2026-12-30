@@ -9,9 +9,9 @@
   },
   "status": {
     "inProgress": "In Bearbeitung",
-    "completed": "Abgeschlossen",
+    "completed": "Erledigt",
     "skipped": "Übersprungen",
-    "pendingApproval": "Genehmigung ausstehend",
+    "pendingApproval": "Freigabe offen",
     "rejected": "Abgelehnt",
     "missed": "Verpasst",
     "rescheduled": "Neu geplant",
@@ -48,7 +48,9 @@
     "points_other": "{{count}} Punkte",
     "note": "Notiz",
     "reason": "Grund",
-    "notes": "Notizen"
+    "notes": "Notizen",
+    "previousDue": "Vorheriger Termin",
+    "when": "Zeitpunkt"
   },
   "charts": {
     "noData": "Keine Daten verfügbar",
@@ -61,8 +63,8 @@
       "description": "Status abgeschlossener Aufgaben"
     },
     "due": {
-      "title": "Fälligkeitsdatum",
-      "description": "Fälligkeitsdatum aktueller Aufgaben"
+      "title": "Termin",
+      "description": "Nach Termin"
     },
     "priority": {
       "title": "Priorität",
@@ -83,7 +85,12 @@
     "assigneeBreakdown": {
       "title": "nach Zuweisung",
       "description": "Aufgaben nach zugewiesener Person gruppiert"
-    }
+    },
+    "title": "Verlauf im Überblick",
+    "timing": {
+      "title": "Erledigung im Verhältnis zum Termin"
+    },
+    "early": "Vor dem Termin"
   },
   "filter": {
     "status": "Status",
@@ -130,7 +137,7 @@
     }
   },
   "title": {
-    "activity": "Aufgabenaktivität"
+    "activity": "Verlauf"
   },
   "noResults": {
     "clear": "Filter löschen"
@@ -162,6 +169,23 @@
     "noResultsTitle": "Kein Verlauf passt zu diesen Filtern",
     "noResultsDescription": "Hier gibt es Verlaufseinträge, aber keiner davon passt zu den aktuell aktiven Filtern."
   },
+  "summary": {
+    "done_one": "Einmal erledigt",
+    "done_other": "{{count}}-mal erledigt",
+    "doneRecently_one": "Einmal in den letzten {{days}} Tagen erledigt",
+    "doneRecently_other": "{{count}}-mal in den letzten {{days}} Tagen erledigt",
+    "notDoneRecently_one": "Am letzten Tag nicht erledigt",
+    "notDoneRecently_other": "In den letzten {{count}} Tagen nicht erledigt",
+    "pace_one": "Etwa täglich",
+    "pace_other": "Etwa alle {{count}} Tage",
+    "onTime": "Meist pünktlich",
+    "late_one": "Meist einen Tag zu spät",
+    "late_other": "Meist {{count}} Tage zu spät",
+    "early_one": "Meist einen Tag früher",
+    "early_other": "Meist {{count}} Tage früher",
+    "recent_one": "Letztes Mal",
+    "recent_other": "Die letzten {{count}} Male"
+  },
   "noteViewer": {
     "updatedAt": "Aktualisiert am {{date}}"
   },
@@ -170,5 +194,7 @@
     "allLockedTitle": "Die Historie dieser Aufgabe ist älter als {{days}} Tage",
     "lockedDescription": "Einträge, die älter als {{days}} Tage sind, können dauerhaft gelöscht werden. Upgrade auf Plus, um deine vollständige Historie zu behalten.",
     "unlock": "Auf Plus upgraden"
-  }
+  },
+  "earned_one": "+{{count}} Pkt.",
+  "earned_other": "+{{count}} Pkt."
 }

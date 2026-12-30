@@ -4,12 +4,10 @@ import { SwipeableList, Type as ListType } from '@meauxt/react-swipeable-list'
 import {
   Add,
   AllInclusive,
-  Close,
   Group,
   MoreVert,
   Person,
   Schedule,
-  Search,
   SearchOff,
   Sort,
   Task,
@@ -23,7 +21,6 @@ import {
   CircularProgress,
   Container,
   IconButton,
-  Input,
   Typography,
 } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
@@ -34,6 +31,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 
 import EmptyState from '../../components/common/EmptyState'
 import ItemAudience from '../../components/common/ItemAudience'
+import SearchInput from '../../components/common/SearchInput'
 import SortAndFilterPageActions from '../../components/common/SortAndFilterPageActions'
 import SwipeActionButton from '../../components/common/SwipeActionButton'
 import { TrailingSwipeActions as TrailingActions } from '../../components/common/SwipeActionTray'
@@ -510,38 +508,21 @@ const ProjectView = () => {
   return (
     <Container maxWidth='md' sx={{ px: 0, pt: { xs: 0, md: 3 } }}>
       <Box sx={{ px: 2, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Input
+        <SearchInput
           slotProps={{ input: { ref: searchInputRef } }}
           placeholder={t('search.placeholder')}
           value={searchTerm}
           fullWidth
-          sx={{
-            borderRadius: 24,
-            height: 24,
-            borderColor: 'text.disabled',
-            padding: 1,
-          }}
+          sx={{ flex: 1 }}
           onChange={handleSearchChange}
-          startDecorator={<Search />}
-          endDecorator={
-            searchTerm && (
-              <IconButton
-                variant='plain'
-                size='sm'
-                onClick={handleSearchClose}
-                sx={{ borderRadius: '50%' }}
-              >
-                <Close />
-              </IconButton>
-            )
-          }
+          onClear={handleSearchClose}
         />
         <SortAndFilterPageActions
           sortOptions={[
-            { name: 'Name', value: 'name', icon: <Sort /> },
-            { name: 'Task count', value: 'tasks', icon: <Task /> },
+            { name: t('listOptions.name'), value: 'name', icon: <Sort /> },
+            { name: t('listOptions.tasks'), value: 'tasks', icon: <Task /> },
             {
-              name: 'Recently created',
+              name: t('listOptions.created'),
               value: 'created',
               icon: <Schedule />,
             },
@@ -550,11 +531,15 @@ const ProjectView = () => {
           onSortChange={setSortBy}
           sortDirection={sortDirection}
           onSortDirectionChange={setSortDirection}
-          filterTitle='Show'
+          filterTitle={t('listOptions.show')}
           filterOptions={[
-            { name: 'All projects', value: 'all', icon: <AllInclusive /> },
-            { name: 'Created by me', value: 'mine', icon: <Person /> },
-            { name: 'Shared with me', value: 'shared', icon: <Group /> },
+            {
+              name: t('listOptions.all'),
+              value: 'all',
+              icon: <AllInclusive />,
+            },
+            { name: t('listOptions.mine'), value: 'mine', icon: <Person /> },
+            { name: t('listOptions.shared'), value: 'shared', icon: <Group /> },
           ]}
           selectedFilter={ownershipFilter}
           onFilterChange={value => {

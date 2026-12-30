@@ -24,6 +24,7 @@ const LABEL_KEYS = {
   delete_chore: 'deletePending',
   update_chore_history: 'editHistoryPending',
   delete_chore_history: 'deleteHistoryPending',
+  plan_chore: 'planPending',
   reschedule_chore: 'reschedulePending',
   archive_chore: 'archivePending',
   unarchive_chore: 'restorePending',

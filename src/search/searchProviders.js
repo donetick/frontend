@@ -37,14 +37,7 @@ export const getSearchGroup = item =>
 
 export const resolveSearchRecents = (recents, visibleDocuments) => {
   const currentById = new Map(visibleDocuments.map(item => [item.id, item]))
-  return recents.flatMap(item => {
-    const current = currentById.get(item.id)
-    if (current) return [current]
-    // A saved task or note snapshot may predate an archive or deletion.
-    return item.provider === 'tasks' || item.provider === 'history'
-      ? []
-      : [item]
-  })
+  return recents.map(id => currentById.get(id)).filter(Boolean)
 }
 
 const document = (provider, item) => ({ provider, ...item })
@@ -56,8 +49,13 @@ registerSearchProvider({
       const labels =
         chore.labelsV2?.map(label => label.name).filter(Boolean) || []
       const project = projectsById.get(String(chore.projectId))
+      const memberName = id => {
+        const member = membersById.get(String(id))
+        return member?.displayName || member?.username
+      }
+      const assignedTo = memberName(chore.assignedTo)
       const assignees = (chore.assignees || [])
-        .map(assignee => membersById.get(String(assignee.userId))?.displayName)
+        .map(assignee => memberName(assignee.userId))
         .filter(Boolean)
       const description = stripHtml(chore.description)
       return document('tasks', {
@@ -66,10 +64,12 @@ registerSearchProvider({
         isArchived: chore.isActive === false,
         title: chore.name || t('common:search.untitled'),
         subtitle:
-          [project?.name, ...labels].filter(Boolean).join(' · ') ||
+          [project?.name, assignedTo, ...labels].filter(Boolean).join(' · ') ||
           t('common:search.types.task'),
         body: description,
-        keywords: [...labels, project?.name, ...assignees]
+        assignees,
+        labels,
+        keywords: [...labels, project?.name, assignedTo, ...assignees]
           .filter(Boolean)
           .join(' '),
         route: `/chores/${chore.id}`,
@@ -159,7 +159,9 @@ registerSearchProvider({
           member.displayName ||
           member.username ||
           t('common:search.types.person'),
-        subtitle: t('common:search.types.person'),
+        subtitle: t('common:search.assignedTasks', {
+          name: member.displayName || member.username,
+        }),
         keywords: `${member.username || ''} person member assignee tasks assigned`,
         route: `/chores?filterId=assignedTo:${member.userId}`,
       }),

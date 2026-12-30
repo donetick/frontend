@@ -57,5 +57,8 @@
     "unpinned": "Nicht angeheftet"
   },
   "pin": "Anheften",
-  "unpin": "Lösen"
+  "unpin": "Lösen",
+  "selector": {
+    "createNew": "Neuer Filter"
+  }
 }

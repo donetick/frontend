@@ -1,5 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import i18n from 'i18next'
 
+import { memberSummary } from '../utils/CircleMembers'
 import {
   GetAllCircleMembers,
   GetAllUsers,
@@ -29,12 +31,23 @@ export const useAllUsers = () => {
   })
 }
 
-export const useCircleMembers = () => {
+export const useCircleMembers = ({ watchAdminId } = {}) => {
   const queryClient = useQueryClient()
   const token = localStorage.getItem('token')
 
   const { data, error, isLoading } = useQuery({
     queryKey: ['allCircleMembers'],
+    select: memberSummary,
+    refetchOnWindowFocus: Boolean(watchAdminId),
+    ...(watchAdminId && {
+      staleTime: 15000,
+      refetchInterval: query =>
+        query.state.data?.res?.some(
+          member => member.userId === watchAdminId && member.role === 'admin',
+        )
+          ? 60000
+          : false,
+    }),
     queryFn: async () => {
       try {
         const result = await GetAllCircleMembers()
@@ -86,9 +99,7 @@ export const useUserProfile = ({ enabled = true } = {}) => {
         // API unreachable — only serve cached profile for authenticated sessions.
         const cached = await offlineDB.getKV('user_profile')
         if (cached) return cached
-        throw new Error(
-          'Unable to load your profile. Connect to the server and retry.',
-        )
+        throw new Error(i18n.t('common:profileUnavailable'))
       }
     },
     staleTime: 30 * 60 * 1000,
@@ -102,20 +113,22 @@ export const useUserProfile = ({ enabled = true } = {}) => {
   }
 }
 
-export const useDeviceTokens = () => {
+export const useDeviceTokens = ({ enabled = true, staleTime = 0 } = {}) => {
   const queryClient = useQueryClient()
 
   const { data, error, isLoading } = useQuery({
     queryKey: ['deviceTokens'],
+    enabled,
     queryFn: async () => {
       if (!isTokenValid()) {
         return null
       }
       const resp = await GetDeviceTokens(true) // Only get active devices
+      if (!resp.ok) throw new Error('Could not load registered devices')
       const result = await resp.json()
       return result.res || []
     },
-    staleTime: 0, // Always fetch fresh data
+    staleTime,
     gcTime: 10 * 60 * 1000, // 10 minutes
   })
 

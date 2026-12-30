@@ -97,3 +97,20 @@ export const canEditChore = (chore, userId, circleMembers = []) => {
       member.circleId === chore.circleId,
   )
 }
+
+// Suggestions after approval are limited to the admin's own idle tasks.
+// Never change an existing rotation or share private work from this prompt.
+export const canGiveTaskToNewMember = (task, profile, projects) =>
+  task.isActive &&
+  !task.isPrivate &&
+  !task.status &&
+  !task._pendingCreate &&
+  !task._pendingUpdate &&
+  task.circleId === profile.circleID &&
+  task.createdBy === profile.id &&
+  (!task.assignedTo || task.assignedTo === profile.id) &&
+  (task.assignees || []).every(person => person.userId === profile.id) &&
+  (!task.projectId ||
+    projects.some(
+      project => project.id === task.projectId && !isRestrictedProject(project),
+    ))

@@ -88,12 +88,16 @@ const formatClock = seconds => {
 
 const formatTime = seconds => formatClock(seconds).join(':')
 
-const formatDuration = seconds => {
-  if (seconds < 60) return `${seconds}s`
-  if (seconds < 3600) return `${Math.floor(seconds / 60)}m ${seconds % 60}s`
+const formatDuration = (seconds, t) => {
+  if (seconds < 60) return t('duration.seconds', { seconds })
+  if (seconds < 3600)
+    return t('duration.minutesSeconds', {
+      minutes: Math.floor(seconds / 60),
+      seconds: seconds % 60,
+    })
   const hours = Math.floor(seconds / 3600)
   const minutes = Math.floor((seconds % 3600) / 60)
-  return `${hours}h ${minutes}m`
+  return t('duration.hoursMinutes', { hours, minutes })
 }
 
 // A breathing dot is the cheapest way to say "this number is still moving"
@@ -167,7 +171,7 @@ const TimerDetails = () => {
   const { choreId } = useParams()
   const { data: choreData } = useChore(choreId)
   const permissions = useChorePermissions(choreData?.res)
-  const { fmt } = useLocalization()
+  const { fmt, isRTL } = useLocalization()
   const [timerData, setTimerData] = useState(null)
   const [loading, setLoading] = useState(false)
   const [editingSessions, setEditingSessions] = useState({})
@@ -644,6 +648,7 @@ const TimerDetails = () => {
                 {/* Seconds step back visually so the digits that actually
                     matter stay readable while they tick. */}
                 <Box
+                  dir='ltr'
                   sx={{
                     alignItems: 'baseline',
                     display: 'flex',
@@ -773,7 +778,7 @@ const TimerDetails = () => {
                           key={index}
                           title={`${t('sessionNumberShort', {
                             number: index + 1,
-                          })} · ${formatDuration(Math.floor(sessionDuration))}`}
+                          })} · ${formatDuration(Math.floor(sessionDuration), t)}`}
                           sx={{
                             bgcolor: isOngoing
                               ? 'primary.solidHoverBg'
@@ -849,7 +854,7 @@ const TimerDetails = () => {
               <Divider orientation='vertical' />
               <StatCell
                 label={t('breakTime')}
-                value={formatDuration(idleSeconds)}
+                value={formatDuration(idleSeconds, t)}
                 valueColor={idleSeconds > 0 ? 'warning.plainColor' : undefined}
               />
               <Divider orientation='vertical' />
@@ -982,10 +987,15 @@ const TimerDetails = () => {
                                     fontWeight: 550,
                                   }}
                                 >
-                                  {fmt.time(pause.start)}
-                                  {pause.end
-                                    ? ` → ${fmt.time(pause.end)}`
-                                    : ` ${t('timeline.ongoing')}`}
+                                  <bdi>{fmt.time(pause.start)}</bdi>
+                                  {pause.end ? (
+                                    <>
+                                      {isRTL ? ' ← ' : ' → '}
+                                      <bdi>{fmt.time(pause.end)}</bdi>
+                                    </>
+                                  ) : (
+                                    ` ${t('timeline.ongoing')}`
+                                  )}
                                 </Typography>
                                 <Box
                                   sx={{
@@ -1045,7 +1055,7 @@ const TimerDetails = () => {
                                   fontVariantNumeric: 'tabular-nums',
                                 }}
                               >
-                                {formatDuration(realTimeDuration)}
+                                {formatDuration(realTimeDuration, t)}
                               </Typography>
 
                               <IconButton
@@ -1142,7 +1152,7 @@ const TimerDetails = () => {
                               color='neutral'
                               sx={{ fontVariantNumeric: 'tabular-nums' }}
                             >
-                              {formatDuration(pause.duration)}
+                              {formatDuration(pause.duration, t)}
                             </Chip>
                           </Box>
                         </Box>

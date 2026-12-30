@@ -498,7 +498,7 @@
   },
   "circleSetup": {
     "inviteTitle": "Zaproś swoją ekipę",
-    "inviteSubtitle": "Każdy, kto dołączy do Twojego kręgu, widzi te same zadania, wykonuje swoją kolej i ma wszystko automatycznie zsynchronizowane.",
+    "inviteSubtitle": "Zaproś innych do współdzielenia zadań. Zatwierdź prośby na stronie głównej.",
     "joinTitle": "Dołącz do kręgu",
     "joinSubtitle": "Wpisz otrzymany kod, a my wyślemy prośbę o dołączenie — właściciel kręgu musi ją tylko zatwierdzić.",
     "continue": "Dalej",
@@ -506,7 +506,7 @@
     "joinButton": "Dołącz do kręgu",
     "back": "Wstecz",
     "codeCopied": "Kod skopiowano do schowka",
-    "linkCopied": "Link skopiowano do schowka",
+    "linkCopied": "Skopiowano zaproszenie i link",
     "alreadyMember": "Jesteś już członkiem tego kręgu",
     "joinFailed": "Nie udało się dołączyć do kręgu"
   },
@@ -515,7 +515,7 @@
     "incompleteTitle": "Link zaproszenia jest niekompletny",
     "incompleteSubtitle": "W tym linku brakuje kodu zaproszenia. Poproś osobę zapraszającą o nowy link.",
     "goToDonetick": "Przejdź do Donetick",
-    "signedOutSubtitle": "Zaloguj się lub załóż konto Donetick, aby kontynuować. Wyślemy prośbę o dołączenie po zalogowaniu.",
+    "signedOutSubtitle": "Zaloguj się lub utwórz konto, aby sprawdzić zaproszenie. Administrator musi zatwierdzić prośbę.",
     "signIn": "Zaloguj się",
     "createAccount": "Utwórz konto",
     "sendingTitle": "Wysyłanie prośby",

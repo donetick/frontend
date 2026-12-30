@@ -1,6 +1,12 @@
 import moment from 'moment'
 
 import { withDefaultReminders } from './ReminderDefaults.js'
+import {
+  boundsOf,
+  keepStopAhead,
+  lastDayOfLength,
+  withBounds,
+} from './RepeatBounds.js'
 import { getTaskKind, TASK_KIND } from './TaskDetail.js'
 import {
   applyTaskRules,
@@ -35,7 +41,11 @@ export const normalizeRepeat = repeat => {
     Number(repeat.frequency) === 1 &&
     SIMPLE_REPEATS[metadata.unit]
   return simple
-    ? { frequency: 1, frequencyMetadata: {}, frequencyType: simple }
+    ? {
+        frequency: 1,
+        frequencyMetadata: withBounds({}, boundsOf(repeat)),
+        frequencyType: simple,
+      }
     : { ...repeat, frequencyMetadata: metadata }
 }
 
@@ -44,7 +54,7 @@ export const isUsableRepeat = repeat =>
   Boolean(repeat) && !getRepeatError(repeat)
 
 /** The due date and repeat of parsed text, agreeing on the time of day. */
-export const parsedSchedule = (task, { dueDate, frequency }) => {
+export const parsedSchedule = (task, { dueDate, frequency, repeatLength }) => {
   const normalized = normalizeRepeat(frequency)
   const repeat = isUsableRepeat(normalized) ? normalized : null
   let due = dueDate ? moment(dueDate) : null
@@ -52,9 +62,30 @@ export const parsedSchedule = (task, { dueDate, frequency }) => {
     due = firstMatchingDay(repeat).endOf('day').milliseconds(0)
   }
   const fields = due ? dueDateFields(task, due.toDate()) : {}
-  return repeat
-    ? { ...fields, ...repeatFields({ ...task, ...fields }, repeat) }
-    : fields
+  if (!repeat) return fields
+  const next = { ...task, ...fields }
+  const typed = boundsOf(repeat)
+  if (!typed.season && !typed.stop) {
+    return { ...fields, ...repeatFields(next, repeat) }
+  }
+  // A length read without a date counts from the one the task already has.
+  if (typed.stop?.date && repeatLength && !due) {
+    const first = firstMatchingDay(repeat, task.nextDueDate)
+    typed.stop = {
+      date: lastDayOfLength(first, repeatLength).format('YYYY-MM-DD'),
+    }
+  }
+  // Limits in the text win over ones the task already had.
+  const current = boundsOf({
+    ...repeat,
+    frequencyMetadata: task.frequencyMetadata,
+  })
+  next.frequencyMetadata = withBounds(next.frequencyMetadata, {
+    season: typed.season || current.season,
+    stop: typed.stop || current.stop,
+  })
+  // A date picked on a voice card can be past the end that was said.
+  return keepStopAhead({ ...fields, ...repeatFields(next, repeat) })
 }
 
 const scheduleFields = (task, parsed, { isPlus }) =>
@@ -96,7 +127,18 @@ const assigneeFields = ({ assignees, isAnyone }, { project }) => ({
   ...(isAnyone && { isPrivate: Boolean(project?.isPrivate) }),
 })
 
+const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
+
+const REPEAT_FIELDS = [
+  'frequency',
+  'frequencyMetadata',
+  'frequencyType',
+  'isRolling',
+]
+
 // `key` identifies what the text says about a group of fields; '' is nothing.
+// `picked` lists the fields that hold a choice made by hand since the text set
+// them. Clearing a field is not a choice for something else.
 const GROUPS = {
   schedule: {
     fields: scheduleFields,
@@ -105,11 +147,21 @@ const GROUPS = {
         .filter(({ type }) => type === 'repeat' || type === 'dueDate')
         .map(({ end, start }) => raw.slice(start, end).toLowerCase())
         .join('|'),
+    picked: (task, changed) => [
+      ...(task.nextDueDate && changed('nextDueDate') ? ['nextDueDate'] : []),
+      ...(changed('frequencyType') && getTaskKind(task) !== TASK_KIND.ONCE
+        ? REPEAT_FIELDS
+        : []),
+    ],
   },
   assignees: {
     fields: (_task, parsed, context) => assigneeFields(parsed, context),
     key: ({ assignees, isAnyone }) =>
       isAnyone ? 'anyone' : assignees.map(({ userId }) => userId).join(),
+    picked: (_task, changed) => {
+      const fields = ['assignedTo', 'assignees', 'assignStrategy']
+      return fields.some(changed) ? [...fields, 'assignmentRotation'] : []
+    },
   },
   labels: {
     fields: (task, { labelIds }, { labels }) => {
@@ -121,46 +173,78 @@ const GROUPS = {
       return { labelsV2: [...current, ...added] }
     },
     key: ({ labelIds }) => labelIds.join(),
+    // Labels are only ever added to, so none of them is in the way.
+    picked: () => [],
   },
   points: {
     fields: (_task, { points }) => ({ points }),
     key: ({ points }) => (points > 0 ? String(points) : ''),
+    picked: ({ points }, changed) =>
+      points > 0 && changed('points') ? ['points'] : [],
   },
   priority: {
     fields: (_task, { priority }) => ({ priority }),
     key: ({ priority }) => (priority > 0 ? String(priority) : ''),
+    picked: ({ priority }, changed) =>
+      priority > 0 && changed('priority') ? ['priority'] : [],
   },
 }
 
 const pick = (task, keys) =>
   Object.fromEntries(keys.map(key => [key, task[key]]))
 
-const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
+const hasLabel = (labels, { id }) => labels?.some(label => label.id === id)
 
 // Puts back what a piece of text had set, except where it was changed since.
-const undo = (task, { after, before }) => ({
-  ...task,
-  ...pick(
-    before,
-    Object.keys(before).filter(key => same(task[key], after[key])),
-  ),
-})
+const undo = (task, { after, before }) => {
+  const next = {
+    ...task,
+    ...pick(
+      before,
+      Object.keys(before).filter(key => same(task[key], after[key])),
+    ),
+  }
+  // Labels added by hand don't make the typed ones a choice too.
+  if ('labelsV2' in after) {
+    next.labelsV2 = (task.labelsV2 || []).filter(
+      label =>
+        !hasLabel(after.labelsV2, label) || hasLabel(before.labelsV2, label),
+    )
+  }
+  // A date picked since still needs the reminders that came with the first.
+  if (next.nextDueDate && !same(next.nextDueDate, before.nextDueDate)) {
+    next.notification = task.notification
+    next.notificationMetadata = task.notificationMetadata
+  }
+  return next
+}
 
 /**
  * Brings a draft in line with its text. `applied` is what the previous call
  * returned, so words that didn't change leave later choices from the pickers
- * alone, and deleting a word takes back what it had set.
+ * alone, and deleting a word takes back what it had set. Text that changed wins
+ * over those choices, unless `keepPicked`: ignoring a word can bring out another
+ * one, which nobody just typed.
  */
 export const applyParsedText = (task, parsed, applied, context) => {
   let next = { ...task, name: parsed.title }
   const nextApplied = {}
-  for (const [group, { fields, key }] of Object.entries(GROUPS)) {
+  for (const [group, { fields, key, picked }] of Object.entries(GROUPS)) {
     const previous = applied[group]
     const text = key(parsed)
     if (text === (previous?.key ?? '')) {
       if (previous) nextApplied[group] = previous
       continue
     }
+    const kept =
+      previous && context.keepPicked
+        ? picked(
+            next,
+            field =>
+              field in previous.after &&
+              !same(next[field], previous.after[field]),
+          )
+        : []
     if (previous) next = undo(next, previous)
     // A repeat chosen in the picker still needs a date to start from.
     if (
@@ -173,6 +257,7 @@ export const applyParsedText = (task, parsed, applied, context) => {
     }
     if (text) {
       const change = fields(next, parsed, context)
+      for (const field of kept) delete change[field]
       const keys = Object.keys(change)
       const changed = applyTaskRules({ ...next, ...change })
       nextApplied[group] = {

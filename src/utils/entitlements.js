@@ -19,7 +19,7 @@ export const FREE_QUICK_FILTER_LIMIT = 2
 // Free circles top out at two active members (the account owner plus one).
 // A third active member is a Plus feature, so the admin hits the paywall
 // when accepting a join request would cross this line.
-export const FREE_CIRCLE_MEMBER_LIMIT = 2
+export const DEFAULT_CIRCLE_LIMITS = { free: 2, plus: 6 }
 
 const isUnderLimit = (count, limit) => (Number(count) || 0) < limit
 
@@ -32,8 +32,12 @@ export const canCreateQuickFilter = (filterCount, isPlus) =>
 
 // `activeMemberCount` should only count already-active members (pending
 // requests haven't consumed a seat yet).
-export const canAddCircleMember = (activeMemberCount, isPlus) =>
-  Boolean(isPlus) || isUnderLimit(activeMemberCount, FREE_CIRCLE_MEMBER_LIMIT)
+export const canAddCircleMember = (
+  activeMemberCount,
+  isPlus,
+  limits = DEFAULT_CIRCLE_LIMITS,
+) =>
+  !limits || isUnderLimit(activeMemberCount, isPlus ? limits.plus : limits.free)
 
 // Reminder templates are `{ value, unit }` where value is an offset from the
 // due date: 0 = on due, negative = before, positive = after.

@@ -1,5 +1,33 @@
 {
   "title": "Tasks",
+  "catchUp": {
+    "start_one": "Plan {{count}} overdue task",
+    "start_other": "Plan {{count}} overdue tasks",
+    "title": "Plan catch-up",
+    "plan": "Plan for another day",
+    "edit": "Change or remove plan",
+    "hint": "Choose when to catch up. Your regular schedule stays the same.",
+    "oneDay": "Pick a day",
+    "allOn": "Pick one day for all tasks",
+    "summary_one": "{{range}} · {{count}} task",
+    "summary_other": "{{range}} · {{count}} tasks",
+    "spread_one": "{{count}} day",
+    "spread_other": "{{count}} days",
+    "dateFor": "Planned day for {{name}}",
+    "original": "Originally due {{date}}",
+    "planned": "Planned for {{date}}",
+    "remove": "Remove plan",
+    "removed": "Plan removed",
+    "save": "Save plan",
+    "apply_one": "Plan {{count}} task",
+    "apply_other": "Plan {{count}} tasks",
+    "saved_one": "Planned {{count}} task",
+    "saved_other": "Planned {{count}} tasks",
+    "failed_one": "Couldn’t save the plan for this task. Please try again.",
+    "failed_other": "Couldn’t save plans for these {{count}} tasks. Please try again.",
+    "undoFailed_one": "Couldn’t undo the plan change for 1 task. Check its current plan.",
+    "undoFailed_other": "Couldn’t undo the plan changes for {{count}} tasks. Check their current plans."
+  },
   "templateLibrary": {
     "title": "Ready-made routines",
     "steps": {
@@ -59,7 +87,30 @@
     "scheduleLabel": "Schedule for {{name}}",
     "intro": "Ready-made routines. You can adjust everything before adding it.",
     "browse": "Browse routines",
-    "starters": "Popular routines",
+    "starters": "Everyday essentials",
+    "turnsHint": "Choose people and when each task changes hands.",
+    "rotation": "Taking turns · {{names}}",
+    "splitFirst": "Split the first round of tasks",
+    "seasonNeedsDate": "Choose all year to leave tasks undated.",
+    "timing": {
+      "during": "During the season",
+      "always": "All year",
+      "start": "Season start",
+      "end": "Season end"
+    },
+    "allYearRepeat": "{{repeat}} · All year",
+    "suggested": "Suggested schedule",
+    "suggestedHint": "Start on the next matching day or after one full interval for less frequent tasks.",
+    "chooseStart": "Choose a start date and time",
+    "scheduleHint": "Tap a schedule to adjust a task’s days or time.",
+    "noDateHint": "Start each repeat when you first complete the task.",
+    "reminderNeedsDate": "Turn off reminders to leave tasks undated.",
+    "chooseDays": "Choose days",
+    "useInterval": "Repeat at intervals",
+    "chooseSteps_one": "Choose steps for {{name}}, {{count}} step included",
+    "chooseSteps_other": "Choose steps for {{name}}, {{count}} steps included",
+    "timeFor": "Time for {{name}}",
+    "addAnother": "Add another routine",
     "moreTemplates": "More routines",
     "search": "Search routines",
     "category": "Category",
@@ -72,7 +123,8 @@
       "homeSystems": "Home systems",
       "vehicles": "Vehicles",
       "technology": "Technology",
-      "outdoors": "Outdoors & pets",
+      "outdoors": "Outdoors & plants",
+      "pets": "Pets",
       "personal": "Personal"
     },
     "back": "Back to routines",
@@ -112,9 +164,21 @@
     "format": "Format",
     "template": "Donetick file (JSON)",
     "lines": "One task per line",
+    "linesExample": "Clean kitchen\nTake out recycling",
     "input": "Tasks",
     "upload": "Upload file",
     "example": "Use example",
+    "exampleText": {
+      "title": "Robot vacuum maintenance",
+      "input": "Which vacuum?",
+      "label": "Maintenance",
+      "cleanFilter": "Clean the air filter of {{item}}",
+      "cleanDescription": "Rinse the filter and let it dry fully.",
+      "rinse": "Rinse the filter",
+      "dry": "Dry for 24 hours",
+      "changeFilter": "Change the air filter of {{item}}",
+      "removeBag": "Remove the dust bag of {{item}}"
+    },
     "preview": "Review tasks",
     "continue": "Continue",
     "set": "Set {{number}}",
@@ -450,6 +514,7 @@
     "defaultProject": "Default Project"
   },
   "actions": {
+    "taskChanged": "This task changed since you opened it. Review the latest details before marking it done.",
     "rescheduledTitle": "Due date changed",
     "unplannedTitle": "Due date removed",
     "archivedTitle": "Task archived",
@@ -663,6 +728,13 @@
     "summaryDue": "Due {{value}}"
   },
   "remind": {
+    "assigneeSettings": "Delivery depends on the assignee’s notification settings.",
+    "muted": "Some selected reminders are off in Settings → Notifications.",
+    "integration": "A notification integration is configured. Check Settings → Notifications for delivery options.",
+    "checkSettings": "Check reminder permissions in Settings → Notifications.",
+    "registered_one": "One device registered for notifications.",
+    "registered_other": "{{count}} devices registered for notifications.",
+    "noDevice": "No device registered. Set up reminders in the mobile app under Settings → Notifications.",
     "title": "Reminders",
     "remind": "Remind",
     "onDueDate": "On due date",
@@ -717,6 +789,9 @@
     "changeDueDate": "Change due date",
     "completePast": "When did you do it?",
     "delegate": "Give to someone else",
+    "noSubstitute": "No one else can take this task yet",
+    "inviteSubstitute": "Invite someone to your circle. Once approved, they can take this task.",
+    "askCreator": "Ask the task creator to add someone under Several people.",
     "addNote": "Add a note",
     "complete": "Complete"
   },
@@ -736,6 +811,9 @@
     "expandedSelected_other": "Selected {{count}} tasks from expanded sections."
   },
   "overview": {
+    "soon": "Due soon",
+    "due": "Due now",
+    "choosePerformer": "Choose who did the task.",
     "title": "Tasks",
     "search": "Search",
     "newChore": "New task",
@@ -758,6 +836,9 @@
     "selfHostedFollowUp": "We'll update this if we come up with an easier way for self-hosters to configure it."
   },
   "nfc": {
+    "scanPrompt": "Hold your device near the NFC tag.",
+    "writePrompt": "Hold your device near the NFC tag to save the link.",
+    "startFailed": "Couldn’t start NFC. Try again.",
     "errWrite": "Couldn't write to the tag. Try again.",
     "errUnsupported": "This browser can't write NFC tags. Copy the link and write it with another device.",
     "titleSuccess": "Tag ready",
@@ -941,7 +1022,25 @@
     "viewPhoto": "View photo",
     "noDetailsFound": "Nothing found in the photo",
     "analysisFailed": "Couldn't read this photo",
-    "continueManually": "You can fill in the task yourself."
+    "continueManually": "You can fill in the task yourself.",
+    "match": {
+      "dismiss": {
+        "assignee": "Not an assignee",
+        "dueDate": "Not a date",
+        "label": "Not a label",
+        "points": "Not points",
+        "priority": "Not a priority",
+        "repeat": "Not a repeat"
+      },
+      "use": {
+        "assignee": "Use as assignee",
+        "dueDate": "Use as date",
+        "label": "Use as label",
+        "points": "Use as points",
+        "priority": "Use as priority",
+        "repeat": "Use as repeat"
+      }
+    }
   },
   "repeat": {
     "days": {
@@ -1481,6 +1580,8 @@
     "who": {
       "title": "Who does it?",
       "change": "Change who does it",
+      "singleHint": "Pick one person to do it alone. Choose Several people to allow handoffs.",
+      "askToReschedule": "Ask the task creator to change the date.",
       "several": "Several people",
       "severalHint": "Take turns, or choose another way",
       "severalOnceHint": "One has it now, the others can take over",

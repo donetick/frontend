@@ -13,6 +13,7 @@ import { buildInviteLink, shareInviteLink } from '../../utils/InviteLink'
 import { findOwnCircle } from '../../utils/JoinRequest'
 import { haptic } from '../../utils/Onboarding'
 import { authButtonSx } from '../Authorization/authStyles'
+import CircleCapacity from '../components/CircleCapacity'
 import { enter, OnboardingHeading, OnboardingShell } from './OnboardingParts'
 import { cardSx, Stage } from './OnboardingVignettes'
 import { useScreenNavigate } from './screenMotion'
@@ -163,6 +164,7 @@ const CircleInviteView = () => {
       />
 
       <Box sx={{ ...enter(120) }}>
+        <CircleCapacity />
         {loadFailed && (
           <Typography
             level='body-sm'

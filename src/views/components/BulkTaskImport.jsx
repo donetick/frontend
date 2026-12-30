@@ -27,6 +27,7 @@ import {
   resolveImportLabels,
   resolveTaskImport,
 } from '../../utils/taskImport/parseTaskImport'
+import { describeRepeat } from '../ChoreEdit/detail/describeRepeat'
 import LabelModal from '../Modals/Inputs/LabelModal'
 import ImportAssignmentFields from './ImportAssignmentFields'
 import ImportDestinationFields from './ImportDestinationFields'
@@ -34,26 +35,40 @@ import ImportLabelFields from './ImportLabelFields'
 import ImportSuccess from './ImportSuccess'
 import TemplatePersonalization from './TemplatePersonalization'
 
-const EXAMPLE_TEMPLATE = `format: donetick
-version: 2
-title: Robot vacuum maintenance
-inputs:
-  - name: vacuum
-    label: Which vacuum?
-labels: ["{{ vacuum }}", Maintenance]
-tasks:
-  - title: Clean the air filter of {{ vacuum }}
-    description: Rinse the filter and let it dry fully.
-    priority: P2
-    subtasks:
-      - Rinse the filter
-      - Dry for 24 hours
-    repeat: every month
-  - title: Change the air filter of {{ vacuum }}
-    repeat: every 6 months
-  - title: Remove the dust bag of {{ vacuum }}
-    repeat: every 2 weeks
-`
+const createExampleTemplate = t => {
+  const item = '{{ vacuum }}'
+  return JSON.stringify(
+    {
+      format: 'donetick',
+      version: 2,
+      title: t('bulkImport.exampleText.title'),
+      inputs: [{ name: 'vacuum', label: t('bulkImport.exampleText.input') }],
+      labels: [item, t('bulkImport.exampleText.label')],
+      tasks: [
+        {
+          title: t('bulkImport.exampleText.cleanFilter', { item }),
+          description: t('bulkImport.exampleText.cleanDescription'),
+          priority: 'P2',
+          subtasks: [
+            t('bulkImport.exampleText.rinse'),
+            t('bulkImport.exampleText.dry'),
+          ],
+          repeat: 'every month',
+        },
+        {
+          title: t('bulkImport.exampleText.changeFilter', { item }),
+          repeat: 'every 6 months',
+        },
+        {
+          title: t('bulkImport.exampleText.removeBag', { item }),
+          repeat: 'every 2 weeks',
+        },
+      ],
+    },
+    null,
+    2,
+  )
+}
 
 const defaultValues = inputs =>
   Object.fromEntries(inputs.map(input => [input.name, input.default]))
@@ -275,8 +290,8 @@ export default function BulkTaskImport({
               onChange={event => setText(event.target.value)}
               placeholder={
                 format === 'template'
-                  ? EXAMPLE_TEMPLATE
-                  : 'Clean kitchen\nTake out recycling'
+                  ? createExampleTemplate(t)
+                  : t('bulkImport.linesExample')
               }
               slotProps={{ textarea: { 'aria-label': t('bulkImport.input') } }}
             />
@@ -298,7 +313,7 @@ export default function BulkTaskImport({
                 variant='plain'
                 onClick={() => {
                   setFormat('template')
-                  setText(EXAMPLE_TEMPLATE)
+                  setText(createExampleTemplate(t))
                 }}
               >
                 {t('bulkImport.example')}
@@ -460,7 +475,9 @@ export default function BulkTaskImport({
                       p: 1.5,
                     }}
                   >
-                    <Typography level='title-sm'>{task.title}</Typography>
+                    <Typography level='title-sm' dir='auto'>
+                      {task.title}
+                    </Typography>
                     {task.description && (
                       <Typography
                         level='body-sm'
@@ -472,7 +489,7 @@ export default function BulkTaskImport({
                     <Typography level='body-sm'>
                       {[
                         task.priority > 0 && `P${task.priority}`,
-                        task.repeatName,
+                        task.repeat && describeRepeat(task.repeat, t),
                         task.dueDate && fmt.dateTime(task.dueDate),
                         task.labels.join(', '),
                       ]
@@ -576,9 +593,7 @@ export default function BulkTaskImport({
                 >
                   {Object.keys(results).length
                     ? t('bulkImport.retry')
-                    : t('templateLibrary.createTasks', {
-                        count: review.tasks.length,
-                      })}
+                    : t('bulkImport.import')}
                 </Button>
               </Box>,
             )}

@@ -3,48 +3,29 @@ import {
   CalendarMonth,
   Check,
   Edit,
-  HourglassEmpty,
   OpenInNew,
   Person,
-  Redo,
-  RunningWithErrors,
   Schedule,
-  ThumbDown,
   Update,
 } from '@mui/icons-material'
 import { Avatar, Box, Button, Chip, Divider, Stack, Typography } from '@mui/joy'
 import moment from 'moment'
+import PropTypes from 'prop-types'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
 import ModalActions from '../../components/common/ModalActions'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
-import { TASK_COLOR } from '../../utils/Colors.jsx'
 import { resolvePhotoURL } from '../../utils/Helpers'
-import RichTextView from '../components/richText/RichTextView'
-
-const STATUS_CONFIG = {
-  0: {
-    labelKey: 'status.inProgress',
-    color: 'primary',
-    icon: <AccessTime />,
-  },
-  1: { labelKey: 'status.completed', color: 'success', icon: <Check /> },
-  2: { labelKey: 'status.skipped', color: 'warning', icon: <Redo /> },
-  3: {
-    labelKey: 'status.pendingApproval',
-    color: 'neutral',
-    icon: <HourglassEmpty />,
-  },
-  4: { labelKey: 'status.rejected', color: 'danger', icon: <ThumbDown /> },
-  5: {
-    labelKey: 'status.missed',
-    color: 'danger',
-    icon: <RunningWithErrors />,
-  },
-  6: { labelKey: 'status.rescheduled', color: 'warning', icon: <Schedule /> },
-}
+import ActivityNote from '../components/ActivityNote'
+import { isBlankRichText } from '../components/richText/richTextValue'
+import {
+  completionTiming,
+  historyStatus,
+  statusTextSx,
+  timingLabel,
+} from '../History/historyStatus'
 
 const DetailRow = ({ children, icon, label, value }) => (
   <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1.5, py: 0.75 }}>
@@ -72,51 +53,18 @@ const DetailRow = ({ children, icon, label, value }) => (
 const TimingBadge = ({ historyEntry }) => {
   const { t } = useTranslation('history')
 
-  if (!historyEntry.dueDate || !historyEntry.performedAt) return null
   if ([0, 5, 6].includes(historyEntry.status)) return null
-
-  const performedAt = moment(historyEntry.performedAt)
-  const dueDate = moment(historyEntry.dueDate)
-  const diffHours = performedAt.diff(dueDate, 'hours')
-  const gracePeriod = 6 * 60 * 60 * 1000
-
-  if (Math.abs(performedAt - dueDate) <= gracePeriod) {
-    return (
-      <Chip
-        size='sm'
-        variant='solid'
-        sx={{ backgroundColor: TASK_COLOR.COMPLETED, color: 'white' }}
-        startDecorator={<Check />}
-      >
-        {t('badge.onTime')}
-      </Chip>
-    )
-  } else if (performedAt.isBefore(dueDate)) {
-    const abs = Math.abs(diffHours)
-    const label = abs >= 48 ? `${Math.floor(abs / 24)}d early` : `${abs}h early`
-    return (
-      <Chip
-        size='sm'
-        variant='soft'
-        sx={{ backgroundColor: TASK_COLOR.SCHEDULED, color: 'white' }}
-        startDecorator={<Check />}
-      >
-        {label}
-      </Chip>
-    )
-  } else {
-    const abs = Math.abs(diffHours)
-    const label = abs >= 48 ? `${Math.floor(abs / 24)}d late` : `${abs}h late`
-    return (
-      <Chip
-        size='sm'
-        variant='solid'
-        sx={{ backgroundColor: TASK_COLOR.LATE, color: 'white' }}
-      >
-        {label}
-      </Chip>
-    )
-  }
+  const timing = completionTiming(historyEntry)
+  if (!timing) return null
+  return (
+    <Chip
+      size='sm'
+      variant='soft'
+      color={timing.status === 'late' ? 'danger' : 'neutral'}
+    >
+      {timingLabel(t, timing)}
+    </Chip>
+  )
 }
 
 function HistoryDetailModal({ config }) {
@@ -130,11 +78,8 @@ function HistoryDetailModal({ config }) {
 
   if (!entry) return null
 
-  const statusCfg = STATUS_CONFIG[entry.status] ?? STATUS_CONFIG[1]
-  const isFirstSchedule = entry.status === 6 && !entry.dueDate
-  const statusLabel = isFirstSchedule
-    ? t('status.scheduled')
-    : t(statusCfg.labelKey)
+  const { color, icon: StatusIcon, label } = historyStatus(entry)
+  const statusLabel = t(`status.${label}`)
   const performer = performers.find(p => p.userId === entry.completedBy)
   const assignedTo = performers.find(p => p.userId === entry.assignedTo)
   const isDifferentAssignee =
@@ -158,7 +103,7 @@ function HistoryDetailModal({ config }) {
     <ResponsiveModal
       open={config?.isOpen}
       onClose={config?.onClose}
-      title={t('detail.title')}
+      title={entry.choreName || t('detail.title')}
       footer={
         <ModalActions>
           {entry.choreId && (
@@ -191,18 +136,16 @@ function HistoryDetailModal({ config }) {
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: 1,
           mb: 1.5,
         }}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Avatar size='sm' color={statusCfg.color} variant='soft'>
-            {statusCfg.icon}
+          <Avatar size='sm' color={color} variant='soft'>
+            <StatusIcon />
           </Avatar>
-          <Typography
-            level='title-md'
-            fontWeight='lg'
-            sx={{ color: `${statusCfg.color}.plainColor` }}
-          >
+          <Typography level='title-md' fontWeight='lg' sx={statusTextSx(color)}>
             {statusLabel}
           </Typography>
         </Box>
@@ -248,13 +191,7 @@ function HistoryDetailModal({ config }) {
           <DetailRow
             icon={<AccessTime sx={{ fontSize: 16 }} />}
             label={
-              isFirstSchedule
-                ? 'Scheduled on'
-                : entry.status === 6
-                  ? 'Rescheduled on'
-                  : entry.status === 2
-                    ? 'Skipped on'
-                    : 'Completed on'
+              entry.status === 1 ? t('edit.completedDate') : t('detail.when')
             }
             value={fmt.dateTime(entry.performedAt)}
           />
@@ -265,11 +202,7 @@ function HistoryDetailModal({ config }) {
           <DetailRow
             icon={<CalendarMonth sx={{ fontSize: 16 }} />}
             label={
-              entry.status === 6
-                ? 'Previous due date'
-                : entry.status === 5
-                  ? 'Was due'
-                  : 'Due date'
+              entry.status === 6 ? t('detail.previousDue') : t('chores:dueDate')
             }
             value={fmt.dateTime(entry.dueDate)}
           />
@@ -303,7 +236,7 @@ function HistoryDetailModal({ config }) {
         )}
 
         {/* Notes */}
-        {entry.notes && (
+        {!isBlankRichText(entry.notes) && (
           <>
             <Divider />
             <Box sx={{ pt: 1 }}>
@@ -315,15 +248,22 @@ function HistoryDetailModal({ config }) {
                   ? t('detail.reason')
                   : t('detail.notes')}
               </Typography>
-              <Box sx={{ overflowY: 'auto', maxHeight: '60vh' }}>
-                <RichTextView value={entry.notes} />
-              </Box>
+              <ActivityNote key={entry.id} value={entry.notes} />
             </Box>
           </>
         )}
       </Stack>
     </ResponsiveModal>
   )
+}
+
+HistoryDetailModal.propTypes = { config: PropTypes.object.isRequired }
+TimingBadge.propTypes = { historyEntry: PropTypes.object.isRequired }
+DetailRow.propTypes = {
+  children: PropTypes.node,
+  icon: PropTypes.node,
+  label: PropTypes.string,
+  value: PropTypes.node,
 }
 
 export default HistoryDetailModal

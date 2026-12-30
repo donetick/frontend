@@ -1,5 +1,139 @@
 {
+  "listOptions": {
+    "name": "שם",
+    "tasks": "מספר משימות",
+    "created": "נוצרו לאחרונה",
+    "all": "כל הפרויקטים",
+    "mine": "נוצרו על ידי",
+    "shared": "משותפים איתי",
+    "show": "הצגה"
+  },
+  "iconPicker": {
+    "chooseIcon": "בחירת סמל",
+    "availableIcons": "סמלים"
+  },
+  "icons": {
+    "FolderOpen": "תיקייה",
+    "Work": "עבודה",
+    "Home": "בית",
+    "School": "בית ספר",
+    "BusinessCenter": "עסקים",
+    "Code": "קוד",
+    "Build": "בנייה",
+    "Palette": "עיצוב",
+    "SportsSoccer": "ספורט",
+    "FitnessCenter": "כושר",
+    "ShoppingCart": "קניות",
+    "Restaurant": "אוכל",
+    "Flight": "נסיעות",
+    "Book": "לימודים",
+    "MusicNote": "מוזיקה",
+    "PhotoCamera": "צילום",
+    "Games": "משחקים",
+    "Science": "מדע",
+    "AccountBalance": "כספים",
+    "LocalHospital": "בריאות",
+    "DirectionsCar": "רכב",
+    "Pets": "חיות מחמד",
+    "Garden": "גינה",
+    "Computer": "טכנולוגיה"
+  },
+  "defaultChip": "ברירת מחדל",
+  "tasks_one": "משימה אחת",
+  "tasks_two": "שתי משימות",
+  "tasks_other": "⁨{{count}}⁩ משימות",
+  "delete": {
+    "title": "למחוק את הפרויקט?",
+    "message": "הפרויקט ״⁨{{name}}⁩״ יימחק. המשימות שלו יעברו לפרויקט ברירת המחדל."
+  },
+  "loadError": "לא הצלחנו לטעון פרויקטים. כדאי לנסות שוב.",
+  "search": {
+    "placeholder": "חיפוש פרויקטים",
+    "noResultsTitle": "אין פרויקטים מתאימים",
+    "noResultsDescription": "אין התאמה ל-״⁨{{searchTerm}}⁩״.",
+    "noFilterResultsDescription": "אפשר לנסות להציג את כל הפרויקטים.",
+    "clear": "ניקוי החיפוש",
+    "showAll": "הצגת כל הפרויקטים"
+  },
+  "defaultDescription": "משימות בלי פרויקט",
   "selector": {
-    "title": "פרויקטים"
+    "title": "פרויקטים",
+    "createNew": "פרויקט חדש",
+    "createNewDescription": "קיבוץ משימות קשורות",
+    "manage": "ניהול פרויקטים",
+    "manageDescription": "עריכה או הסרה של פרויקטים",
+    "currentProjectTitle": "הפרויקט הנוכחי: ⁨{{project}}⁩ (⁦Ctrl+E⁩)",
+    "builtInWorkspace": "משימות בלי פרויקט"
+  },
+  "modal": {
+    "errorNameRequired": "יש להזין שם",
+    "errorUpdate": "לא הצלחנו לשמור את הפרויקט",
+    "errorCreate": "לא הצלחנו ליצור את הפרויקט",
+    "namePlaceholder": "למשל, גינה",
+    "descriptionPlaceholder": "לא חובה",
+    "nameLabel": "שם הפרויקט",
+    "descriptionLabel": "תיאור",
+    "iconLabel": "סמל הפרויקט",
+    "selectIcon": "בחירת סמל",
+    "colorLabel": "צבע הפרויקט",
+    "displayLabel": "תצוגת ברירת מחדל",
+    "displayHint": "כך הפרויקט ייפתח. אפשר להחליף תצוגה בכל עת.",
+    "editTitle": "עריכת פרויקט",
+    "createTitle": "יצירת פרויקט חדש",
+    "update": "עדכון",
+    "create": "יצירה"
+  },
+  "visibility": {
+    "label": "למי יש גישה לצפייה בפרויקט?",
+    "ownerOnly": "רק בעלי הפרויקט יכולים לשנות את ההגדרה הזו.",
+    "changeHint": "ישתנה גם מי שיוכל לראות את המשימות בפרויקט. אפשר לבדוק לפני השמירה.",
+    "private": {
+      "title": "רק אני",
+      "description": "מוסתר מכל השאר, כולל הנהלת המעגל."
+    },
+    "members": {
+      "title": "אנשים לפי בחירה",
+      "description": "רק לך ולאנשים שבחרת תהיה גישה.",
+      "pickerTitle": "שיתוף עם",
+      "noCandidates": "עוד אין אנשים נוספים במעגל שלך. אפשר להזמין אותם קודם.",
+      "emptyHint": "רק לך תהיה גישה עד שתשתף עם אחרים.",
+      "hint_one": "משותף עם אדם אחד.",
+      "hint_two": "משותף עם שני אנשים.",
+      "hint_other": "משותף עם ⁨{{count}}⁩ אנשים."
+    },
+    "circle": {
+      "title": "כל המעגל",
+      "description": "⁨{{names}}⁩"
+    },
+    "chip": {
+      "private": "רק לך",
+      "members_one": "אדם אחד במעגל",
+      "members_two": "שני אנשים במעגל",
+      "members_other": "⁨{{count}}⁩ אנשים במעגל",
+      "everyone": "כולם"
+    },
+    "review": {
+      "title": "בדיקה לפני שמירה",
+      "back": "חזרה",
+      "confirm": "שמירת השינוי",
+      "you": "אני",
+      "audienceMembers": "משותף עם ⁨{{names}}⁩",
+      "audienceMembersNone": "עדיין לא משותף עם אחרים",
+      "loseAccess": "הגישה שלהם תוסר",
+      "loseAccessHint_one": "הפרויקט והמשימה שלו יוסתרו מהם.",
+      "loseAccessHint_two": "הפרויקט ושתי המשימות שלו יוסתרו מהם.",
+      "loseAccessHint_other": "הפרויקט ו-⁨{{count}}⁩ המשימות שלו יוסתרו מהם.",
+      "gainAccess": "יקבלו גישה",
+      "opensToCircle": "כל מי שבמעגל יוכל לראות את הפרויקט ואת המשימות שלו, כולל מי שיצטרף בהמשך.",
+      "assignmentChanges_one": "השיוך של משימה אחת ישתנה",
+      "assignmentChanges_two": "השיוך של שתי משימות ישתנה",
+      "assignmentChanges_other": "השיוך של ⁨{{count}}⁩ משימות ישתנה",
+      "removedAssignees": "השיוך הוסר: ⁨{{names}}⁩.",
+      "addedAssignees": "נוספו לשיוך: ⁨{{names}}⁩.",
+      "nowAssigned": "התור עכשיו של ⁨{{name}}⁩.",
+      "nowUnassigned": "המשימה עכשיו בלי שיוך.",
+      "keepsHistory": "המשימות, ההיסטוריה והנקודות יישמרו. אם השיתוף יתחדש בהמשך, יהיה צורך לשייך את המשימות מחדש.",
+      "previewFailed": "לא הצלחנו לבדוק את ההשפעה של השינוי. כדאי לנסות שוב."
+    }
   }
 }

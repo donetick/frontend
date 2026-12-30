@@ -13,13 +13,14 @@ const moment = require('moment')
 const i18next = require('i18next')
 require('moment/locale/de')
 require('moment/locale/ar')
+require('moment/locale/es')
 moment.updateLocale('ar', { postformat: string => string })
 moment.locale('en')
 
 const localesDir = new URL('../src/i18n/locales/', import.meta.url)
 const readLocale = (lang, ns) =>
   JSON.parse(readFileSync(new URL(`${lang}/${ns}.json`, localesDir), 'utf8'))
-const languages = ['en', 'de', 'ar']
+const languages = ['en', 'de', 'ar', 'es']
 await i18next.init({
   defaultNS: 'common',
   fallbackLng: 'en',
@@ -58,6 +59,9 @@ const helpers = run(load('../src/utils/ChoreCardHelpers.jsx'), {
   i18next: { __esModule: true, default: i18next },
   moment: { __esModule: true, default: moment },
   './WeekdayUtils': weekdayUtils,
+  './IntlFormat': run(load('../src/utils/IntlFormat.js'), {
+    i18next: { __esModule: true, default: i18next },
+  }),
 })
 
 const inLocale = async (locale, fn) => {
@@ -148,6 +152,12 @@ test('monthly chips name only the skipped months', async () => {
     'Monthly 1st',
   )
   assert.equal(
+    await inLocale('es', () =>
+      helpers.getRecurrentChipText({ ...chore(all), frequency: 30 }),
+    ),
+    'Mensualmente el 30',
+  )
+  assert.equal(
     await inLocale('en', () =>
       helpers.getRecurrentChipText(chore(all.filter(m => m !== 'july'))),
     ),
@@ -227,4 +237,18 @@ test('every locale with the chip strings has all of its plural forms', () => {
       }
     }
   }
+})
+
+test('task detail dates follow local order and keep the selected time format', async () => {
+  const due = new Date(2034, 2, 24, 15, 45)
+  const date = new Intl.DateTimeFormat('ru', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(due)
+  assert.equal(
+    await inLocale('ru', () => helpers.formatDueDate(due, 'HH:mm')),
+    date + ', 15:45',
+  )
 })

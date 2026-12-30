@@ -2,7 +2,6 @@ import {
   CheckCircle,
   EventNote,
   HourglassEmpty,
-  Notes,
   Person,
   Redo,
   Refresh,
@@ -17,7 +16,6 @@ import {
   Chip,
   Divider,
   IconButton,
-  Link,
   List,
   ListItem,
   ListItemContent,
@@ -26,34 +24,20 @@ import {
   Typography,
 } from '@mui/joy'
 import moment from 'moment'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useChores, useChoresHistory } from '../../queries/ChoreQueries'
 import { useCircleMembers } from '../../queries/UserQueries'
 import { resolvePhotoURL } from '../../utils/Helpers'
 import { formatIntl, MONTH_DAY } from '../../utils/IntlFormat'
-import NoteViewerModal from '../Modals/Inputs/NoteViewerModal'
+import ActivityNote from '../components/ActivityNote'
 
-const ActivityItem = ({ activity, members, onViewNote }) => {
+const ActivityItem = ({ activity, members }) => {
   const { t } = useTranslation('chores')
   // Find the member who completed the activity
   const completedByMember = members?.find(
     member => member.userId === activity.completedBy,
   )
-
-  // Strip HTML tags from notes for plain text display
-  const stripHtmlTags = html => {
-    if (!html) return ''
-    const div = document.createElement('div')
-    div.innerHTML = html
-    return div.textContent || div.innerText || ''
-  }
-
-  const plainTextNotes = activity.notes ? stripHtmlTags(activity.notes) : ''
-
-  // Calculate if notes should be truncated (more than 2 lines in the UI, which is roughly 100 characters)
-  const shouldTruncate = plainTextNotes && plainTextNotes.length > 80
 
   const getTimeDisplay = dateToDisplay => {
     const now = moment()
@@ -210,63 +194,7 @@ const ActivityItem = ({ activity, members, onViewNote }) => {
             )}
           </Box>
 
-          {/* Status, Points, and Notes */}
-          <Box
-            sx={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: 0.5,
-              mt: 0.5,
-              ml: 2.5,
-            }}
-          ></Box>
-
-          {/* Notes */}
-          {plainTextNotes && (
-            <Box sx={{ mt: 0.5, ml: 2.5 }}>
-              <Typography
-                level='body-xs'
-                sx={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  gap: 0.5,
-                  fontStyle: 'italic',
-                  color: 'text.secondary',
-                }}
-              >
-                <Notes sx={{ fontSize: 14, mt: 0.1, flexShrink: 0 }} />
-                <Box sx={{ flex: 1, minWidth: 0 }}>
-                  <Typography
-                    level='body-xs'
-                    sx={{
-                      fontStyle: 'italic',
-                      color: 'text.secondary',
-                      overflow: 'hidden',
-                      display: '-webkit-box',
-                      WebkitLineClamp: shouldTruncate ? 2 : 'unset',
-                      WebkitBoxOrient: 'vertical',
-                      wordBreak: 'break-word',
-                    }}
-                  >
-                    {plainTextNotes}
-                  </Typography>
-                  {shouldTruncate && (
-                    <Link
-                      level='body-xs'
-                      onClick={() => onViewNote(activity.notes)}
-                      sx={{
-                        cursor: 'pointer',
-                        mt: 0.25,
-                        display: 'inline-block',
-                      }}
-                    >
-                      {t('activity.showMore')}
-                    </Link>
-                  )}
-                </Box>
-              </Typography>
-            </Box>
-          )}
+          {activity.notes && <ActivityNote value={activity.notes} />}
         </Box>
       </ListItemContent>
     </ListItem>
@@ -292,7 +220,6 @@ const groupActivitiesByDate = activities => {
 const ActivitiesCard = ({ title }) => {
   const { t } = useTranslation('chores')
   const displayTitle = title || t('activity.title')
-  const [noteViewerConfig, setNoteViewerConfig] = useState({ isOpen: false })
 
   // Use hooks to fetch data
   const {
@@ -517,16 +444,6 @@ const ActivitiesCard = ({ title }) => {
                     key={activity.id}
                     activity={activity}
                     members={members}
-                    onViewNote={notes => {
-                      setNoteViewerConfig({
-                        isOpen: true,
-                        title: t('activitiesCard.noteTitle', {
-                          choreName: activity.choreName,
-                        }),
-                        content: notes,
-                        onClose: () => setNoteViewerConfig({ isOpen: false }),
-                      })
-                    }}
                   />
                 ))}
               </List>
@@ -534,8 +451,6 @@ const ActivitiesCard = ({ title }) => {
           )
         })}
       </Box>
-
-      <NoteViewerModal config={noteViewerConfig} />
     </Sheet>
   )
 }

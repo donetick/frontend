@@ -118,7 +118,12 @@ for (const language of languages) {
           ? 'English has no such key'
           : value === ''
             ? 'empty text (remove the key instead)'
-            : formatProblem(key, text, value)
+            : formatProblem(
+                key,
+                text,
+                value,
+                source.get(`${pluralBase(key)}_other`),
+              )
       if (problem) problems.push(`${language}/${file}: ${key}: ${problem}`)
     }
 

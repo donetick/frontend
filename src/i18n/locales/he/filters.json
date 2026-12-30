@@ -1,5 +1,66 @@
 {
+  "builder": {
+    "errorName": "צריך לתת למסנן שם",
+    "errorConditions": "יש לבחור לפחות תנאי אחד",
+    "editTitle": "עריכת מסנן",
+    "newTitle": "מסנן חדש",
+    "addConditions": "בחירת תנאי תציג משימות מתאימות",
+    "save": "שמירת מסנן",
+    "name": "שם המסנן",
+    "namePlaceholder": "למשל, משימות של אלכס באיחור",
+    "color": "צבע",
+    "sharing": "שיתוף",
+    "shared": "משותף עם המעגל שלך",
+    "private": "רק אני",
+    "conditions": "תנאים להצגת משימות",
+    "conditionsHint": "משימה צריכה להתאים לכל מקטע שהוגדר. בתוך מקטע מספיק שתתאים לאחת מהבחירות.",
+    "anyValue": "כל ערך"
+  },
+  "nameExists": "כבר יש לך מסנן בשם הזה",
+  "tasks_one": "משימה אחת",
+  "tasks_two": "שתי משימות",
+  "tasks_other": "⁨{{count}}⁩ משימות",
+  "overdue": "⁨{{count}}⁩ באיחור",
+  "noConditions": "בלי תנאים",
+  "condition_one": "תנאי אחד",
+  "condition_two": "שני תנאים",
+  "condition_other": "⁨{{count}}⁩ תנאים",
+  "usedCount": "⁨{{count}}⁩ שימושים",
+  "delete": {
+    "title": "למחוק את המסנן?",
+    "message": "המסנן ״⁨{{name}}⁩״ יימחק לצמיתות."
+  },
+  "empty": {
+    "title": "עוד אין מסננים שמורים",
+    "description": "אפשר לשמור חיפוש קבוע, כמו ״המשימות שלי שבאיחור״, ולפתוח אותו בלחיצה אחת.",
+    "createFilter": "יצירת מסנן",
+    "noResultsTitle": "אין מסננים מתאימים",
+    "noResultsWithSearch": "אין התאמה ל-״⁨{{search}}⁩״.",
+    "noResultsDefault": "אפשר לנסות להציג את כל המסננים.",
+    "clearSearch": "ניקוי החיפוש",
+    "showAllFilters": "הצגת כל המסננים"
+  },
   "header": {
-    "title": "מסננים"
+    "title": "מסננים",
+    "subtitle": "אפשר לשמור שילובים של מסננים ולמצוא מהר את המשימות שחוזרים אליהן."
+  },
+  "searchPlaceholder": "חיפוש מסננים",
+  "sort": {
+    "smart": "מיון חכם",
+    "name": "שם",
+    "usage": "בשימוש תכוף",
+    "lastUsed": "שימוש אחרון",
+    "created": "תאריך יצירה"
+  },
+  "show": {
+    "title": "הצגה",
+    "all": "כל המסננים",
+    "pinned": "נעוצים",
+    "unpinned": "לא נעוצים"
+  },
+  "pin": "נעיצה",
+  "unpin": "ביטול נעיצה",
+  "selector": {
+    "createNew": "מסנן חדש"
   }
 }

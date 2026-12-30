@@ -9,29 +9,19 @@ import {
 import {
   Add,
   AllInclusive,
-  Close,
   Delete,
   Edit,
   Flip,
   MoreVert,
   PlusOne,
   Schedule,
-  Search,
   SearchOff,
   Sort,
   ToggleOff,
   ToggleOn,
   Widgets,
 } from '@mui/icons-material'
-import {
-  Avatar,
-  Box,
-  Chip,
-  Container,
-  IconButton,
-  Input,
-  Typography,
-} from '@mui/joy'
+import { Avatar, Box, Chip, Container, IconButton, Typography } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import Fuse from 'fuse.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -40,6 +30,7 @@ import { useNavigate } from 'react-router-dom'
 
 import { track } from '../../analytics'
 import EmptyState from '../../components/common/EmptyState'
+import SearchInput from '../../components/common/SearchInput'
 import SortAndFilterPageActions from '../../components/common/SortAndFilterPageActions'
 import SwipeListItem, {
   SWIPE_COMMIT_THRESHOLD,
@@ -182,7 +173,12 @@ const ThingCardContent = ({ onCardClick, onToggleActions, thing }) => {
               ml: 1,
             }}
           >
-            {thing?.state}
+            {thing?.type === 'boolean' &&
+            ['true', 'false'].includes(thing.state)
+              ? thing.state === 'true'
+                ? t('boolTrue')
+                : t('boolFalse')
+              : thing?.state}
           </Chip>
         </Box>
 
@@ -500,31 +496,14 @@ const ThingsView = () => {
         <Box
           sx={{ px: 2, mb: 2, display: 'flex', alignItems: 'center', gap: 1 }}
         >
-          <Input
+          <SearchInput
             slotProps={{ input: { ref: searchInputRef } }}
             placeholder={t('view.searchPlaceholder')}
             value={searchTerm}
             fullWidth
-            sx={{
-              borderRadius: 24,
-              height: 24,
-              borderColor: 'text.disabled',
-              padding: 1,
-            }}
+            sx={{ flex: 1 }}
             onChange={handleSearchChange}
-            startDecorator={<Search />}
-            endDecorator={
-              searchTerm && (
-                <IconButton
-                  variant='plain'
-                  size='sm'
-                  onClick={handleSearchClose}
-                  sx={{ borderRadius: '50%' }}
-                >
-                  <Close />
-                </IconButton>
-              )
-            }
+            onClear={handleSearchClose}
           />
           <SortAndFilterPageActions
             sortOptions={[

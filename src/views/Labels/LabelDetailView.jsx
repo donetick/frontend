@@ -1,9 +1,7 @@
 import {
-  Close,
   Delete as DeleteIcon,
   Edit as EditIcon,
   MoreVert,
-  Search,
   SearchOff,
   Style,
   ViewAgenda,
@@ -16,7 +14,6 @@ import {
   Divider,
   Dropdown,
   IconButton,
-  Input,
   List,
   Menu,
   MenuButton,
@@ -31,6 +28,7 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate, useParams } from 'react-router-dom'
 
 import EmptyState from '../../components/common/EmptyState'
+import SearchInput from '../../components/common/SearchInput'
 import { useNavBarTitle } from '../../contexts/NavBarTitleContext'
 import { useChores } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
@@ -108,9 +106,9 @@ const LabelDetailView = () => {
   // to more than the task count.
   const bucketOf = chore => {
     if (isOnHold(chore)) return 'onHold'
-    if (!chore.nextDueDate) return 'undated'
-    if (moment(chore.nextDueDate).isBefore()) return 'overdue'
-    if (moment(chore.nextDueDate).isSame(moment(), 'day')) return 'today'
+    if (!activeDueDate(chore)) return 'undated'
+    if (moment(activeDueDate(chore)).isBefore()) return 'overdue'
+    if (moment(activeDueDate(chore)).isSame(moment(), 'day')) return 'today'
     return 'upcoming'
   }
 
@@ -312,31 +310,14 @@ const LabelDetailView = () => {
             mb: 2,
           }}
         >
-          <Input
+          <SearchInput
             slotProps={{ input: { ref: searchInputRef } }}
             placeholder={t('detail.searchPlaceholder')}
             value={searchTerm}
             fullWidth
-            sx={{
-              borderRadius: 24,
-              height: 24,
-              borderColor: 'text.disabled',
-              padding: 1,
-            }}
+            sx={{ flex: 1 }}
             onChange={e => setSearchTerm(e.target.value.toLowerCase())}
-            startDecorator={<Search />}
-            endDecorator={
-              searchTerm && (
-                <IconButton
-                  variant='plain'
-                  size='sm'
-                  onClick={handleSearchClose}
-                  sx={{ borderRadius: '50%' }}
-                >
-                  <Close />
-                </IconButton>
-              )
-            }
+            onClear={handleSearchClose}
           />
           <IconButton
             variant='outlined'

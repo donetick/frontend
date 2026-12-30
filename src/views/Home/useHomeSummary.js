@@ -1,6 +1,7 @@
 import moment from 'moment'
 import { useMemo } from 'react'
 
+import { useMinuteTick } from '../../hooks/useMinuteTick'
 import { useChoresHistory } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import {
@@ -15,8 +16,9 @@ import {
   getFilterOverdueCount,
 } from '../../utils/FilterEngine'
 import { activeDueDate, isOverdue } from '../../utils/TaskDates'
-import { homeOverdueFilter, isAssignedToUser } from '../../utils/TaskScope'
+import { homeTaskFilter, isAssignedToUser } from '../../utils/TaskScope'
 import { useFilters } from '../Filters/FilterQueries'
+import { isCompletedOnDay } from '../History/historyStatus'
 import { useProjects } from '../Projects/ProjectQueries'
 
 // Home shows three tasks and no more. A fourth turns the screen back into a
@@ -48,35 +50,14 @@ export const DEFAULT_PROJECT_ID = 'default'
  * right for a triage list, but Home's queue is a small, date-ordered lookahead.
  */
 const dueDateFirstSorter = (a, b) => {
-  if (!a.nextDueDate && !b.nextDueDate) return 0
-  if (!a.nextDueDate) return 1
-  if (!b.nextDueDate) return -1
+  if (!activeDueDate(a) && !activeDueDate(b)) return 0
+  if (!activeDueDate(a)) return 1
+  if (!activeDueDate(b)) return -1
 
-  const dueDiff = new Date(a.nextDueDate) - new Date(b.nextDueDate)
+  const dueDiff = new Date(activeDueDate(a)) - new Date(activeDueDate(b))
   if (dueDiff !== 0) return dueDiff
 
   return priorityOrder.indexOf(a.priority) - priorityOrder.indexOf(b.priority)
-}
-
-/**
- * The one sentence at the top of the screen. Deliberately a short fixed set of
- * cases rather than a template — every branch is a real translatable sentence,
- * and the last one always resolves, so the screen is never headless.
- */
-const buildVerdict = ({ dueToday, hasAnyTask, needsReview, overdue }) => {
-  if (overdue.length > 0) {
-    return { count: overdue.length, id: 'late' }
-  }
-  if (needsReview.length > 0) {
-    return { count: needsReview.length, id: 'review' }
-  }
-  if (dueToday.length > 0) {
-    return { count: dueToday.length, id: 'today' }
-  }
-  if (!hasAnyTask) {
-    return { count: 0, id: 'firstRun' }
-  }
-  return { count: 0, id: 'clear' }
 }
 
 /**
@@ -94,12 +75,12 @@ const useHomeSummary = (
     error: userProfileError,
     isLoading: profileLoading,
   } = useUserProfile()
-  const { data: membersData } = useCircleMembers()
+  const { data: membersData } = useCircleMembers({
+    watchAdminId: userProfile?.id,
+  })
   const { data: projects = [] } = useProjects()
   const { data: filters = [] } = useFilters()
-  // The open list can't say what anyone finished, and the circle ring is a
-  // week: it needs the completion log. Same window and shape the activity
-  // screens already ask for, so this usually lands on a warm cache.
+  // Share the activity screen's history query, then count only local today.
   const { data: historyData } = useChoresHistory(HORIZON_DAYS, true)
 
   const userId = scopedUserId || userProfile?.id
@@ -113,148 +94,107 @@ const useHomeSummary = (
     [chores, scope, userId],
   )
 
+  useMinuteTick()
+  const minute = moment().startOf('minute').valueOf()
+  const day = moment(minute).startOf('day').valueOf()
+  const completions = useMemo(
+    () => historyData?.filter(record => isCompletedOnDay(record, day)),
+    [historyData, day],
+  )
+  const completedToday =
+    scope === 'everyone'
+      ? completions?.length
+      : completions?.filter(
+          record => String(record.completedBy) === String(userId),
+        ).length
+
   const summary = useMemo(() => {
-    const now = moment()
-    const endOfToday = moment().endOf('day')
-    const endOfTomorrow = moment().add(1, 'day').endOf('day')
-
-    const overdue = applyFilter(chores, homeOverdueFilter(scope), { userId })
-
-    const dueToday = scopedChores.filter(
-      chore =>
-        chore.status !== ChoreStatus.PENDING_APPROVAL &&
-        activeDueDate(chore) &&
-        moment(chore.nextDueDate).isSameOrAfter(now) &&
-        moment(chore.nextDueDate).isSameOrBefore(endOfToday),
-    )
-
-    const dueTomorrow = scopedChores.filter(
-      chore =>
-        chore.status !== ChoreStatus.PENDING_APPROVAL &&
-        activeDueDate(chore) &&
-        moment(chore.nextDueDate).isAfter(endOfToday) &&
-        moment(chore.nextDueDate).isSameOrBefore(endOfTomorrow),
-    )
+    const endOfTomorrow = moment(minute).add(1, 'day').endOf('day')
+    const matching = key =>
+      applyFilter(chores, homeTaskFilter(key, scope), { userId })
+    const overdue = matching('overdue')
+    const dueToday = matching('due-today')
+    const dueTomorrow = matching('coming-up')
+    const needsReview = matching('pending-approval')
 
     const horizon = scopedChores.filter(
       chore =>
         chore.status !== ChoreStatus.PENDING_APPROVAL &&
         activeDueDate(chore) &&
-        moment(chore.nextDueDate).isAfter(endOfTomorrow) &&
-        moment(chore.nextDueDate).isBefore(
+        moment(activeDueDate(chore)).isAfter(endOfTomorrow) &&
+        moment(activeDueDate(chore)).isBefore(
           moment().startOf('day').add(HORIZON_DAYS, 'days'),
         ),
-    )
-
-    // Matches the "Pending Approval" insight already in SmartInsightsCard,
-    // narrowed to the selected task scope like the other actionable buckets.
-    const needsReview = scopedChores.filter(
-      chore => chore.status === ChoreStatus.PENDING_APPROVAL,
     )
 
     // Unlike MyChores, Home orders by due date first: it's a short queue of
     // what's coming, not a triage list, so the soonest task should lead even
     // if a later one carries higher priority.
+    overdue.sort(ChoreSorter)
+    dueToday.sort(dueDateFirstSorter)
+    dueTomorrow.sort(dueDateFirstSorter)
+    const available = chore => !notInCompletionWindow(chore)
     const nextUp = [...dueToday, ...dueTomorrow]
-      .filter(chore => !notInCompletionWindow(chore))
-      .sort(dueDateFirstSorter)
+      .filter(available)
       .slice(0, NEXT_UP_LIMIT)
-
     const nextUpFallback = horizon
-      .filter(chore => !notInCompletionWindow(chore))
+      .filter(available)
       .sort(dueDateFirstSorter)
       .slice(0, NEXT_UP_FALLBACK_LIMIT)
-
     const overduePreview = overdue
-      .filter(chore => !notInCompletionWindow(chore))
-      .sort(ChoreSorter)
+      .filter(available)
       .slice(0, OVERDUE_PREVIEW_LIMIT)
-
-    // The triage row's "Coming up" tile: due tomorrow, the same single-day
-    // window Next up's primary list falls back to once today is covered.
-    const upcoming = dueTomorrow
-
-    // Scoped the same as overdue/dueToday/upcoming: a task with no due date
-    // only appears here when it belongs to the selected task scope.
-    const unplanned = scopedChores.filter(chore => chore.nextDueDate === null)
 
     return {
       dueToday,
-      hasAnyTask: chores.length > 0,
       needsReview,
       nextUp,
       nextUpFallback,
       overdue,
       overduePreview,
-      totalOpen: chores.length,
-      unplanned,
-      upcoming,
-      verdict: buildVerdict({
-        dueToday,
-        hasAnyTask: chores.length > 0,
-        needsReview,
-        overdue,
-      }),
+      unplanned: matching('unplanned'),
+      upcoming: dueTomorrow,
     }
-  }, [chores, scope, scopedChores, userId])
+  }, [chores, scope, scopedChores, userId, minute])
 
-  /**
-   * A week per person: what they finished, what is still open, and how much of
-   * the open pile has gone late. The ring reads as their own week closing, not
-   * as a ranking — the strip is deliberately sorted by name rather than by any
-   * of the three numbers, so nobody comes first for being behind.
-   */
+  // Your circle always covers everyone, even when the header is set to My tasks.
+  // Credit the performer for a completion and the current assignee for open work.
   const circle = useMemo(() => {
     if (members.length < 2) return []
-
-    const history = historyData ?? []
-    const weekStart = moment().startOf('day').subtract(HORIZON_DAYS, 'days')
-    const now = moment()
-
     const byMember = new Map()
-    const entryFor = memberId => {
-      const entry = byMember.get(memberId) ?? { done: 0, late: 0, open: 0 }
-      byMember.set(memberId, entry)
-      return entry
+    for (const member of members) {
+      if (String(member.userId) === String(userId)) continue
+      byMember.set(String(member.userId), {
+        displayName: member.displayName || member.name || member.username || '',
+        image: member.image,
+        userId: member.userId,
+        done: 0,
+        open: 0,
+        late: 0,
+      })
     }
 
-    chores.forEach(chore => {
-      if (!chore.assignedTo) return
-      const entry = entryFor(chore.assignedTo)
-      entry.open += 1
-      if (isOverdue(chore, now.toDate())) {
-        entry.late += 1
+    for (const record of completions ?? []) {
+      const member = byMember.get(String(record.completedBy))
+      if (member) member.done++
+    }
+    const endOfToday = moment(minute).endOf('day').valueOf()
+    const now = new Date()
+    for (const chore of chores) {
+      const member = byMember.get(String(chore.assignedTo))
+      const due = activeDueDate(chore)
+      if (!member || !due || chore.status === ChoreStatus.PENDING_APPROVAL)
+        continue
+      if (new Date(due).getTime() <= endOfToday) {
+        member.open++
+        if (isOverdue(chore, now)) member.late++
       }
-    })
+    }
 
-    history.forEach(record => {
-      // A task can be completed without being signed off, and the log keeps
-      // rows with no performer at all — neither belongs to anyone's week.
-      if (!record.completedBy || !record.performedAt) return
-      if (moment(record.performedAt).isBefore(weekStart)) return
-      entryFor(record.completedBy).done += 1
-    })
-
-    return members
-      .filter(member => member.userId !== userId)
-      .map(member => {
-        const { done, late, open } = byMember.get(member.userId) ?? {
-          done: 0,
-          late: 0,
-          open: 0,
-        }
-        return {
-          displayName: member.displayName || member.name || '',
-          done,
-          image: member.image,
-          late,
-          open,
-          userId: member.userId,
-        }
-      })
+    return [...byMember.values()]
       .sort((a, b) => a.displayName.localeCompare(b.displayName))
       .slice(0, STRIP_LIMIT)
-  }, [chores, historyData, members, userId])
+  }, [chores, completions, members, userId, minute])
 
   const projectPulse = useMemo(() => {
     if (!projects.length) return []
@@ -333,6 +273,8 @@ const useHomeSummary = (
 
   return {
     ...summary,
+    completedToday,
+    hasAnyTask: chores.length > 0 || Boolean(historyData?.length),
     circle,
     filterPulse,
     isLoading: profileLoading,

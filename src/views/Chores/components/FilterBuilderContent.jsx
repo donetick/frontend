@@ -1,6 +1,7 @@
 import {
   CalendarMonth,
   Check,
+  CheckBoxOutlineBlank,
   FolderOpen,
   HowToReg,
   Label,
@@ -15,6 +16,7 @@ import { useTranslation } from 'react-i18next'
 import NumberInput from '../../../components/common/NumberInput'
 import { resolvePhotoURL } from '../../../utils/Helpers'
 import Priorities from '../../../utils/Priorities'
+import ToggleGrid from '../../ChoreEdit/detail/sheets/ToggleGrid'
 import { ProjectAccessIcon } from '../../Projects/ProjectVisibilityField'
 import CustomDueDateFields from './CustomDueDateFields'
 import FilterConditionSection from './FilterConditionSection'
@@ -257,7 +259,7 @@ const FilterBuilderContent = ({
             value: project.id,
             label: project.name,
             startDecorator: (
-              <ProjectAccessIcon project={project} sx={{ fontSize: 14 }} />
+              <ProjectAccessIcon project={project} sx={{ fontSize: 18 }} />
             ),
           })),
       ],
@@ -319,15 +321,24 @@ const FilterBuilderContent = ({
                     <Chip
                       key={option.value}
                       variant={isSelected ? 'solid' : 'soft'}
-                      color={
-                        isSelected ? (option.color ?? 'primary') : 'neutral'
-                      }
+                      color={isSelected ? option.color || 'primary' : 'neutral'}
                       startDecorator={
-                        isSelected ? (
-                          <Check sx={{ fontSize: 14 }} />
-                        ) : (
-                          option.startDecorator
-                        )
+                        <Box
+                          component='span'
+                          sx={{
+                            display: 'grid',
+                            placeItems: 'center',
+                            width: 20,
+                            height: 20,
+                            '& svg': { fontSize: 18 },
+                          }}
+                        >
+                          {isSelected ? (
+                            <Check />
+                          ) : (
+                            (option.startDecorator ?? <CheckBoxOutlineBlank />)
+                          )}
+                        </Box>
                       }
                       onClick={() =>
                         isDueDate
@@ -335,7 +346,6 @@ const FilterBuilderContent = ({
                           : toggleValue(type, option.value)
                       }
                       slotProps={{ action: { 'aria-pressed': isSelected } }}
-                      sx={{ userSelect: 'none', transition: 'all 0.15s ease' }}
                     >
                       {option.label}
                     </Chip>
@@ -355,10 +365,9 @@ const FilterBuilderContent = ({
               )}
               {selected.length > 0 && (
                 <Button
-                  size='sm'
                   variant='plain'
                   color='neutral'
-                  sx={{ mt: 1.5 }}
+                  sx={{ mt: 1, minHeight: 44 }}
                   onClick={() =>
                     onSelectionsChange(prev => ({
                       ...prev,
@@ -393,36 +402,24 @@ const FilterBuilderContent = ({
             flexWrap: 'wrap',
           }}
         >
-          {POINTS_OPERATORS.map(operator => {
-            const selected =
-              selections.points.operator === operator.value &&
-              selections.points.active
-            return (
-              <Chip
-                key={operator.value}
-                size='sm'
-                variant={selected ? 'solid' : 'soft'}
-                color={selected ? 'primary' : 'neutral'}
-                onClick={() =>
-                  onSelectionsChange(prev => ({
-                    ...prev,
-                    points: {
-                      ...prev.points,
-                      operator: operator.value,
-                      active: true,
-                    },
-                  }))
-                }
-                slotProps={{ action: { 'aria-pressed': selected } }}
-                sx={{ fontFamily: 'monospace', fontWeight: 600 }}
-              >
-                {operator.label}
-              </Chip>
-            )
-          })}
+          <Box sx={{ width: 240, maxWidth: '100%' }}>
+            <ToggleGrid
+              aria-label={t('filterBuilder.points')}
+              columns={POINTS_OPERATORS.length}
+              options={POINTS_OPERATORS}
+              selected={
+                selections.points.active ? [selections.points.operator] : []
+              }
+              onToggle={operator =>
+                onSelectionsChange(prev => ({
+                  ...prev,
+                  points: { ...prev.points, operator, active: true },
+                }))
+              }
+            />
+          </Box>
           <NumberInput
-            size='sm'
-            aria-label={t('filterBuilder.points')}
+            slotProps={{ input: { 'aria-label': t('filterBuilder.points') } }}
             value={selections.points.value}
             min={0}
             onValueChange={value =>
@@ -431,12 +428,12 @@ const FilterBuilderContent = ({
                 points: { ...prev.points, value, active: true },
               }))
             }
-            sx={{ width: 80 }}
+            sx={{ width: 80, minHeight: 44 }}
           />
           {selections.points.active && (
-            <Chip
-              size='sm'
-              variant='soft'
+            <Button
+              sx={{ minHeight: 44 }}
+              variant='plain'
               color='danger'
               onClick={() =>
                 onSelectionsChange(prev => ({
@@ -446,7 +443,7 @@ const FilterBuilderContent = ({
               }
             >
               {t('filterBuilder.clear')}
-            </Chip>
+            </Button>
           )}
         </Box>
       </FilterConditionSection>

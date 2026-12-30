@@ -505,7 +505,7 @@
   },
   "circleSetup": {
     "inviteTitle": "Invita il tuo gruppo",
-    "inviteSubtitle": "Chiunque entri nella tua Cerchia vede le stesse attività, fa il proprio turno e resta automaticamente sincronizzato.",
+    "inviteSubtitle": "Invita altre persone a condividere le attività. Approva le richieste dalla pagina iniziale.",
     "joinTitle": "Entra in una Cerchia",
     "joinSubtitle": "Inserisci il codice che ti è stato dato e invieremo una richiesta di accesso: il proprietario della Cerchia dovrà solo approvarla.",
     "continue": "Continua",
@@ -513,7 +513,7 @@
     "joinButton": "Entra nella Cerchia",
     "back": "Indietro",
     "codeCopied": "Codice copiato negli appunti",
-    "linkCopied": "Link copiato negli appunti",
+    "linkCopied": "Invito e link copiati",
     "alreadyMember": "Sei già membro di questa Cerchia",
     "joinFailed": "Impossibile entrare nella Cerchia"
   },
@@ -522,7 +522,7 @@
     "incompleteTitle": "Il link di invito è incompleto",
     "incompleteSubtitle": "In questo link manca un codice. Chiedi alla persona che ti ha invitato di inviarti un nuovo link.",
     "goToDonetick": "Vai a Donetick",
-    "signedOutSubtitle": "Accedi o crea un account Donetick per continuare. Invieremo la tua richiesta di accesso quando avrai effettuato l'accesso.",
+    "signedOutSubtitle": "Accedi o crea un account per verificare l’invito. Un amministratore della cerchia dovrà approvare la richiesta.",
     "signIn": "Accedi",
     "createAccount": "Crea un account",
     "sendingTitle": "Invio della richiesta",

@@ -84,8 +84,12 @@ export const SETTINGS_SECTIONS = [
     icon: Notifications,
     group: 'preferences',
     contents: [
+      'notifications.preset',
       'notifications.profileLabel',
+      'notifications.taskReminders',
+      'notifications.approvals',
       'notifications.eventDailyDigestTitle',
+      'notifications.eventWeeklyDigestTitle',
       'notifications.digestHourLabel',
     ],
   },

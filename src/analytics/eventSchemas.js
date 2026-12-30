@@ -43,11 +43,9 @@ export const EVENT_SCHEMAS = {
   signup_completed: withCommon({
     method: 'enum:email,google,apple,oauth2',
   }),
-  // `method` is what the device did: the native share sheet, or a copied link
-  // where sharing is unavailable. A share sheet that was opened and then
-  // cancelled is not counted.
+  // Count completed shares and copies. Opening a draft or cancelling doesn't count.
   invite_shared: withCommon({
-    source: 'enum:onboarding,circle_settings',
+    source: 'enum:onboarding,circle_settings,assignee,home',
     method: 'enum:shared,copied',
   }),
   onboarding_option_selected: withCommon({

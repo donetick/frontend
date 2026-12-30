@@ -1,18 +1,26 @@
 {
-  "redeem": "Punkte abziehen",
+  "redeem": "Punkte nutzen",
   "sections": {
     "overview": "Übersicht"
   },
   "redeemModal": {
-    "redeemButton": "Abziehen",
+    "redeemButton": "Punkte nutzen",
     "pointsAvailable": "{{count}} Punkte verfügbar",
-    "pointsToRedeem": "Abzuziehende Punkte",
+    "pointsAvailable_one": "{{count}} Punkt verfügbar",
+    "pointsAvailable_other": "{{count}} Punkte verfügbar",
+    "pointsToRedeem": "Wie viele Punkte?",
     "placeholder": "Punkte eingeben...",
-    "cannotExceed": "Darf die verfügbaren Punkte nicht überschreiten",
-    "quickAdd": "Schnellauswahl:",
-    "aboutToRedeem": "Es werden abgezogen:",
+    "cannotExceed": "Du hast nicht genug Punkte.",
+    "add_one": "{{count}} Punkt hinzufügen",
+    "add_other": "{{count}} Punkte hinzufügen",
+    "quickAdd": "Schnellauswahl",
+    "aboutToRedeem": "Du nutzt",
     "amount": "{{count}} Punkte",
-    "remaining": "Verbleibend: {{count}} Punkte"
+    "amount_one": "{{count}} Punkt",
+    "amount_other": "{{count}} Punkte",
+    "remaining": "Verbleibend: {{count}} Punkte",
+    "remaining_one": "Noch {{count}} Punkt",
+    "remaining_other": "Noch {{count}} Punkte"
   },
   "leaderboard": {
     "titlePoints": "Punkte-Rangliste",
@@ -69,5 +77,21 @@
   },
   "trend": {
     "title": "Punkteverlauf"
-  }
+  },
+  "browse": "Belohnungen ansehen",
+  "recent": "Zuletzt verdiente Punkte",
+  "circle": "Dein Kreis",
+  "back": "Zurück zu meinen Punkten",
+  "balance": "{{earned}} verdient · {{used}} genutzt",
+  "requests_one": "{{count}} Belohnungsanfrage offen",
+  "requests_other": "{{count}} Belohnungsanfragen offen",
+  "periodEarned_one": "{{count}} Punkt verdient",
+  "periodEarned_other": "{{count}} Punkte verdient",
+  "empty": "In diesem Zeitraum wurden keine Punkte verdient.",
+  "manual": "Punkte manuell nutzen",
+  "failed": "Punkte konnten nicht genutzt werden. Versuch’s noch mal.",
+  "tasks_one": "{{count}} Aufgabe",
+  "tasks_other": "{{count}} Aufgaben",
+  "compare": "Vergleichen nach",
+  "unavailable": "Dein Punktestand ist gerade nicht verfügbar."
 }

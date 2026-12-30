@@ -36,13 +36,7 @@ import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
 import CreateChildUserModal from '../Modals/Inputs/CreateChildUserModal'
 import PasswordChangeModal from '../Modals/Inputs/PasswordChangeModal'
 import SettingsLayout from './SettingsLayout'
-
-const surfaceSx = {
-  bgcolor: 'background.surface',
-  border: '1px solid',
-  borderColor: 'divider',
-  borderRadius: 'xl',
-}
+import { surfaceSx } from './settingsStyles'
 
 const ChildUserSettings = () => {
   const { t } = useTranslation('settings')
@@ -193,7 +187,7 @@ const ChildUserSettings = () => {
 
   return (
     <SettingsLayout title={t('subaccounts.title')}>
-      <Box sx={{ maxWidth: 760, pb: 4 }}>
+      <Box sx={{ pb: 4 }}>
         {children.length > 0 && (
           <Button
             startDecorator={<PersonAddRounded />}

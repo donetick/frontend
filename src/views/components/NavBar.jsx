@@ -143,7 +143,9 @@ const NavBar = () => {
   // A filtered /chores view is reached from somewhere else, so it is a child
   // page even though its path is a root one.
   const isRootPage =
-    ROOT_PAGES.includes(location.pathname) && !searchParams.get('filterId')
+    ROOT_PAGES.includes(location.pathname) &&
+    !searchParams.get('filterId') &&
+    !location.state?.fromSearch
   const showBack = !isRootPage
   // Back replaces the menu rather than joining it. A root page has nothing to
   // go back to, so it shows the menu instead -- except on phones, where the
@@ -152,7 +154,7 @@ const NavBar = () => {
 
   const navigateBack = () => {
     // Keep the native shortcut out of a filtered task list back to home.
-    if (location.pathname === '/chores') {
+    if (location.pathname === '/chores' && !location.state?.fromSearch) {
       navigate('/')
       return
     }

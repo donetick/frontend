@@ -1,10 +1,10 @@
 import moment from 'moment'
-import { createContext, useContext, useEffect } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import useStickyState from '@/hooks/useStickyState'
 
-import { DEFAULT_LANGUAGE, LANGUAGE_KEY } from '../i18n/storedLanguage'
+import { getStoredLanguage, LANGUAGE_KEY } from '../i18n/storedLanguage'
 
 const LocalizationContext = createContext()
 
@@ -110,7 +110,6 @@ export const AVAILABLE_LANGUAGES = [
   { code: 'de', name: 'German', nativeName: 'Deutsch' },
   { code: 'en', name: 'English', nativeName: 'English' },
   { code: 'es', name: 'Spanish', nativeName: 'Español' },
-  { code: 'es-ES', name: 'Spanish (Spain)', nativeName: 'Español (España)' },
   { code: 'fr', name: 'French', nativeName: 'Français' },
   { code: 'he', name: 'Hebrew', nativeName: 'עברית' },
   { code: 'it', name: 'Italian', nativeName: 'Italiano' },
@@ -141,10 +140,7 @@ export const LocalizationProvider = ({ children }) => {
     0,
     'firstDayOfWeek',
   ) // 0 = Sunday, 1 = Monday
-  const [language, setLanguageRaw] = useStickyState(
-    DEFAULT_LANGUAGE,
-    LANGUAGE_KEY,
-  )
+  const [language, setLanguageRaw] = useState(getStoredLanguage)
 
   const setLanguage = code => {
     setLanguageRaw(code)
@@ -158,6 +154,7 @@ export const LocalizationProvider = ({ children }) => {
   }
 
   useEffect(() => {
+    window.localStorage.setItem(LANGUAGE_KEY, JSON.stringify(language))
     i18n.changeLanguage(language)
     moment.locale(MOMENT_LOCALES[language] || language)
   }, [language, i18n])

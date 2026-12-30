@@ -4,14 +4,14 @@
     "completedDate": "Дата выполнения",
     "note": "Заметка",
     "additionalNotes": "Дополнительная заметка",
-    "deleteTitle": "Удалить запись",
-    "deleteMessage": "Удалить эту запись истории?"
+    "deleteTitle": "Удалить запись?",
+    "deleteMessage": "Запись нельзя будет восстановить."
   },
   "status": {
     "inProgress": "В работе",
     "completed": "Выполнено",
     "skipped": "Пропущено",
-    "pendingApproval": "Ждёт одобрения",
+    "pendingApproval": "Ждёт подтверждения",
     "rejected": "Отклонено",
     "missed": "Не сделано",
     "rescheduled": "Перенесено",
@@ -47,10 +47,10 @@
   },
   "detail": {
     "title": "Подробности записи",
-    "openTask": "Открыть дело",
+    "openTask": "Открыть задачу",
     "editEntry": "Изменить запись",
-    "performedBy": "Выполнил",
-    "assignedTo": "Назначено на",
+    "performedBy": "Кто сделал",
+    "assignedTo": "Ответственный",
     "lastUpdated": "Последнее изменение",
     "duration": "Длительность",
     "pointsEarned": "Начислено баллов",
@@ -60,42 +60,49 @@
     "points_other": "{{count}} балла",
     "note": "Заметка",
     "reason": "Причина",
-    "notes": "Заметки"
+    "notes": "Заметки",
+    "previousDue": "Прежний срок",
+    "when": "Когда"
   },
   "charts": {
     "noData": "Нет данных",
     "noLabels": "Без меток",
     "unassigned": "Без исполнителя",
-    "unknownTask": "Неизвестное дело",
+    "unknownTask": "Неизвестная задача",
     "late": "С опозданием",
     "status": {
       "title": "Статус",
-      "description": "Статус выполненных дел"
+      "description": "По статусу"
     },
     "due": {
       "title": "Срок",
-      "description": "Сроки текущих дел"
+      "description": "По сроку"
     },
     "priority": {
       "title": "Приоритет",
-      "description": "Дела по приоритету"
+      "description": "По приоритету"
     },
     "labels": {
       "title": "Метки",
-      "description": "Дела по меткам"
+      "description": "По меткам"
     },
     "labelsDuration": {
       "title": "Метки (время)",
       "description": "Время по меткам (часы)"
     },
     "tasksTime": {
-      "title": "Дела (время)",
-      "description": "Время по отдельным делам (часы)"
+      "title": "Задачи (время)",
+      "description": "Время по задачам (часы)"
     },
     "assigneeBreakdown": {
       "title": "По исполнителям",
-      "description": "Дела в разрезе исполнителей"
-    }
+      "description": "По участникам"
+    },
+    "title": "История по категориям",
+    "timing": {
+      "title": "Выполнение к сроку"
+    },
+    "early": "Заранее"
   },
   "filter": {
     "status": "Статус",
@@ -127,15 +134,15 @@
     "points": "Баллы"
   },
   "activities": {
-    "title": "Активность",
-    "subtitle": "Здесь видно, что выполнено, пропущено или осталось невыполненным.",
+    "title": "История",
+    "subtitle": "Что сделали, пропустили или не успели",
     "emptyTitle": "Нет действий за этот период",
-    "emptyDescriptionEveryone": "Никто в круге не выполнил задач {{period}}. Выберите более длинный период или другого участника.",
-    "emptyDescriptionMember": "Нет задач, которые выполнил участник {{name}} {{period}}. Выберите более длинный период или другого участника.",
+    "emptyDescriptionEveryone": "Выполненных задач нет ({{period}}). Выберите более длинный период.",
+    "emptyDescriptionMember": "Выполненных задач для {{name}} нет ({{period}}). Выберите более длинный период.",
     "periodSoFar": "за всё время",
-    "periodLastDays": "за период в {{count}} дн.",
+    "periodLastDays": "за {{count}} дн.",
     "unknownMember": "этот участник",
-    "searchPlaceholder": "Поиск по действиям…",
+    "searchPlaceholder": "Поиск по истории",
     "sort": {
       "date": "Дата",
       "name": "Название задачи",
@@ -144,7 +151,7 @@
     }
   },
   "title": {
-    "activity": "Активность по делу"
+    "activity": "История задачи"
   },
   "noResults": {
     "clear": "Сбросить фильтры"
@@ -166,8 +173,8 @@
     }
   },
   "delete": {
-    "title": "Удалить запись из истории",
-    "message": "Удалить эту запись из истории?"
+    "title": "Удалить запись?",
+    "message": "Запись нельзя будет восстановить."
   },
   "empty": {
     "title": "История пока пуста",
@@ -175,6 +182,37 @@
     "backToTasks": "Вернуться к задачам",
     "noResultsTitle": "Нет записей по выбранным условиям",
     "noResultsDescription": "Попробуйте изменить условия фильтрации."
+  },
+  "summary": {
+    "done_one": "Выполнено {{count}} раз",
+    "done_few": "Выполнено {{count}} раза",
+    "done_many": "Выполнено {{count}} раз",
+    "done_other": "Выполнено {{count}} раза",
+    "doneRecently_one": "Выполнено {{count}} раз за {{days}} дн.",
+    "doneRecently_few": "Выполнено {{count}} раза за {{days}} дн.",
+    "doneRecently_many": "Выполнено {{count}} раз за {{days}} дн.",
+    "doneRecently_other": "Выполнено {{count}} раза за {{days}} дн.",
+    "notDoneRecently_one": "Без выполнения {{count}} день",
+    "notDoneRecently_few": "Без выполнения {{count}} дня",
+    "notDoneRecently_many": "Без выполнения {{count}} дней",
+    "notDoneRecently_other": "Без выполнения {{count}} дня",
+    "pace_one": "Примерно раз в {{count}} день",
+    "pace_few": "Примерно раз в {{count}} дня",
+    "pace_many": "Примерно раз в {{count}} дней",
+    "pace_other": "Примерно раз в {{count}} дня",
+    "onTime": "Обычно вовремя",
+    "late_one": "Обычно на {{count}} день позже срока",
+    "late_few": "Обычно на {{count}} дня позже срока",
+    "late_many": "Обычно на {{count}} дней позже срока",
+    "late_other": "Обычно на {{count}} дня позже срока",
+    "early_one": "Обычно на {{count}} день раньше срока",
+    "early_few": "Обычно на {{count}} дня раньше срока",
+    "early_many": "Обычно на {{count}} дней раньше срока",
+    "early_other": "Обычно на {{count}} дня раньше срока",
+    "recent_one": "Последние записи ({{count}})",
+    "recent_few": "Последние {{count}} раза",
+    "recent_many": "Последние {{count}} раз",
+    "recent_other": "Последние записи ({{count}})"
   },
   "noteViewer": {
     "updatedAt": "Дата изменения: {{date}}"
@@ -184,5 +222,9 @@
     "allLockedTitle": "История этой задачи старше {{days}} дней",
     "lockedDescription": "Записи старше {{days}} дней могут быть окончательно удалены. Обновитесь до Plus, чтобы сохранять всю историю.",
     "unlock": "Обновить до Plus"
-  }
+  },
+  "earned_one": "+{{count}} балл",
+  "earned_few": "+{{count}} балла",
+  "earned_many": "+{{count}} баллов",
+  "earned_other": "+{{count}} балла"
 }

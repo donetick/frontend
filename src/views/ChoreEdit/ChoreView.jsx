@@ -25,9 +25,11 @@ import { useImpersonateUser } from '../../contexts/ImpersonateUserContext.jsx'
 import { useLocalization } from '../../contexts/LocalizationContext'
 import { usePaywall } from '../../contexts/PaywallContext'
 import { useChorePermissions } from '../../hooks/useChorePermissions'
+import { useCompleteVisibleTask } from '../../hooks/useCompleteVisibleTask'
 import { usePendingCommands } from '../../hooks/usePendingCommands'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useChore, useChoreHistory } from '../../queries/ChoreQueries.jsx'
+import { patchTaskDetail } from '../../queries/TaskDetailCache'
 import {
   useChoreTimer,
   useDeleteTimeSession,
@@ -57,7 +59,6 @@ import {
   ApproveChore,
   ArchiveChore,
   DeleteChore,
-  MarkChoreComplete,
   NudgeChore,
   RejectChore,
   SkipChore,
@@ -82,7 +83,6 @@ import LoadingComponent from '../components/Loading.jsx'
 import PendingBadge from '../components/PendingBadge'
 import AssigneeModal from '../Modals/Inputs/AssigneeModal'
 import ConfirmationModal from '../Modals/Inputs/ConfirmationModal'
-import NoteViewerModal from '../Modals/Inputs/NoteViewerModal'
 import NudgeModal from '../Modals/Inputs/NudgeModal'
 import WriteNFCModal from '../Modals/Inputs/WriteNFCModal'
 import { useProjects } from '../Projects/ProjectQueries'
@@ -128,6 +128,7 @@ const ChoreView = () => {
       completedCount: choreHistoryData ? summary.totalCompletedCount : null,
     }
   }, [choreRecord, choreHistoryData])
+  const completeVisibleTask = useCompleteVisibleTask()
   const permissions = useChorePermissions(chore)
   const onHoldText = useOnHoldText(chore)
   const navigate = useNavigate()
@@ -145,7 +146,6 @@ const ChoreView = () => {
   const [sheet, setSheet] = useState(null)
   const [isEditingDescription, setIsEditingDescription] = useState(false)
   const isMobile = useResponsiveQuery('mobile')
-  const [noteViewerConfig, setNoteViewerConfig] = useState({ isOpen: false })
   const [timerActionConfig, setTimerActionConfig] = useState({ isOpen: false })
   const { data: circleMembersData, isLoading: isCircleMembersLoading } =
     useCircleMembers()
@@ -230,13 +230,12 @@ const ChoreView = () => {
   } = {}) => {
     setIsCompleting(true)
     try {
-      const resp = await MarkChoreComplete(
-        choreId,
+      const resp = await completeVisibleTask(
+        choreRecord.id ? choreRecord : choreData.res,
         impersonatedUser
           ? { completedBy: impersonatedUser.userId, note }
           : { note },
         completedDate,
-        null,
       )
       if (resp.ok) {
         const data = await resp.json()
@@ -607,6 +606,7 @@ const ChoreView = () => {
       const response = await UpdateChoreAssignee(chore.id, assigneeId)
       if (!response.ok) throw new Error(t('choreView.unableChangeAssignee'))
       const data = await response.json()
+      patchTaskDetail(queryClient, chore.id, data.res)
       setChore(data.res)
       queryClient.invalidateQueries({ queryKey: ['chores'] })
     } catch (error) {
@@ -911,18 +911,7 @@ const ChoreView = () => {
             </Button>
           }
         >
-          <TaskActivity
-            entries={recentActivity}
-            performers={performers}
-            onViewNote={content =>
-              setNoteViewerConfig({
-                isOpen: true,
-                title: t('choreView.note'),
-                content,
-                onClose: () => setNoteViewerConfig({ isOpen: false }),
-              })
-            }
-          />
+          <TaskActivity entries={recentActivity} performers={performers} />
         </Section>
       )}
 
@@ -963,7 +952,6 @@ const ChoreView = () => {
 
       <ConfirmationModal config={confirmModelConfig} />
       <ConfirmationModal config={timerActionConfig} />
-      <NoteViewerModal config={noteViewerConfig} />
       {activeModal === 'completeWithDetails' && (
         <CompleteWithDetailsModal
           choreId={chore.id}
