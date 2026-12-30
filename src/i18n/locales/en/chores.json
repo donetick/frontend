@@ -24,8 +24,10 @@
     "apply_other": "Plan {{count}} tasks",
     "saved_one": "Planned {{count}} task",
     "saved_other": "Planned {{count}} tasks",
-    "failed_one": "Couldn’t save the plan for this task. Check its current date and try again.",
-    "failed_other": "Couldn’t save plans for these {{count}} tasks. Check their current dates and try again."
+    "failed_one": "Couldn’t save the plan for this task. Please try again.",
+    "failed_other": "Couldn’t save plans for these {{count}} tasks. Please try again.",
+    "undoFailed_one": "Couldn’t undo the plan change for 1 task. Check its current plan.",
+    "undoFailed_other": "Couldn’t undo the plan changes for {{count}} tasks. Check their current plans."
   },
   "templateLibrary": {
     "title": "Ready-made routines",

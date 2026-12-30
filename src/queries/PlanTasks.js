@@ -13,36 +13,62 @@ async function savePlan(task, plannedFor) {
   }
   const offline = isOfflineFeatureEnabled()
   if (!offline || networkManager.isOnline) {
+    let response
     try {
-      await UpdatePlannedFor(payload)
-      return true
+      response = await UpdatePlannedFor(payload)
     } catch (error) {
       if (!offline || !(error instanceof TypeError)) throw error
     }
+    if (response) {
+      const { res } = await response.json()
+      // Keep the server's full timestamp precision for the next edit or Undo.
+      return { fields: { plannedFor, updatedAt: res.updatedAt } }
+    }
   }
-  await commandQueue.enqueue(CommandType.PLAN_CHORE, task.id, payload)
-  return false
+  const commandId = await commandQueue.enqueue(
+    CommandType.PLAN_CHORE,
+    task.id,
+    payload,
+  )
+  return { commandId }
 }
 
-// Each write checks the original occurrence. A changed task shouldn't prevent
-// the rest from being planned, or be retried silently against a new date.
+// Keep writes in order even on older SQLite servers that cannot upgrade
+// concurrent read transactions to writers. Each occurrence can fail independently.
 export async function planTasks(client, changes) {
   const failed = []
   const saved = new Map()
+  const undo = []
   let queued = 0
-  for (let i = 0; i < changes.length; i += 4) {
-    await Promise.all(
-      changes.slice(i, i + 4).map(async ({ plannedFor, task }) => {
-        try {
-          if (await savePlan(task, plannedFor)) {
-            saved.set(task.id, { task, plannedFor })
-            patchTaskDetail(client, task.id, { plannedFor })
-          } else queued++
-        } catch {
+  let cancelled = false
+  for (const { cancelId, plannedFor, task } of changes) {
+    try {
+      if (cancelId !== undefined) {
+        // Only cancel our own unsynced edit. A newer plan or an in-flight
+        // replay must not be overwritten with an old task revision.
+        const pending = await commandQueue.getPendingForEntity(task.id)
+        const last = pending.at(-1)
+        if (last?.id !== cancelId || last.status !== 'pending') {
           failed.push(task)
+          continue
         }
-      }),
-    )
+        await commandQueue.cancel(cancelId)
+        cancelled = true
+        continue
+      }
+      const { commandId, fields } = await savePlan(task, plannedFor)
+      if (fields) {
+        saved.set(task.id, { task, fields })
+        patchTaskDetail(client, task.id, fields)
+      } else queued++
+      undo.push({
+        task: { ...task, ...fields },
+        plannedFor: task.plannedFor ?? null,
+        cancelId: commandId,
+      })
+    } catch {
+      failed.push(task)
+    }
   }
   if (saved.size) {
     client.setQueriesData({ queryKey: ['chores'] }, data => {
@@ -52,14 +78,15 @@ export async function planTasks(client, changes) {
         res: data.res.map(task => {
           const change = saved.get(task.id)
           return change && change.task.nextDueDate === task.nextDueDate
-            ? { ...task, plannedFor: change.plannedFor }
+            ? { ...task, ...change.fields }
             : task
         }),
       }
     })
   }
-  if (queued) await client.invalidateQueries({ queryKey: ['pendingCommands'] })
+  if (queued || cancelled)
+    await client.invalidateQueries({ queryKey: ['pendingCommands'] })
   if (saved.size || failed.length)
     client.invalidateQueries({ queryKey: ['chores'] })
-  return { failed, queued }
+  return { failed, queued, undo }
 }

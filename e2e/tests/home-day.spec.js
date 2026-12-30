@@ -68,8 +68,12 @@ test.beforeEach(async ({ page }) => {
   }
   await page.route('**/api/v1/**', route => {
     const path = new URL(route.request().url()).pathname.split('/api/v1/')[1]
-    if (path === 'chores/1/plannedFor') {
-      tasks[0].plannedFor = route.request().postDataJSON().plannedFor
+    const plan = path.match(/^chores\/(\d+)\/plannedFor$/)
+    if (plan) {
+      const task = tasks.find(task => task.id === Number(plan[1]))
+      task.plannedFor = route.request().postDataJSON().plannedFor
+      task.updatedAt = '2026-04-15T09:00:00.56997655Z'
+      return route.fulfill({ json: { res: task } })
     } else if (path === 'chores/1/do') {
       tasks[0].nextDueDate = '2026-04-16T16:00:00Z'
       history.push({ ...history[0], id: 5 })
@@ -157,6 +161,120 @@ test('Plan catch-up works with priority grouping and excludes other assignees', 
   await expect(dialog).toContainText('Recycling')
   await expect(dialog).not.toContainText('Feed the cat')
   await expect(dialog).not.toContainText('Laundry')
+})
+
+test('Undo clears a new plan using the revision returned by the server', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: 'Plan catch-up' }).click()
+  await page.getByRole('button', { name: 'Save plan' }).click()
+  const undo = page.getByRole('button', { name: 'Undo', exact: true })
+  await expect(undo).toBeVisible()
+  const saving = page.waitForRequest('**/chores/1/plannedFor')
+  await undo.click()
+  expect((await saving).postDataJSON()).toMatchObject({
+    nextDueDate: '2026-04-14T16:00:00Z',
+    plannedFor: null,
+    updatedAt: '2026-04-15T09:00:00.56997655Z',
+  })
+  await expect(
+    page.getByRole('button', { name: 'Plan catch-up' }),
+  ).toBeVisible()
+})
+
+test('Undo cancels a pending offline plan', async ({ context, page }) => {
+  const plan = page.getByRole('button', { name: 'Plan catch-up' })
+  await plan.click()
+  await context.setOffline(true)
+  await page.getByRole('button', { name: 'Save plan' }).click()
+  await expect(plan).toHaveCount(0)
+  await page.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect(plan).toBeVisible()
+  await expect(page.getByText('Undone', { exact: true })).toBeVisible()
+})
+
+test('Undo restores a removed plan', async ({ page }) => {
+  const original = '2026-04-14T23:59:59Z'
+  const task = {
+    id: 1,
+    name: 'Late task',
+    assignedTo: 1,
+    createdBy: 1,
+    circleId: 1,
+    assignees: [{ userId: 1 }],
+    status: 0,
+    priority: 0,
+    frequencyType: 'daily',
+    nextDueDate: '2026-04-13T16:00:00Z',
+    plannedFor: original,
+  }
+  await page.route('**/api/v1/chores/', route =>
+    route.fulfill({ json: { res: [task] } }),
+  )
+  await page.reload()
+  await page.getByRole('button', { name: 'Plan catch-up' }).click()
+  await page.getByRole('button', { name: 'Remove plan' }).click()
+  const undo = page.getByRole('button', { name: 'Undo', exact: true })
+  await expect(undo).toBeVisible()
+  const saving = page.waitForRequest('**/chores/1/plannedFor')
+  await undo.click()
+  expect((await saving).postDataJSON().plannedFor).toBe(original)
+})
+
+test('Undo restores only successful plans after a partial bulk failure', async ({
+  page,
+}) => {
+  const original = '2026-04-14T23:59:59Z'
+  const tasks = [1, 2, 3].map(id => ({
+    id,
+    name: 'Late task ' + id,
+    assignedTo: 1,
+    createdBy: 1,
+    circleId: 1,
+    assignees: [{ userId: 1 }],
+    status: 0,
+    priority: 0,
+    frequencyType: 'daily',
+    nextDueDate: '2026-04-13T16:00:00Z',
+    plannedFor: id === 2 ? original : null,
+  }))
+  const writes = []
+  await page.route('**/api/v1/chores/', route =>
+    route.fulfill({ json: { res: tasks } }),
+  )
+  await page.route('**/api/v1/chores/*/plannedFor', route => {
+    const id = Number(route.request().url().split('/').at(-2))
+    const { plannedFor } = route.request().postDataJSON()
+    writes.push({ id, plannedFor })
+    if (id === 3)
+      return route.fulfill({
+        status: 500,
+        json: { error: 'Error updating plan' },
+      })
+    const task = tasks[id - 1]
+    task.plannedFor = plannedFor
+    task.updatedAt = '2026-04-15T09:00:00.56997655Z'
+    return route.fulfill({ json: { res: task } })
+  })
+  await page.reload()
+  await page.getByRole('button', { name: 'Plan catch-up' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByRole('button', { name: 'Plan 3 tasks' }).click()
+  await expect(dialog.getByRole('alert')).toContainText('Couldn’t save')
+  await expect(dialog).toContainText('Late task 3')
+  await dialog
+    .getByRole('button', { name: 'Close', exact: true })
+    .last()
+    .click()
+  await page.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect(page.getByText('Undone', { exact: true })).toBeVisible()
+  expect(writes).toHaveLength(5)
+  expect(writes.slice(3)).toEqual(
+    expect.arrayContaining([
+      { id: 1, plannedFor: null },
+      { id: 2, plannedFor: original },
+    ]),
+  )
 })
 
 test('Coming up combines today and tomorrow and keeps overdue tasks separate', async ({

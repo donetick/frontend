@@ -56,7 +56,7 @@ function dateRange(days) {
 const CatchUpSheet = ({ onClose, tasks, workload = [] }) => {
   const { t } = useTranslation(['chores', 'settings', 'common'])
   const client = useQueryClient()
-  const { showSuccess, showWarning } = useNotification()
+  const { showError, showSuccess, showUndo, showWarning } = useNotification()
   const single = tasks.length === 1
   const quick = quickDays()
   const { today, tomorrow } = quick
@@ -71,7 +71,8 @@ const CatchUpSheet = ({ onClose, tasks, workload = [] }) => {
   )
   const [excluded, setExcluded] = useState({})
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(null)
+  const [partial, setPartial] = useState(null)
+  const failed = partial?.failed
   const [query, setQuery] = useState('')
   const [picker, setPicker] = useState(null)
   const search = query.trim().toLocaleLowerCase()
@@ -103,6 +104,33 @@ const CatchUpSheet = ({ onClose, tasks, workload = [] }) => {
           ),
     )
   }
+  const finish = (result, clear) => {
+    onClose()
+    if (!result.undo.length) return
+    const notify = result.queued ? showWarning : showSuccess
+    notify({
+      message: result.queued
+        ? t('actions.offlineQueued')
+        : clear
+          ? t('catchUp.removed')
+          : t('catchUp.saved', { count: result.undo.length }),
+      undoAction: async () => {
+        const restored = await planTasks(client, result.undo)
+        if (restored.failed.length) {
+          showError({
+            message: t('catchUp.undoFailed', { count: restored.failed.length }),
+          })
+        } else if (restored.queued) {
+          showWarning({ message: t('actions.offlineQueued') })
+        } else {
+          showUndo({ title: t('choreView.undoSuccessful') })
+        }
+      },
+    })
+  }
+  // Start the Undo timer only after the user dismisses the failed task list.
+  const dismiss = () => (partial ? finish(partial) : onClose())
+
   const apply = async clear => {
     setBusy(true)
     try {
@@ -113,18 +141,8 @@ const CatchUpSheet = ({ onClose, tasks, workload = [] }) => {
           plannedFor: clear ? null : planTimestamp(dates[task.id]),
         })),
       )
-      if (result.queued) showWarning({ message: t('actions.offlineQueued') })
-      if (result.failed.length) {
-        setFailed(result.failed)
-        return
-      }
-      if (!result.queued)
-        showSuccess({
-          message: clear
-            ? t('catchUp.removed')
-            : t('catchUp.saved', { count: selected.length }),
-        })
-      onClose()
+      if (result.failed.length) setPartial(result)
+      else finish(result, clear)
     } finally {
       setBusy(false)
     }
@@ -264,7 +282,7 @@ const CatchUpSheet = ({ onClose, tasks, workload = [] }) => {
         open
         showHandle
         size={single ? 'sm' : 'md'}
-        onClose={busy ? undefined : onClose}
+        onClose={busy ? undefined : dismiss}
         showCloseButton={!busy}
         contentSx={{ pb: 1 }}
         title={
@@ -296,7 +314,7 @@ const CatchUpSheet = ({ onClose, tasks, workload = [] }) => {
         }
         footer={
           failed ? (
-            <Button fullWidth onClick={onClose}>
+            <Button fullWidth onClick={dismiss}>
               {t('common:close')}
             </Button>
           ) : (
