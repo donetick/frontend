@@ -292,8 +292,8 @@ const QuickAddForm = ({
     }))
 
   /** Makes a match just a word, or the other way around. */
-  const toggleMatch = ({ end, isIgnored, start, type }) => {
-    const span = { end, start, type }
+  const toggleMatch = ({ end, isIgnored, repeatPart, start, type }) => {
+    const span = { end, repeatPart, start, type }
     const next = isIgnored
       ? restoreSpan(ignored, span, spans => parseTitle(text, spans).highlights)
       : [...ignored, span]

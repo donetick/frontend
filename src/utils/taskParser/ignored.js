@@ -47,7 +47,10 @@ export const restoreSpan = (ignored, span, findHighlights) => {
   for (;;) {
     const highlights = findHighlights(next)
     if (highlights.some(found => overlaps(found, span))) return next
-    const rivals = highlights.filter(({ type }) => type === span.type)
+    // A stop competes with another stop, never with the repeat it needs.
+    const rivals = highlights.filter(
+      found => found.type === span.type && found.repeatPart === span.repeatPart,
+    )
     if (!rivals.length) return rest
     next = [...next, ...rivals]
   }
