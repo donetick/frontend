@@ -1024,7 +1024,25 @@
     "viewPhoto": "Ver foto",
     "noDetailsFound": "No se encontraron detalles de la tarea",
     "analysisFailed": "No pudimos analizar esta foto",
-    "continueManually": "Puedes seguir creando la tarea manualmente."
+    "continueManually": "Puedes seguir creando la tarea manualmente.",
+    "match": {
+      "dismiss": {
+        "assignee": "No asignar a esta persona",
+        "dueDate": "No es una fecha",
+        "label": "No es una etiqueta",
+        "points": "No son puntos",
+        "priority": "No es una prioridad",
+        "repeat": "No es una repetición"
+      },
+      "use": {
+        "assignee": "Asignar a esta persona",
+        "dueDate": "Usar como fecha",
+        "label": "Usar como etiqueta",
+        "points": "Usar como puntos",
+        "priority": "Usar como prioridad",
+        "repeat": "Usar como repetición"
+      }
+    }
   },
   "repeat": {
     "days": {

@@ -1092,7 +1092,25 @@
     "viewPhoto": "הצגת התמונה",
     "noDetailsFound": "לא נמצאו פרטים בתמונה",
     "analysisFailed": "לא הצלחנו לקרוא את התמונה",
-    "continueManually": "אפשר למלא את פרטי המשימה בעצמך."
+    "continueManually": "אפשר למלא את פרטי המשימה בעצמך.",
+    "match": {
+      "dismiss": {
+        "assignee": "לא לשייך לאדם הזה",
+        "dueDate": "זה לא תאריך",
+        "label": "זו לא תגית",
+        "points": "אלה לא נקודות",
+        "priority": "זו לא עדיפות",
+        "repeat": "זו לא חזרה"
+      },
+      "use": {
+        "assignee": "לשייך לאדם הזה",
+        "dueDate": "להשתמש כתאריך",
+        "label": "להשתמש כתגית",
+        "points": "להשתמש כנקודות",
+        "priority": "להשתמש כעדיפות",
+        "repeat": "להשתמש כחזרה"
+      }
+    }
   },
   "repeat": {
     "days": {
