@@ -211,6 +211,27 @@ test('date-only due chips keep multi-word calendar labels whole', () => {
   assert.equal(helpers.getDueDateChipText(endOfTomorrow, {}), 'Tomorrow')
 })
 
+test('date-only chips count local calendar days on both sides of today', async ctx => {
+  const now = new Date(2026, 11, 27, 8)
+  ctx.mock.method(moment, 'now', () => now.getTime())
+  const chip = day =>
+    helpers.getDueDateChipText(
+      new Date(2026, 11, day, 23, 59, 59).toISOString(),
+      {},
+    )
+
+  assert.deepEqual(
+    [chip(24), chip(25), chip(29)],
+    ['3 days ago', '2 days', 'in 2 days'],
+  )
+  assert.equal(await inLocale('de', () => chip(29)), 'in 2 Tagen')
+
+  now.setHours(0, 30)
+  assert.equal(chip(26), 'Yesterday')
+  now.setHours(23, 30)
+  assert.equal(chip(27), 'Today')
+})
+
 test('every locale with the chip strings has all of its plural forms', () => {
   const english = readLocale('en', 'chores')
   const pluralBases = [
