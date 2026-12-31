@@ -1024,10 +1024,10 @@
   "away": {
     "title": "Abwesend",
     "goingAway": "Bist du demnächst weg?",
-    "goingAwayHint": "Aufgaben bis zur Rückkehr pausieren",
+    "goingAwayHint": "Lass deine Aufgaben ruhen, bis du zurück bist",
     "you": "Du",
-    "onHold": "Pausiert",
-    "onHoldUntil": "Pausiert bis {{date}}",
+    "onHold": "Ruht",
+    "onHoldUntil": "Ruht bis {{date}}",
     "onHoldBody": "Erinnerungen sind vorerst aus. Du kannst die Aufgabe weiterhin als erledigt markieren.",
     "awayUntil": "Abwesend bis {{date}}",
     "awayFrom": "Abwesend ab {{date}}",
@@ -1044,8 +1044,8 @@
     "back": {
       "title": "Bist du zurück?",
       "nameTitle": "Ist {{name}} zurück?",
-      "body": "Deine pausierten Aufgaben und Erinnerungen laufen ab jetzt wieder.",
-      "nameBody": "Pausierte Aufgaben und Erinnerungen laufen ab jetzt wieder.",
+      "body": "Ruhende Aufgaben und deine Erinnerungen laufen ab jetzt weiter.",
+      "nameBody": "Ruhende Aufgaben und Erinnerungen laufen ab jetzt weiter.",
       "notYet": "Noch nicht"
     },
     "cancel": {
