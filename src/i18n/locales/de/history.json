@@ -23,14 +23,14 @@
   },
   "card": {
     "wasDue": "War am {{date}} fällig",
-    "daysBeforeDue_one": "{{count}} T. vor Fälligkeit",
-    "daysBeforeDue_other": "{{count}} T. vor Fälligkeit",
-    "daysAfterDue_one": "{{count}} T. nach Fälligkeit",
-    "daysAfterDue_other": "{{count}} T. nach Fälligkeit",
-    "hoursBeforeDue_one": "{{count}} Std. vor Fälligkeit",
-    "hoursBeforeDue_other": "{{count}} Std. vor Fälligkeit",
-    "hoursAfterDue_one": "{{count}} Std. nach Fälligkeit",
-    "hoursAfterDue_other": "{{count}} Std. nach Fälligkeit",
+    "daysBeforeDue_one": "{{count}} T. vor dem Termin",
+    "daysBeforeDue_other": "{{count}} T. vor dem Termin",
+    "daysAfterDue_one": "{{count}} T. nach dem Termin",
+    "daysAfterDue_other": "{{count}} T. nach dem Termin",
+    "hoursBeforeDue_one": "{{count}} Std. vor dem Termin",
+    "hoursBeforeDue_other": "{{count}} Std. vor dem Termin",
+    "hoursAfterDue_one": "{{count}} Std. nach dem Termin",
+    "hoursAfterDue_other": "{{count}} Std. nach dem Termin",
     "assignedTo": "Zugewiesen an {{name}}",
     "points_one": "★ {{count}} Punkt",
     "points_other": "★ {{count}} Punkte"
@@ -71,7 +71,7 @@
       "description": "Aufgaben nach Priorität"
     },
     "labels": {
-      "title": "Beschriftungen",
+      "title": "Labels",
       "description": "Aufgaben nach Labels"
     },
     "labelsDuration": {
@@ -95,7 +95,7 @@
   "filter": {
     "status": "Status",
     "pending": "Ausstehend",
-    "labels": "Beschriftungen",
+    "labels": "Labels",
     "hasNotes": "Mit Notizen",
     "hasPoints": "Mit Punkten",
     "timePeriod": "Zeitraum",
@@ -120,7 +120,7 @@
     "points": "Punkte"
   },
   "activities": {
-    "title": "Aktivitäten",
+    "title": "Verlauf",
     "subtitle": "Sieh, was erledigt, übersprungen oder verpasst wurde",
     "emptyTitle": "Keine Aktivität in diesem Zeitraum",
     "emptyDescriptionEveryone": "In deinem Kreis wurde {{period}} von niemandem etwas erledigt. Versuche einen größeren Zeitraum oder ein anderes Mitglied.",
@@ -128,7 +128,7 @@
     "periodSoFar": "bisher",
     "periodLastDays": "in den letzten {{count}} Tagen",
     "unknownMember": "Dieses Mitglied",
-    "searchPlaceholder": "Aktivitäten suchen...",
+    "searchPlaceholder": "Verlauf durchsuchen...",
     "sort": {
       "date": "Datum",
       "name": "Name der Aufgabe",
@@ -191,8 +191,8 @@
   },
   "plan": {
     "lockedTitle": "Im Free‑Tarif bleibt der Verlauf {{days}} Tage erhalten",
-    "allLockedTitle": "Die Historie dieser Aufgabe ist älter als {{days}} Tage",
-    "lockedDescription": "Einträge, die älter als {{days}} Tage sind, können dauerhaft gelöscht werden. Upgrade auf Plus, um deine vollständige Historie zu behalten.",
+    "allLockedTitle": "Der Verlauf dieser Aufgabe ist älter als {{days}} Tage",
+    "lockedDescription": "Einträge, die älter als {{days}} Tage sind, können dauerhaft gelöscht werden. Upgrade auf Plus, um deinen vollständigen Verlauf zu behalten.",
     "unlock": "Auf Plus upgraden"
   },
   "earned_one": "+{{count}} Pkt.",

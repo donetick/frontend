@@ -1,7 +1,7 @@
 {
   "redeem": "Punkte nutzen",
   "notEnoughPoints": "Nicht genug Punkte",
-  "approve": "Genehmigen",
+  "approve": "Freigeben",
   "reject": "Ablehnen",
   "actions": {
     "menu": "Aktionen für {{name}}"
@@ -14,7 +14,7 @@
   },
   "status": {
     "pending": "Ausstehend",
-    "approved": "Genehmigt",
+    "approved": "Freigegeben",
     "rejected": "Abgelehnt"
   },
   "delete": {
@@ -39,8 +39,8 @@
     "description": "Beschreibung",
     "pointsCost": "Punktekosten",
     "active": "Aktiv",
-    "autoApprove": "Einlösungen automatisch genehmigen",
-    "autoApproveDescription": "Anfragen genehmigen und Punkte sofort abziehen, wenn das Mitglied genug Punkte hat.",
+    "autoApprove": "Einlösungen automatisch freigeben",
+    "autoApproveDescription": "Anfragen freigeben und Punkte sofort abziehen, wenn das Mitglied genug Punkte hat.",
     "editTitle": "Belohnung bearbeiten",
     "addTitle": "Belohnung hinzufügen",
     "saveChanges": "Änderungen speichern",
