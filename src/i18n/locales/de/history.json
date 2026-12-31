@@ -121,13 +121,13 @@
   },
   "activities": {
     "title": "Aktivitäten",
-    "subtitle": "Sieh was erledigt, übersprungen oder verpasst wurde",
+    "subtitle": "Sieh, was erledigt, übersprungen oder verpasst wurde",
     "emptyTitle": "Keine Aktivität in diesem Zeitraum",
     "emptyDescriptionEveryone": "In deinem Kreis wurde {{period}} von niemandem etwas erledigt. Versuche einen größeren Zeitraum oder ein anderes Mitglied.",
     "emptyDescriptionMember": "{{name}} hat {{period}} nichts erledigt. Versuche einen größeren Zeitraum oder ein anderes Mitglied.",
     "periodSoFar": "bisher",
     "periodLastDays": "in den letzten {{count}} Tagen",
-    "unknownMember": "diesem Mitglied",
+    "unknownMember": "Dieses Mitglied",
     "searchPlaceholder": "Aktivitäten suchen...",
     "sort": {
       "date": "Datum",
@@ -190,7 +190,7 @@
     "updatedAt": "Aktualisiert am {{date}}"
   },
   "plan": {
-    "lockedTitle": "Ältere Einträge bleiben im Free‑Tarif {{days}} Tage erhalten",
+    "lockedTitle": "Im Free‑Tarif bleibt der Verlauf {{days}} Tage erhalten",
     "allLockedTitle": "Die Historie dieser Aufgabe ist älter als {{days}} Tage",
     "lockedDescription": "Einträge, die älter als {{days}} Tage sind, können dauerhaft gelöscht werden. Upgrade auf Plus, um deine vollständige Historie zu behalten.",
     "unlock": "Auf Plus upgraden"

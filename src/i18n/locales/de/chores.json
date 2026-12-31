@@ -250,7 +250,7 @@
     "overdueCount_one": "{{count}} überfällige Aufgabe",
     "overdueCount_other": "{{count}} überfällige Aufgaben"
   },
-  "createSuggestion": "\"{{value}}\" erstellen",
+  "createSuggestion": "„{{value}}“ erstellen",
   "allChores": "Alle Aufgaben",
   "deleteChore": "Aufgabe löschen",
   "completeChore": "Aufgabe abschließen",
@@ -449,8 +449,8 @@
   },
   "thing": {
     "goToThings": "Zu den Dingen",
-    "boolTrue": "Wahr",
-    "boolFalse": "Falsch"
+    "boolTrue": "An",
+    "boolFalse": "Aus"
   },
   "activity": {
     "showMore": "Mehr anzeigen",
@@ -491,8 +491,8 @@
     "dueThisWeekDesc_other": "{{count}} Aufgaben sind in den nächsten 7 Tagen fällig",
     "highPriorityDesc_one": "{{count}} Aufgabe erfordert sofortige Aufmerksamkeit",
     "highPriorityDesc_other": "{{count}} Aufgaben erfordern sofortige Aufmerksamkeit",
-    "noDueDateDesc_one": "{{count}} Aufgabe benötigt eine Frist",
-    "noDueDateDesc_other": "{{count}} Aufgaben benötigen eine Frist"
+    "noDueDateDesc_one": "{{count}} Aufgabe hat keinen Termin",
+    "noDueDateDesc_other": "{{count}} Aufgaben haben keinen Termin"
   },
   "labels": {
     "label": "Beschriftungen"
@@ -560,7 +560,7 @@
       "deleteTitle": "Aufgaben löschen",
       "skipTitle": "Aufgaben überspringen",
       "skippedTitle": "⏭️ Aufgaben übersprungen",
-      "skipFailedTitle": "Das Überspringen mehrere Aufgaben ist fehlgeschlagen",
+      "skipFailedTitle": "Das Überspringen mehrerer Aufgaben ist fehlgeschlagen",
       "completeConfirm_one": "{{count}} Aufgabe als erledigt markieren?",
       "completeConfirm_other": "{{count}} Aufgaben als erledigt markieren?",
       "skipConfirm_one": "{{count}} Aufgabe bis zum nächsten Termin überspringen?",
@@ -906,9 +906,9 @@
     "edit": "Bearbeiten",
     "moveUpLevel": "Eine Ebene nach oben",
     "nest": "Der Aufgabe darüber unterordnen",
-    "delete": "Loschen",
+    "delete": "Löschen",
     "editTitle": "Unteraufgabe bearbeiten",
-    "addTitle": "Unteraufgabe hinzufugen"
+    "addTitle": "Unteraufgabe hinzufügen"
   },
   "voiceToTask": {
     "title": "Sprich deine Aufgaben ein",
@@ -953,7 +953,7 @@
     "upload": "Hochladen",
     "keepAsAttachment": "Foto als Anhang behalten",
     "identifyingTask": "Aufgabe wird mit KI identifiziert…",
-    "tapToScanHint": "Tippe auf \"Dokument scannen\", um den Scanner zu öffnen",
+    "tapToScanHint": "Tippe auf „Dokument scannen“, um den Scanner zu öffnen",
     "dueDate": "Fällig: {{date}}",
     "cameraUnavailableUseUpload": "Kamera nicht verfügbar — stattdessen hochladen",
     "scannerError": "Scannerfehler: {{error}}",
@@ -1674,7 +1674,7 @@
       "onceApproved": "Gilt nach Freigabe als erledigt",
       "rightAway": "Gilt sofort als erledigt",
       "approvalHint": "Alle mit Admin- oder Managerrolle können freigeben.",
-      "approvedBy": "{{names}} können die Aufgabe freigeben.",
+      "approvedBy": "{{names}} kann die Aufgabe freigeben.",
       "ifRejected": "Bei einer Ablehnung muss die Aufgabe erneut erledigt werden.",
       "steps": {
         "title": "Ablauf",

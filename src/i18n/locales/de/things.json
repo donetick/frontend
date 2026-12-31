@@ -66,7 +66,7 @@
   "types": {
     "text": "Text",
     "number": "Zahl",
-    "boolean": "Wahrheitwert"
+    "boolean": "An/Aus"
   },
   "notify": {
     "savedTitle": "Gespeichert",
