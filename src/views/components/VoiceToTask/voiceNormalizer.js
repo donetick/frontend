@@ -19,6 +19,12 @@ const NUMBER_WORDS = {
   eight: 8,
   nine: 9,
   ten: 10,
+  eleven: 11,
+  twelve: 12,
+  thirty: 30,
+  forty: 40,
+  'forty five': 45,
+  'forty-five': 45,
   fifteen: 15,
   twenty: 20,
   'twenty five': 25,
@@ -42,9 +48,21 @@ const normalizePriority = text =>
   text
     .replace(/\b(?:top|highest)\s+priority\b/gi, 'priority 1')
     .replace(
-      /\bp[\s-]?(one|two|three|four|[1-4])\b/gi,
+      /\b(?:priority\s+|p[\s-]?)(one|two|three|four|[1-4])\b/gi,
       (_, n) => `priority ${NUMBER_WORDS[n.toLowerCase()] || n}`,
     )
+
+// Only turn number words into times in a clock context.
+const normalizeTime = text =>
+  text.replace(
+    new RegExp(
+      String.raw`\bat (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)` +
+        String.raw`(?: (fifteen|thirty|forty[ -]five))?\b(?: o['’]?clock)?`,
+      'gi',
+    ),
+    (_, hour, minute) =>
+      `at ${NUMBER_WORDS[hour.toLowerCase()]}${minute ? ':' + NUMBER_WORDS[minute.toLowerCase()] : ''}`,
+  )
 
 const normalizePoints = text =>
   text.replace(
@@ -55,21 +73,13 @@ const normalizePoints = text =>
     (_, n) => `*${NUMBER_WORDS[n.toLowerCase()] || n} points`,
   )
 
-// "assign to Sarah" / "assigned to Sarah" / "assign Sarah" / "for Sarah".
-// Speech engines spell names their own way — and worse, can auto-correct an
-// unfamiliar name to an unrelated dictionary word entirely ("Moutaz" heard as
-// "Models"), which plain edit-distance can't recover (too many edits apart).
-// But right after an assign verb, the next word has essentially no other
-// legitimate reading — it IS a name — so we take the *relative best* match
-// among circle members rather than requiring it to be objectively close.
-// A same-first-letter guard keeps this from firing on totally unrelated
-// words. Contextual-string biasing in VoiceInputService is the primary
-// defense (it can make the recognizer hear "Moutaz" correctly in the first
-// place); this is the fallback for when biasing isn't supported or still
-// mishears.
-const ASSIGN_VERB = '(?:assign(?:ed|ee)?(?:\\s+(?:this|it))?(?:\\s+to)?|for)'
-const STRICT_ASSIGN_VERB = '(?:assign(?:ed|ee)?(?:\\s+(?:this|it))?(?:\\s+to)?)'
-const MIN_MATCH_SCORE = 0.2
+// A bare "for" needs an exact match. Even after "assign", keep uncertain
+// words in the draft rather than silently assigning work to the wrong person.
+const ASSIGN_VERB =
+  '(?:assign(?:ed|ee)?(?:\\s+(?:this|that|it))?(?:\\s+to)?|for)'
+const STRICT_ASSIGN_VERB =
+  '(?:assign(?:ed|ee)?(?:\\s+(?:this|that|it))?(?:\\s+to)?)'
+const MIN_MATCH_SCORE = 0.65
 
 const levenshtein = (a, b) => {
   const prev = Array.from({ length: b.length + 1 }, (_, i) => i)
@@ -99,39 +109,28 @@ const memberNameVariants = member =>
     member.username,
   ].filter(n => n && n.length > 1)
 
-// Best-scoring item for `candidate` among `items`, requiring only that it
-// beats all others and shares a first letter — not an absolute closeness
-// threshold. `getVariants` returns the name strings to compare a given item
-// against (e.g. a member's display name/first name/username, or a label's
-// name). Shared by assignee and label matching since both face the same
-// problem: ASR is least confident on exactly the words that matter here.
+// Reject ties (including two people with the same first name).
 const findBestFuzzyMatch = (candidate, items, getVariants) => {
   const c = candidate.toLowerCase()
-  if (c.length < 3) return null
   let best = null
   let bestScore = MIN_MATCH_SCORE
   for (const item of items) {
     for (const name of getVariants(item)) {
       const n = name.toLowerCase()
-      if (n === c) return item
-      if (n.length < 3 || n[0] !== c[0]) continue
+      if (n !== c && (c.length < 3 || n.length < 3 || n[0] !== c[0])) continue
       const score = similarity(n, c)
       if (score > bestScore) {
         bestScore = score
         best = item
+      } else if (score === bestScore && best !== item) {
+        best = null
       }
     }
   }
   return best
 }
 
-const findMemberFuzzy = (candidate, members) =>
-  findBestFuzzyMatch(candidate, members, memberNameVariants)
-
-// "label groceries" / "tag groceries" / "labeled as groceries" — only ever
-// converts to a label that already exists (matched exactly or as the closest
-// existing one), never invents a new one. Restricted to single-word label
-// names, because nothing in speech marks where a longer name would end.
+// Match whole known names longest first. Only guess spellings for single words.
 const LABEL_VERB =
   '(?:with\\s+)?(?:hash\\s?tag|labell?ed(?:\\s+as)?|label|tagged(?:\\s+as)?|tag)'
 
@@ -140,23 +139,23 @@ const normalizeLabels = (text, userLabels = []) => {
   let out = text
 
   // Exact pass first so a clean spoken match always wins over the fuzzy pass
-  const byLengthDesc = [...singleWordLabels].sort(
-    (a, b) => b.name.length - a.name.length,
-  )
+  const byLengthDesc = userLabels
+    .filter(l => l.name)
+    .sort((a, b) => b.name.length - a.name.length)
   for (const label of byLengthDesc) {
     out = out.replace(
       new RegExp(
-        `\\b${LABEL_VERB}\\s+${escapeRegex(label.name)}\\b[,.]?`,
-        'gi',
+        `\\b${LABEL_VERB}\\s+${escapeRegex(label.name)}(?![\\p{L}\\p{N}_-])`,
+        'giu',
       ),
-      `#${label.name}`,
+      () => `#${label.name}`,
     )
   }
 
   // Fuzzy pass — the spoken word after the verb, matched against the closest
   // existing single-word label
   out = out.replace(
-    new RegExp(`\\b${LABEL_VERB}\\s+([\\p{L}][\\p{L}'-]*)[,.]?`, 'giu'),
+    new RegExp(`\\b${LABEL_VERB}\\s+([\\p{L}][\\p{L}'-]*)`, 'giu'),
     (match, candidate) => {
       const label = findBestFuzzyMatch(candidate, singleWordLabels, l => [
         l.name,
@@ -169,34 +168,39 @@ const normalizeLabels = (text, userLabels = []) => {
 
 const normalizeAssignees = (text, members = []) => {
   let out = text.replace(
-    new RegExp(
-      `\\b${ASSIGN_VERB}\\s+(?:anyone|anybody|everyone)\\b[,.]?`,
-      'gi',
-    ),
+    new RegExp(`\\b${ASSIGN_VERB}\\s+(?:anyone|anybody|everyone)\\b`, 'gi'),
     '@Anyone',
   )
 
-  // Exact pass — full display name first so "assign to Mo Tarbin" doesn't
-  // leave a dangling "Tarbin"
-  for (const member of members) {
-    if (!member.displayName) continue
-    const names = [...new Set(memberNameVariants(member))].sort(
-      (a, b) => b.length - a.length,
-    )
-    for (const name of names) {
-      out = out.replace(
-        new RegExp(`\\b${ASSIGN_VERB}\\s+${escapeRegex(name)}\\b[,.]?`, 'gi'),
-        `@${member.displayName}`,
-      )
+  // Resolve aliases across *all* members before substituting a first name.
+  const named = members.filter(m => m.displayName)
+  const aliases = new Map()
+  for (const member of named) {
+    for (const name of memberNameVariants(member)) {
+      const key = name.toLowerCase()
+      if (!aliases.has(key)) aliases.set(key, member)
+      else if (aliases.get(key) !== member) aliases.set(key, null)
     }
+  }
+  for (const [name, member] of [...aliases].sort(
+    (a, b) => b[0].length - a[0].length,
+  )) {
+    if (!member) continue
+    out = out.replace(
+      new RegExp(
+        `\\b${ASSIGN_VERB}\\s+${escapeRegex(name)}(?![\\p{L}\\p{N}_-])`,
+        'giu',
+      ),
+      () => `@${member.displayName}`,
+    )
   }
 
   // Fuzzy pass — requires an assign verb (not bare "for") so only clearly
   // intended names get corrected
   out = out.replace(
-    new RegExp(`\\b${STRICT_ASSIGN_VERB}\\s+([\\p{L}][\\p{L}'-]*)[,.]?`, 'giu'),
+    new RegExp(`\\b${STRICT_ASSIGN_VERB}\\s+([\\p{L}][\\p{L}'-]*)`, 'giu'),
     (match, candidate) => {
-      const member = findMemberFuzzy(candidate, members)
+      const member = findBestFuzzyMatch(candidate, named, memberNameVariants)
       return member ? `@${member.displayName}` : match
     },
   )
@@ -208,42 +212,10 @@ export const normalizeSpokenText = (
   { members = [], userLabels = [] } = {},
 ) => {
   let out = stripFillers(text)
+  out = normalizeTime(out)
   out = normalizePriority(out)
   out = normalizePoints(out)
   out = normalizeLabels(out, userLabels)
   out = normalizeAssignees(out, members)
   return out.replace(/\s+/g, ' ').trim()
-}
-
-// ── Multi-task segmentation ─────────────────────────────────────────────────
-// A pause (utterance boundary) always splits — that's handled upstream by the
-// recognizer. These spoken separators additionally split within one utterance.
-// Deliberately conservative: "and then" is NOT a separator ("wash and then
-// fold laundry" is one task).
-
-const SEPARATOR_REGEX =
-  /\s*\b(?:and\s+also|also|next\s+task|new\s+task|another\s+task)\b[,.]?\s*/gi
-
-export const splitSpokenSegments = text =>
-  text
-    .split(SEPARATOR_REGEX)
-    .map(s => s.trim().replace(/^[,.]\s*/, ''))
-    .filter(Boolean)
-
-// ── "Scratch that" correction ───────────────────────────────────────────────
-// Everything spoken before the command dies. If the command opens the
-// utterance ("…pause… scratch that"), the previously committed task dies
-// instead. Words after the command carry on as the replacement.
-
-const SCRATCH_REGEX =
-  /\s*\b(?:(?:scratch|forget|delete|remove|cancel)\s+(?:that|this|it|last(?:\s+one)?)|never\s?mind)\b[,.]?\s*/gi
-
-export const applyScratchThat = text => {
-  const parts = text.split(SCRATCH_REGEX)
-  if (parts.length === 1) {
-    return { text: text.trim(), dropPrevious: false }
-  }
-  const before = parts.slice(0, -1).join(' ').trim()
-  const after = parts[parts.length - 1].trim()
-  return { text: after, dropPrevious: before.length === 0 }
 }

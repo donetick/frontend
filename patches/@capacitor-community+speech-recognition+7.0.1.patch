@@ -1,16 +1,49 @@
 diff --git a/node_modules/@capacitor-community/speech-recognition/android/src/main/java/com/getcapacitor/community/speechrecognition/SpeechRecognition.java b/node_modules/@capacitor-community/speech-recognition/android/src/main/java/com/getcapacitor/community/speechrecognition/SpeechRecognition.java
-index a99ea69..c23a350 100644
+index a99ea69..2e32994 100644
 --- a/node_modules/@capacitor-community/speech-recognition/android/src/main/java/com/getcapacitor/community/speechrecognition/SpeechRecognition.java
 +++ b/node_modules/@capacitor-community/speech-recognition/android/src/main/java/com/getcapacitor/community/speechrecognition/SpeechRecognition.java
-@@ -81,13 +81,18 @@ public class SpeechRecognition extends Plugin implements Constants {
+@@ -36,6 +36,7 @@ public class SpeechRecognition extends Plugin implements Constants {
+
+     private Receiver languageReceiver;
+     private SpeechRecognizer speechRecognizer;
++    private SpeechRecognitionListener activeListener;
+
+     private final ReentrantLock lock = new ReentrantLock();
+     private boolean listening = false;
+@@ -60,13 +61,22 @@ public class SpeechRecognition extends Plugin implements Constants {
+         Logger.info(getLogTag(), "Called for available(): " + isSpeechRecognitionAvailable());
+         boolean val = isSpeechRecognitionAvailable();
+         JSObject result = new JSObject();
+-        result.put("available", val);
++        boolean onDevice = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
++            SpeechRecognizer.isOnDeviceRecognitionAvailable(bridge.getContext());
++        result.put("available", val || onDevice);
++        result.put("onDevice", onDevice);
+         call.resolve(result);
+     }
+
+     @PluginMethod
+     public void start(PluginCall call) {
+-        if (!isSpeechRecognitionAvailable()) {
++        boolean local = call.getBoolean("requiresOnDeviceRecognition", true);
++        if (local && (Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
++            !SpeechRecognizer.isOnDeviceRecognitionAvailable(bridge.getContext()))) {
++            call.reject("On-device recognition unavailable", "LOCAL_UNAVAILABLE");
++            return;
++        }
++        if (!local && !isSpeechRecognitionAvailable()) {
+             call.unavailable(NOT_AVAILABLE);
+             return;
+         }
+@@ -81,13 +91,18 @@ public class SpeechRecognition extends Plugin implements Constants {
          String prompt = call.getString("prompt", null);
          boolean partialResults = call.getBoolean("partialResults", false);
          boolean popup = call.getBoolean("popup", false);
 -        beginListening(language, maxResults, prompt, partialResults, popup, call);
 +        JSArray contextualStrings = call.getArray("contextualStrings", new JSArray());
-+        beginListening(language, maxResults, prompt, partialResults, popup, contextualStrings, call);
++        beginListening(language, maxResults, prompt, partialResults, popup, contextualStrings, local, call);
      }
- 
+
      @PluginMethod
      public void stop(final PluginCall call) {
          try {
@@ -22,27 +55,20 @@ index a99ea69..c23a350 100644
          } catch (Exception ex) {
              call.reject(ex.getLocalizedMessage());
          }
-@@ -157,6 +162,7 @@ public class SpeechRecognition extends Plugin implements Constants {
+@@ -157,6 +172,8 @@ public class SpeechRecognition extends Plugin implements Constants {
          String prompt,
          final boolean partialResults,
          boolean showPopup,
 +        JSArray contextualStrings,
++        boolean local,
          PluginCall call
      ) {
          Logger.info(getLogTag(), "Beginning to listen for audible speech");
-@@ -168,6 +174,29 @@ public class SpeechRecognition extends Plugin implements Constants {
+@@ -168,12 +185,27 @@ public class SpeechRecognition extends Plugin implements Constants {
          intent.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, bridge.getActivity().getPackageName());
          intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, partialResults);
          intent.putExtra("android.speech.extra.DICTATION_MODE", partialResults);
-+        // Only request the on-device recognizer for English: offline language
-+        // packs for other locales (e.g. German, and especially Arabic, which
-+        // many Android builds don't support on-device at all) are rarely
-+        // downloaded, and forcing EXTRA_PREFER_OFFLINE then makes the
-+        // recognizer fail (ERROR_LANGUAGE_NOT_SUPPORTED/ERROR_NO_MATCH) with
-+        // no transcript — looking like the mic silently does nothing. Falling
-+        // back to the server-based recognizer for non-English locales fixes
-+        // that at the cost of losing the offline benefit for those languages.
-+        if (language != null && language.toLowerCase(Locale.US).startsWith("en")) {
++        if (local) {
 +            intent.putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true);
 +        }
 +        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && contextualStrings != null && contextualStrings.length() > 0) {
@@ -57,13 +83,52 @@ index a99ea69..c23a350 100644
 +                intent.putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, biasingStrings);
 +            }
 +        }
- 
+
          if (prompt != null) {
              intent.putExtra(RecognizerIntent.EXTRA_PROMPT, prompt);
-@@ -283,6 +312,25 @@ public class SpeechRecognition extends Plugin implements Constants {
+         }
+
+-        if (showPopup) {
++        if (showPopup && !local) {
+             startActivityForResult(call, intent, "listeningResult");
+         } else {
+             bridge
+@@ -188,8 +220,18 @@ public class SpeechRecognition extends Plugin implements Constants {
+                             speechRecognizer = null;
+                         }
+
+-                        speechRecognizer = SpeechRecognizer.createSpeechRecognizer(bridge.getActivity());
++                        // EXTRA_PREFER_OFFLINE alone can be ignored by the system service.
++                        if (local) {
++                            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
++                                call.reject("On-device recognition unavailable", "LOCAL_UNAVAILABLE");
++                                return;
++                            }
++                            speechRecognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(bridge.getActivity());
++                        } else {
++                            speechRecognizer = SpeechRecognizer.createSpeechRecognizer(bridge.getActivity());
++                        }
+                         SpeechRecognitionListener listener = new SpeechRecognitionListener();
++                        activeListener = listener;
+                         listener.setCall(call);
+                         listener.setPartialResults(partialResults);
+                         speechRecognizer.setRecognitionListener(listener);
+@@ -267,6 +309,7 @@ public class SpeechRecognition extends Plugin implements Constants {
+                 .post(() -> {
+                     try {
+                         SpeechRecognition.this.lock.lock();
++                        if (activeListener != this) return;
+                         SpeechRecognition.this.listening(false);
+
+                         JSObject ret = new JSObject();
+@@ -280,9 +323,33 @@ public class SpeechRecognition extends Plugin implements Constants {
+
+         @Override
+         public void onError(int error) {
++            if (activeListener != this) return;
              SpeechRecognition.this.stopListening();
              String errorMssg = getErrorText(error);
- 
+
 +            // Unlike onEndOfSpeech, this previously never told the JS side the
 +            // session ended — silence commonly ends a session via ERROR_SPEECH_TIMEOUT
 +            // / ERROR_NO_MATCH rather than onEndOfSpeech, so without this the caller's
@@ -73,10 +138,14 @@ index a99ea69..c23a350 100644
 +                .post(() -> {
 +                    try {
 +                        SpeechRecognition.this.lock.lock();
++                        if (activeListener != this) return;
 +                        SpeechRecognition.this.listening(false);
 +
 +                        JSObject ret = new JSObject();
-+                        ret.put("status", "stopped");
++                        // An installed recognizer may still lack the requested language.
++                        boolean missingLanguage = error == SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE ||
++                            error == SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED;
++                        ret.put("status", missingLanguage ? "unavailable" : "stopped");
 +                        SpeechRecognition.this.notifyListeners(LISTENING_EVENT, ret);
 +                    } finally {
 +                        SpeechRecognition.this.lock.unlock();
@@ -86,28 +155,100 @@ index a99ea69..c23a350 100644
              if (this.call != null) {
                  call.reject(errorMssg);
              }
+@@ -290,6 +357,7 @@ public class SpeechRecognition extends Plugin implements Constants {
+
+         @Override
+         public void onResults(Bundle results) {
++            if (activeListener != this) return;
+             ArrayList<String> matches = results.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+
+             try {
+@@ -300,6 +368,7 @@ public class SpeechRecognition extends Plugin implements Constants {
+                         this.call.resolve(new JSObject().put("status", "success").put("matches", jsArray));
+                     } else {
+                         JSObject ret = new JSObject();
++                        ret.put("isFinal", true);
+                         ret.put("matches", jsArray);
+                         notifyListeners("partialResults", ret);
+                     }
+@@ -311,6 +380,7 @@ public class SpeechRecognition extends Plugin implements Constants {
+
+         @Override
+         public void onPartialResults(Bundle partialResults) {
++            if (activeListener != this) return;
+             ArrayList<String> matches = partialResults.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+             JSArray matchesJSON = new JSArray(matches);
+
 diff --git a/node_modules/@capacitor-community/speech-recognition/ios/Plugin/Plugin.swift b/node_modules/@capacitor-community/speech-recognition/ios/Plugin/Plugin.swift
-index 5d1b35b..899c7a6 100644
+index 5d1b35b..c0903c3 100644
 --- a/node_modules/@capacitor-community/speech-recognition/ios/Plugin/Plugin.swift
 +++ b/node_modules/@capacitor-community/speech-recognition/ios/Plugin/Plugin.swift
-@@ -54,6 +54,7 @@ public class SpeechRecognition: CAPPlugin {
+@@ -20,14 +20,16 @@ public class SpeechRecognition: CAPPlugin {
+     private var recognitionTask: SFSpeechRecognitionTask?
+
+     @objc func available(_ call: CAPPluginCall) {
+-        guard let recognizer = SFSpeechRecognizer() else {
++        let language = call.getString("language") ?? "en-US"
++        guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: language)) else {
+             call.resolve([
+                 "available": false
+             ])
+             return
+         }
+         call.resolve([
+-            "available": recognizer.isAvailable
++            "available": recognizer.isAvailable || recognizer.supportsOnDeviceRecognition,
++            "onDevice": recognizer.supportsOnDeviceRecognition
+         ])
+     }
+
+@@ -54,6 +56,7 @@ public class SpeechRecognition: CAPPlugin {
              let language: String = call.getString("language") ?? "en-US"
              let maxResults: Int = call.getInt("maxResults") ?? self.defaultMatches
              let partialResults: Bool = call.getBool("partialResults") ?? false
 +            let contextualStrings: [String] = call.getArray("contextualStrings", String.self) ?? []
- 
+
              if self.recognitionTask != nil {
                  self.recognitionTask?.cancel()
-@@ -79,6 +80,12 @@ public class SpeechRecognition: CAPPlugin {
- 
+@@ -63,6 +66,12 @@ public class SpeechRecognition: CAPPlugin {
+             self.audioEngine = AVAudioEngine.init()
+             self.speechRecognizer = SFSpeechRecognizer.init(locale: Locale(identifier: language))
+
++            let local = call.getBool("requiresOnDeviceRecognition") ?? true
++            if local && self.speechRecognizer?.supportsOnDeviceRecognition != true {
++                call.reject("On-device recognition unavailable", "LOCAL_UNAVAILABLE")
++                return
++            }
++
+             let audioSession: AVAudioSession = AVAudioSession.sharedInstance()
+             do {
+                 try audioSession.setCategory(AVAudioSession.Category.playAndRecord, options: AVAudioSession.CategoryOptions.defaultToSpeaker)
+@@ -79,11 +88,18 @@ public class SpeechRecognition: CAPPlugin {
+
              self.recognitionRequest = SFSpeechAudioBufferRecognitionRequest()
              self.recognitionRequest?.shouldReportPartialResults = partialResults
 +            if !contextualStrings.isEmpty {
 +                self.recognitionRequest?.contextualStrings = contextualStrings
 +            }
-+            if #available(iOS 13, *), self.speechRecognizer?.supportsOnDeviceRecognition == true {
-+                self.recognitionRequest?.requiresOnDeviceRecognition = true
-+            }
- 
++            self.recognitionRequest?.requiresOnDeviceRecognition = local
+
              let inputNode: AVAudioInputNode = self.audioEngine!.inputNode
              let format: AVAudioFormat = inputNode.outputFormat(forBus: 0)
+
+-            self.recognitionTask = self.speechRecognizer?.recognitionTask(with: self.recognitionRequest!, resultHandler: { (result, error) in
++            let request = self.recognitionRequest!
++            self.recognitionTask = self.speechRecognizer?.recognitionTask(with: request, resultHandler: { (result, error) in
++                // A cancelled task may report an error after the next task starts.
++                guard self.recognitionRequest === request else { return }
+                 if result != nil {
+                     let resultArray: NSMutableArray = NSMutableArray()
+                     var counter: Int = 0
+@@ -96,7 +112,7 @@ public class SpeechRecognition: CAPPlugin {
+                     }
+
+                     if partialResults {
+-                        self.notifyListeners("partialResults", data: ["matches": resultArray])
++                        self.notifyListeners("partialResults", data: ["matches": resultArray, "isFinal": result!.isFinal])
+                     } else {
+                         call.resolve([
+                             "matches": resultArray

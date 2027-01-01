@@ -1,12 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { voiceInputService } from '../../../service/VoiceInputService'
-import { generateUUID } from '../../../utils/UUID'
-import {
-  applyScratchThat,
-  normalizeSpokenText,
-  splitSpokenSegments,
-} from './voiceNormalizer'
+import { applyVoiceUtterance } from './voiceIntake'
 
 // Mic gesture: hold = push-to-talk (release stops), quick tap = hands-free
 // lock (tap again to stop). In hands-free mode, sustained silence auto-stops
@@ -43,11 +38,12 @@ const buildVocabulary = (members, userLabels) => [
   ...userLabels.map(l => l.name).filter(Boolean),
 ]
 
-// phases: idle | listening | review | denied
+// phases: idle | starting | listening | review | consent | denied | error
 export function useVoiceToTask({ members = [], userLabels = [] } = {}) {
   const [phase, setPhase] = useState('idle')
   const [isLocked, setIsLocked] = useState(false)
-  const [partialText, setPartialText] = useState('')
+  const [preview, setPreview] = useState([])
+  const [mode, setMode] = useState(null)
   const [segments, setSegments] = useState([])
 
   // Kept in sync manually (not via render) so segment commits that happen
@@ -63,159 +59,136 @@ export function useVoiceToTask({ members = [], userLabels = [] } = {}) {
     membersRef.current = members
     userLabelsRef.current = userLabels
     vocabularyRef.current = buildVocabulary(members, userLabels)
-    phaseRef.current = phase
-    lockedRef.current = isLocked
-  }, [members, userLabels, phase, isLocked])
+  }, [members, userLabels])
+
+  const changePhase = useCallback(value => {
+    phaseRef.current = value
+    setPhase(value)
+  }, [])
+
+  const lock = useCallback(value => {
+    lockedRef.current = value
+    setIsLocked(value)
+  }, [])
 
   const pressStartedAtRef = useRef(0)
   const pressStartedListeningRef = useRef(false)
   const lastActivityRef = useRef(0)
   const watchdogRef = useRef(null)
-  // While the mic is held (not locked), a mid-hold restart (Android session
-  // limits, forced silence boundary) shouldn't split into a new task — the
-  // user is still holding the button, so it's still one entry. This tracks
-  // which segment is the "active" one for the current hold to merge onto;
-  // reset to null on release so the *next* hold starts a fresh entry.
-  const activeHoldSegmentIdRef = useRef(null)
+  const activeIdRef = useRef(null)
+  const runRef = useRef(null)
 
   const applySegments = useCallback(next => {
     segmentsRef.current = next
     setSegments(next)
   }, [])
 
-  const commitSegment = useCallback(
-    rawText => {
-      const normalized = normalizeSpokenText(rawText, {
+  const read = useCallback(
+    (raw, interim = false) => {
+      const current = segmentsRef.current
+      let index = 0
+      const result = applyVoiceUtterance(current, raw, {
         members: membersRef.current,
         userLabels: userLabelsRef.current,
+        activeId: activeIdRef.current,
+        held: !lockedRef.current,
+        makeId: interim ? () => `preview-${index++}` : undefined,
       })
-      const { dropPrevious, text } = applyScratchThat(normalized)
-      const pieces = splitSpokenSegments(text)
-      if (!dropPrevious && pieces.length === 0) return
-
-      let base = segmentsRef.current
-      if (dropPrevious && base.length > 0) {
-        const dropped = base[base.length - 1]
-        base = base.slice(0, -1)
-        if (activeHoldSegmentIdRef.current === dropped.id) {
-          activeHoldSegmentIdRef.current = null
-        }
-        haptic('medium')
-      }
-      if (pieces.length === 0) {
-        applySegments(base)
+      if (interim) {
+        // Only show new or changed lines. An interim "scratch that" must
+        // never remove a card if the recognizer revises its guess.
+        setPreview(result.segments.filter((s, i) => s !== current[i]))
         return
       }
-      haptic('light')
-
-      if (!lockedRef.current) {
-        // Hold-to-talk: the first piece continues the entry already active
-        // for this hold (if any); only a spoken separator within the same
-        // commit starts additional new entries.
-        const activeIndex = base.findIndex(
-          s => s.id === activeHoldSegmentIdRef.current,
-        )
-        if (activeIndex !== -1) {
-          const merged = [...base]
-          merged[activeIndex] = {
-            ...merged[activeIndex],
-            text: `${merged[activeIndex].text} ${pieces[0]}`.trim(),
-          }
-          const rest = pieces.slice(1).map(piece => ({
-            id: generateUUID(),
-            text: piece,
-          }))
-          if (rest.length > 0) {
-            activeHoldSegmentIdRef.current = rest[rest.length - 1].id
-          }
-          applySegments([...merged, ...rest])
-          return
-        }
-      }
-
-      const newPieces = pieces.map(piece => ({
-        id: generateUUID(),
-        text: piece,
-      }))
-      if (!lockedRef.current) {
-        activeHoldSegmentIdRef.current = newPieces[newPieces.length - 1].id
-      }
-      applySegments([...base, ...newPieces])
+      activeIdRef.current = result.activeId
+      applySegments(result.segments)
+      haptic(result.dropped ? 'medium' : 'light')
     },
     [applySegments],
   )
 
-  const stopListening = useCallback(async () => {
-    if (watchdogRef.current) {
+  const finish = useCallback(
+    nextPhase => {
       clearInterval(watchdogRef.current)
       watchdogRef.current = null
-    }
+      activeIdRef.current = null
+      setPreview([])
+      lock(false)
+      changePhase(nextPhase)
+    },
+    [changePhase, lock],
+  )
+
+  const stopListening = useCallback(async () => {
+    const run = runRef.current
+    clearInterval(watchdogRef.current)
     await voiceInputService.stop()
-    setPartialText('')
-    setIsLocked(false)
-    // Release ends the current hold — the next hold-press starts a fresh
-    // entry rather than continuing to merge onto this one
-    activeHoldSegmentIdRef.current = null
-    // stop() commits any buffered partial synchronously through onSegment,
-    // so the ref is up to date by the time we read it
-    setPhase(segmentsRef.current.length > 0 ? 'review' : 'idle')
+    if (run !== runRef.current) return
+    finish(segmentsRef.current.length > 0 ? 'review' : 'idle')
     haptic('light')
-  }, [])
+  }, [finish])
 
-  const startListening = useCallback(async () => {
-    const permission = await voiceInputService.requestPermission()
-    if (permission !== 'granted') {
-      setPhase('denied')
-      return false
-    }
-    lastActivityRef.current = Date.now()
-    await voiceInputService.start(
-      {
-        onPartial: text => {
-          lastActivityRef.current = Date.now()
-          setPartialText(
-            normalizeSpokenText(text, {
-              members: membersRef.current,
-              userLabels: userLabelsRef.current,
-            }),
-          )
+  const startListening = useCallback(
+    async ({ allowSystem = false, handsFree = false } = {}) => {
+      if (['listening', 'starting'].includes(phaseRef.current)) return
+      const run = Symbol()
+      runRef.current = run
+      changePhase('starting')
+      lock(handsFree)
+      const status = await voiceInputService.start(
+        {
+          onPartial: text => {
+            if (run !== runRef.current) return
+            if (text) {
+              lastActivityRef.current = Date.now()
+              read(text, true)
+            } else setPreview([])
+          },
+          onSegment: text => {
+            if (run !== runRef.current) return
+            lastActivityRef.current = Date.now()
+            read(text)
+          },
+          onError: code => {
+            if (run === runRef.current) finish(code)
+          },
         },
-        onSegment: commitSegment,
-        onError: () => {
-          setPhase('denied')
-        },
-        onStateChange: () => {},
-      },
-      vocabularyRef.current,
-    )
-    setPhase('listening')
-    haptic('medium')
-
-    // Hands-free: auto-stop into review after sustained silence
-    watchdogRef.current = setInterval(() => {
-      if (phaseRef.current !== 'listening' || !lockedRef.current) return
-      const idleFor = Date.now() - lastActivityRef.current
-      const limit =
-        segmentsRef.current.length > 0
-          ? HANDS_FREE_SILENCE_STOP_MS
-          : HANDS_FREE_EMPTY_STOP_MS
-      if (idleFor > limit) {
-        stopListening()
+        vocabularyRef.current,
+        { allowSystem },
+      )
+      if (run !== runRef.current || phaseRef.current !== 'starting') return
+      if (status !== 'local' && status !== 'system') {
+        finish(status || 'error')
+        return
       }
-    }, 1000)
-    return true
-  }, [commitSegment, stopListening])
+      setMode(status)
+      changePhase('listening')
+      lastActivityRef.current = Date.now()
+      haptic('medium')
+      watchdogRef.current = setInterval(() => {
+        if (!lockedRef.current) return
+        const limit =
+          segmentsRef.current.length > 0
+            ? HANDS_FREE_SILENCE_STOP_MS
+            : HANDS_FREE_EMPTY_STOP_MS
+        if (Date.now() - lastActivityRef.current > limit) stopListening()
+      }, 1000)
+    },
+    [changePhase, finish, lock, read, stopListening],
+  )
 
-  // One-tap entry: start listening already locked into hands-free mode
-  const startHandsFree = useCallback(async () => {
-    if (phaseRef.current === 'listening') return
-    const ok = await startListening()
-    if (ok) setIsLocked(true)
-  }, [startListening])
+  const startHandsFree = useCallback(
+    () => startListening({ handsFree: true }),
+    [startListening],
+  )
+  const startSystem = useCallback(
+    () => startListening({ handsFree: true, allowSystem: true }),
+    [startListening],
+  )
 
   const micPressDown = useCallback(() => {
     pressStartedAtRef.current = Date.now()
-    if (phaseRef.current === 'listening') {
+    if (['listening', 'starting'].includes(phaseRef.current)) {
       pressStartedListeningRef.current = false
       return
     }
@@ -227,20 +200,17 @@ export function useVoiceToTask({ members = [], userLabels = [] } = {}) {
     const held = Date.now() - pressStartedAtRef.current
     if (pressStartedListeningRef.current) {
       if (held < TAP_THRESHOLD_MS) {
-        // Quick tap → hands-free lock; from here on, silence boundaries
-        // should start new entries again, not merge onto the last one
-        activeHoldSegmentIdRef.current = null
-        setIsLocked(true)
+        if (['starting', 'listening'].includes(phaseRef.current)) lock(true)
       } else {
         // Hold-to-talk → release ends the capture
         stopListening()
       }
-    } else if (phaseRef.current === 'listening') {
+    } else if (['listening', 'starting'].includes(phaseRef.current)) {
       // Tap while already listening (locked mode) → stop
       stopListening()
     }
     pressStartedListeningRef.current = false
-  }, [stopListening])
+  }, [lock, stopListening])
 
   const removeSegment = useCallback(
     id => {
@@ -276,21 +246,17 @@ export function useVoiceToTask({ members = [], userLabels = [] } = {}) {
   )
 
   const reset = useCallback(() => {
+    runRef.current = null
     voiceInputService.stop()
-    if (watchdogRef.current) {
-      clearInterval(watchdogRef.current)
-      watchdogRef.current = null
-    }
     applySegments([])
-    setPartialText('')
-    setIsLocked(false)
-    activeHoldSegmentIdRef.current = null
-    setPhase('idle')
-  }, [applySegments])
+    finish('idle')
+  }, [applySegments, finish])
 
   // Stop the recognizer if the panel unmounts mid-capture
   useEffect(() => {
     return () => {
+      runRef.current = null
+      phaseRef.current = 'idle'
       voiceInputService.stop()
       if (watchdogRef.current) clearInterval(watchdogRef.current)
     }
@@ -299,7 +265,9 @@ export function useVoiceToTask({ members = [], userLabels = [] } = {}) {
   return {
     phase,
     isLocked,
-    partialText,
+    preview,
+    mode,
+    startSystem,
     segments,
     micPressDown,
     micPressUp,
@@ -310,6 +278,5 @@ export function useVoiceToTask({ members = [], userLabels = [] } = {}) {
     updateSegment,
     patchSegment,
     reset,
-    isNative: voiceInputService.isNative,
   }
 }

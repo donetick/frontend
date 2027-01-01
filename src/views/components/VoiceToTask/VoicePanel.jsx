@@ -68,6 +68,7 @@ const TaskPreviewCard = ({
   onRemove,
   onUpdate,
   parseCtx,
+  parsed,
   segment,
 }) => {
   const { t } = useTranslation()
@@ -76,10 +77,6 @@ const TaskPreviewCard = ({
   const [draft, setDraft] = useState(segment.text)
   const dueEditRef = useRef(null)
 
-  const parsed = useMemo(
-    () => parseVoiceTask(segment.text, parseCtx),
-    [segment.text, parseCtx],
-  )
   const overrides = useMemo(() => segment.overrides || {}, [segment.overrides])
   // The parser has no notion of reminders, so the account default stands in
   // until the card overrides it — same fallback buildChorePayload applies
@@ -338,15 +335,16 @@ const VoicePanel = ({
 }) => {
   const {
     isLocked,
-    isNative,
     micPressDown,
     micPressUp,
-    partialText,
+    mode,
     patchSegment,
     phase,
+    preview,
     removeSegment,
     segments,
     startHandsFree,
+    startSystem,
     updateSegment,
   } = useVoiceToTask({ members, userLabels })
   const segmentsScrollRef = useRef(null)
@@ -362,17 +360,10 @@ const VoicePanel = ({
     [userLabels, members, userProfile, defaultNotificationTemplates],
   )
 
-  const partialParsed = useMemo(
-    () => (partialText ? parseVoiceTask(partialText, parseCtx) : null),
-    [partialText, parseCtx],
-  )
-
-  // Start capturing the moment the panel mounts — the mic tap that opened it
-  // is the only tap needed. startHandsFree no-ops if already listening.
+  // Start locally on open. A system recording always needs a separate tap.
   useEffect(() => {
     startHandsFree()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
+  }, [startHandsFree])
 
   // Keep the newest captured task visible as more are added
   useEffect(() => {
@@ -381,21 +372,35 @@ const VoicePanel = ({
   }, [segments.length])
 
   const isListening = phase === 'listening'
+  const capturing = isListening || phase === 'starting'
+  const needsAction = ['consent', 'denied', 'error'].includes(phase)
 
-  // The confirm action lives in the modal footer, so report the raw segments
-  // and whether the mic is live — that's all it needs to label and enable the
-  // button. It parses the segments itself when the user confirms.
+  const cards = useMemo(
+    () =>
+      segments.map(segment => ({
+        segment,
+        parsed: parseVoiceTask(segment.text, parseCtx),
+      })),
+    [segments, parseCtx],
+  )
+  // A single card goes through the full editor. Bulk creation must never
+  // submit a metadata-only fragment as an unnamed task.
+  const missingTitle =
+    cards.length > 1 && cards.some(card => !card.parsed.title)
   useEffect(() => {
-    onStateChange?.({ segments, isListening })
-  }, [segments, isListening, onStateChange])
+    onStateChange?.({ segments, isListening: capturing, missingTitle })
+  }, [segments, capturing, missingTitle, onStateChange])
 
-  const micCaption = isListening
-    ? isLocked
-      ? t('chores:voiceToTask.captionListeningLocked')
-      : t('chores:voiceToTask.captionReleaseToFinish')
-    : segments.length > 0
-      ? t('chores:voiceToTask.captionHoldToAddAnother')
-      : t('chores:voiceToTask.captionHoldToSpeak')
+  const micCaption =
+    phase === 'starting'
+      ? t('chores:voiceToTask.starting')
+      : isListening
+        ? isLocked
+          ? t('chores:voiceToTask.captionListeningLocked')
+          : t('chores:voiceToTask.captionReleaseToFinish')
+        : segments.length > 0
+          ? t('chores:voiceToTask.captionHoldToAddAnother')
+          : t('chores:voiceToTask.captionHoldToSpeak')
 
   return (
     <Box>
@@ -412,38 +417,52 @@ const VoicePanel = ({
         <Typography level='title-sm'>
           {t('chores:voiceToTask.title')}
         </Typography>
-        {isNative && (
+        {isListening && (
           <Chip
             size='sm'
             variant='soft'
-            color='success'
-            startDecorator={<Lock sx={{ fontSize: 12 }} />}
+            color={mode === 'local' ? 'success' : 'neutral'}
+            startDecorator={mode === 'local' && <Lock sx={{ fontSize: 12 }} />}
             sx={{ ml: 'auto' }}
           >
-            {t('chores:voiceToTask.onDevice')}
+            {mode === 'local'
+              ? t('chores:voiceToTask.onDevice')
+              : t('chores:voiceToTask.system')}
           </Chip>
         )}
       </Box>
 
-      {/* ── Permission denied ── */}
-      {phase === 'denied' && (
+      {needsAction && (
         <Box sx={{ py: 2 }}>
           <Box
             sx={{ display: 'flex', alignItems: 'flex-start', gap: 1, mb: 1.5 }}
           >
             <WarningAmber color='warning' sx={{ mt: 0.25, flexShrink: 0 }} />
             <Typography level='body-sm'>
-              {t('chores:voiceToTask.micDeniedMessage')}
+              {phase === 'consent'
+                ? t('chores:voiceToTask.consent')
+                : phase === 'denied'
+                  ? t('chores:voiceToTask.micDeniedMessage')
+                  : t('chores:voiceToTask.error')}
             </Typography>
           </Box>
-          <Button
-            size='sm'
-            variant='outlined'
-            color='neutral'
-            onClick={startHandsFree}
-          >
-            {t('chores:voiceToTask.tryAgain')}
-          </Button>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1 }}>
+            <Button
+              size='sm'
+              variant='outlined'
+              color='neutral'
+              onClick={startHandsFree}
+            >
+              {phase === 'consent'
+                ? t('chores:voiceToTask.retryLocal')
+                : t('chores:voiceToTask.tryAgain')}
+            </Button>
+            {phase === 'consent' && (
+              <Button size='sm' variant='soft' onClick={startSystem}>
+                {t('chores:voiceToTask.useSystem')}
+              </Button>
+            )}
+          </Box>
         </Box>
       )}
 
@@ -460,10 +479,11 @@ const VoicePanel = ({
             overflowY: 'auto',
           }}
         >
-          {segments.map(segment => (
+          {cards.map(({ parsed, segment }) => (
             <TaskPreviewCard
               key={segment.id}
               segment={segment}
+              parsed={parsed}
               parseCtx={parseCtx}
               onRemove={() => removeSegment(segment.id)}
               onUpdate={text => updateSegment(segment.id, text)}
@@ -471,6 +491,12 @@ const VoicePanel = ({
             />
           ))}
         </Box>
+      )}
+
+      {missingTitle && !capturing && (
+        <Typography level='body-sm' color='warning' sx={{ pt: 1 }}>
+          {t('chores:voiceToTask.missingTitle')}
+        </Typography>
       )}
 
       {/* ── Live transcript ── */}
@@ -486,10 +512,19 @@ const VoicePanel = ({
               py: 1,
             }}
           >
-            {partialText ? (
-              <Typography level='body-md' sx={{ wordBreak: 'break-word' }}>
-                {renderTranscript(partialText, partialParsed?.highlights || [])}
-              </Typography>
+            {preview.length ? (
+              preview.map(({ id, text }) => (
+                <Typography
+                  key={id}
+                  level='body-md'
+                  sx={{ wordBreak: 'break-word' }}
+                >
+                  {renderTranscript(
+                    text,
+                    parseVoiceTask(text, parseCtx).highlights,
+                  )}
+                </Typography>
+              ))
             ) : (
               <Typography level='body-sm' sx={{ opacity: 0.5 }}>
                 {t('chores:voiceToTask.listening')}
@@ -500,7 +535,7 @@ const VoicePanel = ({
       )}
 
       {/* ── Mic stage ── */}
-      {phase !== 'denied' && (
+      {!needsAction && (
         <Box
           sx={{
             display: 'flex',
@@ -520,7 +555,7 @@ const VoicePanel = ({
           <button
             type='button'
             aria-label={
-              isListening
+              capturing
                 ? t('chores:voiceToTask.stopListening')
                 : t('chores:voiceToTask.startVoiceCapture')
             }

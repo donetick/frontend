@@ -9,13 +9,14 @@ import { Capacitor } from '@capacitor/core'
 //  onPartial(text)     — live transcript of the utterance in progress
 //  onSegment(text)     — a finalized utterance (silence/pause boundary)
 //  onStateChange(bool) — listening started/stopped
-//  onError(code)       — 'denied' | 'error'
+//  onError(code)       — 'denied' | 'consent' | 'error'
 //
 // Neither OS gives unlimited continuous listening: Android's recognizer ends on
 // silence and iOS sessions have a practical duration limit. This service runs a
 // restart loop — each recognizer stop commits the buffered utterance as a
-// segment and immediately starts a new session while active. The utterance
-// boundary doubles as the task boundary.
+// segment and immediately starts a new session while active.
+
+const LANGUAGE = 'en-US'
 
 const SILENCE_COMMIT_MS = 2200
 const RESTART_DELAY_MS = 250
@@ -33,50 +34,10 @@ const MAX_CONTEXTUAL_STRINGS = 100
 // wedge the whole restart loop (and the mic would look stuck "listening"
 // forever). Cap every native await so a broken plugin promise can't do that.
 const NATIVE_CALL_TIMEOUT_MS = 1500
-// Android forwards both the interim AND the true final transcript (from
-// onResults) through the same partialResults event, with the final one
-// typically landing a couple hundred ms after the session is reported
-// "stopped" — and no flag distinguishes them. The final result is usually
-// MORE accurate than the last interim (it benefits from the full-utterance
-// language model rather than a streaming guess), which matters most exactly
-// on names — the same uncertainty behind "Moutaz" being misheard as
-// "Models". So rather than committing immediately and discarding the late
-// final as noise, wait this long after a session ends for it to arrive and
-// supersede the interim before actually committing.
+// Android may deliver its only result *after* reporting "stopped".
 const FINAL_RESULT_GRACE_MS = 450
-// Safety net for a final result arriving even later than the grace window
-// (or a duplicate slipping through some other path) — still not committed as
-// a second task if it looks like the same utterance.
-const DUPLICATE_GUARD_MS = 3000
-// Below this fraction of shared words, two transcripts are treated as
-// different utterances rather than a re-delivery of the same one.
-const DUPLICATE_WORD_OVERLAP = 0.6
-
 const withTimeout = (promise, ms) =>
   Promise.race([promise, new Promise(resolve => setTimeout(resolve, ms))])
-
-const normalizeForDupeCheck = text =>
-  text
-    .trim()
-    .toLowerCase()
-    .replace(/[.,!?]/g, '')
-
-// Word-overlap rather than exact/prefix match: names are exactly the words
-// ASR is least confident about (the same uncertainty behind "Moutaz" heard as
-// "Models"), so the final transcript commonly comes back with a different
-// word around a name than the interim partial that already got committed.
-// Requiring every character to match would miss that; requiring most of the
-// same words to match still catches it as the same utterance.
-const wordOverlapRatio = (a, b) => {
-  const wordsA = new Set(a.split(/\s+/).filter(Boolean))
-  const wordsB = new Set(b.split(/\s+/).filter(Boolean))
-  if (wordsA.size === 0 || wordsB.size === 0) return 0
-  let shared = 0
-  for (const word of wordsA) {
-    if (wordsB.has(word)) shared++
-  }
-  return shared / Math.max(wordsA.size, wordsB.size)
-}
 
 class VoiceInputService {
   constructor() {
@@ -90,15 +51,17 @@ class VoiceInputService {
     this._restartPromise = null
     this._webRecognition = null
     this._contextualStrings = []
-    this._lastCommittedText = ''
-    this._lastCommittedAt = 0
-    this._awaitingFinal = false
+    this._local = true
+    this._run = 0
+    this._stopping = null
+    this._acceptingResults = false
     this._resolveAwaitingFinal = null
   }
 
   _startOptions() {
     return {
-      language: 'en-US',
+      language: LANGUAGE,
+      requiresOnDeviceRecognition: this._local,
       maxResults: 1,
       partialResults: true,
       popup: false,
@@ -110,12 +73,19 @@ class VoiceInputService {
     return Capacitor.isNativePlatform()
   }
 
+  async _nativePlugin() {
+    const { SpeechRecognition } =
+      await import('@capacitor-community/speech-recognition')
+    return SpeechRecognition
+  }
+
   async isSupported() {
     if (this.isNative) {
       try {
-        const { SpeechRecognition } =
-          await import('@capacitor-community/speech-recognition')
-        const { available } = await SpeechRecognition.available()
+        const SpeechRecognition = await this._nativePlugin()
+        const { available } = await SpeechRecognition.available({
+          language: LANGUAGE,
+        })
         return !!available
       } catch {
         return false
@@ -133,8 +103,7 @@ class VoiceInputService {
       return 'granted'
     }
     try {
-      const { SpeechRecognition } =
-        await import('@capacitor-community/speech-recognition')
+      const SpeechRecognition = await this._nativePlugin()
       const current = await SpeechRecognition.checkPermissions()
       if (current.speechRecognition === 'granted') return 'granted'
       const res = await SpeechRecognition.requestPermissions()
@@ -144,36 +113,98 @@ class VoiceInputService {
     }
   }
 
-  // vocabulary: circle member names + label names, used to bias native
-  // recognition toward the words that matter most for task capture (iOS
-  // contextualStrings / Android 13+ EXTRA_BIASING_STRINGS). Without this, an
-  // unfamiliar name like "Moutaz" can get auto-corrected to a dictionary word.
-  async start(callbacks, vocabulary = []) {
+  async _localAvailable() {
+    try {
+      if (this.isNative) {
+        const SpeechRecognition = await this._nativePlugin()
+        const result = await SpeechRecognition.available({ language: LANGUAGE })
+        // An older native binary doesn't promise local recognition.
+        return result.onDevice === true
+      }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition
+      if (!SR?.available || !('processLocally' in SR.prototype)) return false
+      return (
+        (await SR.available({ langs: [LANGUAGE], processLocally: true })) ===
+        'available'
+      )
+    } catch {
+      return false
+    }
+  }
+
+  // Consent only covers this capture (including its automatic restarts).
+  // Never pass private member/label vocabulary to a network-capable engine.
+  async start(callbacks, vocabulary = [], { allowSystem = false } = {}) {
     if (this._active) return
+    const run = ++this._run
+    if (this._stopping) await this._stopping
+    if (run !== this._run) return
+    if (!allowSystem && !(await this._localAvailable())) return 'consent'
+    if (run !== this._run) return
+    if ((await this.requestPermission()) !== 'granted') return 'denied'
+    if (run !== this._run) return
+    this._local = !allowSystem
     this._callbacks = callbacks
     this._active = true
     this._partial = ''
     this._lastSpeechAt = Date.now()
     this._lastNativeEventAt = Date.now()
-    this._contextualStrings = [...new Set(vocabulary.filter(Boolean))].slice(
-      0,
-      MAX_CONTEXTUAL_STRINGS,
-    )
+    this._contextualStrings = this._local
+      ? [...new Set(vocabulary.filter(Boolean))].slice(
+          0,
+          MAX_CONTEXTUAL_STRINGS,
+        )
+      : []
 
-    if (this.isNative) {
-      await this._startNative()
-      // Web finalizes utterances itself via isFinal results; only the native
-      // path needs a silence watchdog to force utterance boundaries.
-      this._silenceTimer = setInterval(() => this._checkSilence(), 500)
-    } else {
-      this._startWeb()
+    try {
+      if (this.isNative) {
+        this._starting = this._startNative()
+        await this._starting
+        if (!this._active) return
+        this._silenceTimer = setInterval(() => this._checkSilence(), 500)
+      } else {
+        this._startWeb()
+      }
+      this._callbacks?.onStateChange?.(true)
+      return this._local ? 'local' : 'system'
+    } catch (error) {
+      await this.stop()
+      return this._startError(error)
     }
-    this._callbacks?.onStateChange?.(true)
+  }
+
+  _startError(error) {
+    if (
+      error?.name === 'NotAllowedError' ||
+      /permission|denied/i.test(error?.message)
+    )
+      return 'denied'
+    return this._local ? 'consent' : 'error'
+  }
+
+  _fail(code) {
+    if (!this._active) return
+    const callbacks = this._callbacks
+    this.stop().then(() => callbacks?.onError?.(code))
   }
 
   async stop() {
-    if (!this._active) return
+    ++this._run
+    if (!this._active) return this._stopping
     this._active = false
+    this._stopping = this._teardown().finally(() => {
+      this._stopping = null
+      this._callbacks = null
+      this._contextualStrings = []
+    })
+    return this._stopping
+  }
+
+  async _teardown() {
+    if (this._starting) {
+      await this._starting.catch(() => {})
+      this._starting = null
+    }
     if (this._silenceTimer) {
       clearInterval(this._silenceTimer)
       this._silenceTimer = null
@@ -187,8 +218,7 @@ class VoiceInputService {
     if (this.isNative) {
       let SpeechRecognition
       try {
-        ;({ SpeechRecognition } =
-          await import('@capacitor-community/speech-recognition'))
+        SpeechRecognition = await this._nativePlugin()
         await withTimeout(SpeechRecognition.stop(), NATIVE_CALL_TIMEOUT_MS)
       } catch {
         // recognizer may already be stopped
@@ -208,12 +238,18 @@ class VoiceInputService {
       }
     } else if (this._webRecognition) {
       const rec = this._webRecognition
-      this._webRecognition = null
+      // stop() can still produce a final result. Accept it until onend,
+      // then detach so stale events cannot mutate the next capture.
+      const ended = new Promise(resolve => {
+        rec.onend = resolve
+      })
       try {
         rec.stop()
+        await withTimeout(ended, FINAL_RESULT_GRACE_MS)
       } catch {
         // already stopped
       }
+      this._webRecognition = null
       this._commitPartial()
     } else {
       this._commitPartial()
@@ -221,20 +257,18 @@ class VoiceInputService {
     this._callbacks?.onStateChange?.(false)
   }
 
-  // Called when a session has ended (or is being torn down for restart) and
-  // whatever's in `_partial` is ready to become a task — except Android's
-  // true final transcript, if there is one, is usually still in flight and
-  // hasn't replaced it yet. Give it a brief window to land first.
+  // Accept events during stop(), including final-only recognizers. Close
+  // this window *before* committing so the same event can't add two cards.
   async _finalizeSegment() {
-    if (this._partial.trim() && this.isNative) {
-      this._awaitingFinal = true
+    if (!this._acceptingResults) return
+    if (!this._finalReceived) {
       await new Promise(resolve => {
         this._resolveAwaitingFinal = resolve
         setTimeout(resolve, FINAL_RESULT_GRACE_MS)
       })
-      this._awaitingFinal = false
       this._resolveAwaitingFinal = null
     }
+    this._acceptingResults = false
     this._commitPartial()
   }
 
@@ -242,23 +276,7 @@ class VoiceInputService {
     const text = this._partial.trim()
     this._partial = ''
     this._callbacks?.onPartial?.('')
-    if (text) {
-      this._lastCommittedText = normalizeForDupeCheck(text)
-      this._lastCommittedAt = Date.now()
-      this._callbacks?.onSegment?.(text)
-    }
-  }
-
-  // True if `text` looks like a re-delivery of what we just committed (exact
-  // match, or one is a prefix of the other — covers the final result being a
-  // trimmed/extended variant of the last partial we already committed on).
-  _isEchoOfLastCommit(text) {
-    if (!this._lastCommittedText) return false
-    if (Date.now() - this._lastCommittedAt > DUPLICATE_GUARD_MS) return false
-    const a = normalizeForDupeCheck(text)
-    const b = this._lastCommittedText
-    if (a === b || a.startsWith(b) || b.startsWith(a)) return true
-    return wordOverlapRatio(a, b) >= DUPLICATE_WORD_OVERLAP
+    if (text) this._callbacks?.onSegment?.(text)
   }
 
   _checkSilence() {
@@ -279,38 +297,31 @@ class VoiceInputService {
   }
 
   async _startNative() {
-    const { SpeechRecognition } =
-      await import('@capacitor-community/speech-recognition')
+    const SpeechRecognition = await this._nativePlugin()
     await SpeechRecognition.removeAllListeners()
 
-    await SpeechRecognition.addListener('partialResults', ({ matches }) => {
-      this._lastNativeEventAt = Date.now()
-      const text = matches?.[0] || ''
-      if (!text) return
-
-      if (this._awaitingFinal) {
-        // This is the true final result we were waiting for — it's usually
-        // more accurate than the interim it's replacing, so use it and stop
-        // waiting out the rest of the grace window.
+    await SpeechRecognition.addListener(
+      'partialResults',
+      ({ isFinal, matches }) => {
+        this._lastNativeEventAt = Date.now()
+        const text = matches?.[0] || ''
+        // Never filter by word similarity: "call Mom tomorrow" and
+        // "call Dad tomorrow" are distinct.
+        if (!this._acceptingResults || this._finalReceived || !text) return
         this._partial = text
+        this._lastSpeechAt = Date.now()
         this._callbacks?.onPartial?.(text)
-        this._resolveAwaitingFinal?.()
-        return
-      }
-
-      if (this._isEchoOfLastCommit(text)) {
-        // Arrived even later than the grace window (or some other stray
-        // delivery) — still don't let it look like a fresh spoken segment.
-        return
-      }
-
-      this._partial = text
-      this._lastSpeechAt = Date.now()
-      this._callbacks?.onPartial?.(text)
-    })
+        if (isFinal) {
+          this._finalReceived = true
+          this._resolveAwaitingFinal?.()
+        }
+      },
+    )
 
     await SpeechRecognition.addListener('listeningState', ({ status }) => {
       this._lastNativeEventAt = Date.now()
+      if (status === 'unavailable')
+        this._fail(this._local ? 'consent' : 'error')
       if (status === 'stopped' && this._active && !this._restarting) {
         // OS ended the session on its own (silence on Android, session limit
         // on iOS) — commit and start over.
@@ -318,28 +329,34 @@ class VoiceInputService {
       }
     })
 
-    // With partialResults the transcript arrives via listeners; the promise's
-    // resolution/rejection timing differs per platform, so don't rely on it.
-    SpeechRecognition.start(this._startOptions()).catch(() => {
-      if (this._active && !this._restarting) {
-        this._restartNative()
-      }
-    })
+    if (this._active) await this._beginNative(SpeechRecognition)
+  }
+
+  async _beginNative(plugin) {
+    this._acceptingResults = true
+    this._finalReceived = false
+    try {
+      await plugin.start(this._startOptions())
+    } catch (error) {
+      this._acceptingResults = false
+      throw error
+    }
   }
 
   _restartNative() {
     if (this._restarting) return this._restartPromise
     this._restarting = true
-    this._restartPromise = this._doRestartNative().finally(() => {
-      this._restarting = false
-      this._restartPromise = null
-    })
+    this._restartPromise = this._doRestartNative()
+      .catch(error => this._fail(this._startError(error)))
+      .finally(() => {
+        this._restarting = false
+        this._restartPromise = null
+      })
     return this._restartPromise
   }
 
   async _doRestartNative() {
-    const { SpeechRecognition } =
-      await import('@capacitor-community/speech-recognition')
+    const SpeechRecognition = await this._nativePlugin()
     try {
       await withTimeout(SpeechRecognition.stop(), NATIVE_CALL_TIMEOUT_MS)
     } catch {
@@ -349,7 +366,7 @@ class VoiceInputService {
     // Let the OS recognizer tear down before starting a new session
     await new Promise(r => setTimeout(r, RESTART_DELAY_MS))
     if (this._active) {
-      SpeechRecognition.start(this._startOptions()).catch(() => {})
+      await this._beginNative(SpeechRecognition)
       this._lastSpeechAt = Date.now()
       this._lastNativeEventAt = Date.now()
     }
@@ -360,9 +377,16 @@ class VoiceInputService {
     const rec = new SR()
     rec.continuous = true
     rec.interimResults = true
-    rec.lang = 'en-US'
+    rec.lang = LANGUAGE
+    if (this._local) {
+      if (!('processLocally' in rec))
+        throw new Error('Local recognition unavailable')
+      rec.processLocally = true
+      if (!rec.processLocally) throw new Error('Local recognition unavailable')
+    }
 
     rec.onresult = event => {
+      if (this._webRecognition !== rec) return
       let interim = ''
       for (let i = event.resultIndex; i < event.results.length; i++) {
         const res = event.results[i]
@@ -386,25 +410,29 @@ class VoiceInputService {
       if (this._active && this._webRecognition === rec) {
         try {
           rec.start()
-        } catch {
-          // restart can race with teardown
+        } catch (error) {
+          this._fail(this._startError(error))
         }
       }
     }
 
     rec.onerror = e => {
-      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
-        this._callbacks?.onError?.('denied')
-        this.stop()
-      }
+      if (
+        this._webRecognition !== rec ||
+        ['no-speech', 'aborted'].includes(e.error)
+      )
+        return
+      if (e.error === 'not-allowed') this._fail('denied')
+      else if (
+        this._local &&
+        ['language-not-supported', 'service-not-allowed'].includes(e.error)
+      )
+        this._fail('consent')
+      else this._fail('error')
     }
 
     this._webRecognition = rec
-    try {
-      rec.start()
-    } catch {
-      this._callbacks?.onError?.('error')
-    }
+    rec.start()
   }
 }
 

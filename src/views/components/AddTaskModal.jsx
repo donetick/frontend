@@ -869,7 +869,11 @@ const QuickAddForm = ({
             {showVoice && (
               <Button
                 loading={creatingVoiceTasks}
-                disabled={voice.segments.length === 0 || voice.isListening}
+                disabled={
+                  voice.segments.length === 0 ||
+                  voice.isListening ||
+                  voice.missingTitle
+                }
                 onClick={confirmVoice}
               >
                 {voice.segments.length > 1
