@@ -7,7 +7,14 @@ import { canPlan } from '../../../utils/CatchUp'
 import { canEditChore } from '../../../utils/ChoreAccess'
 import CatchUpSheet from '../components/CatchUpSheet'
 
-export function useCatchUp({ chores, disabled, members, overdue, userId }) {
+export function useCatchUp({
+  ActionButton = SectionHeaderButton,
+  chores,
+  disabled,
+  members,
+  overdue,
+  userId,
+}) {
   const { t } = useTranslation('chores')
   const { impersonatedUser } = useImpersonateUser()
   const [planning, setPlanning] = useState(null)
@@ -24,13 +31,13 @@ export function useCatchUp({ chores, disabled, members, overdue, userId }) {
 
   return {
     action: candidates.length > 0 && (
-      <SectionHeaderButton
+      <ActionButton
         aria-description={t('catchUp.start', { count: candidates.length })}
         aria-haspopup='dialog'
         onClick={() => setPlanning(candidates)}
       >
         {t('catchUp.title')}
-      </SectionHeaderButton>
+      </ActionButton>
     ),
     // Keep the sheet independent of the section. Saving can empty that section.
     sheet: planning && !impersonatedUser && (
