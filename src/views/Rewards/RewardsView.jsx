@@ -29,6 +29,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import EmptyState from '../../components/common/EmptyState'
+import { useImpersonateUser } from '../../contexts/ImpersonateUserContext'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import {
   ApproveRedemption,
@@ -253,6 +254,7 @@ const RewardsView = ({ embedded = false, view = 'store' }) => {
 
   const { data: rewards = [], isLoading: rewardsLoading } = useRewards()
   const { data: userProfile } = useUserProfile()
+  const { impersonatedUser } = useImpersonateUser()
   const { data: circleMembersData } = useCircleMembers()
   const { data: pendingRedemptions = [], isLoading: redemptionsLoading } =
     useRedemptions('pending')
@@ -267,10 +269,13 @@ const RewardsView = ({ embedded = false, view = 'store' }) => {
   )
   const isAdmin =
     currentMember?.role === 'admin' || currentMember?.role === 'manager'
-  const availablePoints = currentMember
+  const redeemingMember = impersonatedUser
+    ? circleMembersData?.res?.find(m => m.userId === impersonatedUser.userId)
+    : currentMember
+  const availablePoints = redeemingMember
     ? Math.max(
         0,
-        (currentMember.points || 0) - (currentMember.pointsRedeemed || 0),
+        (redeemingMember.points || 0) - (redeemingMember.pointsRedeemed || 0),
       )
     : 0
 
@@ -324,7 +329,10 @@ const RewardsView = ({ embedded = false, view = 'store' }) => {
       color: 'primary',
       cancelText: t('common:cancel'),
       onClose: confirmed => {
-        if (confirmed) RedeemReward(reward.id).then(invalidateAll)
+        if (confirmed)
+          RedeemReward(reward.id, null, impersonatedUser?.userId).then(
+            invalidateAll,
+          )
         setConfirmationModel({})
       },
     })
