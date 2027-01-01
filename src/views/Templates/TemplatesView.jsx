@@ -1,4 +1,3 @@
-import PropTypes from 'prop-types'
 import { useEffect } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
@@ -13,16 +12,15 @@ import TemplateLibraryModal from '../components/TemplateLibraryModal'
 const ENTRY_POINTS = Object.values(TEMPLATE_ENTRY_POINT)
 
 // Saves the choice before leaving, in that order.
-const SignInFirst = ({ routine }) => {
+const SignInFirst = () => {
+  const [params] = useSearchParams()
   const navigate = useNavigate()
   useEffect(() => {
-    setPendingRoutine(routine)
+    setPendingRoutine(params)
     navigate('/login', { replace: true })
-  }, [routine, navigate])
+  }, [params, navigate])
   return null
 }
-
-SignInFirst.propTypes = { routine: PropTypes.string.isRequired }
 
 /**
  * The library's addressable home.
@@ -67,7 +65,7 @@ const TemplatesView = () => {
     else navigateBack(navigate)
   }
 
-  if (isSignedOut) return <SignInFirst routine={routine} />
+  if (isSignedOut) return <SignInFirst />
 
   return (
     <TemplateLibraryModal

@@ -190,12 +190,10 @@ class ApiClient {
     // The same goes for a routine link opened with an expired session.
     try {
       if (appPathname() === '/templates') {
-        const routine = new URLSearchParams(window.location.search).get(
-          'routine',
-        )
-        if (routine) {
+        const params = new URLSearchParams(window.location.search)
+        if (params.has('routine')) {
           const { setPendingRoutine } = await import('./PendingRoutine')
-          setPendingRoutine(routine)
+          setPendingRoutine(params)
         }
       }
     } catch (e) {

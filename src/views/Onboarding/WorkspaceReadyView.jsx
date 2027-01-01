@@ -17,7 +17,7 @@ import {
   presentNativePaywall,
 } from '../../utils/NativePaywall'
 import { haptic } from '../../utils/Onboarding'
-import { getPendingRoutine, routinePath } from '../../utils/PendingRoutine'
+import { getPendingRoutinePath } from '../../utils/PendingRoutine'
 import { authButtonSx } from '../Authorization/authStyles'
 import { IconHalo, OnboardingHeading, OnboardingShell } from './OnboardingParts'
 import WeekPreview, { WeekStrip } from './WeekPreview'
@@ -39,11 +39,9 @@ const WorkspaceReadyView = () => {
   const enterApp = () => navigate('/', { replace: true })
   // This screen is replaced, so the library has to be told where closing goes.
   const enterTemplates = () => {
-    const routine = getPendingRoutine()
+    const routinePath = getPendingRoutinePath()
     navigate(
-      routine
-        ? routinePath(routine)
-        : `/templates?from=${TEMPLATE_ENTRY_POINT.ONBOARDING}`,
+      routinePath ?? `/templates?from=${TEMPLATE_ENTRY_POINT.ONBOARDING}`,
       { replace: true, state: { closeTo: '/' } },
     )
   }

@@ -1,7 +1,7 @@
 import { Navigate } from 'react-router-dom'
 
 import { getDefaultViewPath } from '../../utils/DefaultViewConfig'
-import { getPendingRoutine, routinePath } from '../../utils/PendingRoutine'
+import { getPendingRoutinePath } from '../../utils/PendingRoutine'
 
 /**
  * "/" is not a screen of its own — it forwards to whichever screen the user
@@ -12,11 +12,11 @@ import { getPendingRoutine, routinePath } from '../../utils/PendingRoutine'
  * chosen before signing in is picked back up.
  */
 const DefaultViewRoute = () => {
-  const routine = localStorage.getItem('token') && getPendingRoutine()
-  if (routine)
+  const routinePath = localStorage.getItem('token') && getPendingRoutinePath()
+  if (routinePath)
     return (
       <Navigate
-        to={routinePath(routine)}
+        to={routinePath}
         state={{ closeTo: getDefaultViewPath() }}
         replace
       />

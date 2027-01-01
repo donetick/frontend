@@ -24,6 +24,8 @@ async function mockApi(page, { createdAt = '2020-01-01T00:00:00Z' } = {}) {
       const path = new URL(request.url()).pathname.replace(/^\/api\/v1/, '')
       if (request.method() === 'POST' && path.startsWith('/chores'))
         created.push(path)
+      if (path === '/projects')
+        return route.fulfill({ json: { res: [{ id: 42, name: 'Garden' }] } })
       if (path === '/auth/') return route.fulfill({ status: 201, json: {} })
       if (path === '/auth/login') return route.fulfill({ json: session })
       if (path === '/users/profile')
@@ -52,8 +54,8 @@ const savedRoutine = page =>
     () => JSON.parse(localStorage.getItem('pending_routine'))?.id ?? null,
   )
 
-const expectSetup = async page => {
-  await expect(page).toHaveURL(setupUrl)
+const expectSetup = async (page, url = setupUrl) => {
+  await expect(page).toHaveURL(url)
   await expect(
     page.getByRole('dialog').getByText('Trash and recycling', { exact: true }),
   ).toBeVisible()
@@ -141,11 +143,31 @@ test('an expired session signs in again and returns to the setup', async ({
   })
   const expired = route => route.fulfill({ status: 401, json: {} })
   await page.route('**/api/v1/**', expired)
-  await page.goto(ROUTINE)
+  await page.goto(ROUTINE + '&project=42')
   await expect(page).toHaveURL(/\/login$/, { timeout: 15_000 })
   await page.unroute('**/api/v1/**', expired)
   await signIn(page)
-  await expectSetup(page)
+  await expectSetup(page, /templates\?routine=bin-night&project=42$/)
+})
+
+test('sign-in restores the project and Back focuses the routine browser', async ({
+  page,
+}) => {
+  await mockApi(page)
+  await page.goto(ROUTINE + '&project=42')
+  await signIn(page)
+  await expectSetup(page, /templates\?routine=bin-night&project=42$/)
+  await expect(
+    page.getByRole('dialog').getByText('Garden', { exact: true }),
+  ).toBeVisible()
+  await button(page, 'Back to routines').click()
+  await expect(
+    page
+      .getByRole('dialog')
+      .locator('[tabindex="-1"]')
+      .filter({ has: page.getByPlaceholder('Search routines') })
+      .last(),
+  ).toBeFocused()
 })
 
 test('a signed-in visitor opens the setup directly', async ({ page }) => {
@@ -167,7 +189,8 @@ test('an unknown routine shows the library and is not remembered', async ({
   await page.goto('/templates?routine=__proto__')
   await expect(page).toHaveURL(/\/login$/)
   await signIn(page)
-  await expect(page).not.toHaveURL(/templates|login/)
+  await expect(page).toHaveURL(/templates\?routine=$/)
+  await expect(page.getByText(/That routine isn.t available/)).toBeVisible()
 
   await page.goto('/templates?routine=%3Cscript%3E')
   await expect(page.getByText(/That routine isn.t available/)).toBeVisible()

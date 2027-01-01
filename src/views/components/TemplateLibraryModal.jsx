@@ -49,14 +49,27 @@ export default function TemplateLibraryModal({
   const [footerContainer, setFooterContainer] = useState(null)
   const browserRef = useRef(null)
   useEffect(() => {
-    if (!openedFrom) browserRef.current?.focus({ preventScroll: true })
-  }, [openedFrom])
+    if (!selected && !openedFrom)
+      browserRef.current?.focus({ preventScroll: true })
+  }, [openedFrom, selected])
   // Which surface sent people here is the whole question behind the library's
   // placement, so it is recorded once per opening and carried onto the
   // selection and creation events for a per-entry-point funnel.
   useEffect(() => {
     track('template_library_opened', { entry_point: entryPoint })
   }, [entryPoint])
+
+  const lastSelection = useRef(null)
+  useEffect(() => {
+    if (selected && lastSelection.current !== selected) {
+      track('template_selected', {
+        entry_point: entryPoint,
+        template_id: selected.id,
+        category: selected.category,
+      })
+    }
+    lastSelection.current = selected
+  }, [entryPoint, selected])
 
   const openTemplate = (template, rowKey) => {
     setOpenedFrom(rowKey)
@@ -65,11 +78,6 @@ export default function TemplateLibraryModal({
       ...previous,
       [template.id]: previous[template.id] ?? createTemplateSetup(template),
     }))
-    track('template_selected', {
-      entry_point: entryPoint,
-      template_id: template.id,
-      category: template.category,
-    })
   }
 
   return (

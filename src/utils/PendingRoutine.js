@@ -7,9 +7,7 @@ import { taskTemplates } from '../data/taskTemplates.js'
 const KEY = 'pending_routine'
 const MAX_AGE_MS = 24 * 60 * 60 * 1000
 
-export const isRoutineId = id => taskTemplates.some(item => item.id === id)
-
-export const routinePath = id => `/templates?routine=${encodeURIComponent(id)}`
+const isRoutineId = id => taskTemplates.some(item => item.id === id)
 
 export const clearPendingRoutine = () => {
   try {
@@ -19,20 +17,33 @@ export const clearPendingRoutine = () => {
   }
 }
 
-// The latest link wins: an unknown ID also drops an older choice.
-export const setPendingRoutine = (id, now = Date.now()) => {
-  if (!isRoutineId(id)) return clearPendingRoutine()
+// An empty ID restores the unavailable-routine notice without persisting
+// arbitrary link text. TemplateSetup checks project access after sign-in.
+export const setPendingRoutine = (params, now = Date.now()) => {
+  const routine = params.get('routine')
+  if (routine === null) return
+  const id = isRoutineId(routine) ? routine : ''
+  const project = params.get('project')
   try {
-    localStorage.setItem(KEY, JSON.stringify({ id, savedAt: now }))
+    localStorage.setItem(KEY, JSON.stringify({ id, project, savedAt: now }))
   } catch {
     // Without storage the visitor can open the link again after signing in.
   }
 }
 
-export const getPendingRoutine = (now = Date.now()) => {
+export const getPendingRoutinePath = (now = Date.now()) => {
   try {
-    const { id, savedAt } = JSON.parse(localStorage.getItem(KEY)) ?? {}
-    return now - savedAt < MAX_AGE_MS && isRoutineId(id) ? id : null
+    const { id, project, savedAt } = JSON.parse(localStorage.getItem(KEY)) ?? {}
+    if (
+      !Number.isFinite(savedAt) ||
+      now < savedAt ||
+      now - savedAt >= MAX_AGE_MS
+    )
+      return null
+    if (id !== '' && !isRoutineId(id)) return null
+    const params = new URLSearchParams({ routine: id })
+    if (typeof project === 'string' && project) params.set('project', project)
+    return `/templates?${params}`
   } catch {
     return null
   }
