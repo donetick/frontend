@@ -85,7 +85,8 @@ export const refreshAfterSync = async (queryClient, tasksOnly = false) => {
 export const refreshLiveTasks = async queryClient => {
   const token = localStorage.getItem('token')
   if (!token) return
-  if (isOfflineFeatureEnabled() && !(await syncEngine.sync())) return
+  // A failed replay must not hold back what other endpoints have to show.
+  if (isOfflineFeatureEnabled()) await syncEngine.sync()
   if (token === localStorage.getItem('token'))
     await refetchScreen(queryClient, true)
 }

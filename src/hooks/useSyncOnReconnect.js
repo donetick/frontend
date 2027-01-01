@@ -163,6 +163,8 @@ export function useSyncOnReconnect() {
           // After recovery from server-unreachable, run a second pass to flush
           // any commands that were skipped while offline
           if (wasOffline && networkManager.isOnline) {
+            // Show what the first pass pulled without waiting on the backlog.
+            void refreshAfterSync(queryClient)
             await syncEngine.sync()
           }
           void refreshAfterSync(queryClient)

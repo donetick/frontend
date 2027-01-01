@@ -15,8 +15,12 @@ const { code } = transformSync(source, {
   module: { type: 'commonjs' },
 })
 
-for (const enabled of [true, false]) {
-  test(`live refresh with offline support ${enabled}`, async () => {
+for (const { enabled, synced } of [
+  { enabled: true, synced: true },
+  { enabled: true, synced: false },
+  { enabled: false, synced: false },
+]) {
+  test(`live refresh with offline support ${enabled}, synced ${synced}`, async () => {
     const client = new QueryClient()
     for (const key of [
       ['chores', true],
@@ -37,7 +41,14 @@ for (const enabled of [true, false]) {
       './PendingChores': {
         mergePendingCreates: async rows => [...rows, { id: 'pending' }],
       },
-      './SyncEngine': { syncEngine: { sync: async () => ++pulls } },
+      './SyncEngine': {
+        syncEngine: {
+          sync: async () => {
+            pulls += 1
+            return synced
+          },
+        },
+      },
     }
     const exports = {}
     vm.runInNewContext(code, {
