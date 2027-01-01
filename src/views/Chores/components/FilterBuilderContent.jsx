@@ -14,6 +14,7 @@ import { Avatar, Box, Button, Chip } from '@mui/joy'
 import { useTranslation } from 'react-i18next'
 
 import NumberInput from '../../../components/common/NumberInput'
+import { resolvePhotoURL } from '../../../utils/Helpers'
 import Priorities from '../../../utils/Priorities'
 import ToggleGrid from '../../ChoreEdit/detail/sheets/ToggleGrid'
 import { ProjectAccessIcon } from '../../Projects/ProjectVisibilityField'
@@ -165,7 +166,7 @@ const FilterBuilderContent = ({
     label: member.displayName || member.username,
     startDecorator: (
       <Avatar
-        src={member.image}
+        src={resolvePhotoURL(member.image)}
         alt={member.displayName}
         sx={{ '--Avatar-size': '20px' }}
       />

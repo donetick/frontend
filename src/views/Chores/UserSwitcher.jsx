@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { useImpersonateUser } from '../../contexts/ImpersonateUserContext'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
+import { resolvePhotoURL } from '../../utils/Helpers'
 import UserModal from '../Modals/Inputs/UserModal'
 const UserSwitcher = () => {
   const { t } = useTranslation('chores')
@@ -137,7 +138,9 @@ const UserSwitcher = () => {
                 borderRadius: '50%',
                 display: 'flex',
               }}
-              src={impersonatedUser?.image || impersonatedUser?.avatar}
+              src={resolvePhotoURL(
+                impersonatedUser?.image || impersonatedUser?.avatar,
+              )}
               alt={impersonatedUser?.displayName || impersonatedUser?.name}
             />
           </Box>
