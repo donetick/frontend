@@ -377,18 +377,21 @@ export const validateFilter = (filter, context = {}) => {
   filter.conditions.forEach((condition, index) => {
     const { type, value } = condition
 
-    // Check assignee references
-    if (
-      type === 'assignee' &&
-      ![
+    // Check assignee references. Sentinel scope values can appear
+    // alongside real member ids in a multi-select array (the builder
+    // saves e.g. ['available_for_me']), so only the non-sentinel
+    // entries need to resolve to an existing member.
+    if (type === 'assignee') {
+      const sentinels = [
         'me',
         'others',
         'anyone',
         'available_for_me',
         'assigned_to_me',
-      ].includes(value)
-    ) {
-      const userIds = Array.isArray(value) ? value : [value]
+      ]
+      const userIds = (Array.isArray(value) ? value : [value]).filter(
+        id => !sentinels.includes(id),
+      )
       const invalidUsers = userIds.filter(
         id => !members.some(m => m.id === id || m.userId === id),
       )
