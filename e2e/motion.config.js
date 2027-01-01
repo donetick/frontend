@@ -13,6 +13,7 @@ export default defineConfig({
     'history.spec.js',
     'motion.spec.js',
     'motion-theme.spec.js',
+    'notification-placement.spec.js',
     'page-transition.spec.js',
     'photo-task.spec.js',
     'reminders.spec.js',

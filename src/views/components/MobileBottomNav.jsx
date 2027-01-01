@@ -140,7 +140,7 @@ const MobileBottomNav = () => {
 
   const scrolledAway = useScrollDirection({ enabled: isMobile && !hidden })
 
-  // Toasts anchor to the top while this bar owns the bottom edge.
+  // Keep toasts above the navigation slot, including during scroll animations.
   useEffect(() => {
     setMobileBottomNavVisible(!hidden)
     return () => setMobileBottomNavVisible(false)
