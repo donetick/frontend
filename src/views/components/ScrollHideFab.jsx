@@ -17,6 +17,7 @@ const ScrollHideFab = ({ children, sx }) => {
   return (
     <Portal>
       <Box
+        data-toast-anchor='fab'
         sx={{
           position: 'fixed',
           // Set here so the button sits in the same spot on every page.

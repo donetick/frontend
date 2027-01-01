@@ -11,6 +11,7 @@ import {
 import { useLocation, useNavigate } from 'react-router-dom'
 
 import { useResponsiveQuery } from '../hooks/useResponsiveQuery'
+import { navigateBack } from '../utils/BackNavigation'
 import { ONBOARDING_ROUTES } from '../utils/Onboarding'
 import GlobalSearchPalette from './GlobalSearchPalette'
 import { getSearchScope } from './useSearchDocuments'
@@ -58,8 +59,7 @@ export const GlobalSearchProvider = ({ children }) => {
   const closeSearch = useCallback(() => {
     setEntry(null)
     if (location.pathname === '/search') {
-      if (window.history.state?.idx > 0) navigate(-1)
-      else navigate('/chores', { replace: true })
+      navigateBack(navigate)
     }
   }, [location.pathname, navigate])
 

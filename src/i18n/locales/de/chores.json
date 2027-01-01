@@ -29,6 +29,7 @@
     "undoFailed_other": "Die Planänderungen für {{count}} Aufgaben konnten nicht rückgängig gemacht werden. Prüfe ihre aktuellen Pläne."
   },
   "templateLibrary": {
+    "unknownRoutine": "Diese Routine ist nicht verfügbar. Wähle unten eine andere aus.",
     "title": "Fertige Routinen",
     "steps": {
       "choose": "Aufgaben wählen"

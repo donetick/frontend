@@ -1,10 +1,14 @@
-import { Box } from '@mui/joy'
+import { Alert, Box } from '@mui/joy'
 import PropTypes from 'prop-types'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { track } from '../../analytics'
-import { isTemplateCategory } from '../../data/taskTemplates'
+import {
+  isTemplateCategory,
+  localizeTemplate,
+  taskTemplates,
+} from '../../data/taskTemplates'
 import { useImportWorkspace } from '../../hooks/useImportWorkspace'
 import { useResponsiveModal } from '../../hooks/useResponsiveModal'
 import { createTemplateSetup } from '../../utils/taskImport/templateSetup'
@@ -16,33 +20,56 @@ export default function TemplateLibraryModal({
   initialCategory = 'all',
   initialProjectId,
   initialQuery = '',
+  initialRoutineId = null,
   onClose,
   onViewTasks,
 }) {
-  const { t } = useTranslation('chores')
+  const { t } = useTranslation(['chores', 'routines'])
   const { ResponsiveModal } = useResponsiveModal()
   const workspace = useImportWorkspace()
   const [query, setQuery] = useState(initialQuery)
   const [category, setCategory] = useState(
     isTemplateCategory(initialCategory) ? initialCategory : 'all',
   )
-  const [selected, setSelected] = useState(null)
+  // A routine link starts on that routine's setup, ready to review.
+  const [selected, setSelected] = useState(() => {
+    const template = taskTemplates.find(({ id }) => id === initialRoutineId)
+    return template ? localizeTemplate(template, t) : null
+  })
+  const isUnknownRoutine =
+    initialRoutineId !== null &&
+    !taskTemplates.some(({ id }) => id === initialRoutineId)
   // Kept per template, so going back to look at another one loses nothing.
-  const [setups, setSetups] = useState({})
+  const [setups, setSetups] = useState(() =>
+    selected ? { [selected.id]: createTemplateSetup(selected) } : {},
+  )
   // The row to put people back on when they return from a template.
   const [openedFrom, setOpenedFrom] = useState(null)
   const [busy, setBusy] = useState(false)
   const [footerContainer, setFooterContainer] = useState(null)
   const browserRef = useRef(null)
   useEffect(() => {
-    if (!openedFrom) browserRef.current?.focus({ preventScroll: true })
-  }, [openedFrom])
+    if (!selected && !openedFrom)
+      browserRef.current?.focus({ preventScroll: true })
+  }, [openedFrom, selected])
   // Which surface sent people here is the whole question behind the library's
   // placement, so it is recorded once per opening and carried onto the
   // selection and creation events for a per-entry-point funnel.
   useEffect(() => {
     track('template_library_opened', { entry_point: entryPoint })
   }, [entryPoint])
+
+  const lastSelection = useRef(null)
+  useEffect(() => {
+    if (selected && lastSelection.current !== selected) {
+      track('template_selected', {
+        entry_point: entryPoint,
+        template_id: selected.id,
+        category: selected.category,
+      })
+    }
+    lastSelection.current = selected
+  }, [entryPoint, selected])
 
   const openTemplate = (template, rowKey) => {
     setOpenedFrom(rowKey)
@@ -51,11 +78,6 @@ export default function TemplateLibraryModal({
       ...previous,
       [template.id]: previous[template.id] ?? createTemplateSetup(template),
     }))
-    track('template_selected', {
-      entry_point: entryPoint,
-      template_id: template.id,
-      category: template.category,
-    })
   }
 
   return (
@@ -104,6 +126,11 @@ export default function TemplateLibraryModal({
         />
       ) : (
         <Box ref={browserRef} tabIndex={-1} sx={{ outline: 'none' }}>
+          {isUnknownRoutine && (
+            <Alert color='neutral' role='status' sx={{ mb: 1.5 }}>
+              {t('templateLibrary.unknownRoutine')}
+            </Alert>
+          )}
           <TemplateBrowser
             category={category}
             entryPoint={entryPoint}
@@ -124,6 +151,7 @@ TemplateLibraryModal.propTypes = {
   entryPoint: PropTypes.string,
   initialProjectId: PropTypes.string,
   initialQuery: PropTypes.string,
+  initialRoutineId: PropTypes.string,
   initialCategory: PropTypes.string,
   onViewTasks: PropTypes.func,
 }

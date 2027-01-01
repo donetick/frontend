@@ -29,6 +29,7 @@
     "undoFailed_other": "No pudimos deshacer el cambio de plan de {{count}} tareas. Revisa sus fechas actuales."
   },
   "templateLibrary": {
+    "unknownRoutine": "Esa rutina no está disponible. Elige otra a continuación.",
     "title": "Rutinas listas para usar",
     "steps": {
       "choose": "Elegir tareas"

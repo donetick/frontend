@@ -29,6 +29,7 @@
     "undoFailed_other": "Couldn’t undo the plan changes for {{count}} tasks. Check their current plans."
   },
   "templateLibrary": {
+    "unknownRoutine": "That routine isn’t available. Choose another one below.",
     "title": "Ready-made routines",
     "steps": {
       "choose": "Choose tasks"

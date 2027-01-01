@@ -530,7 +530,7 @@ for (const limit of [
     const raw = `water every day starting tomorrow ${limit}`
     const parsed = parseVoiceTask(raw)
     const match = parsed.highlights.find(
-      ({ start, end }) => raw.slice(start, end) === limit,
+      ({ end, start }) => raw.slice(start, end) === limit,
     )
     assert.equal(match.type, 'repeat')
     const first = quickAdd(raw)

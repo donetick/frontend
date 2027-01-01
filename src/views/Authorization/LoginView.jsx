@@ -112,9 +112,9 @@ const LoginView = () => {
       const redirectUrl = Cookies.get('ca_redirect')
       if (redirectUrl && redirectUrl !== '/') {
         Cookies.remove('ca_redirect')
-        Navigate(redirectUrl)
+        Navigate(redirectUrl, { replace: true })
       } else {
-        Navigate('/')
+        Navigate('/', { replace: true })
       }
     }
   }, [isAuthenticated, user, Navigate])
@@ -188,9 +188,9 @@ const LoginView = () => {
       const redirectUrl = Cookies.get('ca_redirect')
       if (redirectUrl && redirectUrl !== '/') {
         Cookies.remove('ca_redirect')
-        Navigate(redirectUrl)
+        Navigate(redirectUrl, { replace: true })
       } else {
-        Navigate('/')
+        Navigate('/', { replace: true })
       }
     } else {
       showError({
@@ -202,7 +202,7 @@ const LoginView = () => {
 
   const continueAsCurrentUser = () => {
     queryClient.invalidateQueries({ queryKey: ['userProfile'] }).then(() => {
-      Navigate(pathAfterLogin())
+      Navigate(pathAfterLogin(), { replace: true })
     })
   }
 
@@ -224,9 +224,9 @@ const LoginView = () => {
     const redirectUrl = Cookies.get('ca_redirect')
     if (redirectUrl) {
       Cookies.remove('ca_redirect')
-      Navigate(redirectUrl)
+      Navigate(redirectUrl, { replace: true })
     } else {
-      Navigate('/')
+      Navigate('/', { replace: true })
     }
   }
 
