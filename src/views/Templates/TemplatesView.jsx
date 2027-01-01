@@ -1,10 +1,28 @@
+import PropTypes from 'prop-types'
+import { useEffect } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { TEMPLATE_ENTRY_POINT } from '../../data/taskTemplates'
 import { navigateBack } from '../../utils/BackNavigation'
+import {
+  clearPendingRoutine,
+  setPendingRoutine,
+} from '../../utils/PendingRoutine'
 import TemplateLibraryModal from '../components/TemplateLibraryModal'
 
 const ENTRY_POINTS = Object.values(TEMPLATE_ENTRY_POINT)
+
+// Saves the choice before leaving, in that order.
+const SignInFirst = ({ routine }) => {
+  const navigate = useNavigate()
+  useEffect(() => {
+    setPendingRoutine(routine)
+    navigate('/login', { replace: true })
+  }, [routine, navigate])
+  return null
+}
+
+SignInFirst.propTypes = { routine: PropTypes.string.isRequired }
 
 /**
  * The library's addressable home.
@@ -20,11 +38,22 @@ const ENTRY_POINTS = Object.values(TEMPLATE_ENTRY_POINT)
  *   category seeds the category filter (ignored unless it names a real one)
  *   project  preselects the project tasks are added to
  *   from     which surface linked here, for entry-point attribution
+ *   routine  opens that routine's setup; nothing is created until confirmed
+ *
+ * A signed-out visitor with `routine` signs in first and is brought back by
+ * DefaultViewRoute.
  */
 const TemplatesView = () => {
   const navigate = useNavigate()
   const location = useLocation()
   const [searchParams] = useSearchParams()
+
+  const routine = searchParams.get('routine')
+  const isSignedOut = routine !== null && !localStorage.getItem('token')
+  // Arriving signed in settles any earlier saved choice.
+  useEffect(() => {
+    if (!isSignedOut) clearPendingRoutine()
+  }, [isSignedOut])
 
   const from = searchParams.get('from')
   const entryPoint = ENTRY_POINTS.includes(from)
@@ -38,8 +67,12 @@ const TemplatesView = () => {
     else navigateBack(navigate)
   }
 
+  if (isSignedOut) return <SignInFirst routine={routine} />
+
   return (
     <TemplateLibraryModal
+      key={routine}
+      initialRoutineId={routine}
       onClose={close}
       onViewTasks={projectId =>
         navigate(`/chores?project=${encodeURIComponent(projectId)}`, {

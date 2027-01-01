@@ -29,6 +29,7 @@
     "undoFailed_other": "Impossible d’annuler le report de {{count}} tâches. Vérifie leurs dates prévues."
   },
   "templateLibrary": {
+    "unknownRoutine": "Cette routine n’est pas disponible. Choisissez-en une autre ci-dessous.",
     "title": "Routines prêtes à l'emploi",
     "steps": {
       "choose": "Choisir les tâches"

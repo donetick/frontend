@@ -187,6 +187,21 @@ class ApiClient {
       console.error('Error preserving pending invite on logout', e)
     }
 
+    // The same goes for a routine link opened with an expired session.
+    try {
+      if (appPathname() === '/templates') {
+        const routine = new URLSearchParams(window.location.search).get(
+          'routine',
+        )
+        if (routine) {
+          const { setPendingRoutine } = await import('./PendingRoutine')
+          setPendingRoutine(routine)
+        }
+      }
+    } catch (e) {
+      console.error('Error preserving pending routine on logout', e)
+    }
+
     // This request bypasses 401 recovery: an already-expired session must not
     // recursively start another refresh/logout while cleanup is in progress.
     try {
