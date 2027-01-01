@@ -11,6 +11,7 @@ import PropTypes from 'prop-types'
 import React, { createContext, useContext, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { viewportMedia } from '../constants/responsive'
 import { useThemeSkin } from '../contexts/ThemeSkinContext'
 import { useMobileBottomNavVisible } from '../hooks/useMobileBottomNavVisible'
 
@@ -71,29 +72,30 @@ const NOTIFICATION_TYPES = {
   },
 }
 
-// A page with its own pinned action bar publishes the bar's height here, so a
-// toast (and its Undo) sits above the bar instead of on top of it.
-const STACK_BOTTOM =
-  'calc(var(--safe-area-inset-bottom, 0px) + var(--bottom-action-bar-height, 0px) + 16px)'
+// The task footer already includes the home indicator. Floating controls
+// sit 16px above the safe edge on desktop and 72px above it on mobile.
+// Reserve their shared 50px slot even during scroll-hide animations so
+// the Undo target stays still while the user scrolls.
+const stackPositionSx = bottomNavVisible => ({
+  '--toast-offset': bottomNavVisible ? '56px' : '0px',
+  bottom:
+    'calc(16px + max(var(--bottom-action-bar-height, 0px), var(--safe-area-inset-bottom, 0px) + var(--toast-offset)))',
+  insetInlineEnd: 16,
+  width: 'min(420px, calc(100vw - 32px))',
+  'body:has([data-toast-anchor="bar"]) &': {
+    '--toast-offset': 'calc(16px + 50px)',
+  },
+  [viewportMedia.mobile]: {
+    insetInline: 0,
+    mx: 'auto',
+    width: 'min(440px, calc(100vw - 32px))',
+    'body:has([data-toast-anchor]) &': {
+      '--toast-offset': 'calc(72px + 50px)',
+    },
+  },
+})
 
-// Keep the wider centered mobile layout, anchored at the bottom.
-const stackPositionSx = isMobile =>
-  isMobile
-    ? {
-        alignItems: 'stretch',
-        left: '50%',
-        bottom: STACK_BOTTOM,
-        transform: 'translateX(-50%)',
-        width: 'min(440px, calc(100vw - 20px))',
-      }
-    : {
-        alignItems: 'flex-end',
-        bottom: STACK_BOTTOM,
-        right: 16,
-        width: 'min(420px, calc(100vw - 32px))',
-      }
-
-const NotificationStack = ({ children, isMobile }) => (
+const NotificationStack = ({ bottomNavVisible, children }) => (
   <Box
     sx={{
       display: 'flex',
@@ -103,7 +105,7 @@ const NotificationStack = ({ children, isMobile }) => (
       pointerEvents: 'none',
       position: 'fixed',
       zIndex: 'var(--joy-zIndex-snackbar, 1400)',
-      ...stackPositionSx(isMobile),
+      ...stackPositionSx(bottomNavVisible),
       '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
     }}
   >
@@ -112,7 +114,7 @@ const NotificationStack = ({ children, isMobile }) => (
 )
 
 NotificationStack.propTypes = {
-  isMobile: PropTypes.bool.isRequired,
+  bottomNavVisible: PropTypes.bool.isRequired,
   children: PropTypes.node,
 }
 
@@ -534,7 +536,7 @@ export const NotificationProvider = ({ children }) => {
     >
       {children}
       {visible.length > 0 && (
-        <NotificationStack isMobile={bottomNavVisible}>
+        <NotificationStack bottomNavVisible={bottomNavVisible}>
           {visible.map(notification => (
             <SwipeDismiss
               key={notification.id}
