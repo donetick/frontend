@@ -133,3 +133,35 @@ test('More respects a pinned Settings tab', async ({ isMobile, page }) => {
   ).toHaveCount(0)
   await expect(page.locator('a[href="/settings"]:visible')).toHaveCount(1)
 })
+
+test('standalone Back handles a direct settings link without leaving the app', async ({
+  isMobile,
+  page,
+}) => {
+  await preview(page)
+  await page.addInitScript(() => {
+    const match = window.matchMedia.bind(window)
+    window.matchMedia = query =>
+      match(query === '(display-mode: standalone)' ? 'all' : query)
+  })
+  await page.goto('/settings/profile')
+  const back = page.getByRole('button', { name: 'Back', exact: true })
+  await back.click()
+  if (isMobile) {
+    await expect(page).toHaveURL(/\/settings$/)
+    await back.click()
+  }
+  await expect(page).toHaveURL(/\/chores$/)
+  await expect(back).toHaveCount(0)
+  expect(await page.evaluate(() => history.state.idx)).toBe(0)
+})
+
+test('signed-in visitors do not keep the login redirect in history', async ({
+  page,
+}) => {
+  await preview(page)
+  await page.goto('/login')
+  await page.getByRole('button', { name: 'Continue as Alex' }).click()
+  await expect(page).toHaveURL(/\/home$/, { timeout: 10000 })
+  expect(await page.evaluate(() => history.state.idx)).toBe(0)
+})

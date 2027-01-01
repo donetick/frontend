@@ -127,7 +127,8 @@ export default function TaskRouteLayout() {
   const desktopNav = useResponsiveQuery('desktopNav')
   const { getPageActionsTargetRef } = useNavBarTitleContext()
   const [snapshot, setSnapshot] = useState(null)
-  const [previousLocation, setPreviousLocation] = useState(null)
+  const [previous, setPrevious] = useState(null)
+  const previousLocation = previous?.location
   // The task page a history or timer screen was opened from. Opened straight
   // from the list there is none, and closing returns to the list.
   const [parentTask, setParentTask] = useState(null)
@@ -149,18 +150,21 @@ export default function TaskRouteLayout() {
   })
 
   if (previousLocation !== location) {
-    setPreviousLocation(location)
+    const index = window.history.state?.idx
+    setPrevious({ location, index })
     if (isTaskRoute(location.pathname)) setActivePane('task')
     const parentPath = getParentTaskPath(location.pathname)
     if (!parentPath) {
       setParentTask(null)
     } else if (previousLocation?.pathname.replace(/\/$/, '') === parentPath) {
-      setParentTask(previousLocation)
-    } else if (parentTask?.pathname.replace(/\/$/, '') !== parentPath) {
+      setParentTask(previous)
+    } else if (
+      parentTask?.location.pathname.replace(/\/$/, '') !== parentPath
+    ) {
       setParentTask(null)
     }
     if (isListRoute(location.pathname)) {
-      setSnapshot({ outlet, locationContext, location })
+      setSnapshot({ outlet, locationContext, location, index })
     } else if (!isTaskRoute(location.pathname)) {
       setSnapshot(null)
     }
@@ -211,12 +215,18 @@ export default function TaskRouteLayout() {
               <ShortcutPane active={activePane === 'task'}>
                 <PaneClose
                   getPage={getPanePage}
-                  onClose={() =>
-                    parentTask
-                      ? // Replaced, so Back doesn't reopen what was just closed.
-                        navigate(parentTask, { replace: true })
-                      : navigate(snapshot.location)
-                  }
+                  onClose={() => {
+                    // Return to the retained entry (including its search state).
+                    // Pushing the list again makes Back reopen the closed pane.
+                    const target = parentTask ?? snapshot
+                    const delta = target.index - window.history.state?.idx
+                    if (delta < 0) navigate(delta)
+                    else
+                      navigate(target.location, {
+                        replace: true,
+                        state: target.location.state,
+                      })
+                  }}
                 />
               </ShortcutPane>
             </Box>

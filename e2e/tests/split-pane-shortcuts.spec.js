@@ -247,3 +247,13 @@ test('deleting takes Ctrl+Delete, then Ctrl+Enter', async ({ page }) => {
     await expect(log).toHaveText('deleted', { timeout: 200 })
   }).toPass()
 })
+
+test('closing a task returns to the original list entry', async ({ page }) => {
+  await page.getByRole('link', { name: 'Open task' }).click()
+  await expect(page).toHaveURL(/\/chores\/1$/)
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
+  await expect(page).toHaveURL(/\/chores\?project=12$/)
+  expect(await page.evaluate(() => history.state.idx)).toBe(0)
+  await page.goForward()
+  await expect(page.getByText('Task body')).toBeVisible()
+})

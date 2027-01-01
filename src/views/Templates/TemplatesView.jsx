@@ -1,6 +1,7 @@
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 
 import { TEMPLATE_ENTRY_POINT } from '../../data/taskTemplates'
+import { navigateBack } from '../../utils/BackNavigation'
 import TemplateLibraryModal from '../components/TemplateLibraryModal'
 
 const ENTRY_POINTS = Object.values(TEMPLATE_ENTRY_POINT)
@@ -30,15 +31,11 @@ const TemplatesView = () => {
     ? from
     : TEMPLATE_ENTRY_POINT.DIRECT_LINK
 
-  // Closing should return where you came from, but a cold open — a shared
-  // link, a refresh — has nothing behind it, and `navigate(-1)` would leave
-  // the app. React Router marks that first entry with the key 'default'.
   // Screens that replace themselves on the way here name a `closeTo` instead.
   const close = () => {
     if (location.state?.closeTo)
       navigate(location.state.closeTo, { replace: true })
-    else if (location.key === 'default') navigate('/chores', { replace: true })
-    else navigate(-1)
+    else navigateBack(navigate)
   }
 
   return (
