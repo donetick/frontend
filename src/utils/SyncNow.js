@@ -1,6 +1,8 @@
 import { networkManager } from '../hooks/NetworkManager'
 import { commandQueue } from './CommandQueue'
+import { offlineDB } from './OfflineDB'
 import { isOfflineFeatureEnabled } from './OfflineFeatureToggle'
+import { mergePendingCreates } from './PendingChores'
 import { getServerHealth, probeServer, SERVER_STATUS } from './ServerHealth'
 import { syncEngine } from './SyncEngine'
 
@@ -33,13 +35,68 @@ const contactServer = async () => {
   return didSync
 }
 
-const refetchScreen = queryClient => {
+const taskQueries = new Set([
+  'chores',
+  'chore',
+  'choreTimer',
+  'choreHistory',
+  'choresHistory',
+  'archivedChores',
+])
+
+// Refetching a list calls sync() again. Publish the snapshot we just pulled
+// and only refetch resources that have their own endpoints.
+export const refreshAfterSync = async (queryClient, tasksOnly = false) => {
+  const token = localStorage.getItem('token')
+  let published = false
+  if (isOfflineFeatureEnabled()) {
+    try {
+      if ((await offlineDB.getSyncCursor()) > 0) {
+        const chores = await mergePendingCreates(
+          await offlineDB.getChores(true),
+        )
+        if (
+          token !== localStorage.getItem('token') ||
+          !isOfflineFeatureEnabled()
+        )
+          return
+        for (const archived of [true, false]) {
+          queryClient.setQueriesData(
+            { queryKey: ['chores', archived], exact: true },
+            () => ({
+              res: archived
+                ? chores
+                : chores.filter(chore => chore.isActive !== false),
+            }),
+          )
+        }
+        published = true
+      }
+    } catch (error) {
+      console.error('Failed to read synced tasks', error)
+    }
+  }
+  return queryClient.invalidateQueries({
+    predicate: ({ queryKey: [key] }) =>
+      (!tasksOnly || taskQueries.has(key)) && !(published && key === 'chores'),
+  })
+}
+
+export const refreshLiveTasks = async queryClient => {
+  const token = localStorage.getItem('token')
+  if (!token) return
+  if (isOfflineFeatureEnabled() && !(await syncEngine.sync())) return
+  if (token === localStorage.getItem('token'))
+    await refetchScreen(queryClient, true)
+}
+
+const refetchScreen = (queryClient, tasksOnly = false) => {
   let timer
   const cap = new Promise(resolve => {
     timer = setTimeout(resolve, REFETCH_CAP_MS)
   })
   const refetch = Promise.allSettled([
-    queryClient.invalidateQueries(),
+    refreshAfterSync(queryClient, tasksOnly),
     ...[...refreshers].map(async refresh => refresh()),
   ])
   return Promise.race([refetch, cap]).finally(() => clearTimeout(timer))

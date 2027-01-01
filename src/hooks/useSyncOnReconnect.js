@@ -8,6 +8,7 @@ import { isOAuthExchangeInProgress } from '../utils/OAuthExchangeState'
 import { offlineDB } from '../utils/OfflineDB'
 import { isOfflineFeatureEnabled } from '../utils/OfflineFeatureToggle'
 import { syncEngine } from '../utils/SyncEngine'
+import { refreshAfterSync } from '../utils/SyncNow'
 import { networkManager } from './NetworkManager'
 
 export const PENDING_POLL_MS = 30_000 // retry pending commands every 30s
@@ -159,13 +160,12 @@ export function useSyncOnReconnect() {
         const wasOffline = !networkManager.isOnline
         const didSync = await syncEngine.sync()
         if (didSync) {
-          queryClient.invalidateQueries()
           // After recovery from server-unreachable, run a second pass to flush
           // any commands that were skipped while offline
           if (wasOffline && networkManager.isOnline) {
-            const didSync2 = await syncEngine.sync()
-            if (didSync2) queryClient.invalidateQueries()
+            await syncEngine.sync()
           }
+          void refreshAfterSync(queryClient)
         }
       } finally {
         // Always reschedule from the end of an attempt, so the countdown the

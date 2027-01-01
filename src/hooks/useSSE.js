@@ -8,6 +8,7 @@ import { useUserProfile } from '../queries/UserQueries'
 import { useAlerts } from '../service/AlertsProvider'
 import { useNotification } from '../service/NotificationProvider'
 import { apiClient } from '../utils/ApiClient'
+import { refreshLiveTasks } from '../utils/SyncNow'
 import { useAuth } from './useAuth.jsx'
 
 const SSE_STATES = {
@@ -59,7 +60,7 @@ export const useSSE = () => {
     const apiUrl = apiClient.getApiURL() // e.g., "http://localhost:8080/api/v1"
 
     // Build SSE URL - let backend determine circle from authenticated user
-    const sseUrl = `${apiUrl}/realtime/sse`
+    const sseUrl = `${apiUrl}/realtime/sse?sync=1`
 
     return { url: sseUrl, token }
   }, [token, isAuthenticated]) // Fixed: Added missing dependencies
@@ -82,6 +83,25 @@ export const useSSE = () => {
     }
   }, [])
 
+  // Batch bursts without delaying indefinitely under continuous activity.
+  const refreshTimer = useRef(null)
+  const scheduleRefresh = useCallback(() => {
+    if (refreshTimer.current) return
+    refreshTimer.current = setTimeout(() => {
+      refreshTimer.current = null
+      refreshLiveTasks(queryClient).catch(error =>
+        console.error('SSE refresh failed', error),
+      )
+    }, 250)
+  }, [queryClient])
+  useEffect(
+    () => () => {
+      clearTimeout(refreshTimer.current)
+      refreshTimer.current = null
+    },
+    [token],
+  )
+
   const handleSSEMessage = useCallback(
     event => {
       try {
@@ -95,135 +115,49 @@ export const useSSE = () => {
 
         console.debug('SSE Message received:', eventData)
 
-        // Handle different event types and update React Query cache accordingly
-        switch (eventData.type) {
-          case 'chore.created':
+        // Older servers send full events. Only use their notification fields.
+        const { data, type } = eventData
+        if (
+          type === 'sync.required' ||
+          type.startsWith('chore.') ||
+          type.startsWith('subtask.')
+        ) {
+          scheduleRefresh()
+          const action = type === 'sync.required' ? data?.action : type
+          const name = data?.actorName ?? data?.user?.displayName
+          const actor = data?.actorId ?? data?.user?.id
+          const task = data?.taskName ?? data?.chore?.name
+          const created = action === 'chore.created'
+          if (
+            task &&
+            name &&
+            (created ||
+              (actor !== userProfile?.id &&
+                [
+                  'chore.updated',
+                  'chore.completed',
+                  'chore.status',
+                  'chore.skipped',
+                ].includes(action)))
+          ) {
             showNotification({
               type: 'info',
-              title: t('realtime.newTaskTitle'),
-              message: t('realtime.tasks.created', {
-                name: eventData.data.user.displayName,
-                task: eventData.data.chore.name,
-              }),
+              title: t(
+                created ? 'realtime.newTaskTitle' : 'realtime.taskChangedTitle',
+              ),
+              message: t(`realtime.tasks.${action.slice(6)}`, { name, task }),
               duration: 5000,
             })
-            const newChore = eventData.data.chore
-
-            // Update individual chore cache
-            queryClient.setQueryData(['chore', String(newChore.id)], {
-              res: newChore,
-            })
-
-            // Update chores list cache
-            queryClient.setQueryData(['chores', false], oldData => {
-              if (!oldData || !oldData.res) {
-                return { res: [newChore] }
-              }
-              return { res: [newChore, ...oldData.res] }
-            })
-            break
-          case 'chore.updated':
-          case 'chore.completed':
-          case 'chore.status':
-          case 'chore.skipped': {
-            console.log('userProfile: ', userProfile, eventData.data.user)
-
-            if (eventData?.data?.user?.id !== userProfile?.id) {
-              showNotification({
-                type: 'info',
-                title: t('realtime.taskChangedTitle'),
-                message: t(
-                  `realtime.tasks.${eventData.type.replace('chore.', '')}`,
-                  {
-                    name: eventData.data.user.displayName,
-                    task: eventData.data.chore.name,
-                  },
-                ),
-                duration: 5000,
-              })
-            }
-            const updatedChore = eventData.data.chore
-
-            // Query keys always carry the id as a string (it comes from the
-            // route params), so normalize before touching the cache.
-            const choreKey = String(updatedChore.id)
-
-            // Update individual chore cache so the open detail view reflects
-            // the change while the refetch below is in flight.
-            queryClient.setQueryData(['chore', choreKey], oldData =>
-              oldData ? { res: { ...oldData.res, ...updatedChore } } : oldData,
-            )
-            // Timer fields and history no longer come from a detail response.
-            queryClient.invalidateQueries({ queryKey: ['chore', choreKey] })
-            queryClient.invalidateQueries({
-              queryKey: ['choreTimer', choreKey],
-            })
-            queryClient.invalidateQueries({
-              queryKey: ['choreHistory', choreKey],
-            })
-
-            // Update chores list cache - add debugging
-            queryClient.setQueryData(['chores', false], oldData => {
-              if (!oldData) return { res: [updatedChore] }
-
-              if (!oldData.res || !Array.isArray(oldData.res)) {
-                return { res: [updatedChore] }
-              }
-
-              // If it's a one-time chore that's completed, we might need to remove it
-              if (
-                eventData.type === 'chore.completed' &&
-                updatedChore.frequencyType === 'once'
-              ) {
-                return {
-                  res: oldData.res.filter(
-                    chore => chore.id !== updatedChore.id,
-                  ),
-                }
-              }
-
-              // Otherwise update the existing chore or add if it doesn't exist
-              const newData = oldData.res.map(chore => {
-                if (chore.id === updatedChore.id) {
-                  return { ...updatedChore }
-                }
-                return chore
-              })
-
-              return { res: newData }
-            })
-
-            break
           }
+          return
+        }
 
-          case 'chore.deleted':
-            // update chores list cache
-            queryClient.setQueryData(['chores', false], oldData => {
-              if (!oldData || !oldData.res) return oldData
-              return {
-                res: oldData.res.filter(
-                  chore => chore.id !== eventData.data.choreId,
-                ),
-              }
-            })
-            // same logic for archived chores view:
-            queryClient.setQueryData(['chores', true], oldData => {
-              if (!oldData || !oldData.res) return oldData
-              return {
-                res: oldData.res.filter(
-                  chore => chore.id !== eventData.data.choreId,
-                ),
-              }
-            })
-
-            break
-
+        switch (type) {
           case 'away.updated':
             // Someone's time away changed, started or ended. That can hand
             // over, hold or bring back any number of tasks.
             queryClient.invalidateQueries({ queryKey: ['away'] })
-            queryClient.invalidateQueries({ queryKey: ['chores'] })
-            queryClient.invalidateQueries({ queryKey: ['chore'] })
+            scheduleRefresh()
             break
 
           case 'project.updated':
@@ -231,7 +165,7 @@ export const useSSE = () => {
             // details on purpose: refetch what this user may see now, and let the
             // task list resync (it drops tasks this user lost access to).
             queryClient.invalidateQueries({ queryKey: ['projects'] })
-            queryClient.invalidateQueries({ queryKey: ['chores'] })
+            scheduleRefresh()
             break
 
           case 'project.board_updated':
@@ -241,33 +175,7 @@ export const useSSE = () => {
             queryClient.invalidateQueries({
               queryKey: ['projectSections', eventData.data.projectId],
             })
-            queryClient.invalidateQueries({ queryKey: ['chores'] })
-            break
-
-          case 'subtask.updated':
-          case 'subtask.completed':
-            queryClient.setQueryData(
-              ['chore', String(eventData.data.choreId)],
-              oldData => {
-                if (!oldData) return oldData
-
-                // Update the specific subtask within the chore details
-                const newChoreData = { ...oldData.res }
-                newChoreData.subTasks = (newChoreData.subTasks || []).map(
-                  subtask => {
-                    if (subtask.id === eventData.data.subtaskId) {
-                      return {
-                        ...subtask,
-                        completedAt: eventData.data.completedAt,
-                        completedBy: eventData.data.user.id,
-                      }
-                    }
-                    return subtask
-                  },
-                )
-                return { res: newChoreData }
-              },
-            )
+            scheduleRefresh()
             break
 
           case 'heartbeat':
@@ -276,6 +184,7 @@ export const useSSE = () => {
             break
 
           case 'connection.established':
+            scheduleRefresh()
             console.log('SSE connection established')
             setError(null)
             lastHeartbeatRef.current = Date.now()
@@ -306,7 +215,15 @@ export const useSSE = () => {
         return // Stop processing if JSON parsing fails
       }
     },
-    [queryClient, showNotification, showError, userProfile, showAlert],
+    [
+      queryClient,
+      showNotification,
+      showError,
+      userProfile,
+      showAlert,
+      scheduleRefresh,
+      t,
+    ],
   )
 
   const stopHeartbeatMonitor = useCallback(() => {
