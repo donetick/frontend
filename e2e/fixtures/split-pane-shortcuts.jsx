@@ -4,7 +4,7 @@ import '../../src/utils/textSelection'
 
 import React, { useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { createMemoryRouter, Link, RouterProvider } from 'react-router-dom'
+import { createBrowserRouter, Link, RouterProvider } from 'react-router-dom'
 
 import AppModal from '../../src/components/common/AppModal'
 import ShortcutTips from '../../src/components/ShortcutTips'
@@ -117,18 +117,16 @@ const Task = () => {
   )
 }
 
-const router = createMemoryRouter(
-  [
-    {
-      element: <TaskRouteLayout />,
-      children: [
-        { path: '/chores', element: <List /> },
-        { path: '/chores/:choreId', element: <Task /> },
-      ],
-    },
-  ],
-  { initialEntries: ['/chores'] },
-)
+window.history.replaceState(null, '', '/chores?project=12')
+const router = createBrowserRouter([
+  {
+    element: <TaskRouteLayout />,
+    children: [
+      { path: '/chores', element: <List /> },
+      { path: '/chores/:choreId', element: <Task /> },
+    ],
+  },
+])
 
 createRoot(document.getElementById('root')).render(
   <LocalizationProvider>

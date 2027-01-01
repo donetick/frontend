@@ -49,9 +49,9 @@ const AuthenticationLoading = () => {
           const redirectUrl = Cookies.get('ca_redirect')
           if (redirectUrl) {
             Cookies.remove('ca_redirect')
-            Navigate(redirectUrl)
+            Navigate(redirectUrl, { replace: true })
           } else {
-            Navigate('/')
+            Navigate('/', { replace: true })
           }
         })
       })

@@ -20,6 +20,7 @@ import { useShortcutTips } from '../../hooks/useShortcutTips'
 import { useChore, useCreateChore } from '../../queries/ChoreQueries'
 import { useCircleMembers, useUserProfile } from '../../queries/UserQueries'
 import { useNotification } from '../../service/NotificationProvider'
+import { navigateBack } from '../../utils/BackNavigation'
 import { isKeyClaimed, isTextField } from '../../utils/keyboardTarget'
 import {
   readNewTaskDefaults,
@@ -152,7 +153,7 @@ const TaskDraftForm = ({
             },
       )
       // Going back must not bring up a draft that is now a task.
-      navigate('/chores', { replace: Boolean(started) })
+      navigate('/chores', { replace: true })
     } catch (error) {
       showError({
         title: t('choreEdit.saveFailedTitle'),
@@ -163,7 +164,7 @@ const TaskDraftForm = ({
     }
   }
 
-  const cancel = () => navigate('/chores')
+  const cancel = () => navigateBack(navigate)
   const actions = useRef({})
   actions.current = { cancel, create }
   useShortcutTips(
