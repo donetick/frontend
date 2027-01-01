@@ -50,8 +50,7 @@ const SubscriptionModal = ({ invoker, onClose, open, reason }) => {
   const plans = {
     yearly: {
       price: '$39.00',
-      period: 'year',
-      total: '$39.00/year',
+      priceKey: 'subscription.yearlyPrice',
       // savings: 'Save $20.88',
       // popular: true,
     },
@@ -203,11 +202,7 @@ const SubscriptionModal = ({ invoker, onClose, open, reason }) => {
                 )}
               </Typography>
               <Typography level='body-sm' sx={{ fontWeight: 500, ml: 1 }}>
-                {plan.price}
-                <span style={{ color: '#888', fontWeight: 400 }}>
-                  {' '}
-                  / {plan.period}
-                </span>
+                {t(plan.priceKey, { price: `\u2068${plan.price}\u2069` })}
               </Typography>
             </Box>
             <Box

@@ -38,9 +38,7 @@ i18n
     // The language picked in Settings. The device language is not used yet:
     // most translations are too incomplete to be switched on unasked.
     lng: getStoredLanguage(),
-    // The two Spanish files are translated separately. A gap in one is better
-    // filled from the other than from English.
-    fallbackLng: { es: ['es-ES', 'en'], default: ['en'] },
+    fallbackLng: 'en',
     debug: import.meta.env.DEV,
     returnEmptyString: false,
     interpolation: {

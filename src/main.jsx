@@ -3,9 +3,20 @@ import './index.css'
 
 import React from 'react'
 import ReactDOM from 'react-dom/client'
+import { useTranslation } from 'react-i18next'
 
-import StartupScreen from './components/StartupScreen.jsx'
+import StartupMarkup from './components/StartupScreen.jsx'
 import { captureDeletionToken } from './utils/AccountDeletionLink'
+
+// The fallback itself must never suspend while the locale chunk loads.
+function StartupScreen() {
+  const { ready, t } = useTranslation('common', { useSuspense: false })
+  return ready ? (
+    <StartupMarkup label={t('startupLabel')} caption={t('startupCaption')} />
+  ) : (
+    <StartupMarkup />
+  )
+}
 
 const marketingHosts = new Set(['donetick.com', 'www.donetick.com'])
 // ?site=marketing works in every build, not just dev, so preview deploys on

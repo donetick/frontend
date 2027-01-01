@@ -173,7 +173,12 @@ const ThingCardContent = ({ onCardClick, onToggleActions, thing }) => {
               ml: 1,
             }}
           >
-            {thing?.state}
+            {thing?.type === 'boolean' &&
+            ['true', 'false'].includes(thing.state)
+              ? thing.state === 'true'
+                ? t('boolTrue')
+                : t('boolFalse')
+              : thing?.state}
           </Chip>
         </Box>
 

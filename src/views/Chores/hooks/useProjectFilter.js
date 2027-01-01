@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useSearchParams } from 'react-router-dom'
 
 export const useProjectFilter = (projects, projectsLoaded = false) => {
+  const { t } = useTranslation('projects')
   const [searchParams, setSearchParams] = useSearchParams()
   const [selectedProject, setSelectedProject] = useState(() => {
     const saved = localStorage.getItem('selectedProject')
@@ -11,8 +13,8 @@ export const useProjectFilter = (projects, projectsLoaded = false) => {
   const projectsWithDefault = useMemo(() => {
     const defaultProject = {
       id: 'default',
-      name: 'Default Project',
-      description: 'Your default project workspace',
+      name: t('chores:toolbar.defaultProject'),
+      description: t('defaultDescription'),
       color: '#1976d2',
       icon: 'FolderOpen',
     }
@@ -22,7 +24,7 @@ export const useProjectFilter = (projects, projectsLoaded = false) => {
     )
 
     return hasDefault ? projects : [defaultProject, ...projects]
-  }, [projects])
+  }, [projects, t])
 
   const setSelectedProjectWithCache = useCallback(
     project => {

@@ -688,6 +688,7 @@ const MultiSelectToolbar = ({
     <>
       <Box
         ref={paneInsetRef}
+        data-toast-anchor={isVisible ? 'bar' : undefined}
         role='toolbar'
         aria-label={t('multiToolbar.toolbarLabel')}
         aria-hidden={!isVisible}

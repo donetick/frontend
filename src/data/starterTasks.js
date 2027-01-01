@@ -1,3 +1,4 @@
+import routines from '../i18n/locales/en/routines.json' with { type: 'json' }
 import catalog from './taskTemplates.json' with { type: 'json' }
 
 /**
@@ -6,7 +7,7 @@ import catalog from './taskTemplates.json' with { type: 'json' }
  *
  * Each interest has a ranked pool of candidates. Most point into the template
  * library (template id + task index) for their schedule and description; a
- * `title` overrides the library wording where it reads as a catalog row
+ * `titleKey` overrides the library wording where it reads as a catalog row
  * ("Clean the filter — Dishwasher") rather than a task, and a `repeat`
  * overrides a weekday schedule ("every monday") that would pin the first due
  * date. A few staples the library has no template for are written inline.
@@ -47,37 +48,37 @@ export const isSharedHousehold = household =>
 // whose turn it is is the whole point. Ranked first in the pools they belong
 // to, for shared households only, and only when the user picked that pool.
 const TRASH = {
-  title: 'Take out the trash and recycling',
+  titleKey: 'trash',
   repeat: 'every week',
 }
 const LAUNDRY = {
   template: 'home-reset',
   task: 1,
-  title: 'Do the laundry: wash, dry, fold, put away',
+  titleKey: 'laundry',
   repeat: 'every week',
 }
 
 const STARTER_POOLS = {
   cleaning: [
-    { template: 'room-cleaning', task: 3, title: 'Vacuum the floors' },
-    { template: 'bathroom', task: 1, title: 'Clean the toilet' },
-    { template: 'room-cleaning', task: 0, title: 'Ten-minute tidy-up' },
+    { template: 'room-cleaning', task: 3, titleKey: 'vacuum' },
+    { template: 'bathroom', task: 1, titleKey: 'toilet' },
+    { template: 'room-cleaning', task: 0, titleKey: 'tidy' },
     { template: 'home-reset', task: 6, repeat: 'every week' },
     { template: 'bathroom', task: 2 },
-    { template: 'room-cleaning', task: 8, title: 'Mop the floors' },
+    { template: 'room-cleaning', task: 8, titleKey: 'mop' },
   ],
   kitchen: [
-    { template: 'home-reset', task: 0, title: 'Reset the kitchen' },
-    { title: 'Clear out old food from the fridge', repeat: 'every week' },
+    { template: 'home-reset', task: 0, titleKey: 'kitchen' },
+    { titleKey: 'fridge', repeat: 'every week' },
     {
       template: 'dishwasher',
       task: 0,
-      title: 'Clean the dishwasher filter',
+      titleKey: 'dishwasher',
     },
     {
       template: 'microwave',
       task: 0,
-      title: 'Clean the inside of the microwave',
+      titleKey: 'microwave',
     },
     { template: 'oven', task: 3 },
   ],
@@ -85,7 +86,7 @@ const STARTER_POOLS = {
     {
       template: 'pet-care',
       task: 0,
-      title: 'Feed the pet and refresh the water',
+      titleKey: 'pet',
     },
     { template: 'pet-care', task: 2, repeat: 'every week' },
     { template: 'pet-care', task: 3 },
@@ -104,7 +105,7 @@ const STARTER_POOLS = {
   ],
   homeMaintenance: [
     { template: 'home-safety-devices', task: 0 },
-    { template: 'hvac', task: 0, title: 'Replace the HVAC air filter' },
+    { template: 'hvac', task: 0, titleKey: 'airFilter' },
     { template: 'water-heater', task: 0 },
     { template: 'home-safety-devices', task: 2 },
   ],
@@ -112,26 +113,26 @@ const STARTER_POOLS = {
     {
       template: 'washing-machine',
       task: 0,
-      title: 'Run a washing machine cleaning cycle',
+      titleKey: 'washer',
     },
     {
       template: 'vacuum-cleaner',
       task: 1,
-      title: 'Clean the vacuum cleaner filter',
+      titleKey: 'vacuumFilter',
     },
     {
       template: 'dishwasher',
       task: 0,
-      title: 'Clean the dishwasher filter',
+      titleKey: 'dishwasher',
     },
     {
       template: 'refrigerator',
       task: 1,
-      title: 'Check the fridge door seals',
+      titleKey: 'fridgeSeals',
     },
   ],
   tech: [
-    { template: 'backup-system', task: 0, title: 'Check the backup ran' },
+    { template: 'backup-system', task: 0, titleKey: 'backup' },
     { template: 'computer', task: 0 },
     { template: 'digital-security', task: 1 },
     { template: 'backup-system', task: 2 },
@@ -181,27 +182,31 @@ const dueWindow = cadence => {
   return [5, 30]
 }
 
-const resolveCandidate = (candidate, interest) => {
+const resolveCandidate = (candidate, interest, t) => {
   const template = candidate.template
     ? templatesById.get(candidate.template)
     : null
   const source = template?.document.tasks[candidate.task]
   if (candidate.template && !source) return null
 
-  const title =
-    candidate.title ??
-    source.title.replace(/\s*[—-]\s*\{\{\s*item\s*\}\}\s*$/, '')
+  const taskKey = `routines:${candidate.template}.tasks.${candidate.task}`
+  const title = candidate.titleKey
+    ? (t?.(`routines:starter.${candidate.titleKey}`) ??
+      routines.starter[candidate.titleKey])
+    : (t?.(`${taskKey}.title`) ?? source.title.replace(' — {{ item }}', ''))
   if (/\{\{/.test(title)) return null
   const repeat = candidate.repeat ?? source?.repeat ?? null
 
   return {
     key: candidate.template
       ? `${candidate.template}:${candidate.task}`
-      : `inline:${title}`,
+      : `inline:${candidate.titleKey}`,
     interest,
     title,
     repeat,
-    description: source?.description ?? null,
+    description: source?.description
+      ? (t?.(`${taskKey}.description`) ?? source.description)
+      : null,
     cadence: cadenceDays(repeat),
   }
 }
@@ -246,7 +251,7 @@ export const scheduleStarterDue = items => {
  * it starts ticked. Ticked ones come first, each group soonest first, so the
  * list reads as the week ahead.
  */
-export const buildStarterSuggestions = ({ household, interests = [] }) => {
+export const buildStarterSuggestions = ({ household, interests = [] }, t) => {
   const chosen = STARTER_INTERESTS.filter(
     interest => interests.includes(interest) && poolFor(interest).length,
   )
@@ -257,7 +262,7 @@ export const buildStarterSuggestions = ({ household, interests = [] }) => {
     chosen.map(interest => [
       interest,
       poolFor(interest, household)
-        .map(candidate => resolveCandidate(candidate, interest))
+        .map(candidate => resolveCandidate(candidate, interest, t))
         .filter(Boolean),
     ]),
   )
@@ -323,11 +328,12 @@ export const starterDueDate = (
  * template library hands to the importer: one parser and one payload builder
  * for every way tasks are created in bulk.
  */
-export const starterImportText = (suggestions, now = new Date(), hour) =>
+export const starterImportText = (suggestions, now = new Date(), hour, t) =>
   JSON.stringify({
     format: 'donetick',
     version: 2,
-    title: 'Starter tasks',
+    title:
+      t?.('routines:starter.documentTitle') ?? routines.starter.documentTitle,
     tasks: suggestions.map(item => ({
       title: item.title,
       ...(item.description ? { description: item.description } : {}),

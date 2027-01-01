@@ -44,8 +44,17 @@ const tags = text =>
     .sort()
 
 /** Why a translation would render wrongly, or null when it is fine. */
-export const formatProblem = (key, source, translation) => {
+export const formatProblem = (key, source, translation, otherForm) => {
   const expected = placeholders(source)
+  // Russian uses "one" for 21 too. English may spell out "once", but the
+  // caller still passes count to select a plural form.
+  if (
+    pluralSuffix(key) === 'one' &&
+    placeholders(otherForm).includes('count') &&
+    !expected.includes('count')
+  ) {
+    expected.push('count')
+  }
   const actual = placeholders(translation)
   const unknown = actual.filter(name => !expected.includes(name))
   if (unknown.length) return `unknown placeholder {{${unknown.join('}}, {{')}}}`

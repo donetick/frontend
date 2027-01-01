@@ -72,7 +72,7 @@ export const applyLimits = (repeat, { season, stops }, dueDate, now) => {
       if (!start.isSame(first)) value = start.toDate()
       first = start
       kept = season.value
-      spans.push(season.span)
+      spans.push({ ...season.span, repeatPart: 'season' })
     }
   }
   let stop = null
@@ -81,7 +81,7 @@ export const applyLimits = (repeat, { season, stops }, dueDate, now) => {
     stop = readStop(candidate, first)
     if (!stop) continue
     length = candidate.length ?? null
-    spans.push(candidate.span)
+    spans.push({ ...candidate.span, repeatPart: 'stop' })
     break
   }
   return {

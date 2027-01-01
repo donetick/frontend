@@ -1,55 +1,72 @@
 {
   "builder": {
-    "errorName": "الرجاء إدخال اسم عامل التصفية",
-    "errorConditions": "الرجاء تكوين حالة تصفية واحدة على الأقل",
-    "editTitle": "تعديل عامل التصفية",
+    "errorName": "أدخل اسمًا للفلتر",
+    "errorConditions": "اختر شرطًا واحدًا على الأقل",
+    "editTitle": "تعديل الفلتر",
     "newTitle": "فلتر جديد",
-    "addConditions": "إضافة شروط للمعاينة",
-    "save": "حفظ عامل التصفية",
+    "addConditions": "اختر شرطًا لعرض النتائج",
+    "save": "حفظ الفلتر",
     "name": "اسم الفلتر",
-    "namePlaceholder": "مثل المهام المتأخرة لأليس",
-    "color": "اللون"
+    "namePlaceholder": "مثلًا: مهام ليلى المتأخرة",
+    "color": "اللون",
+    "sharing": "المشاركة",
+    "shared": "مشترك مع دائرتك",
+    "private": "أنت فقط",
+    "conditions": "عرض المهام التي تطابق",
+    "conditionsHint": "يجب أن تطابق المهمة كل قسم تضبطه. يكفي أن تطابق أحد الخيارات في كل قسم.",
+    "anyValue": "أي قيمة"
   },
-  "nameExists": "يوجد عامل تصفية بهذا الاسم مسبقاً",
-  "tasks_one": "{{count}} مهمة",
-  "tasks_other": "{{count}} مهام",
-  "overdue": "{{count}} متأخرة",
-  "noConditions": "لا توجد شروط",
-  "condition_one": "{{count}} شرط",
-  "condition_other": "{{count}} شروط",
-  "usedCount": "استُخدم {{count}} مرة",
+  "nameExists": "لديك فلتر بهذا الاسم بالفعل",
+  "tasks_zero": "لا مهام",
+  "tasks_one": "مهمة واحدة",
+  "tasks_two": "مهمتان",
+  "tasks_few": "{{count}} مهام",
+  "tasks_many": "{{count}} مهمة",
+  "tasks_other": "{{count}} مهمة",
+  "overdue": "متأخرة: {{count}}",
+  "noConditions": "بلا شروط",
+  "condition_zero": "بلا شروط",
+  "condition_one": "شرط واحد",
+  "condition_two": "شرطان",
+  "condition_few": "{{count}} شروط",
+  "condition_many": "{{count}} شرطًا",
+  "condition_other": "{{count}} شرط",
+  "usedCount": "مرات الاستخدام: {{count}}",
   "delete": {
-    "title": "حذف الفلتر",
-    "message": "هل أنت متأكد من أنك تريد حذف \"{{name}}\"؟ لا يمكن التراجع عن ذلك."
+    "title": "حذف الفلتر؟",
+    "message": "سيُحذف «⁨{{name}}⁩» نهائيًا."
   },
   "empty": {
-    "title": "لا توجد فلاتر محفوظة بعد",
-    "description": "احفظ مجموعة من الشروط، مثل \"متأخرة ومسندة إليّ\"، للوصول إليها مباشرة من أي مكان.",
+    "title": "لا فلاتر محفوظة بعد",
+    "description": "احفظ عرضًا تستخدمه كثيرًا، مثل «مهامي المتأخرة»، لتفتحه بضغطة واحدة.",
     "createFilter": "إنشاء فلتر",
-    "noResultsTitle": "لا توجد فلاتر متطابقة",
-    "noResultsWithSearch": "لا توجد فلاتر محفوظة تطابق \"{{search}}\".",
-    "noResultsDefault": "لا يوجد فلتر محفوظ يطابق الفلتر الحالي.",
+    "noResultsTitle": "لا فلاتر مطابقة",
+    "noResultsWithSearch": "لا نتائج لـ «⁨{{search}}⁩».",
+    "noResultsDefault": "جرّب عرض كل الفلاتر.",
     "clearSearch": "مسح البحث",
-    "showAllFilters": "إظهار جميع الفلاتر"
+    "showAllFilters": "عرض كل الفلاتر"
   },
   "header": {
-    "title": "فلاتر",
-    "subtitle": "احفظ مجموعات الفلاتر المفضلة لديك للوصول السريع. أنشئ مشاهدات مخصصة لتنظيم المهام وإيجاد المهام أسرع."
+    "title": "الفلاتر",
+    "subtitle": "احفظ الفلاتر التي تستخدمها كثيرًا لتجد مهامك بسرعة."
   },
   "searchPlaceholder": "البحث في الفلاتر",
   "sort": {
     "smart": "ذكي",
     "name": "الاسم",
-    "usage": "عدد الاستخدامات",
+    "usage": "الأكثر استخدامًا",
     "lastUsed": "آخر استخدام",
     "created": "تاريخ الإنشاء"
   },
   "show": {
-    "title": "إظهار",
-    "all": "جميع الفلاتر",
-    "pinned": "مثبتة",
-    "unpinned": "غير مثبت"
+    "title": "عرض",
+    "all": "كل الفلاتر",
+    "pinned": "مثبّتة",
+    "unpinned": "غير مثبّتة"
   },
   "pin": "تثبيت",
-  "unpin": "إلغاء تثبيت الفلتر"
+  "unpin": "إلغاء التثبيت",
+  "selector": {
+    "createNew": "فلتر جديد"
+  }
 }

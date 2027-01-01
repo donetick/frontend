@@ -1,5 +1,5 @@
 {
-  "redeem": "Einlösen",
+  "redeem": "Punkte nutzen",
   "notEnoughPoints": "Nicht genug Punkte",
   "approve": "Genehmigen",
   "reject": "Ablehnen",
@@ -18,13 +18,13 @@
     "rejected": "Abgelehnt"
   },
   "delete": {
-    "title": "Belohnung löschen",
-    "message": "Möchtest du diese Belohnung wirklich löschen? Sie kann danach nicht mehr eingelöst werden."
+    "title": "Belohnung löschen?",
+    "message": "Danach kann niemand die Belohnung einlösen."
   },
   "redeemConfirm": {
-    "title": "Belohnung einlösen",
-    "message": "„{{name}}“ für {{cost}} Punkte anfordern? Ein Administrator muss die Anfrage genehmigen.",
-    "autoApproveMessage": "„{{name}}“ für {{cost}} Punkte einlösen? Die Einlösung wird sofort genehmigt und die Punkte werden abgezogen."
+    "title": "Diese Belohnung einlösen?",
+    "message": "„{{name}}“ für {{cost}} Punkte anfragen? Ein Admin muss die Anfrage freigeben.",
+    "autoApproveMessage": "„{{name}}“ für {{cost}} Punkte einlösen?"
   },
   "requests": {
     "emptyTitle": "Keine Einlöseanfragen",
@@ -48,11 +48,11 @@
   },
   "view": {
     "subtitle": "Nutze deine verdienten Punkte für etwas Besonderes.",
-    "availableBalance": "Verfügbares Guthaben",
+    "availableBalance": "Deine Punkte",
     "pointsLabel": "Punkte",
     "rewardFallbackDescription": "Eine Kleinigkeit, auf die du dich freuen kannst.",
     "emptyTitle": "Noch keine Belohnungen",
-    "emptyDescription": "Füge eine Belohnung hinzu – etwa einen Filmabend oder eine Leckerei –, für die Mitglieder des Kreises ihre Punkte einlösen können.",
+    "emptyDescription": "Lege eine Belohnung fest, für die du Punkte sammeln kannst, etwa einen Filmabend oder eine Leckerei.",
     "createReward": "Belohnung erstellen"
   }
 }

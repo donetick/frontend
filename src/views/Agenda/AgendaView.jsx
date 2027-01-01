@@ -1,5 +1,5 @@
-import { EventAvailable } from '@mui/icons-material'
-import { Box, Container, Link, Typography } from '@mui/joy'
+import { ChevronRight, EventAvailable } from '@mui/icons-material'
+import { Box, Button, Container, Typography } from '@mui/joy'
 import { useQueryClient } from '@tanstack/react-query'
 import moment from 'moment'
 import PropTypes from 'prop-types'
@@ -41,6 +41,10 @@ const sectionHeaderSx = {
   gap: 1,
   mb: 1,
 }
+
+const CatchUpButton = props => (
+  <Button size='sm' variant='soft' sx={{ minHeight: 44 }} {...props} />
+)
 
 /**
  * What the user themselves has to do, by day. Overview answers the same
@@ -147,6 +151,7 @@ const AgendaView = ({ days }) => {
     userId: impersonatedUser?.userId || userProfile?.id,
   })
   const catchUp = useCatchUp({
+    ActionButton: CatchUpButton,
     chores,
     disabled: isMultiSelectMode,
     members: membersData?.res,
@@ -238,16 +243,18 @@ const AgendaView = ({ days }) => {
       <PageHeader />
 
       {isToday && agenda.overdue.length > 0 && (
-        <Box sx={sectionHeaderSx}>
-          <Link
+        <Box sx={{ ...sectionHeaderSx, flexWrap: 'wrap' }}>
+          <Button
             component={RouterLink}
             to='/upcoming'
-            level='body-sm'
-            color='neutral'
+            color='danger'
+            size='sm'
+            variant='soft'
+            endDecorator={<ChevronRight className='rtl-flip' />}
             sx={{ minHeight: 44 }}
           >
             {t('agenda.overdueEarlier', { count: agenda.overdue.length })}
-          </Link>
+          </Button>
           {catchUp.action}
         </Box>
       )}

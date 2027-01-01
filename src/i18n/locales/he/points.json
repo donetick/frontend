@@ -1,9 +1,104 @@
 {
+  "redeem": "שימוש בנקודות",
+  "sections": {
+    "overview": "סקירה"
+  },
+  "redeemModal": {
+    "redeemButton": "שימוש בנקודות",
+    "pointsAvailable_one": "נקודה אחת זמינה",
+    "pointsAvailable_two": "שתי נקודות זמינות",
+    "pointsAvailable_other": "⁨{{count}}⁩ נקודות זמינות",
+    "pointsToRedeem": "כמה נקודות?",
+    "placeholder": "נקודות",
+    "cannotExceed": "אין מספיק נקודות לכמות הזו",
+    "add_one": "הוספת נקודה אחת",
+    "add_two": "הוספת שתי נקודות",
+    "add_other": "הוספת ⁨{{count}}⁩ נקודות",
+    "quickAdd": "הוספה מהירה",
+    "aboutToRedeem": "לשימוש",
+    "amount_one": "נקודה אחת",
+    "amount_two": "שתי נקודות",
+    "amount_other": "⁨{{count}}⁩ נקודות",
+    "remaining_one": "תישאר נקודה אחת",
+    "remaining_two": "יישארו שתי נקודות",
+    "remaining_other": "יישארו ⁨{{count}}⁩ נקודות"
+  },
   "leaderboard": {
+    "titlePoints": "למי יש הכי הרבה נקודות",
+    "titleTasks": "מי ביצע הכי הרבה משימות",
+    "subtitlePoints": "נקודות שנצברו בתקופה הזו",
+    "subtitleTasks": "משימות שבוצעו בתקופה הזו",
     "modePoints": "נקודות",
-    "modeTasks": "משימות"
+    "modeTasks": "משימות",
+    "you": "אני",
+    "tasksAndAvg": "⁨{{tasks}}⁩ משימות · כ-⁨{{avg}}⁩ למשימה",
+    "available": "⁨{{count}}⁩ זמינות",
+    "points_one": "נקודה אחת",
+    "points_two": "שתי נקודות",
+    "points_other": "⁨{{count}}⁩ נקודות"
   },
   "tabs": {
-    "short30d": "30D"
-  }
+    "short7d": "7 ימ׳",
+    "short6m": "6 חוד׳",
+    "shortAll": "הכול",
+    "allTime": "כל התקופה",
+    "short30d": "30 ימ׳"
+  },
+  "filter": {
+    "title": "סינון נקודות",
+    "timePeriod": "תקופה:"
+  },
+  "cards": {
+    "available": {
+      "title": "זמינות",
+      "subtext": "אפשר להשתמש בהן"
+    },
+    "redeemed": {
+      "title": "נוצלו",
+      "subtext": "כבר שימשו"
+    },
+    "total": {
+      "title": "סך הכול",
+      "subtext": "כל מה שנצבר"
+    },
+    "period": {
+      "title": "בתקופה הזו",
+      "allTime": "כל התקופה",
+      "last6Months": "6 החודשים האחרונים",
+      "lastDays_one": "היממה האחרונה",
+      "lastDays_two": "היומיים האחרונים",
+      "lastDays_other": "⁨{{count}}⁩ הימים האחרונים"
+    }
+  },
+  "summary": {
+    "selectUser": "בחירה של מי להציג את הנקודות",
+    "unknownUser": "אדם לא מוכר",
+    "allTime": "כל התקופה",
+    "last6Months": "6 החודשים האחרונים",
+    "lastDays_one": "היממה האחרונה",
+    "lastDays_two": "היומיים האחרונים",
+    "lastDays_other": "⁨{{count}}⁩ הימים האחרונים"
+  },
+  "trend": {
+    "title": "נקודות לאורך זמן"
+  },
+  "browse": "לפרסים",
+  "recent": "נקודות שנצברו לאחרונה",
+  "circle": "המעגל שלך",
+  "back": "חזרה לנקודות שלי",
+  "balance": "⁨{{earned}}⁩ נצברו · ⁨{{used}}⁩ נוצלו",
+  "requests_one": "בקשת פרס אחת לאישור",
+  "requests_two": "שתי בקשות לפרסים לאישור",
+  "requests_other": "⁨{{count}}⁩ בקשות לפרסים לאישור",
+  "periodEarned_one": "נצברה נקודה אחת",
+  "periodEarned_two": "נצברו שתי נקודות",
+  "periodEarned_other": "נצברו ⁨{{count}}⁩ נקודות",
+  "empty": "לא נצברו נקודות בתקופה הזו.",
+  "manual": "שימוש ידני בנקודות",
+  "failed": "לא הצלחנו להשתמש בנקודות. כדאי לנסות שוב.",
+  "tasks_one": "משימה אחת",
+  "tasks_two": "שתי משימות",
+  "tasks_other": "⁨{{count}}⁩ משימות",
+  "compare": "השוואה לפי",
+  "unavailable": "יתרת הנקודות שלך לא זמינה."
 }

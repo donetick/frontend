@@ -1,6 +1,35 @@
 {
   "title": "Tâches",
+  "catchUp": {
+    "start_one": "Reporter {{count}} tâche en retard",
+    "start_other": "Reporter {{count}} tâches en retard",
+    "title": "Répartir les tâches en retard",
+    "plan": "Prévoir un autre jour",
+    "edit": "Modifier ou enlever le report",
+    "hint": "Choisis quand rattraper ces tâches. Leur rythme habituel reste le même.",
+    "oneDay": "Choisir un jour",
+    "allOn": "Choisir le même jour pour toutes",
+    "summary_one": "{{range}} · {{count}} tâche",
+    "summary_other": "{{range}} · {{count}} tâches",
+    "spread_one": "{{count}} jour",
+    "spread_other": "{{count}} jours",
+    "dateFor": "Jour prévu pour {{name}}",
+    "original": "Prévue à l’origine le {{date}}",
+    "planned": "Prévue le {{date}}",
+    "remove": "Enlever le report",
+    "removed": "Report supprimé",
+    "save": "Enregistrer le report",
+    "apply_one": "Reporter {{count}} tâche",
+    "apply_other": "Reporter {{count}} tâches",
+    "saved_one": "{{count}} tâche reportée",
+    "saved_other": "{{count}} tâches reportées",
+    "failed_one": "Impossible de reporter cette tâche. Réessaie.",
+    "failed_other": "Impossible de reporter ces {{count}} tâches. Réessaie.",
+    "undoFailed_one": "Impossible d’annuler le report d’une tâche. Vérifie sa date prévue.",
+    "undoFailed_other": "Impossible d’annuler le report de {{count}} tâches. Vérifie leurs dates prévues."
+  },
   "templateLibrary": {
+    "unknownRoutine": "Cette routine n’est pas disponible. Choisissez-en une autre ci-dessous.",
     "title": "Routines prêtes à l'emploi",
     "steps": {
       "choose": "Choisir les tâches"
@@ -60,6 +89,29 @@
     "intro": "Des routines prêtes à l'emploi. Tu peux tout ajuster avant l'ajout.",
     "browse": "Parcourir les routines",
     "starters": "Routines populaires",
+    "turnsHint": "Choisis les personnes et le moment où chacune passe le relais.",
+    "rotation": "À tour de rôle · {{names}}",
+    "splitFirst": "Répartir les tâches dès le premier tour",
+    "seasonNeedsDate": "Choisis « Toute l’année » pour laisser les tâches sans date.",
+    "timing": {
+      "during": "Pendant la saison",
+      "always": "Toute l’année",
+      "start": "Début de saison",
+      "end": "Fin de saison"
+    },
+    "allYearRepeat": "{{repeat}} · Toute l’année",
+    "suggested": "Dates suggérées",
+    "suggestedHint": "La première tâche tombe le prochain jour prévu ou après un intervalle complet si elle se répète moins souvent.",
+    "chooseStart": "Choisir une date et une heure de début",
+    "scheduleHint": "Touche un horaire pour modifier les jours ou l’heure d’une tâche.",
+    "noDateHint": "Chaque tâche se répète à partir du jour où tu la termines pour la première fois.",
+    "reminderNeedsDate": "Désactive les rappels pour laisser les tâches sans date.",
+    "chooseDays": "Choisir les jours",
+    "useInterval": "Répéter à intervalles réguliers",
+    "chooseSteps_one": "Choisir les étapes pour {{name}}, {{count}} étape incluse",
+    "chooseSteps_other": "Choisir les étapes pour {{name}}, {{count}} étapes incluses",
+    "timeFor": "Heure pour {{name}}",
+    "addAnother": "Ajouter une autre routine",
     "moreTemplates": "Plus de routines",
     "search": "Rechercher des routines",
     "category": "Catégorie",
@@ -73,6 +125,7 @@
       "vehicles": "Véhicules",
       "technology": "Technologie",
       "outdoors": "Extérieur et animaux",
+      "pets": "Animaux",
       "personal": "Personnel"
     },
     "back": "Retour aux routines",
@@ -112,9 +165,21 @@
     "format": "Format",
     "template": "Fichier Donetick (JSON)",
     "lines": "Une tâche par ligne",
+    "linesExample": "Nettoyer la cuisine\nSortir les bacs de tri",
     "input": "Tâches",
     "upload": "Importer un fichier",
     "example": "Utiliser l'exemple",
+    "exampleText": {
+      "title": "Entretien du robot aspirateur",
+      "input": "Quel aspirateur ?",
+      "label": "Entretien",
+      "cleanFilter": "Nettoyer le filtre à air ({{item}})",
+      "cleanDescription": "Rincer le filtre et le laisser sécher complètement.",
+      "rinse": "Rincer le filtre",
+      "dry": "Laisser sécher 24 h",
+      "changeFilter": "Changer le filtre à air ({{item}})",
+      "removeBag": "Retirer le sac à poussière ({{item}})"
+    },
     "preview": "Vérifier les tâches",
     "continue": "Continuer",
     "set": "Ensemble {{number}}",
@@ -197,8 +262,8 @@
   "choreView": {
     "notFoundTitle": "Tâche introuvable",
     "notFoundDescription": "Elle a peut-être été supprimée ou n'est plus partagée avec toi.",
-    "assignment": "Assignation",
-    "assigned": "Assigné",
+    "assignment": "Attribution",
+    "assigned": "Attribuée",
     "last": "Dernier",
     "schedule": "Calendrier",
     "due": "Échéance",
@@ -294,7 +359,7 @@
     "seeAll": "Tout voir",
     "subtaskProgress": "{{done}} sur {{total}}",
     "completeWithDetails": "Ajouter une note ou changer l'heure",
-    "completedAt": "Heure de fin",
+    "completedAt": "Terminée à",
     "completedNow": "À l'instant",
     "completedEarlier": "Plus tôt",
     "note": "Note",
@@ -450,6 +515,7 @@
     "defaultProject": "Projet par défaut"
   },
   "actions": {
+    "taskChanged": "Cette tâche a changé depuis que tu l’as ouverte. Vérifie les détails avant de la marquer comme terminée.",
     "rescheduledTitle": "Date d'échéance modifiée",
     "unplannedTitle": "Date d'échéance supprimée",
     "archivedTitle": "Tâche archivée",
@@ -541,7 +607,7 @@
       "labelOnAllMessage": "Toutes les tâches sélectionnées ont déjà l'étiquette « {{name}} ».",
       "labelOnNoneMessage": "Aucune tâche sélectionnée n'a l'étiquette « {{name}} »."
     },
-    "offlineQueued": "Tu es hors ligne. La synchronisation se fera plus tard.",
+    "offlineQueued": "Tu es hors ligne. L’action se synchronisera plus tard.",
     "movedMessage": "Tâche déplacée vers « {{name}} »."
   },
   "archived": {
@@ -663,6 +729,13 @@
     "summaryDue": "Échéance : {{value}}"
   },
   "remind": {
+    "assigneeSettings": "L’envoi dépend des réglages de notification de la personne qui doit faire la tâche.",
+    "muted": "Certains rappels sélectionnés sont désactivés dans Paramètres → Notifications.",
+    "integration": "Un service de notification est connecté. Vérifie les options d’envoi dans Paramètres → Notifications.",
+    "checkSettings": "Vérifie les autorisations de rappel dans Paramètres → Notifications.",
+    "registered_one": "Un appareil peut recevoir des notifications.",
+    "registered_other": "{{count}} appareils peuvent recevoir des notifications.",
+    "noDevice": "Aucun appareil enregistré. Configure tes rappels dans l’appli mobile, sous Paramètres → Notifications.",
     "title": "Rappels",
     "remind": "Rappeler",
     "onDueDate": "À la date d'échéance",
@@ -717,6 +790,9 @@
     "changeDueDate": "Changer la date d'échéance",
     "completePast": "Quand l'as-tu faite ?",
     "delegate": "Déléguer à quelqu'un d'autre",
+    "noSubstitute": "Personne d’autre ne peut encore prendre cette tâche",
+    "inviteSubstitute": "Invite quelqu’un dans ton cercle. Après approbation de sa demande, cette personne pourra prendre la tâche.",
+    "askCreator": "Demande à la personne qui a créé la tâche d’ajouter quelqu’un sous « Plusieurs personnes ».",
     "addNote": "Ajouter une note",
     "complete": "Terminer"
   },
@@ -736,6 +812,9 @@
     "expandedSelected_other": "{{count}} tâches sélectionnées dans les sections développées."
   },
   "overview": {
+    "soon": "Prévu bientôt",
+    "due": "C’est l’heure",
+    "choosePerformer": "Choisis qui a fait la tâche.",
     "title": "Tâches",
     "search": "Rechercher",
     "newChore": "Nouvelle tâche",
@@ -758,6 +837,9 @@
     "selfHostedFollowUp": "Nous mettrons ce message à jour si nous trouvons un moyen plus simple de le configurer en auto-hébergement."
   },
   "nfc": {
+    "scanPrompt": "Approche ton appareil du tag NFC.",
+    "writePrompt": "Approche ton appareil du tag NFC pour y enregistrer le lien.",
+    "startFailed": "Impossible de lancer le NFC. Réessaie.",
     "errWrite": "Impossible d'écrire sur le tag. Réessaie.",
     "errUnsupported": "Ce navigateur ne peut pas écrire de tags NFC. Copie le lien et écris-le avec un autre appareil.",
     "titleSuccess": "Tag prêt",
@@ -941,7 +1023,25 @@
     "viewPhoto": "Voir la photo",
     "noDetailsFound": "Rien trouvé dans la photo",
     "analysisFailed": "Impossible de lire cette photo",
-    "continueManually": "Tu peux remplir la tâche toi-même."
+    "continueManually": "Tu peux remplir la tâche toi-même.",
+    "match": {
+      "dismiss": {
+        "assignee": "Ne pas assigner",
+        "dueDate": "Ce n’est pas une date",
+        "label": "Ce n’est pas une étiquette",
+        "points": "Ce ne sont pas des points",
+        "priority": "Ce n’est pas une priorité",
+        "repeat": "Ce n’est pas une répétition"
+      },
+      "use": {
+        "assignee": "Assigner à cette personne",
+        "dueDate": "Utiliser comme date",
+        "label": "Utiliser comme étiquette",
+        "points": "Utiliser comme points",
+        "priority": "Utiliser comme priorité",
+        "repeat": "Utiliser comme répétition"
+      }
+    }
   },
   "repeat": {
     "days": {
@@ -1137,11 +1237,11 @@
     "errorDescription": "Tes tâches ne sont pas perdues. Vérifie ta connexion et réessaie.",
     "errorAction": "Réessayer",
     "noTasksTitle": "Pas encore de tâches",
-    "noTasksDescription": "Ajoutes-en une : Donetick retient son échéance et à qui c'est le tour.",
+    "noTasksDescription": "Ajoute une tâche. Donetick retient quand il faut la faire et à qui c’est le tour.",
     "createTask": "Créer une tâche",
     "moreOptions": "Plus d'options",
     "browseTemplates": "Parcourir les routines",
-    "noMatchTitle": "Aucune tâche correspondante",
+    "noMatchTitle": "Aucune tâche trouvée",
     "noMatchSearch": "Aucun résultat pour « {{term}} ».",
     "noMatchFilters": "Essaie de retirer un filtre.",
     "clearSearch": "Effacer la recherche",
@@ -1154,10 +1254,10 @@
     "noProjectDescription": "Les tâches sans projet apparaissent ici.",
     "addTask": "Ajouter une tâche",
     "assignee": {
-      "assigned_to_me": "Aucune de ces tâches ne t'est assignée.",
-      "available_for_me": "Tu ne peux prendre en charge aucune de ces tâches.",
-      "assigned_to_others": "Aucune de ces tâches n'est assignée à quelqu'un d'autre.",
-      "assigned_to_me_tasks": "Aucune de ces tâches ne t'est assignée.",
+      "assigned_to_me": "Aucune de ces tâches ne te revient.",
+      "available_for_me": "Il n’y a aucune tâche à prendre ici.",
+      "assigned_to_others": "Aucune de ces tâches ne revient à quelqu’un d’autre.",
+      "assigned_to_me_tasks": "Aucune de ces tâches ne te revient.",
       "created_by_me": "Tu n'as créé aucune de ces tâches."
     }
   },
@@ -1363,7 +1463,7 @@
       "title": "Répétition",
       "change": "Modifier la répétition",
       "never": "Ne se répète pas",
-      "afterDone": "Compté une fois la tâche terminée",
+      "afterDone": "À partir du jour où la tâche est terminée",
       "options": {
         "once": "Ne se répète pas",
         "daily": "Tous les jours",
@@ -1389,7 +1489,7 @@
         "monthly": "Tous les mois, le {{day}}",
         "yearly": "Tous les ans, le {{date}}"
       },
-      "customOption": "Personnalisée...",
+      "customOption": "Personnalisée…",
       "customTitle": "Répétition personnalisée",
       "other": "Autres façons de planifier",
       "form": {
@@ -1415,17 +1515,17 @@
         },
         "everyMonth": "Tous les mois",
         "someMonths": "Certains mois",
-        "shortMonths": "Les mois plus courts utilisent leur dernier jour.",
+        "shortMonths": "Si le mois est plus court, la tâche tombe le dernier jour.",
         "nextDate": "Prochaine date",
         "nextFrom": {
-          "schedule": "Suit le calendrier",
-          "skip": "Ignore les dates manquées",
-          "done": "Se compte une fois la tâche terminée"
+          "schedule": "Garde les dates prévues",
+          "skip": "Passe les dates manquées",
+          "done": "Repart du jour où la tâche est faite"
         },
         "nextFromHint": {
-          "schedule": "Même si cette fois-ci est terminée en retard.",
-          "skip": "Quand cette fois-ci est terminée en retard.",
-          "done": "L'attente commence quand tu as terminé."
+          "schedule": "Même si tu termines la tâche en retard.",
+          "skip": "Si tu termines en retard, la prochaine date est une date à venir.",
+          "done": "Le délai commence quand tu termines la tâche."
         },
         "restDepend": "Les suivantes dépendent du jour où la tâche est terminée.",
         "late": {
@@ -1434,9 +1534,9 @@
           "done": "Terminée",
           "next": "Prochaine échéance",
           "why": {
-            "schedule": "La date du {{date}} a été manquée, elle reste donc à faire.",
-            "skip": "La date du {{date}} a été manquée, elle est donc ignorée.",
-            "done": "L'attente commence le jour où la tâche est terminée."
+            "schedule": "La tâche du {{date}} reste à faire.",
+            "skip": "La tâche du {{date}} est passée.",
+            "done": "Le délai commence le jour où tu termines la tâche."
           }
         },
         "comingUp": "À venir"
@@ -1486,12 +1586,14 @@
     },
     "who": {
       "title": "Qui s'en charge ?",
-      "change": "Changer qui s'en charge",
+      "change": "Changer la personne qui s’en charge",
+      "singleHint": "Choisis une seule personne ou sélectionne « Plusieurs personnes » pour passer le relais.",
+      "askToReschedule": "Demande à la personne qui a créé la tâche de changer la date.",
       "several": "Plusieurs personnes",
       "severalHint": "À tour de rôle, ou d'une autre façon",
-      "severalOnceHint": "Une personne l'a maintenant, les autres peuvent prendre le relais",
+      "severalOnceHint": "Une personne s’en charge. Les autres peuvent prendre le relais.",
       "onePerson": "Une seule personne",
-      "anyoneHint": "La première personne disponible",
+      "anyoneHint": "La première personne qui s’en occupe",
       "addPeople": "Ajouter des personnes",
       "alsoThem": "Peuvent aussi la faire",
       "nextTime": "Qui s'en charge la prochaine fois ?",
@@ -1500,7 +1602,7 @@
         "random_except_last_assigned": "Au hasard",
         "least_completed": "La personne qui l'a le moins faite",
         "keep_last_assigned": "La même personne",
-        "least_assigned": "La personne qui l'a le moins eue",
+        "least_assigned": "La personne qui a eu le moins de tours",
         "no_assignee": "Personne"
       }
     },
@@ -1563,7 +1665,7 @@
     "completion": {
       "title": "Une fois terminée",
       "pointsHint": "Attribués à la personne qui fait la tâche",
-      "usualPoints": "Valeurs courantes",
+      "usualPoints": "Valeurs suggérées",
       "pointsUnit_one": "point",
       "pointsUnit_other": "points",
       "worthPoints_one": "Vaut {{count}} point",
@@ -1573,7 +1675,7 @@
       "onceApproved": "Compte comme terminée après approbation",
       "rightAway": "Compte tout de suite comme terminée",
       "approvalHint": "Tout administrateur ou gestionnaire peut l'approuver",
-      "approvedBy": "{{names}} peut l'approuver",
+      "approvedBy": "Approbation possible par {{names}}",
       "ifRejected": "En cas de rejet, elle est à refaire.",
       "steps": {
         "title": "Comment ça se passe :",

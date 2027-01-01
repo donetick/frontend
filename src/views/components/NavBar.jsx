@@ -24,6 +24,11 @@ import { usePageHeaderConfig } from '../../hooks/usePageHeaderConfig'
 import { useResponsiveQuery } from '../../hooks/useResponsiveQuery'
 import { useScrollDirection } from '../../hooks/useScrollDirection'
 import { useGlobalSearch } from '../../search/GlobalSearchContext'
+import {
+  backParent,
+  hasAppHistory,
+  navigateBack,
+} from '../../utils/BackNavigation'
 import { ONBOARDING_ROUTES } from '../../utils/Onboarding'
 import NavBarLink from './NavBarLink'
 import NavBarResourceSwitcher from './NavBarResourceSwitcher'
@@ -32,8 +37,6 @@ import SyncStatusIndicator from './SyncStatusIndicator'
 const COMPACT_NAV_WIDTH = 60
 const EXPANDED_NAV_WIDTH = 232
 const PUBLIC_PAGES = ['/landing', '/privacy', '/terms']
-// Entry points of the app: there is no parent to go back to from here.
-const ROOT_PAGES = ['/', '/home', '/today', '/upcoming', '/chores', '/more']
 const SHELL_FREE_PAGES = [
   '/signup',
   '/login',
@@ -140,32 +143,12 @@ const NavBar = () => {
     }),
   )
 
-  // A filtered /chores view is reached from somewhere else, so it is a child
-  // page even though its path is a root one.
-  const isRootPage =
-    ROOT_PAGES.includes(location.pathname) &&
-    !searchParams.get('filterId') &&
-    !location.state?.fromSearch
-  const showBack = !isRootPage
-  // Back replaces the menu rather than joining it. A root page has nothing to
-  // go back to, so it shows the menu instead -- except on phones, where the
-  // bottom nav's "More" page already lists everything.
-  const showMenu = !showBack && !isMobile
-
-  const navigateBack = () => {
-    // Keep the native shortcut out of a filtered task list back to home.
-    if (location.pathname === '/chores' && !location.state?.fromSearch) {
-      navigate('/')
-      return
-    }
-    // react-router tracks the entry index; 0 means this is the first entry of
-    // the session (deep link, PWA cold start), where going back would leave
-    // the app, so fall back to the parent list instead.
-    if (window.history.state?.idx > 0) navigate(-1)
-    else if (location.pathname.startsWith('/settings/'))
-      navigate('/settings', { replace: true })
-    else navigate('/chores', { replace: true })
-  }
+  const standalone =
+    useResponsiveQuery('(display-mode: standalone)') || navigator.standalone
+  const parent = backParent(location, isDesktop)
+  const showBack = Boolean(parent || (standalone && hasAppHistory()))
+  // Tablets have neither the bottom tabs nor the desktop sidebar.
+  const showMenu = !isMobile && !isDesktop && (!parent || standalone)
 
   const backLabel =
     location.pathname === '/search'
@@ -180,7 +163,7 @@ const NavBar = () => {
         <IconButton
           size='md'
           variant='plain'
-          onClick={navigateBack}
+          onClick={() => navigateBack(navigate, parent ?? '/chores')}
           aria-label={backLabel}
           title={backLabel}
           sx={{ borderRadius: 'md', minHeight: 44, minWidth: 44 }}
@@ -430,6 +413,17 @@ const NavBar = () => {
                 }),
               }}
             >
+              {standalone && showBack && (
+                <Box
+                  sx={{
+                    display: 'flex',
+                    justifyContent: desktopExpanded ? 'flex-start' : 'center',
+                    px: desktopExpanded ? 1 : 0,
+                  }}
+                >
+                  {renderLeadingAction()}
+                </Box>
+              )}
               {navigation(false, !desktopExpanded)}
             </Box>
             <Box sx={{ pb: 'var(--safe-area-inset-bottom, 0px)' }}>

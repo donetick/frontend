@@ -20,9 +20,14 @@
   "activeWork": "Temps actif",
   "breakTime": "Pauses",
   "workSessions": "Sessions",
+  "duration": {
+    "seconds": "{{seconds}} s",
+    "minutesSeconds": "{{minutes}} min {{seconds}} s",
+    "hoursMinutes": "{{hours}} h {{minutes}} min"
+  },
   "timeline": {
-    "started": "Démarré : {{time}}",
-    "ended": "Terminé : {{time}}",
+    "started": "Début à {{time}}",
+    "ended": "Fin à {{time}}",
     "now": "Maintenant : {{time}}",
     "active": "Actif : {{percent}} %",
     "emptyState": "Démarre le minuteur pour voir ton temps ici.",
@@ -38,7 +43,7 @@
   "addSession": "Ajouter une session",
   "startTime": "Heure de début",
   "endTime": "Heure de fin",
-  "leaveEmpty": "Laisse vide si tu n'as pas terminé",
+  "leaveEmpty": "Laisse vide si la session est encore en cours",
   "noSessionForChore": "Aucun temps enregistré pour le moment.",
   "saveChanges": "Enregistrer",
   "emptySessionsTitle": "Aucun temps enregistré pour le moment",

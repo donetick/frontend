@@ -1,12 +1,11 @@
 export const LANGUAGE_KEY = 'language'
 export const DEFAULT_LANGUAGE = 'en'
 
-// Written by LocalizationProvider through useStickyState, hence the JSON.
+// LocalizationProvider saves the normalized value back on mount.
 export const getStoredLanguage = () => {
   try {
-    return (
-      JSON.parse(window.localStorage.getItem(LANGUAGE_KEY)) || DEFAULT_LANGUAGE
-    )
+    const language = JSON.parse(window.localStorage.getItem(LANGUAGE_KEY))
+    return language === 'es-ES' ? 'es' : language || DEFAULT_LANGUAGE
   } catch {
     return DEFAULT_LANGUAGE
   }

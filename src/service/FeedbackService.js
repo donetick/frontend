@@ -2,6 +2,7 @@ import { Capacitor } from '@capacitor/core'
 import { Preferences } from '@capacitor/preferences'
 import { InAppReview } from '@capacitor-community/in-app-review'
 
+import i18n from '../i18n/config'
 import { getStoredLanguage } from '../i18n/storedLanguage'
 import { getAppVersion, getDeviceContext } from '../utils/DeviceInfo'
 import { isOfficialDonetickInstance } from '../utils/FeatureToggle'
@@ -194,21 +195,21 @@ export const collectFeedbackContext = async ({ feature, userProfile } = {}) => {
 // Eligibility
 // ---------------------------------------------------------------------------
 
-const OPT_OUT_REASONS = {
-  dismissed: 'dismissed the prompt 3 times',
-  reviewed: 'a store review was already requested',
-  explicit: 'asked not to be prompted again',
-}
+const diagnostic = (key, options) =>
+  i18n.t(`settings:developer.diagnostics.${key}`, options)
 
 /** Spells out an opt-out for Developer Settings, including when it lapses. */
 const describeOptOut = state => {
-  const reason = OPT_OUT_REASONS[state.optedOutReason] || 'reason unknown'
-  if (state.optedOutReason === 'explicit') return `${reason} (permanent)`
-  if (!state.optedOutAt) return reason
+  const reason = diagnostic(`optOutReason.${state.optedOutReason}`, {
+    defaultValue: diagnostic('unknown'),
+  })
+  if (state.optedOutReason === 'explicit')
+    return diagnostic('optOutPermanent', { reason })
+  if (!state.optedOutAt) return diagnostic('optedOutBecause', { reason })
   const daysLeft = Math.ceil(
     OPT_OUT_LAPSE_DAYS - (Date.now() - state.optedOutAt) / DAY_MS,
   )
-  return `${reason} (lapses in ${daysLeft} days)`
+  return diagnostic('optOutTemporary', { reason, days: daysLeft })
 }
 
 /**
@@ -251,19 +252,19 @@ export const evaluatePromptEligibility = async ({ userProfile } = {}) => {
   const fail = (code, detail) => failed.push({ code, detail })
 
   if (state.optedOut) {
-    fail(PROMPT_BLOCKERS.OPTED_OUT, `User opted out: ${describeOptOut(state)}`)
+    fail(PROMPT_BLOCKERS.OPTED_OUT, describeOptOut(state))
   }
   if (state.completions < MIN_COMPLETIONS) {
     fail(
       PROMPT_BLOCKERS.TOO_FEW_COMPLETIONS,
-      `Only ${state.completions} completions, needs ${MIN_COMPLETIONS}`,
+      diagnostic('tooFewCompletions', {
+        current: state.completions,
+        required: MIN_COMPLETIONS,
+      }),
     )
   }
   if (hasRecentError()) {
-    fail(
-      PROMPT_BLOCKERS.RECENT_ERROR,
-      'An error occurred in the last 10 minutes',
-    )
+    fail(PROMPT_BLOCKERS.RECENT_ERROR, diagnostic('recentError'))
   }
 
   // The profile shape varies by source, so accept either spelling rather than
@@ -274,7 +275,10 @@ export const evaluatePromptEligibility = async ({ userProfile } = {}) => {
     if (days < MIN_DAYS_SINCE_SIGNUP) {
       fail(
         PROMPT_BLOCKERS.NEW_ACCOUNT,
-        `Account is ${Math.floor(days)} days old, needs ${MIN_DAYS_SINCE_SIGNUP}`,
+        diagnostic('newAccount', {
+          current: Math.floor(days),
+          required: MIN_DAYS_SINCE_SIGNUP,
+        }),
       )
     }
   }
@@ -284,17 +288,16 @@ export const evaluatePromptEligibility = async ({ userProfile } = {}) => {
     if (daysSincePrompt < COOLDOWN_DAYS) {
       fail(
         PROMPT_BLOCKERS.COOLDOWN,
-        `Cooldown: ${Math.ceil(COOLDOWN_DAYS - daysSincePrompt)} days remaining`,
+        diagnostic('cooldown', {
+          days: Math.ceil(COOLDOWN_DAYS - daysSincePrompt),
+        }),
       )
     }
   }
 
   // Never ask twice on the same build, even after the cooldown expires.
   if (state.lastPromptedVersion && state.lastPromptedVersion === version) {
-    fail(
-      PROMPT_BLOCKERS.SAME_VERSION,
-      `Already prompted on this version (${version})`,
-    )
+    fail(PROMPT_BLOCKERS.SAME_VERSION, diagnostic('sameVersion', { version }))
   }
 
   return {

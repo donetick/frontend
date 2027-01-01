@@ -47,6 +47,7 @@ const CaptureBar = ({ onCapture }) => {
     <Portal>
       <Box
         ref={paneInsetRef}
+        data-toast-anchor='bar'
         sx={{
           bottom: getSafeBottom(12, 4),
           display: 'flex',

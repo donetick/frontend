@@ -38,11 +38,13 @@ import { ON_DUE } from '../../utils/ReminderDefaults'
 import { hasOwnTime, withReminderHour } from '../../utils/StarterTyped'
 import { buildImportPayload } from '../../utils/taskImport/buildImportPayload'
 import { createImportTasks } from '../../utils/taskImport/createImportTasks'
+import { parseRepeatExpression } from '../../utils/taskImport/parseRepeatExpression'
 import {
   parseTaskImportDocument,
   resolveTaskImport,
 } from '../../utils/taskImport/parseTaskImport'
 import { authButtonSx } from '../Authorization/authStyles'
+import { describeRepeat } from '../ChoreEdit/detail/describeRepeat'
 import { buildChorePayload } from '../components/VoiceToTask/parseVoiceTask'
 import { INTEREST_COLORS } from './interestColors'
 import {
@@ -138,8 +140,6 @@ const STAGE_STEPS = {
   reminders: 'starter_reminders',
 }
 
-const capitalize = text => text.charAt(0).toUpperCase() + text.slice(1)
-
 /**
  * For someone starting their own circle: turns "what do you want remembered" into a
  * handful of real, recurring tasks, so the first visit to the task list is not
@@ -162,7 +162,7 @@ const StarterTasksView = ({ startAt }) => {
   const [household, setHousehold] = useState(startAt?.household ?? null)
   const [interests, setInterests] = useState(startAt?.interests ?? [])
   const [suggestions, setSuggestions] = useState(() =>
-    startAt ? buildStarterSuggestions(startAt) : [],
+    startAt ? buildStarterSuggestions(startAt, t) : [],
   )
   const [typed, setTyped] = useState([])
   // Which list gets saved: the typed one or the ticked suggestions.
@@ -223,7 +223,7 @@ const StarterTasksView = ({ startAt }) => {
     haptic('medium')
     recordAnswers()
     setIsTyping(false)
-    const next = buildStarterSuggestions({ household, interests })
+    const next = buildStarterSuggestions({ household, interests }, t)
     if (!next.length) {
       goNext()
       return
@@ -271,7 +271,7 @@ const StarterTasksView = ({ startAt }) => {
       }))
     }
     const document = parseTaskImportDocument(
-      starterImportText(picked, new Date(), hour),
+      starterImportText(picked, new Date(), hour, t),
     )
     const { errors, tasks } = resolveTaskImport(document)
     if (errors.length) console.error('Starter tasks did not resolve', errors)
@@ -469,7 +469,12 @@ const StarterTasksView = ({ startAt }) => {
                 isTicked={item.selected}
                 label={t(`starterTasks.interests.${item.interest}`)}
                 meta={[
-                  item.repeat ? capitalize(item.repeat) : null,
+                  item.repeat
+                    ? describeRepeat(
+                        parseRepeatExpression(item.repeat).result,
+                        (key, options) => t(`chores:${key}`, options),
+                      )
+                    : null,
                   dueLabel(item),
                 ]
                   .filter(Boolean)
