@@ -28,7 +28,15 @@ class StatusBarManager {
     }
 
     try {
-      // Configure basic status bar settings
+      // Configure basic status bar settings.
+      // On iOS the native plugin applies overlay=false on viewDidAppear, but
+      // skips the WebView resize if the window isn't key yet (cold launch on
+      // some devices). It still records overlay as false, so a plain
+      // setOverlaysWebView(false) here is a no-op and the WebView stays under
+      // the status bar for the whole session. Toggling forces the resize.
+      if (this.platform === 'ios') {
+        await StatusBar.setOverlaysWebView({ overlay: true })
+      }
       await StatusBar.setOverlaysWebView({ overlay: false })
       await StatusBar.show()
 
