@@ -59,44 +59,36 @@ export const getDueDateChipText = (
     return tc('dueChip.noDueDate')
 
   const dueDate = moment(nextDueDate)
-  const diff = moment(nextDueDate).diff(moment(), 'hours')
+  const now = moment()
 
-  // if time is 23:59:59, treat as end-of-day (date only, no specific time)
+  // A date-only deadline is stored at 23:59:59. Compare local calendar days
+  // so the time of day can't shift a relative label by a day.
   if (
     dueDate.hours() === 23 &&
     dueDate.minutes() === 59 &&
     dueDate.seconds() === 59
   ) {
-    const dateOnly = calendarFormats(null)
-    if (diff < 0) {
-      // For overdue dates, show calendar format for recent dates (Today/Yesterday);
-      // beyond that, use a calendar-day count ("2 days") instead of a weekday name,
-      // since a weekday alone doesn't convey how overdue the chore is
-      const absDiff = Math.abs(diff)
-      if (absDiff <= 24) {
-        return moment(nextDueDate).calendar(null, dateOnly)
-      }
-      if (absDiff <= 48) {
-        const daysAgo = moment()
-          .startOf('day')
-          .diff(dueDate.clone().startOf('day'), 'days')
-        return tc('dueChip.days', { count: daysAgo })
-      }
-      return dueDate.fromNow()
+    // Keep the local dates even in zones where a DST change skips midnight.
+    const today = now.utc(true).startOf('day')
+    const dueDay = dueDate.utc(true).startOf('day')
+    const daysUntilDue = dueDay.diff(today, 'days')
+
+    if (Math.abs(daysUntilDue) <= 1) {
+      return dueDay.calendar(today, calendarFormats(null))
     }
-    // if due in next 48 hours, show calendar format without time (e.g., "Tomorrow")
-    if (diff < 48 && diff > 0) {
-      return moment(nextDueDate).calendar(null, dateOnly)
+    // Keep the short overdue label used by the card.
+    if (daysUntilDue === -2) {
+      return tc('dueChip.days', { count: -daysUntilDue })
     }
-    // if due date is after 48 hours, show it in format: Due in 3 days
-    return dueDate.fromNow()
+    return dueDay.from(today)
   }
 
   // if due in next 48 hours, we should show it in this format: Tomorrow 11:00
+  const diff = dueDate.diff(now, 'hours')
   if (diff < 48 && diff > 0) {
-    return moment(nextDueDate).calendar(null, calendarFormats(timeFormat))
+    return dueDate.calendar(now, calendarFormats(timeFormat))
   }
-  return moment(nextDueDate).fromNow()
+  return dueDate.from(now)
 }
 
 /**
