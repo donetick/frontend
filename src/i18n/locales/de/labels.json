@@ -23,7 +23,7 @@
       "all": "Alle",
       "overdue": "Überfällig",
       "today": "Heute",
-      "undated": "Kein Datum"
+      "undated": "Ohne Termin"
     },
     "noMatchingStatus": "Keine Aufgabe mit diesem Label hat derzeit diesen Status.",
     "clearFilters": "Alle Aufgaben anzeigen",

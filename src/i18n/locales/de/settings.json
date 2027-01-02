@@ -83,7 +83,7 @@
       },
       "away": {
         "title": "Abwesenheit",
-        "description": "Aufgaben während deiner Abwesenheit pausieren",
+        "description": "Aufgaben ruhen lassen, während du weg bist",
         "keywords": "urlaub ferien reise krank auszeit pause abwesend"
       },
       "circle": {
@@ -229,14 +229,14 @@
     "leaveFailed": "Kreis konnte nicht verlassen werden",
     "circleMembers": "Kreismitglieder",
     "you": "(Du)",
-    "pendingApproval": "Warten auf Freigabe",
+    "pendingApproval": "Warten auf Bestätigung",
     "joinedOn": "Beigetreten am {{date}}",
     "requestedToJoin": "Beitrittsanfrage {{date}}",
     "roles": {
       "member": "Mitglied",
       "memberDescription": "Ein reguläres Mitglied des Kreises",
       "manager": "Verwalter",
-      "managerDescription": "Kann sich als Nutzer ausgeben und in deren Namen handeln",
+      "managerDescription": "Kann auch Aufgaben freigeben und sie aus Sicht anderer Mitglieder ansehen",
       "admin": "Administrator",
       "adminDescription": "Voller Zugriff auf den Kreis"
     },
@@ -520,7 +520,7 @@
       "addedAccount": "Ich habe das Konto hinzugefügt",
       "back": "Zurück",
       "verifyAndEnable": "Prüfen & aktivieren",
-      "savedBackupCodes": "Ich habe meine Sicherungscodes gespeichert",
+      "savedBackupCodes": "Ich habe meine Wiederherstellungscodes gespeichert",
       "step1Label": "Schritt 1:",
       "step1": "Scanne den QR-Code unten mit deiner Authenticator-App (Google Authenticator, Authy usw.)",
       "qrAlt": "MFA-QR-Code",
@@ -530,7 +530,7 @@
       "step2": "Gib den 6-stelligen Bestätigungscode aus deiner Authenticator-App ein",
       "codePlaceholder": "6-stelligen Code eingeben",
       "successTitle": "MFA erfolgreich aktiviert!",
-      "backupCodesTitle": "Bewahre diese Sicherungscodes an einem sicheren Ort auf",
+      "backupCodesTitle": "Bewahre diese Wiederherstellungscodes an einem sicheren Ort auf",
       "backupCodesDescription": "Mit diesen Codes kannst du auf dein Konto zugreifen, falls du dein Authenticator-Gerät verlierst. Jeder Code kann nur einmal verwendet werden."
     },
     "disableModal": {
@@ -540,8 +540,8 @@
       "confirm": "MFA deaktivieren"
     },
     "backupCodesModal": {
-      "title": "Neue Sicherungscodes",
-      "warning": "Deine bisherigen Sicherungscodes sind jetzt ungültig. Bewahre diese neuen Codes an einem sicheren Ort auf. Jeder Code kann nur einmal verwendet werden."
+      "title": "Neue Wiederherstellungscodes",
+      "warning": "Deine bisherigen Wiederherstellungscodes sind jetzt ungültig. Bewahre diese neuen Codes an einem sicheren Ort auf. Jeder Code kann nur einmal verwendet werden."
     },
     "generateCodes": "Neue Codes erzeugen"
   },
@@ -582,7 +582,7 @@
       "chores:execute": "Aufgaben als erledigt markieren, überspringen, Timer starten, pausieren oder zurücksetzen und Unteraufgaben abschließen. Kann keine Zeitpläne ändern und keine Aufgaben löschen.",
       "chores:delete": "Aufgaben endgültig löschen, die der Besitzer des Tokens löschen darf.",
       "chores:history:write": "Frühere Abschlusseinträge und Timer-Sitzungen ändern oder löschen oder einen Abschluss rückgängig machen. Kann den Aktivitätsverlauf beeinflussen.",
-      "chores:approve": "Aufgabenabschlüsse genehmigen oder ablehnen. Der Besitzer muss bereits die nötige Rolle haben.",
+      "chores:approve": "Aufgabenabschlüsse freigeben oder ablehnen. Der Besitzer muss bereits die nötige Rolle haben.",
       "circle:read": "Kreisinformationen und das Mitgliederverzeichnis ansehen. Kann weder Mitgliedschaften noch Rollen ändern.",
       "profile:read": "Das Profil des Token-Besitzers ansehen. Kann weder Konto- noch Sicherheitseinstellungen ändern.",
       "labels:read": "Für dich sichtbare Labels ansehen. Kann keine Labels erstellen, bearbeiten oder löschen.",
@@ -597,16 +597,16 @@
       "things:read": "Deine Dinge (verbundene Geräte und Sensoren) und ihren Zustandsverlauf ansehen. Kann weder ihren Zustand noch ihre Einstellungen ändern.",
       "things:write": "Dinge erstellen, bearbeiten und löschen und ihren aktuellen Zustand ändern. Umfasst die Endpunkte, über die Integrationen einen neuen Zustand melden.",
       "rewards:read": "Belohnungen und Einlöseanfragen ansehen, die du sehen darfst. Kann nichts erstellen, bearbeiten oder entscheiden.",
-      "rewards:write": "Belohnungen erstellen und bearbeiten. Erlaubt nicht, Belohnungen zu löschen, einzulösen oder Einlösungen zu genehmigen bzw. abzulehnen.",
+      "rewards:write": "Belohnungen erstellen und bearbeiten. Erlaubt nicht, Belohnungen zu löschen, einzulösen oder Einlösungen freizugeben bzw. abzulehnen.",
       "rewards:delete": "Belohnungen löschen, die du löschen darfst.",
       "rewards:redeem": "Eine Belohnung im Namen des Token-Besitzers einlösen und dabei seine Punkte ausgeben.",
-      "rewards:approve": "Einlöseanfragen für Belohnungen genehmigen oder ablehnen. Der Besitzer muss bereits die nötige Rolle haben."
+      "rewards:approve": "Einlöseanfragen für Belohnungen freigeben oder ablehnen. Der Besitzer muss bereits die nötige Rolle haben."
     },
     "editPermissions": "Berechtigungen bearbeiten",
     "savePermissions": "Berechtigungen speichern",
     "expiresAt": "Läuft ab am (Ortszeit)",
     "neverExpires": "Läuft nie ab",
-    "mfaCode": "MFA- oder Backup-Code",
+    "mfaCode": "MFA- oder Wiederherstellungscode",
     "legacy": "Alter Zugriff",
     "legacyHelp": "Dieses Token funktioniert weiter mit seinen bisherigen Berechtigungen, solange dein Server alten Zugriff erlaubt. Du kannst es umstellen, ohne sein Geheimnis zu ersetzen.",
     "scoped": "Eingeschränkt",
@@ -630,7 +630,7 @@
       "chores:execute": "Aufgaben abschließen, überspringen und Zeit erfassen",
       "chores:delete": "Aufgaben löschen",
       "chores:history:write": "Verlauf bearbeiten und Abschlüsse rückgängig machen",
-      "chores:approve": "Abschlüsse genehmigen oder ablehnen",
+      "chores:approve": "Abschlüsse freigeben oder ablehnen",
       "circle:read": "Kreisinformationen und Mitglieder lesen",
       "profile:read": "Mein Profil lesen",
       "labels:read": "Labels lesen",
@@ -648,7 +648,7 @@
       "rewards:write": "Belohnungen erstellen und bearbeiten",
       "rewards:delete": "Belohnungen löschen",
       "rewards:redeem": "Belohnungen einlösen",
-      "rewards:approve": "Einlösungen genehmigen oder ablehnen"
+      "rewards:approve": "Einlösungen freigeben oder ablehnen"
     }
   },
   "mcp": {
@@ -663,7 +663,7 @@
       "docs": "MCP-Dokumentation lesen",
       "tools": {
         "tasks": "Aufgaben und Hausarbeit",
-        "labels": "Beschriftungen",
+        "labels": "Labels",
         "projects": "Projekte",
         "filters": "Filter",
         "things": "Dinge"
@@ -906,7 +906,7 @@
     "cards": {
       "welcome": {
         "name": "Benutzerwechsel",
-        "description": "Ermöglicht Admins/Managern, Aufgaben aus Sicht anderer Nutzer zu sehen"
+        "description": "Ermöglicht Administratoren und Verwaltern, Aufgaben aus Sicht anderer Nutzer zu sehen"
       },
       "smartInsights": {
         "name": "Smarte Einblicke",
@@ -1184,10 +1184,10 @@
     "featureAutomation": "Erweiterte Aufgabenautomatisierung",
     "yearlyPrice": "{{price}} pro Jahr",
     "planYearly": "Jährlich",
-    "reasonAdvancedReminders": "Kostenlos kannst du eine Erinnerung zum Fälligkeitstermin einstellen. Erinnerungen davor oder danach gibt es mit Plus.",
+    "reasonAdvancedReminders": "Kostenlos kannst du eine Erinnerung zum Termin einstellen. Erinnerungen davor oder danach gibt es mit Plus.",
     "reasonTaskSummaries": "Mit Donetick Plus kannst du tägliche und wöchentliche Aufgabenzusammenfassungen planen.",
     "reasonReminderChannels": "Das Senden von Aufgaben‑Erinnerungen an eine Telegram‑Gruppe ist eine Plus‑Funktion.",
-    "reasonHistoryWindow": "Dein aktueller Tarif zeigt die letzten 30 Tage. Upgrade auf Plus für die vollständige Historie und langfristige Trends.",
+    "reasonHistoryWindow": "Dein aktueller Tarif zeigt die letzten 30 Tage. Upgrade auf Plus für den vollständigen Verlauf und langfristige Trends.",
     "reasonThingTriggers": "Automatisches Auslösen von Aufgaben, wenn sich der Zustand eines Dings ändert, ist eine Plus‑Funktion.",
     "reasonProjectLimit": "Dein aktueller Tarif umfasst {{projectLimit}} Projekte. Upgrade auf Plus, um beliebig viele Projekte zu erstellen.",
     "reasonQuickFilterLimit": "Dein aktueller Tarif enthält {{filterLimit}} gespeicherte Schnellfilter. Upgrade auf Plus für unbegrenzte Filter.",
@@ -1410,7 +1410,7 @@
     "transferIntro": "Du besitzt Kreise, deren Eigentümerschaft vor dem Löschen übertragen werden muss. Bitte wähle neue Besitzer aus:",
     "selectOwner": "Neuen Besitzer auswählen",
     "confirmPrompt": "Bitte gib dein Passwort ein und tippe DELETE zur Bestätigung",
-    "typeDelete": "LÖSCHEN",
+    "typeDelete": "DELETE",
     "warningLead": "Diese Aktion kann nicht rückgängig gemacht werden.",
     "warningIntro": "Beim Löschen deines Kontos werden dauerhaft entfernt:",
     "removesProfile": "Dein Benutzerprofil und deine Authentifizierungsdaten",
