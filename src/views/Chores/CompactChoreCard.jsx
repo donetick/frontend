@@ -46,6 +46,46 @@ const ACTION_MENU_SX = {
   },
 }
 
+// PRODUCT.md: every animation needs a reduced-motion alternative that nulls
+// the transition and the transform.
+const REDUCED_MOTION_SX = {
+  '@media (prefers-reduced-motion: reduce)': {
+    transition: 'none',
+    transform: 'none',
+  },
+}
+
+// The round buttons stay visually small; an invisible ::after extends what can
+// be tapped or clicked to 44px.
+const TOUCH_TARGET = 44
+const roundActionSx = size => ({
+  position: 'relative',
+  width: size,
+  height: size,
+  borderRadius: '50%',
+  transition: 'all 0.2s ease',
+  '&::after': {
+    content: '""',
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    width: TOUCH_TARGET,
+    height: TOUCH_TARGET,
+    transform: 'translate(-50%, -50%)',
+    borderRadius: '50%',
+  },
+  '&:hover': {
+    transform: 'scale(1.05)',
+  },
+  '&:active': {
+    transform: 'scale(0.95)',
+  },
+  '@media (prefers-reduced-motion: reduce)': {
+    transition: 'none',
+    '&:hover, &:active': { transform: 'none' },
+  },
+})
+
 const CompactChoreCard = ({
   chore,
   isDragging = false,
@@ -198,12 +238,17 @@ const CompactChoreCard = ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
-          width: showLeadingSlot ? 40 : 0,
-          height: 40,
-          mr: showLeadingSlot ? 1.5 : 0,
+          // The slot clips its content, so it is as large as the touch target.
+          // The margins keep the layout of a 40px slot.
+          width: showLeadingSlot ? TOUCH_TARGET : 0,
+          height: TOUCH_TARGET,
+          my: '-2px',
+          ml: showLeadingSlot ? '-2px' : 0,
+          mr: showLeadingSlot ? '10px' : 0,
           flexShrink: 0,
           overflow: 'hidden',
           transition: 'width 0.3s ease-in-out, margin 0.3s ease-in-out',
+          '@media (prefers-reduced-motion: reduce)': { transition: 'none' },
         }}
       >
         {isDragging && (
@@ -215,6 +260,9 @@ const CompactChoreCard = ({
         {/* Complete Button */}
         {showActions && !isDragging && (
           <Box
+            // Faded out in multi-select mode, so keep it out of the
+            // accessibility tree and the tab order too.
+            aria-hidden={isMultiSelectMode || undefined}
             sx={{
               position: 'absolute',
               top: 0,
@@ -231,6 +279,7 @@ const CompactChoreCard = ({
                 ? 'scale(0.8) rotate(45deg)'
                 : 'scale(1) rotate(0deg)',
               pointerEvents: isMultiSelectMode ? 'none' : 'auto',
+              ...REDUCED_MOTION_SX,
             }}
           >
             {chore.status === 3 ? (
@@ -243,22 +292,12 @@ const CompactChoreCard = ({
                     variant='soft'
                     color={completionColor}
                     size='sm'
+                    tabIndex={isMultiSelectMode ? -1 : undefined}
                     onClick={e => {
                       e.stopPropagation()
                       onAction('approve', chore)
                     }}
-                    sx={{
-                      width: 24,
-                      height: 24,
-                      borderRadius: '50%',
-                      transition: 'all 0.2s ease',
-                      '&:hover': {
-                        transform: 'scale(1.05)',
-                      },
-                      '&:active': {
-                        transform: 'scale(0.95)',
-                      },
-                    }}
+                    sx={roundActionSx(24)}
                   >
                     <ThumbUp sx={{ fontSize: 12 }} />
                   </IconButton>
@@ -298,6 +337,7 @@ const CompactChoreCard = ({
                 variant='soft'
                 color={chore.status === 0 ? completionColor : 'warning'}
                 size='sm'
+                tabIndex={isMultiSelectMode ? -1 : undefined}
                 onClick={e => {
                   e.stopPropagation()
                   if (chore.status === 0) {
@@ -314,17 +354,7 @@ const CompactChoreCard = ({
                   notInCompletionWindow(chore)
                 }
                 sx={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: '50%',
-                  transition: 'all 0.2s ease',
-                  '&:hover': {
-                    transform: 'scale(1.05)',
-                  },
-
-                  '&:active': {
-                    transform: 'scale(0.95)',
-                  },
+                  ...roundActionSx(32),
                   '&:disabled': {
                     opacity: 0.5,
                     transform: 'none',
@@ -360,12 +390,18 @@ const CompactChoreCard = ({
               ? 'scale(1) rotate(0deg)'
               : 'scale(0.8) rotate(-45deg)',
             pointerEvents: isMultiSelectMode ? 'auto' : 'none',
+            ...REDUCED_MOTION_SX,
           }}
         >
           {isMultiSelectMode && (
             <Checkbox
               checked={isSelected}
               onChange={onSelectionToggle}
+              slotProps={{
+                input: {
+                  'aria-label': t('selectTaskNamed', { name: chore.name }),
+                },
+              }}
               sx={{
                 bgcolor: 'background.surface',
                 borderRadius: 'md',
@@ -505,8 +541,14 @@ const CompactChoreCard = ({
           {/* Labels - show only a couple and summarize the rest with +N */}
           {visibleLabels.map(l => (
             <div
-              role='none'
-              tabIndex={0}
+              key={`compact-chorecard-${chore.id}-label-${l.id}`}
+              // Only a control when there is something to do with it; on Home
+              // the chips are plain text and must not add empty tab stops.
+              {...(onChipClick && {
+                role: 'button',
+                tabIndex: 0,
+                'aria-label': t('filterByLabel', { name: l.name }),
+              })}
               onClick={e => {
                 if (!onChipClick) return
                 e.stopPropagation()
@@ -514,6 +556,7 @@ const CompactChoreCard = ({
               }}
               onKeyDown={e => {
                 if (onChipClick && (e.key === 'Enter' || e.key === ' ')) {
+                  e.preventDefault()
                   e.stopPropagation()
                   onChipClick({ label: l })
                 }
@@ -525,7 +568,6 @@ const CompactChoreCard = ({
                 display: 'inline-flex',
                 alignItems: 'center',
               }}
-              key={`compact-chorecard-${chore.id}-label-${l.id}`}
             >
               <Chip
                 variant='solid'
